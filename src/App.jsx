@@ -1,0 +1,61 @@
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Layout from './components/Layout';
+import Dashboard from './pages/Dashboard';
+import Customer360 from './pages/Customer360';
+import TripInventory from './pages/TripInventory';
+import ContentCommandCentre from './pages/ContentCommandCentre';
+import Settings from './pages/Settings';
+import Auth from './pages/Auth';
+import { CRMProvider } from './Store';
+import { supabase } from './services/supabase';
+
+function App() {
+  const [session, setSession] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setLoading(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-surface-alt">
+        <div className="text-accent font-semibold tracking-wide animate-pulse">Loading Olixora CRM...</div>
+      </div>
+    );
+  }
+
+  return (
+    <CRMProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Public Auth Route */}
+          <Route path="/auth" element={!session ? <Auth /> : <Navigate to="/" />} />
+          
+          {/* Protected Routes */}
+          <Route path="/" element={session ? <Layout /> : <Navigate to="/auth" />}>
+            <Route index element={<Dashboard />} />
+            <Route path="customers" element={<Customer360 />} />
+            <Route path="inventory" element={<TripInventory />} />
+            <Route path="content" element={<ContentCommandCentre />} />
+            <Route path="settings" element={<Settings />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </CRMProvider>
+  );
+}
+
+export default App;

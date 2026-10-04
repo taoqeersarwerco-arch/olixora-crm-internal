@@ -1,0 +1,266 @@
+import { supabase } from './supabase';
+
+// --- AUTHENTICATION ---
+export async function signUpUser(email, password, fullName) {
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: fullName }
+    }
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function signInUser(email, password) {
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function signOutUser() {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+  return true;
+}
+
+export async function getCurrentUser() {
+  const { data: { session }, error } = await supabase.auth.getSession();
+  if (error) throw error;
+  return session?.user || null;
+}
+
+export async function uploadAvatar(file, userId) {
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${userId}_${Date.now()}.${fileExt}`;
+  
+  // 1. Upload the image to the 'avatars' bucket
+  const { error: uploadError } = await supabase.storage
+    .from('avatars')
+    .upload(fileName, file);
+
+  if (uploadError) throw uploadError;
+
+  // 2. Get the public URL for the uploaded image
+  const { data } = supabase.storage
+    .from('avatars')
+    .getPublicUrl(fileName);
+    
+  const publicURL = data.publicUrl;
+
+  // 3. Update the user's auth metadata with the new avatar URL
+  const { error: updateError } = await supabase.auth.updateUser({
+    data: { avatar_url: publicURL }
+  });
+
+  if (updateError) throw updateError;
+
+  return publicURL;
+}
+
+// --- CUSTOMERS ---
+
+export async function getCustomers() {
+  const { data, error } = await supabase
+    .from('customers')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+export async function createCustomer(customerData) {
+  const { data, error } = await supabase
+    .from('customers')
+    .insert([customerData])
+    .select();
+  if (error) throw error;
+  return data[0];
+}
+
+export async function updateCustomer(id, customerData) {
+  const { data, error } = await supabase
+    .from('customers')
+    .update(customerData)
+    .eq('id', id)
+    .select();
+  if (error) throw error;
+  return data[0];
+}
+
+export async function deleteCustomer(id) {
+  const { error } = await supabase
+    .from('customers')
+    .delete()
+    .eq('id', id);
+  if (error) throw error;
+  return true;
+}
+
+// --- TRIPS ---
+
+export async function getTrips() {
+  const { data, error } = await supabase
+    .from('trips')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+export async function createTrip(tripData) {
+  const { data, error } = await supabase
+    .from('trips')
+    .insert([tripData])
+    .select();
+  if (error) throw error;
+  return data[0];
+}
+
+export async function updateTrip(id, tripData) {
+  const { data, error } = await supabase
+    .from('trips')
+    .update(tripData)
+    .eq('id', id)
+    .select();
+  if (error) throw error;
+  return data[0];
+}
+
+export async function deleteTrips(ids) {
+  const { error } = await supabase
+    .from('trips')
+    .delete()
+    .in('id', ids);
+  if (error) throw error;
+  return true;
+}
+
+// --- BOOKINGS (The Integration Engine) ---
+
+export async function getBookingsWithDetails() {
+  const { data, error } = await supabase
+    .from('bookings')
+    .select(`
+      *,
+      customers (name, status),
+      trips (name)
+    `);
+  if (error) throw error;
+  return data;
+}
+
+export async function createBooking(bookingData) {
+  const { data, error } = await supabase
+    .from('bookings')
+    .insert([bookingData])
+    .select();
+  if (error) throw error;
+  return data[0];
+}
+
+// --- MARKETING (Content Calendar) ---
+
+export async function getContentCalendar() {
+  const { data, error } = await supabase
+    .from('content_calendar')
+    .select('*')
+    .order('date', { ascending: true });
+  if (error) throw error;
+  return data;
+}
+
+export async function upsertContentCalendar(rows) {
+  const { error } = await supabase
+    .from('content_calendar')
+    .upsert(rows, { onConflict: 'post_id' });
+  if (error) throw error;
+  return true;
+}
+
+export async function getSocialMoments() {
+  const { data, error } = await supabase
+    .from('social_moments')
+    .select('*')
+    .order('date', { ascending: true });
+  if (error) throw error;
+  return data;
+}
+
+export async function upsertSocialMoments(rows) {
+  const { error } = await supabase
+    .from('social_moments')
+    .upsert(rows, { onConflict: 'moment' });
+  if (error) throw error;
+  return true;
+}
+
+export async function syncYearlyMoments() {
+  const year = new Date().getFullYear();
+  const momentsToSync = [
+    { date: `${year}-01-26`, moment: 'Republic Day', creative_angle: 'Patriotism & Travel', lead_product: 'Domestic Tours' },
+    { date: `${year}-03-03`, moment: 'Holi', creative_angle: 'Colors of India', lead_product: 'Cultural Immersions' },
+    { date: `${year}-04-18`, moment: 'World Heritage Day', creative_angle: 'Ancient Wonders', lead_product: 'Heritage Tours' },
+    { date: `${year}-04-22`, moment: 'Earth Day', creative_angle: 'Responsible Travel', lead_product: 'Eco-Tours' },
+    { date: `${year}-06-05`, moment: 'World Environment Day', creative_angle: 'Protect Our Trails', lead_product: 'Sustainable Treks' },
+    { date: `${year}-06-21`, moment: 'International Yoga Day', creative_angle: 'Find Your Zenith', lead_product: 'Wellness Retreats' },
+    { date: `${year}-08-15`, moment: 'Independence Day', creative_angle: 'Freedom to Travel', lead_product: 'Long Weekend Getaways' },
+    { date: `${year}-09-27`, moment: 'World Tourism Day', creative_angle: 'Celebrate Exploration', lead_product: 'All Packages' },
+    { date: `${year}-10-02`, moment: 'Gandhi Jayanti', creative_angle: 'Peace & Exploration', lead_product: 'Heritage Tours' },
+    { date: `${year}-10-18`, moment: 'Dussehra', creative_angle: 'Triumph & Celebration', lead_product: 'Festive Bookings' },
+    { date: `${year}-11-08`, moment: 'Diwali', creative_angle: 'Festival of Lights', lead_product: 'Luxury Stays' },
+    { date: `${year}-12-11`, moment: 'International Mountain Day', creative_angle: 'Conquer the Peaks', lead_product: 'High Altitude Treks' }
+  ];
+  return upsertSocialMoments(momentsToSync);
+}
+
+export async function updateContentStatus(id, newStatus) {
+  const { data, error } = await supabase
+    .from('content_calendar')
+    .update({ status: newStatus })
+    .eq('id', id)
+    .select();
+  if (error) throw error;
+  return data[0];
+}
+
+export async function deleteContentPost(id) {
+  const { error } = await supabase
+    .from('content_calendar')
+    .delete()
+    .eq('id', id);
+  if (error) throw error;
+  return true;
+}
+
+export async function getActiveCampaigns() {
+  // Finds trips with active marketing campaigns
+  const today = new Date().toISOString().split('T')[0];
+  
+  const { data, error } = await supabase
+    .from('trips')
+    .select('*')
+    .lte('campaign_start_date', today)
+    .gte('campaign_end_date', today);
+    
+  if (error) throw error;
+  return data;
+}
+
+// --- EXPORT ---
+
+export async function getWorkspaceExportData() {
+  const [customers, trips, bookings, content] = await Promise.all([
+    getCustomers(),
+    getTrips(),
+    getBookingsWithDetails(),
+    getContentCalendar()
+  ]);
+  
+  return { customers, trips, bookings, content };
+}
+

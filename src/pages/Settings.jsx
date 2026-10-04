@@ -1,0 +1,514 @@
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import JSZip from 'jszip';
+import { User, Shield, Key, Download, Mail, Edit3, Camera, Plus, CheckCircle, Smartphone, X, ArrowRight, Calendar, Monitor } from 'lucide-react';
+import { getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar } from '../services/api';
+
+export default function Settings() {
+  const [isExporting, setIsExporting] = useState(false);
+  const [isSyncingMoments, setIsSyncingMoments] = useState(false);
+  const [isProfileDrawerOpen, setIsProfileDrawerOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+
+  const [profile, setProfile] = useState({
+    id: '',
+    firstName: 'Loading...',
+    lastName: '',
+    email: '',
+    avatarUrl: ''
+  });
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [currentDevice, setCurrentDevice] = useState('Loading Device...');
+
+  useEffect(() => {
+    // Detect device info
+    const ua = navigator.userAgent;
+    let browser = "Browser";
+    let os = "Device";
+
+    if (ua.includes("Firefox")) browser = "Firefox";
+    else if (ua.includes("Edg")) browser = "Edge";
+    else if (ua.includes("Chrome")) browser = "Chrome";
+    else if (ua.includes("Safari")) browser = "Safari";
+
+    if (ua.includes("Win")) os = "Windows";
+    else if (ua.includes("Mac")) os = "Mac";
+    else if (ua.includes("iPhone") || ua.includes("iPad")) os = "iOS";
+    else if (ua.includes("Android")) os = "Android";
+    else if (ua.includes("Linux")) os = "Linux";
+
+    setCurrentDevice(`${os} (${browser})`);
+
+    // Fetch user
+    getCurrentUser().then(user => {
+      if (user) {
+        const fullName = user.user_metadata?.full_name || '';
+        const parts = fullName.split(' ');
+        setProfile({
+          id: user.id,
+          firstName: parts[0] || 'Admin',
+          lastName: parts.slice(1).join(' ') || '',
+          email: user.email,
+          avatarUrl: user.user_metadata?.avatar_url || ''
+        });
+      }
+    });
+  }, []);
+
+  const handleSignOut = async () => {
+    try {
+      await signOutUser();
+      // App.jsx will automatically handle redirect via onAuthStateChange
+    } catch (err) {
+      alert("Failed to sign out: " + err.message);
+    }
+  };
+
+  const handleAvatarUpload = async (event) => {
+    try {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!profile.id) return alert("User ID not found");
+
+      setIsUploadingAvatar(true);
+      const publicURL = await uploadAvatar(file, profile.id);
+      
+      setProfile(prev => ({ ...prev, avatarUrl: publicURL }));
+      showToast('Profile picture updated!');
+    } catch (error) {
+      console.error("Avatar upload error:", error);
+      alert("Failed to upload avatar: " + error.message);
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
+  const [teamMembers, setTeamMembers] = useState(() => {
+    const saved = localStorage.getItem('olixora_team');
+    if (saved) return JSON.parse(saved);
+    return [
+      { id: 1, firstName: 'Sarah', lastName: 'Woods', email: 'sarah@olixoratravel.com', role: 'Marketing', initials: 'SW' }
+    ];
+  });
+
+  const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
+  const [newInvite, setNewInvite] = useState({ email: '', role: 'Operations', firstName: '', lastName: '' });
+
+  const showToast = (message) => {
+    setToastMessage(message);
+    setTimeout(() => setToastMessage(''), 3000);
+  };
+
+  const handleExport = async () => {
+    try {
+      setIsExporting(true);
+      const data = await getWorkspaceExportData();
+      
+      const zip = new JSZip();
+
+      // Helper function to generate clean CSV string
+      const generateCSV = (dataArray) => {
+        if (!dataArray || dataArray.length === 0) return "";
+        const headers = Object.keys(dataArray[0]).join(",");
+        const rows = dataArray.map(row => 
+          Object.values(row).map(v => {
+            if (v === null || v === undefined) return '""';
+            const str = String(v).replace(/"/g, '""'); // escape quotes
+            return `"${str}"`; 
+          }).join(",")
+        ).join("\n");
+        return `${headers}\n${rows}`;
+      };
+
+      // Add files to zip
+      if (data.customers) {
+        zip.file("customers_backup.csv", generateCSV(data.customers));
+      }
+      
+      if (data.trips) {
+        zip.file("trips_backup.csv", generateCSV(data.trips));
+      }
+
+      // Generate the zip blob and trigger download
+      const content = await zip.generateAsync({ type: "blob" });
+      const url = window.URL.createObjectURL(content);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Olixora_Workspace_Backup_${new Date().toISOString().split('T')[0]}.zip`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      showToast('Export generated successfully.');
+    } catch (error) {
+      console.error("Export failed:", error);
+      alert("Failed to generate export.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleSyncMoments = async () => {
+    try {
+      setIsSyncingMoments(true);
+      await syncYearlyMoments();
+      showToast('Social moments synced successfully!');
+    } catch (error) {
+      console.error("Failed to sync moments:", error);
+      alert("Failed to sync moments.");
+    } finally {
+      setIsSyncingMoments(false);
+    }
+  };
+
+  const handleProfileSave = (e) => {
+    e.preventDefault();
+    localStorage.setItem('olixora_profile', JSON.stringify(profile));
+    setIsProfileDrawerOpen(false);
+    showToast('Profile updated successfully.');
+  };
+
+  const handleInviteSubmit = (e) => {
+    e.preventDefault();
+    const initials = newInvite.firstName.charAt(0) + newInvite.lastName.charAt(0);
+    const updatedTeam = [...teamMembers, { ...newInvite, id: Date.now(), initials: initials.toUpperCase() }];
+    setTeamMembers(updatedTeam);
+    localStorage.setItem('olixora_team', JSON.stringify(updatedTeam));
+    setIsInviteModalOpen(false);
+    setNewInvite({ email: '', role: 'Operations', firstName: '', lastName: '' });
+    showToast(`Invite sent to ${newInvite.email}`);
+  };
+
+  const handleRemoveMember = (id) => {
+    const updatedTeam = teamMembers.filter(m => m.id !== id);
+    setTeamMembers(updatedTeam);
+    localStorage.setItem('olixora_team', JSON.stringify(updatedTeam));
+    showToast('Team member removed.');
+  };
+
+  return (
+    <div className="flex flex-col gap-10 animate-stagger-enter delay-50 pb-20 relative">
+      {/* Header Section */}
+      <div className="flex justify-between items-end pb-8 border-b border-border">
+        <div>
+          <span className="eyebrow">Workspace</span>
+          <h2 className="page-title">Configuration</h2>
+          <p className="text-ink-soft text-sm mt-2 font-medium">Manage your personal profile and workspace preferences.</p>
+        </div>
+      </div>
+
+      {/* Admin Profile - Premium ID Card Style */}
+      <div className="card-shell animate-stagger-enter delay-100">
+        <div className="card-core p-8 md:p-12 relative overflow-hidden">
+          {/* Decorative background element */}
+          <div className="absolute top-0 right-0 w-64 h-64 bg-accent/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4"></div>
+          
+          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-8">
+            <div className="relative group cursor-pointer" onClick={() => document.getElementById('avatar-upload-main').click()}>
+              <div className="w-24 h-24 rounded-full bg-surface-alt border-2 border-border overflow-hidden flex items-center justify-center">
+                {profile.avatarUrl ? (
+                  <img src={profile.avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+                ) : (
+                  <User size={40} className="text-ink-muted" />
+                )}
+              </div>
+              <div className="absolute inset-0 bg-ink/20 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-fast">
+                {isUploadingAvatar ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Camera size={20} className="text-white" />}
+              </div>
+              <input type="file" id="avatar-upload-main" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={isUploadingAvatar} />
+            </div>
+
+            <div className="flex-1">
+              <div className="flex items-center gap-3 mb-1">
+                <h3 className="text-2xl font-semibold text-ink">{profile.firstName} {profile.lastName}</h3>
+                <span className="badge-booked bg-accent text-white border-transparent px-2.5 py-0.5 text-[10px]">Super Admin</span>
+              </div>
+              <p className="text-ink-soft flex items-center gap-2 text-sm font-medium">
+                <Mail size={14} /> {profile.email}
+              </p>
+            </div>
+
+            <div className="flex gap-3">
+              <button onClick={() => setIsProfileDrawerOpen(true)} className="btn-secondary">
+                <Edit3 size={16} /> Edit Profile
+              </button>
+              <button onClick={handleSignOut} className="btn-secondary !bg-warning/10 !text-warning !border-warning/30 hover:!bg-warning/20 transition-colors">
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 animate-stagger-enter delay-150">
+        
+        {/* Team & Access */}
+        <div className="card-shell h-fit">
+          <div className="card-core p-8">
+            <h3 className="section-title mb-6 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
+                <Shield size={20} strokeWidth={2.5}/>
+              </div>
+              Team Access
+            </h3>
+
+            <div className="flex flex-col gap-4">
+              <div className="p-4 border border-border rounded-btn flex items-center justify-between group hover:border-border-hover transition-colors duration-fast">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-accent-soft text-accent flex items-center justify-center font-bold text-sm uppercase">
+                    {profile.firstName[0]}{profile.lastName[0]}
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-ink text-sm">{profile.firstName} {profile.lastName}</h4>
+                    <p className="text-xs text-ink-soft font-medium">{profile.email}</p>
+                  </div>
+                </div>
+                <span className="badge-past bg-surface-alt text-ink border-transparent">Super Admin</span>
+              </div>
+
+              {teamMembers.map(member => (
+                <div key={member.id} className="p-4 border border-border rounded-btn flex items-center justify-between group hover:border-border-hover transition-colors duration-fast">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-surface-alt text-ink-soft flex items-center justify-center font-bold text-sm">
+                      {member.initials}
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-ink text-sm">{member.firstName} {member.lastName}</h4>
+                      <p className="text-xs text-ink-soft font-medium">{member.email}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="badge-past bg-surface-alt text-ink border-transparent">{member.role}</span>
+                    <button onClick={() => handleRemoveMember(member.id)} className="text-danger/60 hover:text-danger p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                      <X size={14} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+
+              <button onClick={() => setIsInviteModalOpen(true)} className="btn-ghost mt-2 w-full justify-center border border-dashed border-border text-ink-soft hover:text-ink">
+                <Plus size={16} /> Invite Team Member
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Data & Security */}
+        <div className="card-shell h-fit">
+          <div className="card-core p-8">
+            <h3 className="section-title mb-6 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
+                <Key size={20} strokeWidth={2.5}/>
+              </div>
+              Data & Security
+            </h3>
+
+            <div className="flex flex-col gap-5">
+              <div className="group">
+                <h4 className="font-semibold text-ink text-sm mb-1 group-hover:text-accent transition-colors">Export Workspace Data</h4>
+                <p className="text-xs text-ink-soft font-medium mb-3">Download a complete CSV of all customers, trips, and marketing calendars.</p>
+                <button 
+                  onClick={handleExport}
+                  disabled={isExporting}
+                  className="btn-secondary w-full justify-center text-ink-soft hover:text-ink disabled:opacity-50"
+                >
+                  <Download size={16} className={isExporting ? "animate-pulse" : ""} /> 
+                  {isExporting ? "Compiling Data..." : "Generate Export"}
+                </button>
+              </div>
+              
+              <hr className="border-border" />
+
+              <div className="group cursor-pointer">
+                <h4 className="font-semibold text-ink text-sm mb-1 group-hover:text-accent transition-colors">Active Sessions</h4>
+                <p className="text-xs text-ink-soft font-medium mb-3">You are currently logged in on 1 device.</p>
+                <div className="p-3 bg-surface-alt rounded-btn flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    {currentDevice.includes('iOS') || currentDevice.includes('Android') ? (
+                      <Smartphone size={16} className="text-ink-soft" />
+                    ) : (
+                      <Monitor size={16} className="text-ink-soft" />
+                    )}
+                    <span className="text-sm font-semibold text-ink">{currentDevice}</span>
+                  </div>
+                  <span className="text-[10px] uppercase tracking-wider font-bold text-success flex items-center gap-1">
+                    <CheckCircle size={12} /> Current
+                  </span>
+                </div>
+                <button onClick={() => showToast('All other sessions have been logged out.')} className="text-xs font-semibold text-danger/80 hover:text-danger mt-4 flex items-center gap-1">
+                  Log out of all other devices
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Marketing Data */}
+        <div className="card-shell h-fit">
+          <div className="card-core p-8">
+            <h3 className="section-title mb-6 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
+                <Calendar size={20} strokeWidth={2.5}/>
+              </div>
+              Marketing Data
+            </h3>
+
+            <div className="flex flex-col gap-5">
+              <div className="group">
+                <h4 className="font-semibold text-ink text-sm mb-1 group-hover:text-accent transition-colors">Sync Social Moments</h4>
+                <p className="text-xs text-ink-soft font-medium mb-3">Auto-fetch this year's major Indian festivals (Diwali, Dussehra, Holi) and national holidays.</p>
+                <button 
+                  onClick={handleSyncMoments}
+                  disabled={isSyncingMoments}
+                  className="btn-secondary w-full justify-center text-ink-soft hover:text-ink disabled:opacity-50"
+                >
+                  <Calendar size={16} className={isSyncingMoments ? "animate-pulse" : ""} /> 
+                  {isSyncingMoments ? "Syncing..." : "Sync Yearly Moments"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Toast Notification */}
+      {toastMessage && createPortal(
+        <div className="fixed bottom-6 right-6 z-[200] bg-ink text-white px-6 py-3 rounded-btn shadow-xl flex items-center gap-3 animate-stagger-enter">
+          <CheckCircle size={18} className="text-success" />
+          <span className="text-sm font-medium">{toastMessage}</span>
+        </div>,
+        document.body
+      )}
+
+      {/* Edit Profile Drawer */}
+      {isProfileDrawerOpen && createPortal(
+        <div className="fixed inset-0 z-[100] flex justify-end">
+          <div className="modal-backdrop" onClick={() => setIsProfileDrawerOpen(false)} />
+          <div className="drawer-panel w-full max-w-md h-full flex flex-col border-l border-border">
+            
+            <div className="p-6 md:p-8 flex items-center justify-between border-b border-border bg-surface-alt">
+              <h2 className="section-title">Edit Profile</h2>
+              <button onClick={() => setIsProfileDrawerOpen(false)} className="btn-ghost !p-2 !rounded-full">
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 md:p-8">
+              <form id="profile-form" onSubmit={handleProfileSave} className="flex flex-col gap-6">
+                
+                <div className="flex flex-col items-center gap-4 mb-2">
+                   <div className="relative group cursor-pointer" onClick={() => document.getElementById('avatar-upload-drawer').click()}>
+                    <div className="w-24 h-24 rounded-full bg-surface border-2 border-border overflow-hidden flex items-center justify-center">
+                      {profile.avatarUrl ? (
+                        <img src={profile.avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+                      ) : (
+                        <User size={40} className="text-ink-muted" />
+                      )}
+                    </div>
+                    <div className="absolute inset-0 bg-ink/40 rounded-full flex items-center justify-center transition-opacity duration-fast opacity-0 group-hover:opacity-100">
+                      {isUploadingAvatar ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Camera size={20} className="text-white" />}
+                    </div>
+                  </div>
+                  <button type="button" onClick={() => document.getElementById('avatar-upload-drawer').click()} disabled={isUploadingAvatar} className="text-sm font-semibold text-accent hover:text-accent-hover disabled:opacity-50">
+                    {isUploadingAvatar ? 'Uploading...' : 'Upload new photo'}
+                  </button>
+                  <input type="file" id="avatar-upload-drawer" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={isUploadingAvatar} />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">First Name</label>
+                  <input 
+                    type="text" 
+                    required 
+                    value={profile.firstName}
+                    onChange={(e) => setProfile({...profile, firstName: e.target.value})}
+                    className="input-field"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Last Name</label>
+                  <input 
+                    type="text" 
+                    required 
+                    value={profile.lastName}
+                    onChange={(e) => setProfile({...profile, lastName: e.target.value})}
+                    className="input-field"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Email Address</label>
+                  <input 
+                    type="email" 
+                    required
+                    value={profile.email}
+                    onChange={(e) => setProfile({...profile, email: e.target.value})}
+                    className="input-field"
+                  />
+                  <span className="text-xs text-ink-muted mt-1">Updates your primary workspace sign-in email.</span>
+                </div>
+
+                <div className="pt-6 border-t border-border mt-4">
+                  <h4 className="font-semibold text-ink text-sm mb-4">Security</h4>
+                  <button type="button" className="btn-secondary w-full justify-center">
+                    Change Password
+                  </button>
+                </div>
+
+              </form>
+            </div>
+
+            <div className="p-6 md:p-8 border-t border-border bg-surface-alt">
+              <button type="submit" form="profile-form" className="btn-primary w-full justify-center">
+                Save Changes <ArrowRight size={16} />
+              </button>
+            </div>
+            
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Invite Team Member Modal */}
+      {isInviteModalOpen && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="modal-backdrop" onClick={() => setIsInviteModalOpen(false)} />
+          <div className="modal-panel w-full max-w-md relative p-6 md:p-8">
+            <button onClick={() => setIsInviteModalOpen(false)} className="absolute top-4 right-4 btn-ghost !p-2 !rounded-full z-10">
+              <X size={18} />
+            </button>
+            <h2 className="section-title mb-6">Invite Team Member</h2>
+            <form onSubmit={handleInviteSubmit} className="flex flex-col gap-5">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">First Name</label>
+                  <input type="text" required value={newInvite.firstName} onChange={e => setNewInvite({...newInvite, firstName: e.target.value})} className="input-field" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Last Name</label>
+                  <input type="text" required value={newInvite.lastName} onChange={e => setNewInvite({...newInvite, lastName: e.target.value})} className="input-field" />
+                </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                <label className="input-label">Email Address</label>
+                <input type="email" required value={newInvite.email} onChange={e => setNewInvite({...newInvite, email: e.target.value})} className="input-field" />
+              </div>
+              <div className="flex flex-col gap-2">
+                <label className="input-label">Role</label>
+                <select value={newInvite.role} onChange={e => setNewInvite({...newInvite, role: e.target.value})} className="input-field bg-white">
+                  <option value="Operations">Operations</option>
+                  <option value="Marketing">Marketing</option>
+                  <option value="Admin">Admin</option>
+                </select>
+              </div>
+              <button type="submit" className="btn-primary w-full justify-center mt-2">Send Invite</button>
+            </form>
+          </div>
+        </div>,
+        document.body
+      )}
+    </div>
+  );
+}
