@@ -180,11 +180,33 @@ export default function Customer360() {
         };
         
         try {
-          const created = await createCustomer(customerData);
-          newCustomers.push(created);
-          successCount++;
+          // Check if customer already exists by name (case-insensitive) or email
+          const existingCustomer = customers.find(c => 
+            (c.email && customerData.email && c.email.toLowerCase() === customerData.email.toLowerCase()) || 
+            (c.name && customerData.name && c.name.toLowerCase() === customerData.name.toLowerCase())
+          );
+
+          if (existingCustomer) {
+            // Update existing customer, keeping their old data but overriding with new CSV data if provided
+            const payloadToUpdate = {};
+            if (customerData.total_amount) payloadToUpdate.total_amount = customerData.total_amount;
+            if (customerData.amount_paid) payloadToUpdate.amount_paid = customerData.amount_paid;
+            if (customerData.invoice_number) payloadToUpdate.invoice_number = customerData.invoice_number;
+            if (customerData.invoice_date) payloadToUpdate.invoice_date = customerData.invoice_date;
+            if (customerData.status && customerData.status !== 'Lead') payloadToUpdate.status = customerData.status;
+            if (customerData.interested_trip_id) payloadToUpdate.interested_trip_id = customerData.interested_trip_id;
+
+            if (Object.keys(payloadToUpdate).length > 0) {
+              await updateCustomer(existingCustomer.id, payloadToUpdate);
+            }
+            successCount++;
+          } else {
+            const created = await createCustomer(customerData);
+            newCustomers.push(created);
+            successCount++;
+          }
         } catch (error) {
-          console.error("Error creating customer from CSV row", i, error);
+          console.error("Error processing customer from CSV row", i, error);
           if (successCount === 0 && i === 1) {
             alert(`Row ${i} failed: ${error.message}`);
           }
@@ -192,10 +214,14 @@ export default function Customer360() {
       }
       
       if (successCount > 0) {
-        setCustomers(prev => [...newCustomers, ...prev]);
-        alert(`Successfully imported ${successCount} customers!`);
+        if (newCustomers.length > 0) {
+          setCustomers(prev => [...newCustomers, ...prev]);
+        }
+        // Refetch to ensure existing updated customers reflect latest data
+        fetchData();
+        alert(`Successfully processed ${successCount} customers!`);
       } else {
-        alert("No valid customers were imported.");
+        alert("No valid customers were imported or updated.");
       }
       
       if (fileInputRef.current) fileInputRef.current.value = '';
