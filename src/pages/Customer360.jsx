@@ -131,6 +131,8 @@ export default function Customer360() {
       }
       const idxGroupSize = headers.findIndex(h => h.includes('pax') || h.includes('traveler') || h.includes('traveller') || h.includes('group') || h.includes('size') || h.includes('no of') || h.includes('count') || h.includes('people') || h.includes('person'));
       const idxTrip = headers.findIndex(h => h.includes('trek') || h.includes('trip') || h.includes('expedition') || h.includes('tour') || h.includes('destination'));
+      const idxInvoiceId = headers.findIndex(h => h === 'invoice id' || h.includes('invoice id') || h.includes('invoice no') || h.includes('invoice number'));
+      const idxInvoiceDate = headers.findIndex(h => h === 'invoice date' || h.includes('invoice date'));
       
       const newCustomers = [];
       let successCount = 0;
@@ -155,6 +157,14 @@ export default function Customer360() {
           }
         }
 
+        let parsedInvoiceDate = '';
+        if (idxInvoiceDate >= 0 && cleanRow[idxInvoiceDate]) {
+          const d = new Date(cleanRow[idxInvoiceDate]);
+          if (!isNaN(d)) {
+            parsedInvoiceDate = d.toISOString().split('T')[0];
+          }
+        }
+
         const customerData = {
           name: idxName >= 0 && cleanRow[idxName] ? cleanRow[idxName] : `Customer ${i}`,
           email: idxEmail >= 0 && cleanRow[idxEmail] ? cleanRow[idxEmail] : '',
@@ -164,7 +174,9 @@ export default function Customer360() {
           interested_trip_id: matchedTripId || null,
           total_amount: idxTotalAmount >= 0 ? cleanRow[idxTotalAmount] : '',
           amount_paid: idxAmountPaid >= 0 ? cleanRow[idxAmountPaid] : '',
-          group_size: idxGroupSize >= 0 && cleanRow[idxGroupSize] ? (parseInt(cleanRow[idxGroupSize]) || 1) : 1
+          group_size: idxGroupSize >= 0 && cleanRow[idxGroupSize] ? (parseInt(cleanRow[idxGroupSize]) || 1) : 1,
+          invoice_number: idxInvoiceId >= 0 && cleanRow[idxInvoiceId] ? cleanRow[idxInvoiceId] : '',
+          invoice_date: parsedInvoiceDate
         };
         
         try {
