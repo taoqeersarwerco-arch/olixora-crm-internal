@@ -79,6 +79,20 @@ export async function uploadInvoice(file, customerId) {
   return data.publicUrl;
 }
 
+export async function deleteInvoiceByUrl(publicUrl) {
+  if (!publicUrl) return;
+  try {
+    const parts = publicUrl.split('/');
+    const fileName = parts[parts.length - 1];
+    if (fileName) {
+      const { error } = await supabase.storage.from('invoices').remove([fileName]);
+      if (error) console.error("Error deleting old invoice:", error);
+    }
+  } catch (err) {
+    console.error("Failed to delete invoice from storage:", err);
+  }
+}
+
 // --- CUSTOMERS ---
 
 export async function getCustomers() {

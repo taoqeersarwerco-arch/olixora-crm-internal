@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, User, Filter, MoreHorizontal, Check, Clock, X, ArrowRight, Mail, Phone, CheckCircle2, Map, Calendar, IndianRupee, Activity, Upload, Trash2, Download, FileText } from 'lucide-react';
-import { getCustomers, getTrips, createBooking, createCustomer, updateCustomer, deleteCustomer, uploadInvoice } from '../services/api';
+import { getCustomers, getTrips, createBooking, createCustomer, updateCustomer, deleteCustomer, uploadInvoice, deleteInvoiceByUrl } from '../services/api';
 
 export default function Customer360() {
   const [customers, setCustomers] = useState([]);
@@ -306,12 +306,25 @@ export default function Customer360() {
           const fileUrl = await uploadInvoice(invoiceFile, editingCustomer.id);
           payload.invoice_file_url = fileUrl;
         }
-        const updated = await updateCustomer(editingCustomer.id, payload);
-        setCustomers(customers.map(c => c.id === updated.id ? updated : c));
-        setEditingCustomer(null);
-        setIsNewCustomerModalOpen(false);
-        setNewCustomerForm(defaultCustomerForm);
-        setInvoiceFile(null);
+        
+        try {
+          const updated = await updateCustomer(editingCustomer.id, payload);
+          // If update succeeds and we just uploaded a new invoice, delete the old one if it existed
+          if (invoiceFile && editingCustomer.invoice_file_url) {
+            await deleteInvoiceByUrl(editingCustomer.invoice_file_url);
+          }
+          setCustomers(customers.map(c => c.id === updated.id ? updated : c));
+          setEditingCustomer(null);
+          setIsNewCustomerModalOpen(false);
+          setNewCustomerForm(defaultCustomerForm);
+          setInvoiceFile(null);
+        } catch (dbError) {
+          // If DB update fails but we uploaded a file, delete the orphaned file
+          if (invoiceFile && payload.invoice_file_url) {
+            await deleteInvoiceByUrl(payload.invoice_file_url);
+          }
+          throw dbError; // throw to outer catch
+        }
       } catch (error) {
         alert("Error updating customer: " + error.message);
       }
@@ -326,9 +339,18 @@ export default function Customer360() {
         const created = await createCustomer(payload);
         
         if (invoiceFile) {
-          const fileUrl = await uploadInvoice(invoiceFile, created.id);
-          await updateCustomer(created.id, { invoice_file_url: fileUrl });
-          created.invoice_file_url = fileUrl;
+          try {
+            const fileUrl = await uploadInvoice(invoiceFile, created.id);
+            try {
+              await updateCustomer(created.id, { invoice_file_url: fileUrl });
+              created.invoice_file_url = fileUrl;
+            } catch (dbErr) {
+              await deleteInvoiceByUrl(fileUrl);
+              alert("Customer created, but failed to link invoice: " + dbErr.message);
+            }
+          } catch (uploadErr) {
+            alert("Customer created, but failed to upload invoice: " + uploadErr.message);
+          }
         }
         
         // Auto-create booking if trip is selected and they are booked/confirmed
