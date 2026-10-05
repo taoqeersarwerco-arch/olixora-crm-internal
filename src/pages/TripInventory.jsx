@@ -5,8 +5,8 @@ import { getTrips, getBookingsWithDetails, createTrip, updateTrip, getCustomers,
 import { useDialog } from '../Store';
 
 const getTripImage = (trip) => {
-  const name = trip.name.toLowerCase();
-  const cat = trip.product_category?.toLowerCase() || '';
+  const name = (trip?.name || '').toLowerCase();
+  const cat = (trip?.product_category || '').toLowerCase();
   if (name.includes('ski') || name.includes('winter') || name.includes('snow') || cat.includes('ski')) {
     return "https://images.unsplash.com/photo-1551524164-687a55dd1126?q=80&w=800&auto=format&fit=crop";
   } else if (name.includes('everest') || name.includes('base camp') || name.includes('nepal')) {
