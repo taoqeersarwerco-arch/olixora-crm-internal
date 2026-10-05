@@ -19,6 +19,13 @@ const getTripImage = (trip) => {
   return "https://images.unsplash.com/photo-1506461883276-594a12b11cb3?q=80&w=800&auto=format&fit=crop";
 }
 
+const formatSafeDate = (dateString) => {
+  if (!dateString) return 'N/A';
+  const d = new Date(dateString);
+  if (isNaN(d)) return 'Invalid Date';
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+};
+
 export default function TripInventory() {
   const { showAlert, showConfirm } = useDialog();
   const [trips, setTrips] = useState([]);
@@ -133,7 +140,7 @@ export default function TripInventory() {
 
   // Aggregate gear requirements from all bookings
   const aggregatedGear = bookings.reduce((acc, booking) => {
-    if (booking.gear_requirements && booking.gear_requirements.notes) {
+    if (booking && booking.gear_requirements && booking.gear_requirements.notes) {
       const tripName = booking.trips?.name || 'Unknown Trip';
       if (!acc[tripName]) acc[tripName] = [];
       acc[tripName].push({
@@ -222,10 +229,10 @@ export default function TripInventory() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {filteredTrips.map((trip, i) => {
-                const isActiveCampaign = trip.campaign_start_date && new Date(trip.campaign_end_date) >= new Date();
-                const assignedCustomersList = customers.filter(c => c.interested_trip_id === trip.id);
-                const totalPax = assignedCustomersList.reduce((sum, c) => sum + (parseInt(c.group_size) || 1), 0);
-                const totalRevenue = assignedCustomersList.reduce((sum, c) => sum + (Number(c.amount_paid) || 0), 0);
+                const isActiveCampaign = trip?.campaign_start_date && new Date(trip.campaign_end_date) >= new Date();
+                const assignedCustomersList = customers.filter(c => c && c.interested_trip_id === trip?.id);
+                const totalPax = assignedCustomersList.reduce((sum, c) => sum + (parseInt(c?.group_size) || 1), 0);
+                const totalRevenue = assignedCustomersList.reduce((sum, c) => sum + (Number(c?.amount_paid) || 0), 0);
                 
                 return (
                   <div 
@@ -292,7 +299,7 @@ export default function TripInventory() {
                             {isActiveCampaign ? 'Active Campaign' : 'Inactive'}
                           </span>
                           <span className="text-xs font-semibold text-ink-soft mt-0.5">
-                            {trip.campaign_start_date ? new Date(trip.campaign_start_date).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) : 'N/A'} - {trip.campaign_end_date ? new Date(trip.campaign_end_date).toLocaleDateString('en-GB', {day:'numeric', month:'short'}) : 'N/A'}
+                            {formatSafeDate(trip?.campaign_start_date)} - {formatSafeDate(trip?.campaign_end_date)}
                           </span>
                         </div>
                         <div className="flex flex-col items-end">
