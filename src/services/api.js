@@ -327,7 +327,7 @@ export async function removeTeamMember(id) {
 export async function checkTeamMembership(email) {
   // Founder bypass
   if (email === 'taoqeersarwer.co@gmail.com') {
-    return { id: 'founder', name: 'Founder', email: email, role: 'Admin' };
+    return { id: 'founder', name: 'Founder', email: email, role: 'Super Admin' };
   }
 
   const { data, error } = await supabase

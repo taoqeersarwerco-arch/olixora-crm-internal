@@ -294,7 +294,7 @@ export default function Settings() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="badge-past bg-surface-alt text-ink border-transparent">{member.role}</span>
-                    {profile.role === 'Admin' && (
+                    {(profile.role === 'Admin' || profile.role === 'Super Admin') && (
                       <button onClick={() => handleRemoveMember(member.id)} className="text-danger/60 hover:text-danger p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
                         <X size={14} />
                       </button>
@@ -303,7 +303,7 @@ export default function Settings() {
                 </div>
               ))}
 
-              {profile.role === 'Admin' && (
+              {(profile.role === 'Admin' || profile.role === 'Super Admin') && (
                 <button onClick={() => setIsInviteModalOpen(true)} className="btn-ghost mt-2 w-full justify-center border border-dashed border-border text-ink-soft hover:text-ink">
                   <Plus size={16} /> Invite Team Member
                 </button>
@@ -519,6 +519,7 @@ export default function Settings() {
                   <option value="Operations">Operations</option>
                   <option value="Marketing">Marketing</option>
                   <option value="Admin">Admin</option>
+                  <option value="Super Admin">Super Admin</option>
                 </select>
               </div>
               <button type="submit" className="btn-primary w-full justify-center mt-2">Send Invite</button>
