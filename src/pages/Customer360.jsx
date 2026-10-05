@@ -297,6 +297,11 @@ export default function Customer360() {
     if (editingCustomer) {
       try {
         let payload = { ...newCustomerForm };
+        if (!payload.interested_trip_id) payload.interested_trip_id = null;
+        if (!payload.travel_start_date) payload.travel_start_date = null;
+        if (!payload.travel_end_date) payload.travel_end_date = null;
+        if (!payload.invoice_date) payload.invoice_date = null;
+
         if (invoiceFile) {
           const fileUrl = await uploadInvoice(invoiceFile, editingCustomer.id);
           payload.invoice_file_url = fileUrl;
@@ -314,6 +319,9 @@ export default function Customer360() {
       try {
         const payload = { ...newCustomerForm };
         if (!payload.interested_trip_id) payload.interested_trip_id = null;
+        if (!payload.travel_start_date) payload.travel_start_date = null;
+        if (!payload.travel_end_date) payload.travel_end_date = null;
+        if (!payload.invoice_date) payload.invoice_date = null;
         
         const created = await createCustomer(payload);
         
