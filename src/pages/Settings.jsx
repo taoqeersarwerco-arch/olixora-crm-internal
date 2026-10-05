@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import JSZip from 'jszip';
 import { User, Shield, Key, Download, Mail, Edit3, Camera, Plus, CheckCircle, Smartphone, X, ArrowRight, Calendar, Monitor } from 'lucide-react';
-import { getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember } from '../services/api';
+import { checkTeamMembership, getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember } from '../services/api';
 import { useDialog } from '../Store';
 
 export default function Settings() {
@@ -17,7 +17,8 @@ export default function Settings() {
     firstName: 'Loading...',
     lastName: '',
     email: '',
-    avatarUrl: ''
+    avatarUrl: '',
+    role: 'Loading...'
   });
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [currentDevice, setCurrentDevice] = useState('Loading Device...');
@@ -41,17 +42,19 @@ export default function Settings() {
 
     setCurrentDevice(`${os} (${browser})`);
 
-    // Fetch user
     getCurrentUser().then(user => {
       if (user) {
-        const fullName = user.user_metadata?.full_name || '';
-        const parts = fullName.split(' ');
-        setProfile({
-          id: user.id,
-          firstName: parts[0] || 'Admin',
-          lastName: parts.slice(1).join(' ') || '',
-          email: user.email,
-          avatarUrl: user.user_metadata?.avatar_url || ''
+        checkTeamMembership(user.email).then(membership => {
+          const fullName = user.user_metadata?.full_name || '';
+          const parts = fullName.split(' ');
+          setProfile({
+            id: user.id,
+            firstName: parts[0] || 'Admin',
+            lastName: parts.slice(1).join(' ') || '',
+            email: user.email,
+            avatarUrl: user.user_metadata?.avatar_url || '',
+            role: membership?.role || 'Operations'
+          });
         });
 
         getTeamMembers()
@@ -233,7 +236,7 @@ export default function Settings() {
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-1">
                 <h3 className="text-2xl font-semibold text-ink">{profile.firstName} {profile.lastName}</h3>
-                <span className="badge-booked bg-accent text-white border-transparent px-2.5 py-0.5 text-[10px]">Super Admin</span>
+                <span className="badge-booked bg-accent text-white border-transparent px-2.5 py-0.5 text-[10px]">{profile.role}</span>
               </div>
               <p className="text-ink-soft flex items-center gap-2 text-sm font-medium">
                 <Mail size={14} /> {profile.email}
@@ -275,7 +278,7 @@ export default function Settings() {
                     <p className="text-xs text-ink-soft font-medium">{profile.email}</p>
                   </div>
                 </div>
-                <span className="badge-past bg-surface-alt text-ink border-transparent">Super Admin</span>
+                <span className="badge-past bg-surface-alt text-ink border-transparent">{profile.role}</span>
               </div>
 
               {teamMembers.map(member => (
@@ -291,7 +294,7 @@ export default function Settings() {
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="badge-past bg-surface-alt text-ink border-transparent">{member.role}</span>
-                    {profile.email === 'taoqeersarwer.co@gmail.com' && (
+                    {profile.role === 'Admin' && (
                       <button onClick={() => handleRemoveMember(member.id)} className="text-danger/60 hover:text-danger p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
                         <X size={14} />
                       </button>
@@ -300,7 +303,7 @@ export default function Settings() {
                 </div>
               ))}
 
-              {profile.email === 'taoqeersarwer.co@gmail.com' && (
+              {profile.role === 'Admin' && (
                 <button onClick={() => setIsInviteModalOpen(true)} className="btn-ghost mt-2 w-full justify-center border border-dashed border-border text-ink-soft hover:text-ink">
                   <Plus size={16} /> Invite Team Member
                 </button>
