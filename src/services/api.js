@@ -295,3 +295,44 @@ export async function getWorkspaceExportData() {
   return { customers, trips, bookings, content };
 }
 
+// --- TEAM MEMBERS ---
+
+export async function getTeamMembers() {
+  const { data, error } = await supabase
+    .from('team_members')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return data;
+}
+
+export async function addTeamMember(memberData) {
+  const { data, error } = await supabase
+    .from('team_members')
+    .insert([memberData])
+    .select();
+  if (error) throw error;
+  return data[0];
+}
+
+export async function removeTeamMember(id) {
+  const { error } = await supabase
+    .from('team_members')
+    .delete()
+    .eq('id', id);
+  if (error) throw error;
+  return true;
+}
+
+export async function checkTeamMembership(email) {
+  const { data, error } = await supabase
+    .from('team_members')
+    .select('*')
+    .eq('email', email)
+    .single();
+  
+  if (error && error.code !== 'PGRST116') { // PGRST116 is "no rows returned"
+    console.error("Error checking team membership:", error);
+  }
+  return data;
+}

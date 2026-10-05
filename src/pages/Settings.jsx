@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import JSZip from 'jszip';
 import { User, Shield, Key, Download, Mail, Edit3, Camera, Plus, CheckCircle, Smartphone, X, ArrowRight, Calendar, Monitor } from 'lucide-react';
-import { getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar } from '../services/api';
+import { getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember } from '../services/api';
 
 export default function Settings() {
   const [isExporting, setIsExporting] = useState(false);
@@ -51,6 +51,10 @@ export default function Settings() {
           email: user.email,
           avatarUrl: user.user_metadata?.avatar_url || ''
         });
+
+        getTeamMembers()
+          .then(members => setTeamMembers(members))
+          .catch(err => console.error("Failed to load team:", err));
       }
     });
   }, []);
@@ -83,13 +87,7 @@ export default function Settings() {
     }
   };
 
-  const [teamMembers, setTeamMembers] = useState(() => {
-    const saved = localStorage.getItem('olixora_team');
-    if (saved) return JSON.parse(saved);
-    return [
-      { id: 1, firstName: 'Sarah', lastName: 'Woods', email: 'sarah@olixoratravel.com', role: 'Marketing', initials: 'SW' }
-    ];
-  });
+  const [teamMembers, setTeamMembers] = useState([]);
 
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [newInvite, setNewInvite] = useState({ email: '', role: 'Operations', firstName: '', lastName: '' });
@@ -169,22 +167,33 @@ export default function Settings() {
     showToast('Profile updated successfully.');
   };
 
-  const handleInviteSubmit = (e) => {
+  const handleInviteSubmit = async (e) => {
     e.preventDefault();
-    const initials = newInvite.firstName.charAt(0) + newInvite.lastName.charAt(0);
-    const updatedTeam = [...teamMembers, { ...newInvite, id: Date.now(), initials: initials.toUpperCase() }];
-    setTeamMembers(updatedTeam);
-    localStorage.setItem('olixora_team', JSON.stringify(updatedTeam));
-    setIsInviteModalOpen(false);
-    setNewInvite({ email: '', role: 'Operations', firstName: '', lastName: '' });
-    showToast(`Invite sent to ${newInvite.email}`);
+    try {
+      const added = await addTeamMember({
+        email: newInvite.email,
+        first_name: newInvite.firstName,
+        last_name: newInvite.lastName,
+        role: newInvite.role
+      });
+      setTeamMembers([...teamMembers, added]);
+      setIsInviteModalOpen(false);
+      setNewInvite({ email: '', role: 'Operations', firstName: '', lastName: '' });
+      showToast(`Access granted to ${newInvite.email}`);
+      alert(`Success! Now tell ${newInvite.firstName} to go to the CRM and sign up with that email.`);
+    } catch (err) {
+      alert("Failed to invite: " + err.message);
+    }
   };
 
-  const handleRemoveMember = (id) => {
-    const updatedTeam = teamMembers.filter(m => m.id !== id);
-    setTeamMembers(updatedTeam);
-    localStorage.setItem('olixora_team', JSON.stringify(updatedTeam));
-    showToast('Team member removed.');
+  const handleRemoveMember = async (id) => {
+    try {
+      await removeTeamMember(id);
+      setTeamMembers(teamMembers.filter(m => m.id !== id));
+      showToast('Team member removed.');
+    } catch (err) {
+      alert("Failed to remove member: " + err.message);
+    }
   };
 
   return (
@@ -271,25 +280,29 @@ export default function Settings() {
                 <div key={member.id} className="p-4 border border-border rounded-btn flex items-center justify-between group hover:border-border-hover transition-colors duration-fast">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-surface-alt text-ink-soft flex items-center justify-center font-bold text-sm">
-                      {member.initials}
+                      {(member.first_name?.[0] || '')}{(member.last_name?.[0] || '')}
                     </div>
                     <div>
-                      <h4 className="font-semibold text-ink text-sm">{member.firstName} {member.lastName}</h4>
+                      <h4 className="font-semibold text-ink text-sm">{member.first_name} {member.last_name}</h4>
                       <p className="text-xs text-ink-soft font-medium">{member.email}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="badge-past bg-surface-alt text-ink border-transparent">{member.role}</span>
-                    <button onClick={() => handleRemoveMember(member.id)} className="text-danger/60 hover:text-danger p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                      <X size={14} />
-                    </button>
+                    {profile.email === 'taoqeersarwer.co@gmail.com' && (
+                      <button onClick={() => handleRemoveMember(member.id)} className="text-danger/60 hover:text-danger p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                        <X size={14} />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
 
-              <button onClick={() => setIsInviteModalOpen(true)} className="btn-ghost mt-2 w-full justify-center border border-dashed border-border text-ink-soft hover:text-ink">
-                <Plus size={16} /> Invite Team Member
-              </button>
+              {profile.email === 'taoqeersarwer.co@gmail.com' && (
+                <button onClick={() => setIsInviteModalOpen(true)} className="btn-ghost mt-2 w-full justify-center border border-dashed border-border text-ink-soft hover:text-ink">
+                  <Plus size={16} /> Invite Team Member
+                </button>
+              )}
             </div>
           </div>
         </div>

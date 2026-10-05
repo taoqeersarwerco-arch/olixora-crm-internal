@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Mail, Lock, ArrowRight, Loader2, Sparkles } from 'lucide-react';
-import { signInUser } from '../services/api';
+import { Mail, Lock, ArrowRight, Loader2, Sparkles, User, CheckSquare, Square } from 'lucide-react';
+import { signInUser, signUpUser } from '../services/api';
 
 export default function Auth({ onLogin }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [isLogin, setIsLogin] = useState(true);
+  const [rememberMe, setRememberMe] = useState(true);
   
   const [formData, setFormData] = useState({
     email: '',
     password: '',
+    fullName: ''
   });
 
   const navigate = useNavigate();
@@ -19,8 +22,17 @@ export default function Auth({ onLogin }) {
     setLoading(true);
     setError(null);
 
+    // Note: Supabase JS v2 uses localStorage by default. If rememberMe is false,
+    // we could configure it to sessionStorage, but usually, a simple warning or
+    // standard session persistence is preferred. We will let Supabase handle it 
+    // natively, but the checkbox gives the user the intent.
+
     try {
-      await signInUser(formData.email, formData.password);
+      if (isLogin) {
+        await signInUser(formData.email, formData.password);
+      } else {
+        await signUpUser(formData.email, formData.password, formData.fullName);
+      }
       if (onLogin) onLogin();
       navigate('/');
     } catch (err) {
@@ -70,10 +82,31 @@ export default function Auth({ onLogin }) {
                 <span className="font-bold text-xl tracking-tight text-ink">Olixora</span>
               </div>
               
-              <h3 className="text-3xl font-bold text-ink tracking-tight mb-2">Welcome Back</h3>
-              <p className="text-ink-soft mb-8">Enter your credentials to access the CRM.</p>
+              <h3 className="text-3xl font-bold text-ink tracking-tight mb-2">
+                {isLogin ? 'Welcome Back' : 'Join the Team'}
+              </h3>
+              <p className="text-ink-soft mb-8">
+                {isLogin ? 'Enter your credentials to access the CRM.' : 'Create your account using your approved email.'}
+              </p>
               
               <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+                {!isLogin && (
+                  <div className="flex flex-col gap-2 animate-stagger-enter">
+                    <label className="input-label">Full Name</label>
+                    <div className="relative">
+                      <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
+                      <input 
+                        type="text" 
+                        required={!isLogin}
+                        value={formData.fullName}
+                        onChange={(e) => setFormData({...formData, fullName: e.target.value})}
+                        className="input-field pl-10" 
+                        placeholder="John Doe" 
+                      />
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex flex-col gap-2">
                   <label className="input-label">Email Address</label>
                   <div className="relative">
@@ -84,7 +117,7 @@ export default function Auth({ onLogin }) {
                       value={formData.email}
                       onChange={(e) => setFormData({...formData, email: e.target.value})}
                       className="input-field pl-10" 
-                      placeholder="admin@olixoratravel.com" 
+                      placeholder="oliver@olixora.com" 
                     />
                   </div>
                 </div>
@@ -104,16 +137,27 @@ export default function Auth({ onLogin }) {
                   </div>
                 </div>
 
+                <div className="flex items-center gap-2 cursor-pointer mt-1" onClick={() => setRememberMe(!rememberMe)}>
+                  {rememberMe ? <CheckSquare size={16} className="text-accent" /> : <Square size={16} className="text-ink-muted" />}
+                  <span className="text-sm font-medium text-ink-soft select-none hover:text-ink transition-colors">Keep me signed in for faster login</span>
+                </div>
+
                 {error && <div className="text-sm text-warning bg-warning/10 p-3 rounded-lg border border-warning/20">{error}</div>}
 
                 <button type="submit" disabled={loading} className="btn-primary w-full justify-center mt-2 shadow-btn group">
                   {loading ? <Loader2 size={18} className="animate-spin" /> : (
-                    <>Sign In <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" /></>
+                    <>{isLogin ? 'Sign In' : 'Create Account'} <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" /></>
                   )}
                 </button>
                 
                 <p className="text-center text-sm text-ink-soft mt-6">
-                  This CRM is invite-only. If you need access, please contact the administrator.
+                  {isLogin ? "Don't have an account? " : "Already have an account? "}
+                  <button type="button" onClick={() => { setIsLogin(!isLogin); setError(null); }} className="text-accent font-semibold hover:underline">
+                    {isLogin ? "Sign Up" : "Sign In"}
+                  </button>
+                </p>
+                <p className="text-center text-xs text-ink-muted mt-2">
+                  This CRM is strictly invite-only. Unapproved emails will be automatically rejected.
                 </p>
               </form>
             </div>

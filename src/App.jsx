@@ -9,21 +9,43 @@ import Settings from './pages/Settings';
 import Auth from './pages/Auth';
 import { CRMProvider } from './Store';
 import { supabase } from './services/supabase';
+import { checkTeamMembership, signOutUser } from './services/api';
 
 function App() {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
+    const verifyAccess = async (sessionData) => {
+      if (!sessionData) {
+        setSession(null);
+        setLoading(false);
+        return;
+      }
+      
+      const email = sessionData.user.email;
+      const membership = await checkTeamMembership(email);
+      
+      if (!membership) {
+        // Kick them out immediately
+        await signOutUser();
+        alert("Unauthorized: This email is not permitted to access this workspace.");
+        setSession(null);
+      } else {
+        // Let them in
+        setSession(sessionData);
+      }
       setLoading(false);
+    };
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      verifyAccess(session);
     });
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
+      verifyAccess(session);
     });
 
     return () => subscription.unsubscribe();
