@@ -113,7 +113,7 @@ const Layout = () => {
       
       {/* Main Content Area */}
       <main className="flex-1 h-[calc(100vh-65px)] md:h-screen overflow-y-auto p-5 md:p-10 lg:p-12 relative w-full">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-[1600px] mx-auto">
           <Outlet />
         </div>
       </main>
