@@ -30,6 +30,23 @@ export async function updateUserPassword(newPassword) {
   return data;
 }
 
+export async function updateUserProfile(firstName, lastName) {
+  const { data, error } = await supabase.auth.updateUser({
+    data: { full_name: `${firstName} ${lastName}`.trim() }
+  });
+  
+  // Also try to update team_members table if they exist there
+  const { data: sessionData } = await supabase.auth.getSession();
+  if (sessionData?.session?.user?.email) {
+    await supabase.from('team_members')
+      .update({ first_name: firstName, last_name: lastName })
+      .eq('email', sessionData.session.user.email);
+  }
+
+  if (error) throw error;
+  return data;
+}
+
 export async function signOutUser() {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;

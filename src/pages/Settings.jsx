@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import JSZip from 'jszip';
 import { User, Shield, Key, Download, Mail, Edit3, Camera, Plus, CheckCircle, Smartphone, X, ArrowRight, Calendar, Monitor } from 'lucide-react';
-import { updateUserPassword, checkTeamMembership, getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember } from '../services/api';
+import { updateUserProfile, updateUserPassword, checkTeamMembership, getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember } from '../services/api';
 import { useDialog } from '../Store';
 
 export default function Settings() {
@@ -168,11 +168,23 @@ export default function Settings() {
     }
   };
 
-  const handleProfileSave = (e) => {
+  const handleProfileSave = async (e) => {
     e.preventDefault();
-    localStorage.setItem('olixora_profile', JSON.stringify(profile));
-    setIsProfileDrawerOpen(false);
-    showToast('Profile updated successfully.');
+    try {
+      await updateUserProfile(profile.firstName, profile.lastName);
+      localStorage.setItem('olixora_profile', JSON.stringify(profile));
+      
+      // Update team_members state if the user exists in it
+      setTeamMembers(prev => prev.map(m => 
+        m.email === profile.email ? { ...m, first_name: profile.firstName, last_name: profile.lastName } : m
+      ));
+      
+      setIsProfileDrawerOpen(false);
+      showToast('Profile updated successfully.');
+    } catch (error) {
+      console.error("Profile save error:", error);
+      showAlert('Update Failed', 'Could not save profile changes.', 'error');
+    }
   };
 
   const handlePasswordUpdate = async () => {
