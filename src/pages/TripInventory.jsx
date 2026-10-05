@@ -713,27 +713,6 @@ export default function TripInventory() {
         document.body
       )})()}
 
-      {/* Delete Confirmation Modal */}
-      {isDeleteConfirmOpen && createPortal(
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
-          <div className="modal-backdrop" onClick={() => setIsDeleteConfirmOpen(false)} />
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 relative z-10 animate-fade-in">
-            <h3 className="text-xl font-bold text-ink mb-2">Delete Expeditions</h3>
-            <p className="text-sm text-ink-soft mb-6 leading-relaxed">
-              Are you sure you want to delete {selectedTrips.length} expedition{selectedTrips.length > 1 ? 's' : ''}? 
-              Any customers assigned to these trips will have their interested trip cleared. This action cannot be undone.
-            </p>
-            <div className="flex gap-3 justify-end">
-              <button className="btn-secondary" onClick={() => setIsDeleteConfirmOpen(false)}>Cancel</button>
-              <button className="btn-primary !bg-warning hover:!bg-warning/90 !text-white !border-warning" onClick={handleDeleteSelectedTrips}>
-                Yes, Delete {selectedTrips.length > 1 ? 'Them' : 'It'}
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
     </div>
   );
 }
