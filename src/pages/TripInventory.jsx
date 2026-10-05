@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Package, Calendar, MapPin, Search, Plus, ArrowUpRight, X, AlertCircle, Mountain, Snowflake, Map, Sun, Moon, AlignLeft, Type, ArrowRight, User, Trash2 } from 'lucide-react';
 import { getTrips, getBookingsWithDetails, createTrip, updateTrip, getCustomers, deleteTrips } from '../services/api';
+import { useDialog } from '../Store';
 
 const getTripImage = (trip) => {
   const name = trip.name.toLowerCase();
@@ -19,6 +20,7 @@ const getTripImage = (trip) => {
 }
 
 export default function TripInventory() {
+  const { showAlert, showConfirm } = useDialog();
   const [trips, setTrips] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [customers, setCustomers] = useState([]);
@@ -44,7 +46,6 @@ export default function TripInventory() {
   const [editNoCampaign, setEditNoCampaign] = useState(false);
   const [selectedTrips, setSelectedTrips] = useState([]);
   const [isSelectionMode, setIsSelectionMode] = useState(false);
-  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
 
 
   useEffect(() => {
@@ -83,7 +84,7 @@ export default function TripInventory() {
       setNewTrip({ name: '', product_category: 'Trek', days: 1, nights: 0, notes: '', campaign_start_date: '', campaign_end_date: '' });
       setNoCampaignYet(false);
     } catch (error) {
-      alert("Failed to schedule trip: " + error.message);
+      showAlert('Error', "Failed to schedule trip: " + error.message, 'error');
     }
   }
 
@@ -99,24 +100,25 @@ export default function TripInventory() {
       setTrips(trips.map(t => t.id === updated.id ? updated : t));
       setEditingTrip(false);
     } catch (error) {
-      alert("Failed to update trip: " + error.message);
+      showAlert('Error', "Failed to update trip: " + error.message, 'error');
     }
   }
 
   async function handleDeleteSelectedTrips() {
     if (selectedTrips.length === 0) return;
+    const confirmed = await showConfirm('Delete Expeditions', `Are you sure you want to permanently delete ${selectedTrips.length} selected expeditions?`, 'Delete', true);
+    if (!confirmed) return;
+
     try {
       await deleteTrips(selectedTrips);
       setTrips(trips.filter(t => !selectedTrips.includes(t.id)));
-      // manually nullify interested_trip_id in state
       setCustomers(customers.map(c => 
         selectedTrips.includes(c.interested_trip_id) ? { ...c, interested_trip_id: null } : c
       ));
       setSelectedTrips([]);
       setIsSelectionMode(false);
-      setIsDeleteConfirmOpen(false);
     } catch (error) {
-      alert("Failed to delete trips: " + error.message);
+      showAlert('Error', "Failed to delete trips: " + error.message, 'error');
     }
   }
 
@@ -173,7 +175,7 @@ export default function TripInventory() {
           </div>
           {isSelectionMode ? (
             <button 
-              onClick={() => selectedTrips.length > 0 ? setIsDeleteConfirmOpen(true) : setIsSelectionMode(false)}
+              onClick={() => selectedTrips.length > 0 ? handleDeleteSelectedTrips() : setIsSelectionMode(false)}
               className={`shrink-0 text-sm font-semibold px-4 py-2.5 rounded-btn transition-colors ${selectedTrips.length > 0 ? 'bg-warning/10 text-warning hover:bg-warning/20' : 'bg-surface-alt text-ink-soft hover:bg-surface-alt/80'}`}
             >
               {selectedTrips.length > 0 ? `Delete ${selectedTrips.length} Selected` : 'Cancel Selection'}

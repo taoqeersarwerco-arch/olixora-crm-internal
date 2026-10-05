@@ -3,8 +3,10 @@ import { CheckCircle, Clock, Image as ImageIcon, AlertCircle, Calendar, UploadCl
 import * as XLSX from 'xlsx';
 import { getContentCalendar, getActiveCampaigns, getTrips, updateContentStatus, upsertContentCalendar, getSocialMoments, upsertSocialMoments, deleteContentPost, syncYearlyMoments } from '../services/api';
 import { createPortal } from 'react-dom';
+import { useDialog } from '../Store';
 
 export default function ContentCommandCentre() {
+  const { showAlert, showConfirm } = useDialog();
   const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' or 'moments'
   const [content, setContent] = useState([]);
   const [moments, setMoments] = useState([]);
@@ -46,7 +48,7 @@ export default function ContentCommandCentre() {
       await fetchMarketingData();
     } catch (error) {
       console.error("Failed to sync moments:", error);
-      alert("Failed to sync moments.");
+      showAlert('Sync Failed', 'Failed to sync moments.', 'error');
     } finally {
       setIsSyncingMoments(false);
     }
@@ -103,12 +105,12 @@ export default function ContentCommandCentre() {
         }
       }
 
-      alert(`Successfully imported ${parsedCalendarCount} posts! Social Moments are managed autonomously.`);
+      showAlert('Import Successful', `Successfully imported ${parsedCalendarCount} posts! Social Moments are managed autonomously.`, 'success');
       await fetchMarketingData();
 
     } catch (error) {
       console.error("Parse error:", error);
-      alert(`Error parsing Excel file: ${error.message}`);
+      showAlert('Import Failed', `Error parsing Excel file: ${error.message}`, 'error');
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = '';
       setLoading(false);
@@ -121,13 +123,14 @@ export default function ContentCommandCentre() {
       setContent(content.map(c => c.id === id ? updated : c));
     } catch (error) {
       console.error("Error updating content:", error);
-      alert(`Failed to update status: ${error.message}`);
+      showAlert('Update Failed', `Failed to update status: ${error.message}`, 'error');
     }
   }
 
   async function handleDeletePost(e, id) {
     e.stopPropagation();
-    if (window.confirm('Are you sure you want to delete this post?')) {
+    const confirmed = await showConfirm('Delete Post', 'Are you sure you want to delete this post?', 'Delete', true);
+    if (confirmed) {
       try {
         await deleteContentPost(id);
         setContent(content.filter(c => c.id !== id));
@@ -135,14 +138,15 @@ export default function ContentCommandCentre() {
         setSelectedPosts(selectedPosts.filter(p => p !== id));
       } catch (error) {
         console.error("Error deleting post:", error);
-        alert(`Failed to delete: ${error.message}`);
+        showAlert('Delete Failed', `Failed to delete: ${error.message}`, 'error');
       }
     }
   }
 
   async function handleBulkDelete() {
     if (selectedPosts.length === 0) return;
-    if (window.confirm(`Are you sure you want to delete ${selectedPosts.length} selected posts?`)) {
+    const confirmed = await showConfirm('Delete Posts', `Are you sure you want to delete ${selectedPosts.length} selected posts?`, 'Delete', true);
+    if (confirmed) {
       try {
         for (const id of selectedPosts) {
           await deleteContentPost(id);
@@ -151,7 +155,7 @@ export default function ContentCommandCentre() {
         setSelectedPosts([]);
       } catch (error) {
         console.error("Bulk delete error:", error);
-        alert(`Failed to delete some posts: ${error.message}`);
+        showAlert('Delete Failed', `Failed to delete some posts: ${error.message}`, 'error');
       }
     }
   }
@@ -331,7 +335,7 @@ export default function ContentCommandCentre() {
                                   setContent(content.map(c => c.id === item.id ? { ...c, status: newStatus } : c));
                                 } catch (err) {
                                   console.error("Failed to update status");
-                                  alert("Failed to update post status");
+                                  showAlert('Update Failed', 'Failed to update post status', 'error');
                                 }
                               }}
                             >

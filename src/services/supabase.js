@@ -7,7 +7,32 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.warn("Supabase URL and Anon Key not found. Please check your .env file.")
 }
 
+const customStorage = {
+  getItem: (key) => {
+    if (window.localStorage.getItem('olixora_remember_me') === 'false') {
+      return window.sessionStorage.getItem(key);
+    }
+    return window.localStorage.getItem(key);
+  },
+  setItem: (key, value) => {
+    if (window.localStorage.getItem('olixora_remember_me') === 'false') {
+      window.sessionStorage.setItem(key, value);
+    } else {
+      window.localStorage.setItem(key, value);
+    }
+  },
+  removeItem: (key) => {
+    window.localStorage.removeItem(key);
+    window.sessionStorage.removeItem(key);
+  }
+};
+
 export const supabase = createClient(
   supabaseUrl || 'https://placeholder-url.supabase.co', 
-  supabaseAnonKey || 'placeholder-key'
+  supabaseAnonKey || 'placeholder-key',
+  {
+    auth: {
+      storage: customStorage
+    }
+  }
 )

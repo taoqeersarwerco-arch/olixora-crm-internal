@@ -3,8 +3,10 @@ import { createPortal } from 'react-dom';
 import JSZip from 'jszip';
 import { User, Shield, Key, Download, Mail, Edit3, Camera, Plus, CheckCircle, Smartphone, X, ArrowRight, Calendar, Monitor } from 'lucide-react';
 import { getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember } from '../services/api';
+import { useDialog } from '../Store';
 
 export default function Settings() {
+  const { showAlert } = useDialog();
   const [isExporting, setIsExporting] = useState(false);
   const [isSyncingMoments, setIsSyncingMoments] = useState(false);
   const [isProfileDrawerOpen, setIsProfileDrawerOpen] = useState(false);
@@ -64,7 +66,7 @@ export default function Settings() {
       await signOutUser();
       // App.jsx will automatically handle redirect via onAuthStateChange
     } catch (err) {
-      alert("Failed to sign out: " + err.message);
+      showAlert('Sign Out Failed', err.message, 'error');
     }
   };
 
@@ -72,7 +74,7 @@ export default function Settings() {
     try {
       const file = event.target.files[0];
       if (!file) return;
-      if (!profile.id) return alert("User ID not found");
+      if (!profile.id) return showAlert('Error', 'User ID not found', 'error');
 
       setIsUploadingAvatar(true);
       const publicURL = await uploadAvatar(file, profile.id);
@@ -81,7 +83,7 @@ export default function Settings() {
       showToast('Profile picture updated!');
     } catch (error) {
       console.error("Avatar upload error:", error);
-      alert("Failed to upload avatar: " + error.message);
+      showAlert('Upload Failed', error.message, 'error');
     } finally {
       setIsUploadingAvatar(false);
     }
@@ -141,7 +143,7 @@ export default function Settings() {
       showToast('Export generated successfully.');
     } catch (error) {
       console.error("Export failed:", error);
-      alert("Failed to generate export.");
+      showAlert('Export Failed', 'Failed to generate export.', 'error');
     } finally {
       setIsExporting(false);
     }
@@ -154,7 +156,7 @@ export default function Settings() {
       showToast('Social moments synced successfully!');
     } catch (error) {
       console.error("Failed to sync moments:", error);
-      alert("Failed to sync moments.");
+      showAlert('Sync Failed', 'Failed to sync moments.', 'error');
     } finally {
       setIsSyncingMoments(false);
     }
@@ -180,9 +182,9 @@ export default function Settings() {
       setIsInviteModalOpen(false);
       setNewInvite({ email: '', role: 'Operations', firstName: '', lastName: '' });
       showToast(`Access granted to ${newInvite.email}`);
-      alert(`Success! Now tell ${newInvite.firstName} to go to the CRM and sign up with that email.`);
+      showAlert('Invite Successful', `Success! Now tell ${newInvite.firstName} to go to the CRM and sign up with that email.`, 'success');
     } catch (err) {
-      alert("Failed to invite: " + err.message);
+      showAlert('Invite Failed', err.message, 'error');
     }
   };
 
@@ -192,7 +194,7 @@ export default function Settings() {
       setTeamMembers(teamMembers.filter(m => m.id !== id));
       showToast('Team member removed.');
     } catch (err) {
-      alert("Failed to remove member: " + err.message);
+      showAlert('Remove Failed', err.message, 'error');
     }
   };
 

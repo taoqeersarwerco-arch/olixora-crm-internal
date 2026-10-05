@@ -22,11 +22,8 @@ export default function Auth({ onLogin }) {
     setLoading(true);
     setError(null);
 
-    // Note: Supabase JS v2 uses localStorage by default. If rememberMe is false,
-    // we could configure it to sessionStorage, but usually, a simple warning or
-    // standard session persistence is preferred. We will let Supabase handle it 
-    // natively, but the checkbox gives the user the intent.
-
+    window.localStorage.setItem('olixora_remember_me', rememberMe ? 'true' : 'false');
+    
     try {
       if (isLogin) {
         await signInUser(formData.email, formData.password);

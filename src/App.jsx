@@ -7,11 +7,12 @@ import TripInventory from './pages/TripInventory';
 import ContentCommandCentre from './pages/ContentCommandCentre';
 import Settings from './pages/Settings';
 import Auth from './pages/Auth';
-import { CRMProvider } from './Store';
+import { useDialog } from './Store';
 import { supabase } from './services/supabase';
 import { checkTeamMembership, signOutUser } from './services/api';
 
 function App() {
+  const { showAlert } = useDialog();
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -29,7 +30,7 @@ function App() {
       if (!membership) {
         // Kick them out immediately
         await signOutUser();
-        alert("Unauthorized: This email is not permitted to access this workspace.");
+        showAlert('Access Denied', "Unauthorized: This email is not permitted to access this workspace.", 'error');
         setSession(null);
       } else {
         // Let them in
@@ -60,9 +61,8 @@ function App() {
   }
 
   return (
-    <CRMProvider>
-      <BrowserRouter>
-        <Routes>
+    <BrowserRouter>
+      <Routes>
           {/* Public Auth Route */}
           <Route path="/auth" element={!session ? <Auth /> : <Navigate to="/" />} />
           
@@ -74,9 +74,8 @@ function App() {
             <Route path="content" element={<ContentCommandCentre />} />
             <Route path="settings" element={<Settings />} />
           </Route>
-        </Routes>
-      </BrowserRouter>
-    </CRMProvider>
+      </Routes>
+    </BrowserRouter>
   );
 }
 

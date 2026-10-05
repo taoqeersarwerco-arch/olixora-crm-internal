@@ -2,8 +2,10 @@ import React, { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Search, User, Filter, MoreHorizontal, Check, Clock, X, ArrowRight, Mail, Phone, CheckCircle2, Map, Calendar, IndianRupee, Activity, Upload, Trash2, Download, FileText } from 'lucide-react';
 import { getCustomers, getTrips, createBooking, createCustomer, updateCustomer, deleteCustomer, uploadInvoice, deleteInvoiceByUrl } from '../services/api';
+import { useDialog } from '../Store';
 
 export default function Customer360() {
+  const { showAlert, showConfirm } = useDialog();
   const [customers, setCustomers] = useState([]);
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -108,7 +110,7 @@ export default function Customer360() {
       const rows = parseCSV(csvData);
       
       if (rows.length <= 1) {
-        alert("CSV seems empty or missing data rows.");
+        showAlert('Import Error', 'CSV seems empty or missing data rows.', 'error');
         return;
       }
       
@@ -203,12 +205,26 @@ export default function Customer360() {
           } else {
             const created = await createCustomer(customerData);
             newCustomers.push(created);
+            
+            if (customerData.interested_trip_id && (customerData.status === 'Confirmed' || customerData.status === 'Past Traveler')) {
+              try {
+                await createBooking({
+                  customer_id: created.id,
+                  trip_id: customerData.interested_trip_id,
+                  payment_status: 'paid',
+                  gear_requirements: { notes: 'Imported via CSV' }
+                });
+              } catch (bErr) {
+                console.error("Failed to auto-book imported customer", bErr);
+              }
+            }
+            
             successCount++;
           }
         } catch (error) {
           console.error("Error processing customer from CSV row", i, error);
           if (successCount === 0 && i === 1) {
-            alert(`Row ${i} failed: ${error.message}`);
+            showAlert('Import Error', `Row ${i} failed: ${error.message}`, 'error');
           }
         }
       }
@@ -219,9 +235,9 @@ export default function Customer360() {
         }
         // Refetch to ensure existing updated customers reflect latest data
         fetchData();
-        alert(`Successfully processed ${successCount} customers!`);
+        showAlert('Import Successful', `Successfully processed ${successCount} customers!`, 'success');
       } else {
-        alert("No valid customers were imported or updated.");
+        showAlert('Import Failed', 'No valid customers were imported or updated.', 'warning');
       }
       
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -285,10 +301,10 @@ export default function Customer360() {
       
       setCustomers(customers.map(c => c.id === selectedCustomer.id ? updatedCustomer : c));
       
-      alert(`Successfully booked ${selectedCustomer.name}!`);
+      showAlert('Booking Successful', `Successfully booked ${selectedCustomer.name}!`, 'success');
       closeDrawer();
     } catch (error) {
-      alert("Error booking trip: " + error.message);
+      showAlert('Booking Error', 'Error booking trip: ' + error.message, 'error');
     }
   }
 
@@ -326,7 +342,7 @@ export default function Customer360() {
           throw dbError; // throw to outer catch
         }
       } catch (error) {
-        alert("Error updating customer: " + error.message);
+        showAlert('Update Error', 'Error updating customer: ' + error.message, 'error');
       }
     } else {
       try {
@@ -346,10 +362,10 @@ export default function Customer360() {
               created.invoice_file_url = fileUrl;
             } catch (dbErr) {
               await deleteInvoiceByUrl(fileUrl);
-              alert("Customer created, but failed to link invoice: " + dbErr.message);
+              showAlert('Upload Error', 'Customer created, but failed to link invoice: ' + dbErr.message, 'error');
             }
           } catch (uploadErr) {
-            alert("Customer created, but failed to upload invoice: " + uploadErr.message);
+            showAlert('Upload Error', 'Customer created, but failed to upload invoice: ' + uploadErr.message, 'error');
           }
         }
         
@@ -368,19 +384,19 @@ export default function Customer360() {
         setNewCustomerForm(defaultCustomerForm);
         setInvoiceFile(null);
       } catch (error) {
-        alert("Error creating customer: " + error.message);
+        showAlert('Creation Error', 'Error creating customer: ' + error.message, 'error');
       }
     }
   }
 
   async function handleDeleteCustomer(id) {
-    if (window.confirm('Are you sure you want to delete this customer?')) {
+    if (await showConfirm('Delete Customer', 'Are you sure you want to delete this customer?', 'Delete', true)) {
       try {
         await deleteCustomer(id);
         setCustomers(customers.filter(c => c.id !== id));
         setSelectedCustomers(prev => prev.filter(cId => cId !== id));
       } catch (error) {
-        alert("Error deleting customer: " + error.message);
+        showAlert('Delete Error', 'Error deleting customer: ' + error.message, 'error');
       }
     }
   }
@@ -401,7 +417,8 @@ export default function Customer360() {
   };
 
   const handleBulkUpdateStatus = async (newStatus) => {
-    if (!window.confirm(`Mark ${selectedCustomers.length} selected customers as ${newStatus}?`)) return;
+    const confirmed = await showConfirm('Update Customers', `Mark ${selectedCustomers.length} selected customers as ${newStatus}?`, 'Update');
+    if (!confirmed) return;
     try {
       setLoading(true);
       await Promise.all(
@@ -412,14 +429,15 @@ export default function Customer360() {
       ));
       setSelectedCustomers([]);
     } catch (error) {
-      alert("Error updating some customers: " + error.message);
+      showAlert('Update Error', 'Error updating some customers: ' + error.message, 'error');
     } finally {
       setLoading(false);
     }
   };
 
   const handleBulkDelete = async () => {
-    if (!window.confirm(`Are you sure you want to permanently delete ${selectedCustomers.length} customers?`)) return;
+    const confirmed = await showConfirm('Delete Customers', `Are you sure you want to permanently delete ${selectedCustomers.length} customers?`, 'Delete', true);
+    if (!confirmed) return;
     try {
       setLoading(true);
       await Promise.all(
@@ -428,7 +446,7 @@ export default function Customer360() {
       setCustomers(customers.filter(c => !selectedCustomers.includes(c.id)));
       setSelectedCustomers([]);
     } catch (error) {
-      alert("Error deleting some customers: " + error.message);
+      showAlert('Delete Error', 'Error deleting some customers: ' + error.message, 'error');
     } finally {
       setLoading(false);
     }
@@ -501,7 +519,7 @@ export default function Customer360() {
 
   const exportToCSV = () => {
     if (filteredCustomers.length === 0) {
-      alert("No data to export");
+      showAlert('Export Error', 'No data to export', 'warning');
       return;
     }
     
