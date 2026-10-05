@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import JSZip from 'jszip';
 import { User, Shield, Key, Download, Mail, Edit3, Camera, Plus, CheckCircle, Smartphone, X, ArrowRight, Calendar, Monitor } from 'lucide-react';
-import { checkTeamMembership, getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember } from '../services/api';
+import { updateUserPassword, checkTeamMembership, getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember } from '../services/api';
 import { useDialog } from '../Store';
 
 export default function Settings() {
@@ -23,6 +23,9 @@ export default function Settings() {
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [currentDevice, setCurrentDevice] = useState('Loading Device...');
 
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [passwordForm, setPasswordForm] = useState({ new: '', confirm: '' });
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
   useEffect(() => {
     // Detect device info
     const ua = navigator.userAgent;
@@ -170,6 +173,28 @@ export default function Settings() {
     localStorage.setItem('olixora_profile', JSON.stringify(profile));
     setIsProfileDrawerOpen(false);
     showToast('Profile updated successfully.');
+  };
+
+  const handlePasswordUpdate = async () => {
+    if (passwordForm.new !== passwordForm.confirm) {
+      return showAlert('Validation Error', 'Passwords do not match.', 'error');
+    }
+    if (passwordForm.new.length < 6) {
+      return showAlert('Validation Error', 'Password must be at least 6 characters long.', 'error');
+    }
+
+    try {
+      setIsUpdatingPassword(true);
+      await updateUserPassword(passwordForm.new);
+      showToast('Password updated successfully!');
+      setIsChangingPassword(false);
+      setPasswordForm({ new: '', confirm: '' });
+    } catch (err) {
+      console.error("Password update error:", err);
+      showAlert('Update Failed', err.message || 'Could not update password.', 'error');
+    } finally {
+      setIsUpdatingPassword(false);
+    }
   };
 
   const handleInviteSubmit = async (e) => {
@@ -470,9 +495,40 @@ export default function Settings() {
 
                 <div className="pt-6 border-t border-border mt-4">
                   <h4 className="font-semibold text-ink text-sm mb-4">Security</h4>
-                  <button type="button" className="btn-secondary w-full justify-center">
-                    Change Password
-                  </button>
+                  {!isChangingPassword ? (
+                    <button type="button" onClick={() => setIsChangingPassword(true)} className="btn-secondary w-full justify-center">
+                      Change Password
+                    </button>
+                  ) : (
+                    <div className="flex flex-col gap-4 animate-stagger-enter">
+                      <div className="flex flex-col gap-2">
+                        <label className="input-label">New Password</label>
+                        <input 
+                          type="password" 
+                          value={passwordForm.new}
+                          onChange={e => setPasswordForm({...passwordForm, new: e.target.value})}
+                          className="input-field" 
+                          placeholder="At least 6 characters"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <label className="input-label">Confirm New Password</label>
+                        <input 
+                          type="password" 
+                          value={passwordForm.confirm}
+                          onChange={e => setPasswordForm({...passwordForm, confirm: e.target.value})}
+                          className="input-field" 
+                          placeholder="Retype password"
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={() => setIsChangingPassword(false)} className="btn-secondary flex-1 justify-center" disabled={isUpdatingPassword}>Cancel</button>
+                        <button type="button" onClick={handlePasswordUpdate} className="btn-primary flex-1 justify-center" disabled={isUpdatingPassword}>
+                          {isUpdatingPassword ? 'Updating...' : 'Save Password'}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
               </form>
