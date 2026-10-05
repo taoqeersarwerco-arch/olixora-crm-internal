@@ -7,6 +7,10 @@ export default function Dashboard() {
   const [trips, setTrips] = useState([]);
   const [content, setContent] = useState([]);
   const [loading, setLoading] = useState(true);
+  
+  // Date Filtering State
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
 
   useEffect(() => {
     async function loadStats() {
@@ -29,20 +33,38 @@ export default function Dashboard() {
     loadStats();
   }, []);
 
+  // Date Filtering Logic
+  const filteredCustomers = customers.filter(c => {
+    if (!startDate && !endDate) return true;
+    
+    // Fallback logic: Use invoice_date if available, else travel_start_date, else created_at
+    const dateToUse = c.invoice_date || c.travel_start_date || c.created_at;
+    if (!dateToUse) return false;
+    
+    const d = new Date(dateToUse);
+    if (startDate && new Date(startDate) > d) return false;
+    if (endDate) {
+      const endD = new Date(endDate);
+      endD.setHours(23, 59, 59, 999);
+      if (endD < d) return false;
+    }
+    return true;
+  });
+
   // Calculations
-  const totalCustomers = customers.length;
-  const totalPax = customers.reduce((sum, c) => sum + (parseInt(c.group_size) || 1), 0);
+  const totalCustomers = filteredCustomers.length;
+  const totalPax = filteredCustomers.reduce((sum, c) => sum + (parseInt(c.group_size) || 1), 0);
   
   // Breakdown
-  const leads = customers.filter(c => c.status?.toLowerCase().includes('lead') || c.status?.toLowerCase().includes('talk')).length;
-  const booked = customers.filter(c => c.status?.toLowerCase().includes('book')).length;
-  const confirmed = customers.filter(c => c.status?.toLowerCase().includes('confirm')).length;
-  const pastTravelers = customers.filter(c => c.status?.toLowerCase().includes('past')).length;
+  const leads = filteredCustomers.filter(c => c.status?.toLowerCase().includes('lead') || c.status?.toLowerCase().includes('talk')).length;
+  const booked = filteredCustomers.filter(c => c.status?.toLowerCase().includes('book')).length;
+  const confirmed = filteredCustomers.filter(c => c.status?.toLowerCase().includes('confirm')).length;
+  const pastTravelers = filteredCustomers.filter(c => c.status?.toLowerCase().includes('past')).length;
   
   const totalTrips = trips.length;
   
   // Total Revenue Collected (using amount_paid for now)
-  const totalRevenue = customers.reduce((sum, c) => {
+  const totalRevenue = filteredCustomers.reduce((sum, c) => {
     const paid = parseFloat(String(c.amount_paid || '0').replace(/[^0-9.-]+/g, ""));
     return sum + (isNaN(paid) ? 0 : paid);
   }, 0);
@@ -66,12 +88,37 @@ export default function Dashboard() {
           <span className="eyebrow">Overview</span>
           <h2 className="page-title">Executive Dashboard</h2>
         </div>
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          {/* Future Date Picker Placeholder */}
-          <div className="bg-surface-alt px-4 py-2.5 rounded-btn border border-border text-sm font-medium text-ink-soft flex items-center gap-2 cursor-not-allowed shadow-sm" title="Reporting date range selection coming soon in live mode">
-            <Calendar size={16} />
-            <span>All Time (Demo Mode)</span>
+        <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto bg-surface-alt p-1 rounded-btn border border-border shadow-sm">
+            <div className="relative flex items-center">
+              <Calendar size={14} className="absolute left-3 text-ink-muted" />
+              <input 
+                type="date" 
+                value={startDate}
+                onChange={e => setStartDate(e.target.value)}
+                className="bg-transparent border-none text-sm font-medium text-ink focus:ring-0 pl-8 pr-2 py-1.5 cursor-pointer outline-none"
+                title="Start Date"
+              />
+            </div>
+            <span className="text-ink-muted/50 text-xs">-</span>
+            <div className="relative flex items-center">
+              <input 
+                type="date" 
+                value={endDate}
+                onChange={e => setEndDate(e.target.value)}
+                className="bg-transparent border-none text-sm font-medium text-ink focus:ring-0 px-2 py-1.5 cursor-pointer outline-none"
+                title="End Date"
+              />
+            </div>
           </div>
+          {(startDate || endDate) && (
+            <button 
+              onClick={() => { setStartDate(''); setEndDate(''); }}
+              className="text-xs font-semibold text-accent hover:text-accent-hover transition-colors"
+            >
+              Clear Filters
+            </button>
+          )}
         </div>
       </div>
 

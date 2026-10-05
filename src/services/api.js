@@ -62,6 +62,23 @@ export async function uploadAvatar(file, userId) {
   return publicURL;
 }
 
+export async function uploadInvoice(file, customerId) {
+  const fileExt = file.name.split('.').pop();
+  const fileName = `invoice_${customerId}_${Date.now()}.${fileExt}`;
+  
+  const { error: uploadError } = await supabase.storage
+    .from('invoices')
+    .upload(fileName, file);
+
+  if (uploadError) throw uploadError;
+
+  const { data } = supabase.storage
+    .from('invoices')
+    .getPublicUrl(fileName);
+    
+  return data.publicUrl;
+}
+
 // --- CUSTOMERS ---
 
 export async function getCustomers() {

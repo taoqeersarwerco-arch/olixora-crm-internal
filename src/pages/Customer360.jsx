@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, User, Filter, MoreHorizontal, Check, Clock, X, ArrowRight, Mail, Phone, CheckCircle2, Map, Calendar, IndianRupee, Activity, Upload, Trash2, Download } from 'lucide-react';
-import { getCustomers, getTrips, createBooking, createCustomer, updateCustomer, deleteCustomer } from '../services/api';
+import { Search, User, Filter, MoreHorizontal, Check, Clock, X, ArrowRight, Mail, Phone, CheckCircle2, Map, Calendar, IndianRupee, Activity, Upload, Trash2, Download, FileText } from 'lucide-react';
+import { getCustomers, getTrips, createBooking, createCustomer, updateCustomer, deleteCustomer, uploadInvoice } from '../services/api';
 
 export default function Customer360() {
   const [customers, setCustomers] = useState([]);
@@ -46,11 +46,16 @@ export default function Customer360() {
     dietary_restrictions: '',
     total_amount: '',
     amount_paid: '',
-    group_size: 1
+    group_size: 1,
+    invoice_number: '',
+    invoice_date: '',
+    invoice_file_url: ''
   };
 
   const [newCustomerForm, setNewCustomerForm] = useState(defaultCustomerForm);
   const fileInputRef = useRef(null);
+  const invoiceFileInputRef = useRef(null);
+  const [invoiceFile, setInvoiceFile] = useState(null);
 
   // Bulk Selection State
   const [selectedCustomers, setSelectedCustomers] = useState([]);
@@ -253,11 +258,17 @@ export default function Customer360() {
     e.preventDefault();
     if (editingCustomer) {
       try {
-        const updated = await updateCustomer(editingCustomer.id, newCustomerForm);
+        let payload = { ...newCustomerForm };
+        if (invoiceFile) {
+          const fileUrl = await uploadInvoice(invoiceFile, editingCustomer.id);
+          payload.invoice_file_url = fileUrl;
+        }
+        const updated = await updateCustomer(editingCustomer.id, payload);
         setCustomers(customers.map(c => c.id === updated.id ? updated : c));
         setEditingCustomer(null);
         setIsNewCustomerModalOpen(false);
         setNewCustomerForm(defaultCustomerForm);
+        setInvoiceFile(null);
       } catch (error) {
         alert("Error updating customer: " + error.message);
       }
@@ -265,7 +276,14 @@ export default function Customer360() {
       try {
         const payload = { ...newCustomerForm };
         if (!payload.interested_trip_id) payload.interested_trip_id = null;
+        
         const created = await createCustomer(payload);
+        
+        if (invoiceFile) {
+          const fileUrl = await uploadInvoice(invoiceFile, created.id);
+          await updateCustomer(created.id, { invoice_file_url: fileUrl });
+          created.invoice_file_url = fileUrl;
+        }
         
         // Auto-create booking if trip is selected and they are booked/confirmed
         if (newCustomerForm.interested_trip_id && (newCustomerForm.status === 'Confirmed' || newCustomerForm.status === 'Past Traveler')) {
@@ -280,6 +298,7 @@ export default function Customer360() {
         setCustomers([created, ...customers]);
         setIsNewCustomerModalOpen(false);
         setNewCustomerForm(defaultCustomerForm);
+        setInvoiceFile(null);
       } catch (error) {
         alert("Error creating customer: " + error.message);
       }
@@ -364,8 +383,12 @@ export default function Customer360() {
       dietary_restrictions: customer.dietary_restrictions || '',
       total_amount: customer.total_amount || '',
       amount_paid: customer.amount_paid || '',
-      group_size: customer.group_size || 1
+      group_size: customer.group_size || 1,
+      invoice_number: customer.invoice_number || '',
+      invoice_date: customer.invoice_date || '',
+      invoice_file_url: customer.invoice_file_url || ''
     });
+    setInvoiceFile(null);
     setIsNewCustomerModalOpen(true);
     setActiveDropdown(null);
   };
@@ -374,6 +397,7 @@ export default function Customer360() {
     setIsNewCustomerModalOpen(false);
     setEditingCustomer(null);
     setNewCustomerForm(defaultCustomerForm);
+    setInvoiceFile(null);
   };
 
   const getStatusBadge = (status) => {
@@ -590,12 +614,26 @@ export default function Customer360() {
                           <div className="w-9 h-9 rounded-full bg-accent-soft border border-accent/10 flex items-center justify-center shrink-0">
                             <User size={16} className="text-accent" />
                           </div>
-                          <div className="flex items-center gap-2 font-semibold text-ink whitespace-nowrap">
-                            {customer.name}
-                            {customer.group_size && parseInt(customer.group_size) > 1 && (
-                              <span className="px-1.5 py-0.5 rounded-full bg-accent/10 text-accent text-[10px] font-bold">
-                                +{parseInt(customer.group_size) - 1} Pax
-                              </span>
+                          <div className="flex flex-col gap-0.5">
+                            <div className="flex items-center gap-2 font-semibold text-ink whitespace-nowrap">
+                              {customer.name}
+                              {customer.group_size && parseInt(customer.group_size) > 1 && (
+                                <span className="px-1.5 py-0.5 rounded-full bg-accent/10 text-accent text-[10px] font-bold">
+                                  +{parseInt(customer.group_size) - 1} Pax
+                                </span>
+                              )}
+                            </div>
+                            {(customer.invoice_number || customer.invoice_date) && (
+                              <div className="flex items-center gap-1.5 text-xs text-ink-muted mt-0.5">
+                                {customer.invoice_file_url ? (
+                                  <a href={customer.invoice_file_url} target="_blank" rel="noreferrer" className="text-accent hover:underline flex items-center gap-1">
+                                    <FileText size={12} /> {customer.invoice_number || 'INV'}
+                                  </a>
+                                ) : (
+                                  <span className="flex items-center gap-1"><FileText size={12} /> {customer.invoice_number || 'INV'}</span>
+                                )}
+                                {customer.invoice_date && <span>| {new Date(customer.invoice_date).toLocaleDateString()}</span>}
+                              </div>
                             )}
                           </div>
                         </div>
@@ -1046,7 +1084,61 @@ export default function Customer360() {
                     </div>
                   </div>
 
-                  <hr className="border-border border-dashed" />
+                  {/* Invoice Details */}
+                  {(newCustomerForm.status === 'Confirmed' || newCustomerForm.status === 'booked' || newCustomerForm.status === 'Past Traveler' || newCustomerForm.status === 'past_customer') && (
+                    <div className="flex flex-col gap-5 pt-4 animate-stagger-enter delay-100">
+                      <h3 className="text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-2">
+                        <FileText size={16} className="text-accent" /> Invoice Details
+                      </h3>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="flex flex-col gap-2">
+                          <label className="input-label">Invoice Number</label>
+                          <input 
+                            type="text" 
+                            value={newCustomerForm.invoice_number}
+                            onChange={e => setNewCustomerForm({...newCustomerForm, invoice_number: e.target.value})}
+                            className="input-field"
+                            placeholder="e.g. INV-2026-001"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-2">
+                          <label className="input-label">Invoice Date</label>
+                          <input 
+                            type="date" 
+                            value={newCustomerForm.invoice_date}
+                            onChange={e => setNewCustomerForm({...newCustomerForm, invoice_date: e.target.value})}
+                            className="input-field"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-2">
+                        <label className="input-label">Upload Invoice (PDF)</label>
+                        <div className="flex items-center gap-3">
+                          <input 
+                            type="file" 
+                            accept=".pdf,.png,.jpg,.jpeg"
+                            ref={invoiceFileInputRef}
+                            onChange={(e) => setInvoiceFile(e.target.files[0])}
+                            className="hidden"
+                          />
+                          <button 
+                            type="button"
+                            onClick={() => invoiceFileInputRef.current?.click()}
+                            className="btn-secondary !py-2 shrink-0"
+                          >
+                            <Upload size={14} /> {invoiceFile ? 'Change File' : 'Choose File'}
+                          </button>
+                          <span className="text-sm text-ink-soft truncate">
+                            {invoiceFile ? invoiceFile.name : (newCustomerForm.invoice_file_url ? 'Existing file uploaded' : 'No file chosen')}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <hr className="border-border border-dashed mt-4" />
 
                   {/* CRM & Profile Details */}
                   <div className="flex flex-col gap-5">
@@ -1248,6 +1340,24 @@ export default function Customer360() {
                     <span className="text-[11px] font-semibold text-ink-muted uppercase">Group Size</span>
                     <span className="text-sm font-medium text-ink">{viewingCustomer.group_size || 1} Pax</span>
                   </div>
+                  {(viewingCustomer.invoice_number || viewingCustomer.invoice_date) && (
+                    <>
+                      <div className="flex flex-col gap-1">
+                        <span className="text-[11px] font-semibold text-ink-muted uppercase">Invoice</span>
+                        <span className="text-sm font-medium text-ink">{viewingCustomer.invoice_number || '-'} {viewingCustomer.invoice_date ? `(${new Date(viewingCustomer.invoice_date).toLocaleDateString()})` : ''}</span>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <span className="text-[11px] font-semibold text-ink-muted uppercase">Document</span>
+                        {viewingCustomer.invoice_file_url ? (
+                          <a href={viewingCustomer.invoice_file_url} target="_blank" rel="noreferrer" className="text-sm font-medium text-accent hover:underline flex items-center gap-1">
+                            <FileText size={14} /> Download
+                          </a>
+                        ) : (
+                          <span className="text-sm font-medium text-ink-muted">-</span>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
 
