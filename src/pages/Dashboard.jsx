@@ -89,24 +89,22 @@ export default function Dashboard() {
           <h2 className="page-title">Executive Dashboard</h2>
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-          <div className="flex items-center gap-2 w-full sm:w-auto bg-surface-alt p-1 rounded-btn border border-border shadow-sm">
-            <div className="relative flex items-center">
-              <Calendar size={14} className="absolute left-3 text-ink-muted" />
+          <div className="flex items-center gap-2 bg-surface-alt px-3 py-1.5 rounded-full border border-border focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20 transition-all shadow-sm">
+            <Calendar size={14} className="text-ink-soft" />
+            <div className="flex items-center">
               <input 
                 type="date" 
                 value={startDate}
                 onChange={e => setStartDate(e.target.value)}
-                className="bg-transparent border-none text-sm font-medium text-ink focus:ring-0 pl-8 pr-2 py-1.5 cursor-pointer outline-none"
+                className="bg-transparent border-none text-sm font-medium text-ink focus:ring-0 px-1 py-1 cursor-pointer outline-none w-[110px]"
                 title="Start Date"
               />
-            </div>
-            <span className="text-ink-muted/50 text-xs">-</span>
-            <div className="relative flex items-center">
+              <span className="text-ink-muted/50 text-xs px-2">-</span>
               <input 
                 type="date" 
                 value={endDate}
                 onChange={e => setEndDate(e.target.value)}
-                className="bg-transparent border-none text-sm font-medium text-ink focus:ring-0 px-2 py-1.5 cursor-pointer outline-none"
+                className="bg-transparent border-none text-sm font-medium text-ink focus:ring-0 px-1 py-1 cursor-pointer outline-none w-[110px]"
                 title="End Date"
               />
             </div>
@@ -122,64 +120,54 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* KPI Cards */}
-        <div className="minimal-card p-6 flex flex-col gap-4 relative overflow-hidden group">
+        <div className="card-shell p-6 flex flex-col justify-between gap-6 group hover:border-accent/40 transition-colors duration-300">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-ink-soft uppercase tracking-wider">Total Revenue</span>
-            <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent border border-accent/20">
-              <IndianRupee size={18} />
-            </div>
+            <span className="text-[11px] font-bold text-ink-soft uppercase tracking-widest">Total Revenue</span>
+            <IndianRupee size={16} className="text-accent" />
           </div>
           <div>
-            <h3 className="text-3xl font-bold text-ink">₹{totalRevenue.toLocaleString()}</h3>
-            <span className="text-xs font-medium text-ink-muted mt-1 inline-block">Total collected</span>
+            <h3 className="text-3xl font-bold text-ink tracking-tight mb-1">₹{totalRevenue.toLocaleString()}</h3>
+            <span className="text-[13px] font-medium text-ink-muted">Total collected</span>
           </div>
         </div>
 
-        <div className="minimal-card p-6 flex flex-col gap-4 relative overflow-hidden group">
+        <div className="card-shell p-6 flex flex-col justify-between gap-6 group hover:border-accent/40 transition-colors duration-300">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-ink-soft uppercase tracking-wider">Total Customers</span>
-            <div className="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-600 border border-blue-500/20">
-              <Users size={18} />
-            </div>
+            <span className="text-[11px] font-bold text-ink-soft uppercase tracking-widest">Total Customers</span>
+            <Users size={16} className="text-accent" />
           </div>
           <div>
-            <h3 className="text-3xl font-bold text-ink mb-1">{totalCustomers}</h3>
-            <div className="mb-2">
-              <span className="px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-700 text-xs font-bold border border-blue-500/20">
-                {totalPax} Total Travelers
-              </span>
+            <div className="flex items-baseline gap-3 mb-1">
+              <h3 className="text-3xl font-bold text-ink tracking-tight">{totalCustomers}</h3>
+              <span className="px-2 py-0.5 rounded bg-accent/10 text-accent text-xs font-semibold">{totalPax} Pax</span>
             </div>
-            <span className="text-xs font-medium text-ink-muted inline-block">Listed in Customer 360</span>
+            <span className="text-[13px] font-medium text-ink-muted">Listed in Customer 360</span>
           </div>
         </div>
 
-        <div className="minimal-card p-6 flex flex-col gap-4 relative overflow-hidden group">
+        <div className="card-shell p-6 flex flex-col justify-between gap-6 group hover:border-accent/40 transition-colors duration-300">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-ink-soft uppercase tracking-wider">Listed Trips</span>
-            <div className="w-10 h-10 rounded-full bg-orange-500/10 flex items-center justify-center text-orange-600 border border-orange-500/20">
-              <Map size={18} />
-            </div>
+            <span className="text-[11px] font-bold text-ink-soft uppercase tracking-widest">Listed Trips</span>
+            <Map size={16} className="text-accent" />
           </div>
           <div>
-            <h3 className="text-3xl font-bold text-ink">{totalTrips}</h3>
-            <span className="text-xs font-medium text-ink-muted mt-1 inline-block">Active inventory</span>
+            <h3 className="text-3xl font-bold text-ink tracking-tight mb-1">{totalTrips}</h3>
+            <span className="text-[13px] font-medium text-ink-muted">Active inventory</span>
           </div>
         </div>
 
-        <div className="minimal-card p-6 flex flex-col gap-4 relative overflow-hidden group">
+        <div className="card-shell p-6 flex flex-col justify-between gap-6 group hover:border-accent/40 transition-colors duration-300">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-ink-soft uppercase tracking-wider">Conversion</span>
-            <div className="w-10 h-10 rounded-full bg-green-500/10 flex items-center justify-center text-green-600 border border-green-500/20">
-              <TrendingUp size={18} />
-            </div>
+            <span className="text-[11px] font-bold text-ink-soft uppercase tracking-widest">Conversion</span>
+            <TrendingUp size={16} className="text-accent" />
           </div>
           <div>
-            <h3 className="text-3xl font-bold text-ink">
+            <h3 className="text-3xl font-bold text-ink tracking-tight mb-1">
               {totalCustomers > 0 ? Math.round(((confirmed + booked + pastTravelers) / totalCustomers) * 100) : 0}%
             </h3>
-            <span className="text-xs font-medium text-ink-muted mt-1 inline-block">Leads to booked ratio</span>
+            <span className="text-[13px] font-medium text-ink-muted">Leads to booked ratio</span>
           </div>
         </div>
       </div>
@@ -195,50 +183,50 @@ export default function Dashboard() {
              <h3 className="section-title">Pipeline Breakdown</h3>
           </div>
           
-          <div className="bg-white rounded-[20px] border border-border p-6 shadow-sm flex flex-col gap-4">
+          <div className="card-shell p-6 flex flex-col gap-3">
             
-            <div className="flex items-center justify-between p-4 bg-[#FF9800]/5 border border-[#FF9800]/20 rounded-2xl">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#FF9800]/10 rounded-full flex items-center justify-center text-[#E65100]"><UserPlus size={18} /></div>
+            <div className="group flex items-center justify-between p-4 bg-surface-alt rounded-xl border border-border hover:border-border-hover transition-colors">
+              <div className="flex items-center gap-4">
+                <div className="w-1 h-10 rounded-full bg-amber-500" />
                 <div>
-                  <h4 className="font-bold text-ink text-sm">Leads / In Talks</h4>
-                  <span className="text-xs font-medium text-ink-soft">Potential future travelers</span>
+                  <h4 className="font-semibold text-ink text-sm">Leads / In Talks</h4>
+                  <span className="text-[13px] font-medium text-ink-soft">Potential future travelers</span>
                 </div>
               </div>
-              <span className="text-2xl font-bold text-ink">{leads}</span>
+              <span className="text-2xl font-bold text-ink pr-2">{leads}</span>
             </div>
 
-            <div className="flex items-center justify-between p-4 bg-[#FBC02D]/5 border border-[#FBC02D]/20 rounded-2xl">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#FBC02D]/10 rounded-full flex items-center justify-center text-[#F57F17]"><Clock size={18} /></div>
+            <div className="group flex items-center justify-between p-4 bg-surface-alt rounded-xl border border-border hover:border-border-hover transition-colors">
+              <div className="flex items-center gap-4">
+                <div className="w-1 h-10 rounded-full bg-yellow-400" />
                 <div>
-                  <h4 className="font-bold text-ink text-sm">Booked</h4>
-                  <span className="text-xs font-medium text-ink-soft">In process of confirmation</span>
+                  <h4 className="font-semibold text-ink text-sm">Booked</h4>
+                  <span className="text-[13px] font-medium text-ink-soft">In process of confirmation</span>
                 </div>
               </div>
-              <span className="text-2xl font-bold text-ink">{booked}</span>
+              <span className="text-2xl font-bold text-ink pr-2">{booked}</span>
             </div>
 
-            <div className="flex items-center justify-between p-4 bg-[#4CAF50]/5 border border-[#4CAF50]/20 rounded-2xl">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#4CAF50]/10 rounded-full flex items-center justify-center text-[#2E7D32]"><CheckCircle2 size={18} /></div>
+            <div className="group flex items-center justify-between p-4 bg-surface-alt rounded-xl border border-border hover:border-border-hover transition-colors">
+              <div className="flex items-center gap-4">
+                <div className="w-1 h-10 rounded-full bg-emerald-500" />
                 <div>
-                  <h4 className="font-bold text-ink text-sm">Confirmed</h4>
-                  <span className="text-xs font-medium text-ink-soft">Fully booked and ready</span>
+                  <h4 className="font-semibold text-ink text-sm">Confirmed</h4>
+                  <span className="text-[13px] font-medium text-ink-soft">Fully booked and ready</span>
                 </div>
               </div>
-              <span className="text-2xl font-bold text-ink">{confirmed}</span>
+              <span className="text-2xl font-bold text-ink pr-2">{confirmed}</span>
             </div>
 
-            <div className="flex items-center justify-between p-4 bg-[#2196F3]/5 border border-[#2196F3]/20 rounded-2xl">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-[#2196F3]/10 rounded-full flex items-center justify-center text-[#1565C0]"><UserCheck size={18} /></div>
+            <div className="group flex items-center justify-between p-4 bg-surface-alt rounded-xl border border-border hover:border-border-hover transition-colors">
+              <div className="flex items-center gap-4">
+                <div className="w-1 h-10 rounded-full bg-blue-500" />
                 <div>
-                  <h4 className="font-bold text-ink text-sm">Past Travelers</h4>
-                  <span className="text-xs font-medium text-ink-soft">Completed expeditions</span>
+                  <h4 className="font-semibold text-ink text-sm">Past Travelers</h4>
+                  <span className="text-[13px] font-medium text-ink-soft">Completed expeditions</span>
                 </div>
               </div>
-              <span className="text-2xl font-bold text-ink">{pastTravelers}</span>
+              <span className="text-2xl font-bold text-ink pr-2">{pastTravelers}</span>
             </div>
             
           </div>
@@ -253,43 +241,38 @@ export default function Dashboard() {
              <h3 className="section-title">Content Progress</h3>
           </div>
           
-          <div className="bg-white rounded-[20px] border border-border p-8 shadow-sm flex flex-col justify-center gap-8 h-full min-h-[300px]">
-            <div className="text-center">
-              <h4 className="text-6xl font-black text-ink tracking-tight mb-2">{contentProgress}%</h4>
-              <p className="text-sm font-semibold text-ink-soft uppercase tracking-wider">Completion Rate</p>
+          <div className="card-shell p-8 flex flex-col justify-center gap-10 h-full min-h-[300px]">
+            <div className="text-center mt-4">
+              <h4 className="text-[80px] leading-none font-black text-ink tracking-tighter mb-2">{contentProgress}%</h4>
+              <p className="text-[11px] font-bold text-ink-soft uppercase tracking-widest">Completion Rate</p>
             </div>
             
-            {/* Dynamic Progress Bar */}
-            <div className="w-full bg-surface-alt rounded-full h-8 border border-border overflow-hidden flex relative shadow-inner">
-              <div 
-                className="bg-accent h-full transition-all duration-1000 ease-out" 
-                style={{ width: `${contentProgress}%` }}
-              />
-              <div 
-                className="bg-warning h-full transition-all duration-1000 ease-out"
-                style={{ width: `${totalContent > 0 ? Math.round((draftedContent / totalContent) * 100) : 0}%` }}
-                title="Drafted"
-              />
-            </div>
-            
-            <div className="flex justify-between items-center text-sm font-medium pt-4 border-t border-border">
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-accent"></div>
-                  <span className="text-ink-soft">Posted</span>
-                </div>
-                <span className="text-xl font-bold text-ink mt-1">{postedContent}</span>
+            <div className="flex flex-col gap-5 mt-auto">
+              {/* Dynamic Progress Bar */}
+              <div className="w-full bg-surface-alt rounded-full h-3 border border-border overflow-hidden flex shadow-inner">
+                <div 
+                  className="bg-accent h-full transition-all duration-1000 ease-out" 
+                  style={{ width: `${contentProgress}%` }}
+                />
+                <div 
+                  className="bg-accent-soft h-full transition-all duration-1000 ease-out"
+                  style={{ width: `${totalContent > 0 ? Math.round((draftedContent / totalContent) * 100) : 0}%` }}
+                  title="Drafted"
+                />
               </div>
-              <div className="flex flex-col items-center">
+              
+              <div className="flex justify-between items-center text-[13px] font-medium pt-1">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-warning"></div>
-                  <span className="text-ink-soft">Drafted</span>
+                  <div className="w-2 h-2 rounded-full bg-accent"></div>
+                  <span className="text-ink-soft">Posted ({postedContent})</span>
                 </div>
-                <span className="text-xl font-bold text-ink mt-1">{draftedContent}</span>
-              </div>
-              <div className="flex flex-col text-right">
-                <span className="text-ink-soft">Total</span>
-                <span className="text-xl font-bold text-ink mt-1">{totalContent}</span>
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-accent-soft"></div>
+                  <span className="text-ink-soft">Drafted ({draftedContent})</span>
+                </div>
+                <div className="flex text-right">
+                  <span className="text-ink font-semibold">Total: {totalContent}</span>
+                </div>
               </div>
             </div>
           </div>
