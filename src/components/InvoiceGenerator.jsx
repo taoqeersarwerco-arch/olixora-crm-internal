@@ -18,14 +18,17 @@ const INVOICE_TEMPLATE = `
 <head>
 <meta charset="UTF-8">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  @page { size: A4; margin: 0; }
-  * { margin:0; padding:0; box-sizing:border-box; }
+</head>
+<body>
+  <div class="page" id="invoice">
+    <style>
+      @page { size: A4; margin: 0; }
+      * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:'Poppins',Arial,sans-serif; color:#2b2b2b; -webkit-print-color-adjust:exact; print-color-adjust:exact; background: white; }
   .page { width:100%; height: 100%; padding:18mm 16mm; background: white; }
   .top { display:flex; justify-content:space-between; align-items:flex-start; }
   .logo { font-size: 24px; font-weight: 700; color: #2b2b2b; }
-  .logo img { height:54px; object-fit: contain; }
+  .logo img { height:54px; object-fit: contain; background: #2b2b2b; padding: 4px; border-radius: 4px; }
   .title { text-align:right; }
   .title h1 { font-weight:400; font-size:34px; letter-spacing:8px; }
   .meta { font-size:11px; margin-top:8px; line-height:1.7; }
@@ -50,13 +53,10 @@ const INVOICE_TEMPLATE = `
   .terms { margin-top:70px; font-size:11px; line-height:1.6; }
   .terms .h { font-weight:700; margin-bottom:6px; }
   .sign { margin-top:60px; text-align:right; }
-  .sign img { height:60px; object-fit: contain; }
+  .sign img { height:60px; max-width: 200px; object-fit: contain; margin-left: auto; display: block; margin-bottom: 8px; }
   .sign .text-fallback { font-family: 'Brush Script MT', cursive; font-size: 24px; padding-bottom: 5px; }
   .sign .l { border-top:1px solid #2b2b2b; width:200px; margin-left:auto; padding-top:6px; font-weight:700; font-size:12px; }
-</style>
-</head>
-<body>
-  <div class="page" id="invoice">
+    </style>
     <div class="top">
       <div class="logo">
         {{#if logoUrl}}
@@ -182,6 +182,24 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
   const [isPdfReady, setIsPdfReady] = useState(false);
   const iframeRef = useRef(null);
 
+  // Config State
+  const [invoiceNumber, setInvoiceNumber] = useState('');
+  const [logoBase64, setLogoBase64] = useState(MOCK_COMPANY_SETTINGS.logoUrl);
+  const [signatureBase64, setSignatureBase64] = useState(MOCK_COMPANY_SETTINGS.signatureUrl);
+
+  useEffect(() => {
+    setInvoiceNumber(`INV-${Math.floor(Math.random() * 90000) + 10000}`);
+  }, []);
+
+  const handleImageUpload = (e, setter) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => setter(reader.result);
+      reader.readAsDataURL(file);
+    }
+  };
+
   // Form State
   const [selectedCustomerId, setSelectedCustomerId] = useState('');
   const [form, setForm] = useState({
@@ -256,12 +274,14 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
   const handlePreview = () => {
     if (!validate()) return;
     
-    // Mock local ID generation - DB will handle this atomically later via Supabase RPC sequence
-    const tempInvoiceId = `INV-${Math.floor(Math.random() * 90000) + 10000}`;
-
     const templateData = {
       ...MOCK_COMPANY_SETTINGS,
-      invoiceId: tempInvoiceId,
+      companyWebsite: MOCK_COMPANY_SETTINGS.website,
+      companyAddress: MOCK_COMPANY_SETTINGS.address,
+      termsText: MOCK_COMPANY_SETTINGS.terms,
+      logoUrl: logoBase64,
+      signatureUrl: signatureBase64,
+      invoiceId: invoiceNumber || `INV-${Math.floor(Math.random() * 90000) + 10000}`,
       invoiceDate: toDDMMYYYY(new Date().toISOString().split('T')[0]),
       customerName: selectedCustomer.name || '—',
       customerPhone: selectedCustomer.phone || '—',
@@ -341,18 +361,35 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
           {view === 'form' ? (
             <div className="max-w-2xl mx-auto flex flex-col gap-6">
               
-              <div className="flex flex-col gap-2">
-                <label className="input-label">Select Customer</label>
-                <select 
-                  value={selectedCustomerId} 
-                  onChange={e => setSelectedCustomerId(e.target.value)}
-                  className="input-field cursor-pointer"
-                >
-                  <option value="">— Select a customer —</option>
-                  {customers?.map(c => (
-                    <option key={c.id} value={c.id}>{c.name} {c.invoice_number ? `(${c.invoice_number})` : ''}</option>
-                  ))}
-                </select>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Company Logo (PNG/JPG)</label>
+                  <input type="file" accept="image/png, image/jpeg" onChange={e => handleImageUpload(e, setLogoBase64)} className="input-field text-xs" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Authorised Signature (PNG/JPG)</label>
+                  <input type="file" accept="image/png, image/jpeg" onChange={e => handleImageUpload(e, setSignatureBase64)} className="input-field text-xs" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Invoice Number</label>
+                  <input type="text" value={invoiceNumber} onChange={e => setInvoiceNumber(e.target.value)} className="input-field" placeholder="e.g. INV-10001" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Select Customer</label>
+                  <select 
+                    value={selectedCustomerId} 
+                    onChange={e => setSelectedCustomerId(e.target.value)}
+                    className="input-field cursor-pointer"
+                  >
+                    <option value="">— Select a customer —</option>
+                    {customers?.map(c => (
+                      <option key={c.id} value={c.id}>{c.name} {c.invoice_number ? `(${c.invoice_number})` : ''}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               {selectedCustomer && (
