@@ -9,7 +9,7 @@ const MOCK_COMPANY_SETTINGS = {
   signatureUrl: 'https://placehold.co/150x60/ffffff/2b2b2b?text=Signature',
   website: 'www.olixoratravels.com',
   address: 'Giridih, Jharkhand - 815301',
-  terms: 'Full Payment to be made on the 1st day or the pickup day. Delay in payments will incur additional charges. Subject to local jurisdiction.'
+  terms: 'Full Payment to be made on the 1 day or the pickup day. Team Olixora will not compensate or will not be responsible for any issue created/happened due to Nature & Climate changes'
 };
 
 const INVOICE_TEMPLATE = `
@@ -17,18 +17,18 @@ const INVOICE_TEMPLATE = `
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <div class="page" id="invoice">
     <style>
       @page { size: A4; margin: 0; }
       * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Poppins',Arial,sans-serif; color:#2b2b2b; -webkit-print-color-adjust:exact; print-color-adjust:exact; background: white; }
+  body { font-family:'Outfit',Arial,sans-serif; color:#2b2b2b; -webkit-print-color-adjust:exact; print-color-adjust:exact; background: white; }
   .page { width:100%; height: 100%; padding:18mm 16mm; background: white; }
   .top { display:flex; justify-content:space-between; align-items:flex-start; }
   .logo { font-size: 24px; font-weight: 700; color: #2b2b2b; }
-  .logo img { height:54px; object-fit: contain; background: #2b2b2b; padding: 4px; border-radius: 4px; }
+  .logo img { height:54px; object-fit: contain; }
   .title { text-align:right; }
   .title h1 { font-weight:400; font-size:34px; letter-spacing:8px; }
   .meta { font-size:11px; margin-top:8px; line-height:1.7; }
@@ -282,7 +282,7 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
       logoUrl: logoBase64,
       signatureUrl: signatureBase64,
       invoiceId: invoiceNumber || `INV-${Math.floor(Math.random() * 90000) + 10000}`,
-      invoiceDate: toDDMMYYYY(new Date().toISOString().split('T')[0]),
+      invoiceDate: toDDMMYYYY(form.transDate),
       customerName: selectedCustomer.name || '—',
       customerPhone: selectedCustomer.phone || '—',
       customerEmail: selectedCustomer.email || '—',
