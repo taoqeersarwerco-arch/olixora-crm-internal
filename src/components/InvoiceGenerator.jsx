@@ -48,9 +48,9 @@ const INVOICE_TEMPLATE = `
   tbody td { padding:20px 20px; font-size:14px; border-bottom:1px solid #eee; }
   .mid { display:flex; justify-content:space-between; gap:40px; margin-top:20px; }
   .pay { padding-top: 10px; }
-  .pay .h { font-weight:800; font-size:14px; margin-bottom:15px; text-transform: uppercase; }
+  .pay .h { font-weight:800; font-size:14px; margin-bottom:8px; text-transform: uppercase; }
   .pay-table { border-collapse: collapse; width: 280px; }
-  .pay-table td { border: 1px solid #e3e3e3; padding: 12px 16px; font-size: 13px; }
+  .pay-table td { border: 1px solid #e3e3e3; padding: 9px 12px; font-size: 13px; }
   .pay-table td:first-child { color: #555; }
   .pay-table td:last-child { color: #2b2b2b; font-weight: 600; text-align: right; }
   .sum { width:45%; }
