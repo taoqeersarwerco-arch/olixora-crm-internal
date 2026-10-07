@@ -48,8 +48,8 @@ const INVOICE_TEMPLATE = `
   tbody td { padding:20px 20px; font-size:14px; border-bottom:1px solid #eee; }
   .mid { display:flex; justify-content:space-between; gap:40px; margin-top:20px; }
   .pay { padding-top: 10px; }
-  .pay .h { font-weight:800; font-size:14px; margin-bottom:8px; text-transform: uppercase; }
-  .pay-table { border-collapse: collapse; width: 280px; }
+  .pay .h { font-weight:800; font-size:14px; margin-bottom:10px; text-transform: uppercase; }
+  .pay-table { border-collapse: collapse; width: 250px; }
   .pay-table td { border: 1px solid #e3e3e3; padding: 9px 12px; font-size: 13px; }
   .pay-table td:first-child { color: #555; }
   .pay-table td:last-child { color: #2b2b2b; font-weight: 600; text-align: right; }
@@ -218,6 +218,7 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
     amountPaid: 0,
     transDate: new Date().toISOString().split('T')[0],
     dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    dueDateTbc: false,
     pickup: ''
   });
 
@@ -305,7 +306,7 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
       remainingDue: formatINR(remainingDuePaise),
       transDate: toDDMMYYYY(form.transDate),
       pickup: form.pickup || '—',
-      dueDate: toDDMMYYYY(form.dueDate),
+      dueDate: form.dueDateTbc ? 'To be confirmed' : toDDMMYYYY(form.dueDate),
     };
 
     const rawHtml = renderTemplate(INVOICE_TEMPLATE, templateData);
@@ -432,8 +433,14 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
                   <input type="date" value={form.transDate} onChange={e => setForm({...form, transDate: e.target.value})} className="input-field" />
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label className="input-label">Due Date</label>
-                  <input type="date" value={form.dueDate} onChange={e => setForm({...form, dueDate: e.target.value})} className="input-field" />
+                  <div className="flex justify-between items-center">
+                    <label className="input-label mb-0">Due Date</label>
+                    <label className="flex items-center gap-1 text-xs text-ink-muted cursor-pointer">
+                      <input type="checkbox" checked={form.dueDateTbc} onChange={e => setForm({...form, dueDateTbc: e.target.checked})} className="cursor-pointer" />
+                      To be confirmed
+                    </label>
+                  </div>
+                  <input type="date" value={form.dueDate} disabled={form.dueDateTbc} onChange={e => setForm({...form, dueDate: e.target.value})} className={`input-field ${form.dueDateTbc ? 'opacity-50 cursor-not-allowed' : ''}`} />
                 </div>
                 <div className="flex flex-col gap-2 col-span-2">
                   <label className="input-label">Pick-up Location</label>
