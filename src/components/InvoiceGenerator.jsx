@@ -49,9 +49,10 @@ const INVOICE_TEMPLATE = `
   .mid { display:flex; justify-content:space-between; gap:40px; margin-top:20px; }
   .pay { padding-top: 10px; }
   .pay .h { font-weight:800; font-size:14px; margin-bottom:15px; text-transform: uppercase; }
-  .pay .l { font-size:13px; line-height:2; display:flex; }
-  .pay .k { width:85px; color: #444; }
-  .pay .c { width:15px; text-align: center; margin-right: 5px; }
+  .pay-table { border-collapse: collapse; width: 280px; }
+  .pay-table td { border: 1px solid #e3e3e3; padding: 12px 16px; font-size: 13px; }
+  .pay-table td:first-child { color: #555; }
+  .pay-table td:last-child { color: #2b2b2b; font-weight: 600; text-align: right; }
   .sum { width:45%; }
   .sum .r { display:flex; justify-content:space-between; padding:6px 20px; font-size:14px; font-weight:700; text-transform: uppercase; }
   .sum .r.dark { background:#2b2b2b; color:#fff; border-radius: 8px; margin: 2px 0; }
@@ -94,9 +95,11 @@ const INVOICE_TEMPLATE = `
     <div class="mid">
       <div class="pay">
         <div class="h">PAYMENT DETAILS</div>
-        <div class="l"><span class="k">Paid Amount</span><span class="c">:</span><span>{{amountPaid}}</span></div>
-        <div class="l"><span class="k">Trans. DATE</span><span class="c">:</span><span>{{transDate}}</span></div>
-        <div class="l"><span class="k">PICK-UP</span><span class="c">:</span><span>{{pickup}}</span></div>
+        <table class="pay-table">
+          <tr><td>Paid Amount</td><td>{{amountPaid}}</td></tr>
+          <tr><td>Trans. DATE</td><td>{{transDate}}</td></tr>
+          <tr><td>PICK-UP</td><td>{{pickup}}</td></tr>
+        </table>
       </div>
       <div class="sum">
         <div class="r"><span>DISCOUNT</span><span>{{discount}}</span></div>
