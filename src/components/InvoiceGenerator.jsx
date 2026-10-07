@@ -30,11 +30,12 @@ const INVOICE_TEMPLATE = `
   .logo { font-size: 28px; font-weight: 700; color: #2b2b2b; }
   .logo img { height:85px; object-fit: contain; }
   .title { text-align:right; }
-  .title h1 { font-weight:400; font-size:38px; letter-spacing:10px; margin-bottom: 12px; }
-  .meta { font-size:13px; line-height:1.8; }
-  .meta .r { display:flex; justify-content:flex-end; gap:8px; }
-  .meta .k { color:#555; width: 75px; text-align: left; }
+  .title h1 { font-weight:400; font-size:38px; letter-spacing:10px; margin-bottom: 12px; margin-right: -10px; }
+  .meta { font-size:13px; line-height:1.8; display: flex; flex-direction: column; align-items: flex-end; margin-top: 4px; }
+  .meta .r { display:flex; gap:10px; justify-content: flex-end; width: 220px; }
+  .meta .k { color:#555; text-align: right; flex-grow: 1; }
   .meta .c { width: 10px; text-align: center; }
+  .meta .v { width: 90px; text-align: right; color: #2b2b2b; }
   .web { text-align:right; font-size:12px; margin-top:20px; line-height:1.8; color: #444; }
   .bill { margin-top:20px; font-size:13px; line-height:1.8; }
   .bill .h { letter-spacing:1px; color:#555; margin-bottom:12px; text-transform: uppercase; font-size:12px; }
@@ -73,8 +74,8 @@ const INVOICE_TEMPLATE = `
       <div class="title">
         <h1>INVOICE</h1>
         <div class="meta">
-          <div class="r"><span class="k">Invoice ID</span><span class="c">:</span><span>{{invoiceId}}</span></div>
-          <div class="r"><span class="k">DATED</span><span class="c">:</span><span>{{invoiceDate}}</span></div>
+          <div class="r"><span class="k">Invoice ID</span><span class="c">:</span><span class="v">{{invoiceId}}</span></div>
+          <div class="r"><span class="k">DATED</span><span class="c">:</span><span class="v">{{invoiceDate}}</span></div>
         </div>
         <div class="web"><div>{{companyWebsite}}</div><div>{{companyAddress}}</div></div>
       </div>
