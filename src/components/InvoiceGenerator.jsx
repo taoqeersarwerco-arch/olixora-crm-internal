@@ -9,7 +9,7 @@ const MOCK_COMPANY_SETTINGS = {
   signatureUrl: 'https://placehold.co/150x60/ffffff/2b2b2b?text=Signature',
   website: 'www.olixoratravels.com',
   address: 'Giridih, Jharkhand - 815301',
-  terms: 'Full Payment to be made on the 1st day or the pickup day. Team Olixora will not compensate or will not be responsible for any issue created/happened due to Nature & Climate changes'
+  terms: 'Full Payment to be made on the 1<sup>st</sup> day or the pickup day. Team Olixora will not compensate or will not be responsible for any issue created/happened due to Nature & Climate changes'
 };
 
 const INVOICE_TEMPLATE = `
@@ -32,14 +32,15 @@ const INVOICE_TEMPLATE = `
   .title { text-align:right; }
   .title h1 { font-weight:400; font-size:38px; letter-spacing:10px; margin-bottom: 12px; }
   .meta { font-size:13px; line-height:1.8; }
-  .meta .r { display:flex; justify-content:flex-end; gap:12px; }
-  .meta .k { color:#555; }
+  .meta .r { display:flex; justify-content:flex-end; gap:8px; }
+  .meta .k { color:#555; width: 75px; text-align: left; }
+  .meta .c { width: 10px; text-align: center; }
   .web { text-align:right; font-size:12px; margin-top:20px; line-height:1.8; color: #444; }
   .bill { margin-top:20px; font-size:13px; line-height:1.8; }
   .bill .h { letter-spacing:1px; color:#555; margin-bottom:12px; text-transform: uppercase; font-size:12px; }
   .bill .name { font-weight:700; font-size:15px; color: #2b2b2b; margin-bottom: 2px; }
   table { width:100%; border-collapse: separate; border-spacing: 0; margin-top:25px; }
-  thead th { background:#2b2b2b; color:#fff; font-size:13px; font-weight:600; letter-spacing:1px; padding:16px 20px; text-align:left; text-transform: uppercase; }
+  thead th { background:#2b2b2b; color:#fff; font-size:13px; font-weight:600; letter-spacing:1px; padding:16px 20px; text-align:left; text-transform: uppercase; border: none; }
   thead th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
   thead th:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
   th.num,td.num { text-align:right; }
@@ -48,17 +49,18 @@ const INVOICE_TEMPLATE = `
   .pay { padding-top: 10px; }
   .pay .h { font-weight:800; font-size:14px; margin-bottom:15px; text-transform: uppercase; }
   .pay .l { font-size:13px; line-height:2; display:flex; }
-  .pay .k { width:110px; color: #444; }
+  .pay .k { width:85px; color: #444; }
+  .pay .c { width:15px; text-align: center; margin-right: 5px; }
   .sum { width:45%; }
-  .sum .r { display:flex; justify-content:space-between; padding:14px 20px; font-size:14px; font-weight:700; text-transform: uppercase; }
-  .sum .r.dark { background:#2b2b2b; color:#fff; border-radius: 8px; margin: 4px 0; }
+  .sum .r { display:flex; justify-content:space-between; padding:6px 20px; font-size:14px; font-weight:700; text-transform: uppercase; }
+  .sum .r.dark { background:#2b2b2b; color:#fff; border-radius: 8px; margin: 2px 0; }
   .sum .red { color:#d32f2f; }
   .terms { margin-top:40px; font-size:12px; line-height:1.6; color: #333; }
   .terms .h { font-weight:800; margin-bottom:6px; font-size: 14px; }
   .sign { margin-top:30px; text-align:right; }
   .sign img { height:75px; max-width: 220px; object-fit: contain; margin-left: auto; display: block; margin-bottom: 10px; }
   .sign .text-fallback { font-family: 'Brush Script MT', cursive; font-size: 28px; padding-bottom: 8px; }
-  .sign .l { border-top:1px solid #2b2b2b; width:220px; margin-left:auto; padding-top:8px; font-weight:800; font-size:13px; }
+  .sign .l { border-top:1px solid #2b2b2b; width:160px; margin-left:auto; padding-top:8px; font-weight:800; font-size:13px; text-align:center; }
     </style>
     <div class="top">
       <div class="logo">
@@ -71,8 +73,8 @@ const INVOICE_TEMPLATE = `
       <div class="title">
         <h1>INVOICE</h1>
         <div class="meta">
-          <div class="r"><span class="k">Invoice ID :</span><span>{{invoiceId}}</span></div>
-          <div class="r"><span class="k">DATED :</span><span>{{invoiceDate}}</span></div>
+          <div class="r"><span class="k">Invoice ID</span><span class="c">:</span><span>{{invoiceId}}</span></div>
+          <div class="r"><span class="k">DATED</span><span class="c">:</span><span>{{invoiceDate}}</span></div>
         </div>
         <div class="web"><div>{{companyWebsite}}</div><div>{{companyAddress}}</div></div>
       </div>
@@ -91,9 +93,9 @@ const INVOICE_TEMPLATE = `
     <div class="mid">
       <div class="pay">
         <div class="h">PAYMENT DETAILS</div>
-        <div class="l"><span class="k">Paid Amount</span><span>: {{amountPaid}}</span></div>
-        <div class="l"><span class="k">Trans. DATE</span><span>: {{transDate}}</span></div>
-        <div class="l"><span class="k">PICK-UP</span><span>: {{pickup}}</span></div>
+        <div class="l"><span class="k">Paid Amount</span><span class="c">:</span><span>{{amountPaid}}</span></div>
+        <div class="l"><span class="k">Trans. DATE</span><span class="c">:</span><span>{{transDate}}</span></div>
+        <div class="l"><span class="k">PICK-UP</span><span class="c">:</span><span>{{pickup}}</span></div>
       </div>
       <div class="sum">
         <div class="r"><span>DISCOUNT</span><span>{{discount}}</span></div>
@@ -103,7 +105,7 @@ const INVOICE_TEMPLATE = `
         <div class="r"><span>DUE DATE</span><span class="red">{{dueDate}}</span></div>
       </div>
     </div>
-    <div class="terms"><div class="h">Terms &amp; Conditions</div><div>{{termsText}}</div></div>
+    <div class="terms"><div class="h">Terms &amp; Conditions</div><div>{{termsTextRaw}}</div></div>
     <div class="sign">
       {{#if signatureUrl}}
         <img src="{{signatureUrl}}" alt="Signature" onerror="this.outerHTML='<div class=\\'text-fallback\\'>C.E.O. Olixora</div>'" />
@@ -143,7 +145,7 @@ function renderTemplate(template, data) {
 
   // Replace variables safely
   Object.keys(data).forEach(key => {
-    const value = key.includes('Url') ? (data[key] || '') : escapeHTML(data[key]);
+    const value = (key.includes('Url') || key.includes('Raw')) ? (data[key] || '') : escapeHTML(data[key]);
     const regex = new RegExp(`{{${key}}}`, 'g');
     html = html.replace(regex, value);
   });
@@ -281,7 +283,7 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
       ...MOCK_COMPANY_SETTINGS,
       companyWebsite: MOCK_COMPANY_SETTINGS.website,
       companyAddress: MOCK_COMPANY_SETTINGS.address,
-      termsText: MOCK_COMPANY_SETTINGS.terms,
+      termsTextRaw: MOCK_COMPANY_SETTINGS.terms,
       logoUrl: logoBase64,
       signatureUrl: signatureBase64,
       invoiceId: invoiceNumber || `INV-${Math.floor(Math.random() * 90000) + 10000}`,
