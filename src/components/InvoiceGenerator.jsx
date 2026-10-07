@@ -257,7 +257,7 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
     if (!validate()) return;
     
     // Mock local ID generation - DB will handle this atomically later via Supabase RPC sequence
-    const tempInvoiceId = \`INV-\${Math.floor(Math.random() * 90000) + 10000}\`;
+    const tempInvoiceId = `INV-${Math.floor(Math.random() * 90000) + 10000}`;
 
     const templateData = {
       ...MOCK_COMPANY_SETTINGS,
@@ -350,7 +350,7 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
                 >
                   <option value="">— Select a customer —</option>
                   {customers?.map(c => (
-                    <option key={c.id} value={c.id}>{c.name} {c.invoice_number ? \`(\${c.invoice_number})\` : ''}</option>
+                    <option key={c.id} value={c.id}>{c.name} {c.invoice_number ? `(${c.invoice_number})` : ''}</option>
                   ))}
                 </select>
               </div>
@@ -407,7 +407,7 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
                 </div>
                 <div className="flex justify-between py-2 mt-1">
                   <span className="font-bold text-ink">Remaining Due</span>
-                  <span className={\`font-bold \${remainingDuePaise < 0 ? 'text-danger' : 'text-accent'}\`}>
+                  <span className={`font-bold ${remainingDuePaise < 0 ? 'text-danger' : 'text-accent'}`}>
                     {formatINR(remainingDuePaise)}
                   </span>
                 </div>
