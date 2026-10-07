@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Search, User, Filter, MoreHorizontal, Check, Clock, X, ArrowRight, Mail, Phone, CheckCircle2, Map, Calendar, IndianRupee, Activity, Upload, Trash2, Download, FileText } from 'lucide-react';
 import { getCustomers, getTrips, createBooking, createCustomer, updateCustomer, deleteCustomer, uploadInvoice, deleteInvoiceByUrl } from '../services/api';
 import { useDialog } from '../Store';
+import InvoiceGenerator from '../components/InvoiceGenerator';
 
 export default function Customer360() {
   const { showAlert, showConfirm } = useDialog();
@@ -30,6 +31,7 @@ export default function Customer360() {
 
   // New Customer Modal state
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = useState(false);
+  const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState(null);
   const [viewingCustomer, setViewingCustomer] = useState(null);
   
@@ -628,6 +630,12 @@ export default function Customer360() {
             >
               <User size={16} /> <span className="hidden sm:inline">New Customer</span>
             </button>
+            <button 
+              onClick={() => setIsInvoiceModalOpen(true)}
+              className="btn-primary shrink-0"
+            >
+              <FileText size={16} /> <span className="hidden sm:inline">Create Invoice</span>
+            </button>
           </div>
         </div>
       </div>
@@ -794,6 +802,13 @@ export default function Customer360() {
         </div>
 
       </div>
+
+      <InvoiceGenerator 
+        isOpen={isInvoiceModalOpen} 
+        onClose={() => setIsInvoiceModalOpen(false)} 
+        customers={customers} 
+        trips={trips} 
+      />
 
       {/* ─── Assign Trip Modal ─────────────────────────── */}
       {isDrawerOpen && createPortal(

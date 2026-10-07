@@ -1,0 +1,483 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { X, FileText, Download, AlertCircle, ArrowLeft, RefreshCw } from 'lucide-react';
+import { useDialog } from '../Store';
+
+// Temporary Mock Config (Will be replaced by DB Settings later)
+const MOCK_COMPANY_SETTINGS = {
+  logoUrl: 'https://placehold.co/200x80/2b2b2b/ffffff?text=OLIXORA',
+  signatureUrl: 'https://placehold.co/150x60/ffffff/2b2b2b?text=Signature',
+  website: 'www.olixoratravels.com',
+  address: 'Giridih, Jharkhand - 815301',
+  terms: 'Full Payment to be made on the 1st day or the pickup day. Delay in payments will incur additional charges. Subject to local jurisdiction.'
+};
+
+const INVOICE_TEMPLATE = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Poppins',Arial,sans-serif; color:#2b2b2b; -webkit-print-color-adjust:exact; print-color-adjust:exact; background: white; }
+  .page { width:100%; height: 100%; padding:18mm 16mm; background: white; }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; }
+  .logo { font-size: 24px; font-weight: 700; color: #2b2b2b; }
+  .logo img { height:54px; object-fit: contain; }
+  .title { text-align:right; }
+  .title h1 { font-weight:400; font-size:34px; letter-spacing:8px; }
+  .meta { font-size:11px; margin-top:8px; line-height:1.7; }
+  .meta .r { display:flex; justify-content:flex-end; gap:10px; }
+  .meta .k { color:#555; }
+  .web { text-align:right; font-size:11px; margin-top:14px; line-height:1.7; }
+  .bill { margin-top:38px; font-size:11px; line-height:1.7; }
+  .bill .h { letter-spacing:1px; color:#444; margin-bottom:10px; }
+  .bill .name { font-weight:700; font-size:13px; }
+  table { width:100%; border-collapse:collapse; margin-top:26px; }
+  thead th { background:#2b2b2b; color:#fff; font-size:11px; font-weight:600; letter-spacing:1px; padding:12px 16px; text-align:left; }
+  th.num,td.num { text-align:right; }
+  tbody td { padding:18px 16px; font-size:12px; border-bottom:1px solid #e3e3e3; }
+  .mid { display:flex; justify-content:space-between; gap:30px; margin-top:22px; }
+  .pay .h { font-weight:700; font-size:12px; margin-bottom:12px; }
+  .pay .l { font-size:11px; line-height:1.9; display:flex; }
+  .pay .k { width:95px; }
+  .sum { width:46%; }
+  .sum .r { display:flex; justify-content:space-between; padding:10px 16px; font-size:12px; font-weight:600; }
+  .sum .r.dark { background:#2b2b2b; color:#fff; }
+  .sum .red { color:#c0392b; }
+  .terms { margin-top:70px; font-size:11px; line-height:1.6; }
+  .terms .h { font-weight:700; margin-bottom:6px; }
+  .sign { margin-top:60px; text-align:right; }
+  .sign img { height:60px; object-fit: contain; }
+  .sign .text-fallback { font-family: 'Brush Script MT', cursive; font-size: 24px; padding-bottom: 5px; }
+  .sign .l { border-top:1px solid #2b2b2b; width:200px; margin-left:auto; padding-top:6px; font-weight:700; font-size:12px; }
+</style>
+</head>
+<body>
+  <div class="page" id="invoice">
+    <div class="top">
+      <div class="logo">
+        {{#if logoUrl}}
+          <img src="{{logoUrl}}" alt="Logo" onerror="this.outerHTML='OLIXORA'" />
+        {{else}}
+          OLIXORA
+        {{/if}}
+      </div>
+      <div class="title">
+        <h1>INVOICE</h1>
+        <div class="meta">
+          <div class="r"><span class="k">Invoice ID :</span><span>{{invoiceId}}</span></div>
+          <div class="r"><span class="k">DATED :</span><span>{{invoiceDate}}</span></div>
+        </div>
+        <div class="web"><div>{{companyWebsite}}</div><div>{{companyAddress}}</div></div>
+      </div>
+    </div>
+    <div class="bill">
+      <div class="h">INVOICE TO</div>
+      <div class="name">{{customerName}}</div>
+      <div>{{customerPhone}}</div><div>{{customerEmail}}</div>
+    </div>
+    <table>
+      <thead><tr><th>PACKAGE</th><th class="num">PRICE</th><th class="num">PPL</th><th class="num">TOTAL</th></tr></thead>
+      <tbody>
+        <tr><td>{{itemName}}</td><td class="num">{{itemPrice}}</td><td class="num">{{itemPpl}}</td><td class="num">{{itemTotal}}</td></tr>
+      </tbody>
+    </table>
+    <div class="mid">
+      <div class="pay">
+        <div class="h">PAYMENT DETAILS</div>
+        <div class="l"><span class="k">Paid Amount</span><span>: {{amountPaid}}</span></div>
+        <div class="l"><span class="k">Trans. DATE</span><span>: {{transDate}}</span></div>
+        <div class="l"><span class="k">PICK-UP</span><span>: {{pickup}}</span></div>
+      </div>
+      <div class="sum">
+        <div class="r"><span>DISCOUNT</span><span>{{discount}}</span></div>
+        <div class="r dark"><span>SUB TOTAL</span><span>{{subTotal}}</span></div>
+        <div class="r"><span>AMOUNT PAID</span><span class="red">{{amountPaid}}</span></div>
+        <div class="r dark"><span>REMAINING DUE</span><span>{{remainingDue}}</span></div>
+        <div class="r"><span>DUE DATE</span><span class="red">{{dueDate}}</span></div>
+      </div>
+    </div>
+    <div class="terms"><div class="h">Terms &amp; Conditions</div><div>{{termsText}}</div></div>
+    <div class="sign">
+      {{#if signatureUrl}}
+        <img src="{{signatureUrl}}" alt="Signature" onerror="this.outerHTML='<div class=\\'text-fallback\\'>Authorised Signatory</div>'" />
+      {{else}}
+        <div class="text-fallback">Authorised Signatory</div>
+      {{/if}}
+      <div class="l">Authorised Signatory</div>
+    </div>
+  </div>
+</body>
+</html>
+`;
+
+// Simple safe templating engine
+function renderTemplate(template, data) {
+  // Basic HTML escaping
+  const escapeHTML = (str) => {
+    if (!str) return '—'; // Default placeholder
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  };
+
+  let html = template;
+  
+  // Handle simple if/else blocks for images
+  html = html.replace(/{{#if (\w+)}}([\s\S]*?){{else}}([\s\S]*?){{\/if}}/g, (match, key, ifTrue, ifFalse) => {
+    return data[key] ? ifTrue : ifFalse;
+  });
+  
+  html = html.replace(/{{#if (\w+)}}([\s\S]*?){{\/if}}/g, (match, key, ifTrue) => {
+    return data[key] ? ifTrue : '';
+  });
+
+  // Replace variables safely
+  Object.keys(data).forEach(key => {
+    const value = key.includes('Url') ? (data[key] || '') : escapeHTML(data[key]);
+    const regex = new RegExp(`{{${key}}}`, 'g');
+    html = html.replace(regex, value);
+  });
+
+  return html;
+}
+
+// Error Boundary for the Modal
+class InvoiceErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-ink/60">
+          <div className="bg-white p-6 rounded-xl max-w-sm w-full text-center shadow-xl">
+            <AlertCircle size={40} className="text-danger mx-auto mb-4" />
+            <h3 className="text-lg font-bold text-ink mb-2">Invoice Module Unavailable</h3>
+            <p className="text-sm text-ink-soft mb-4">An internal error occurred. The module has been safely isolated so you can continue using the CRM.</p>
+            <button onClick={this.props.onClose} className="btn-primary w-full">Close</button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function InvoiceGeneratorInner({ onClose, customers, trips }) {
+  const { showAlert } = useDialog();
+  const [view, setView] = useState('form'); // 'form' | 'preview'
+  const [isPdfReady, setIsPdfReady] = useState(false);
+  const iframeRef = useRef(null);
+
+  // Form State
+  const [selectedCustomerId, setSelectedCustomerId] = useState('');
+  const [form, setForm] = useState({
+    price: 0,
+    ppl: 1,
+    discount: 0,
+    amountPaid: 0,
+    transDate: new Date().toISOString().split('T')[0],
+    dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    pickup: ''
+  });
+
+  const [validationErrors, setValidationErrors] = useState([]);
+  const [generatedHtml, setGeneratedHtml] = useState('');
+
+  // Derived Customer
+  const selectedCustomer = customers?.find(c => c.id === selectedCustomerId) || null;
+  const selectedTrip = selectedCustomer ? trips?.find(t => t.id === selectedCustomer.interested_trip_id) : null;
+
+  // Math calculated in integer paise
+  const lineTotalPaise = Math.round((form.price * 100) * form.ppl);
+  const discountPaise = Math.round(form.discount * 100);
+  const subTotalPaise = lineTotalPaise - discountPaise;
+  const amountPaidPaise = Math.round(form.amountPaid * 100);
+  const remainingDuePaise = subTotalPaise - amountPaidPaise;
+
+  const formatINR = (paise) => '₹' + (paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const toDDMMYYYY = iso => iso ? iso.split('-').reverse().join('/') : '—';
+
+  // Load html2pdf script dynamically
+  useEffect(() => {
+    if (!document.getElementById('html2pdf-script')) {
+      const script = document.createElement('script');
+      script.id = 'html2pdf-script';
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+      script.async = true;
+      script.onload = () => setIsPdfReady(true);
+      script.onerror = () => {
+        console.error("Failed to load html2pdf");
+        setIsPdfReady(false);
+      };
+      document.body.appendChild(script);
+    } else if (window.html2pdf) {
+      setIsPdfReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (selectedCustomer) {
+      setForm(prev => ({
+        ...prev,
+        price: selectedCustomer.total_amount ? Math.round(selectedCustomer.total_amount / (selectedCustomer.group_size || 1)) : 0,
+        ppl: selectedCustomer.group_size || 1,
+        amountPaid: selectedCustomer.amount_paid || 0,
+      }));
+    }
+  }, [selectedCustomerId]);
+
+  const validate = () => {
+    const errors = [];
+    if (!selectedCustomer) errors.push("Please select a customer.");
+    if (form.price < 0) errors.push("Price cannot be negative.");
+    if (form.ppl < 1) errors.push("Number of people must be at least 1.");
+    if (discountPaise > lineTotalPaise) errors.push("Discount cannot exceed line total.");
+    if (amountPaidPaise > subTotalPaise) errors.push("Amount paid cannot exceed sub total (no overpayments allowed).");
+    if (new Date(form.dueDate) < new Date(form.transDate)) errors.push("Due date cannot be before transaction date.");
+    
+    setValidationErrors(errors);
+    return errors.length === 0;
+  };
+
+  const handlePreview = () => {
+    if (!validate()) return;
+    
+    // Mock local ID generation - DB will handle this atomically later via Supabase RPC sequence
+    const tempInvoiceId = \`INV-\${Math.floor(Math.random() * 90000) + 10000}\`;
+
+    const templateData = {
+      ...MOCK_COMPANY_SETTINGS,
+      invoiceId: tempInvoiceId,
+      invoiceDate: toDDMMYYYY(new Date().toISOString().split('T')[0]),
+      customerName: selectedCustomer.name || '—',
+      customerPhone: selectedCustomer.phone || '—',
+      customerEmail: selectedCustomer.email || '—',
+      itemName: selectedTrip ? selectedTrip.name : (selectedCustomer.trip || 'Tour Package'),
+      itemPrice: formatINR(form.price * 100),
+      itemPpl: form.ppl,
+      itemTotal: formatINR(lineTotalPaise),
+      discount: formatINR(discountPaise),
+      subTotal: formatINR(subTotalPaise),
+      amountPaid: formatINR(amountPaidPaise),
+      remainingDue: formatINR(remainingDuePaise),
+      transDate: toDDMMYYYY(form.transDate),
+      pickup: form.pickup || '—',
+      dueDate: toDDMMYYYY(form.dueDate),
+    };
+
+    const rawHtml = renderTemplate(INVOICE_TEMPLATE, templateData);
+    setGeneratedHtml(rawHtml);
+    setView('preview');
+  };
+
+  const downloadPDF = async () => {
+    if (!iframeRef.current || !window.html2pdf) {
+      // Graceful fallback to print if library failed to load
+      iframeRef.current?.contentWindow?.print();
+      return;
+    }
+
+    try {
+      const element = iframeRef.current.contentDocument.getElementById('invoice');
+      if(!element) {
+        throw new Error("Invoice element not found in iframe");
+      }
+      const opt = {
+        margin: 0,
+        filename: 'Invoice.pdf', // Will be dynamic later
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+
+      await window.html2pdf().set(opt).from(element).save();
+      showAlert("Success", "Invoice generated and downloaded successfully. (Snapshot saved conceptually)", "success");
+      onClose();
+    } catch (err) {
+      console.error("PDF Generation failed", err);
+      showAlert("PDF Failed", "Could not generate PDF. Falling back to browser print.", "error");
+      iframeRef.current?.contentWindow?.print();
+    }
+  };
+
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-in fade-in duration-200">
+      <div className="absolute inset-0 bg-ink/60 backdrop-blur-sm" onClick={onClose} />
+      
+      <div className="relative bg-surface rounded-2xl shadow-2xl border border-border w-full max-w-4xl max-h-[95vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+        
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-border bg-white z-10 shrink-0">
+          <div>
+            <h2 className="text-xl font-bold text-ink">
+              {view === 'form' ? 'Generate New Invoice' : 'Preview Invoice'}
+            </h2>
+            <p className="text-sm text-ink-soft">
+              {view === 'form' ? 'Enter details to preview the invoice.' : 'Review before generating. (Snapshot pending)'}
+            </p>
+          </div>
+          <button onClick={onClose} className="btn-ghost !p-2 !rounded-full">
+            <X size={20} />
+          </button>
+        </div>
+
+        {/* Content Area */}
+        <div className="flex-1 overflow-y-auto bg-surface-alt relative p-6">
+          
+          {view === 'form' ? (
+            <div className="max-w-2xl mx-auto flex flex-col gap-6">
+              
+              <div className="flex flex-col gap-2">
+                <label className="input-label">Select Customer</label>
+                <select 
+                  value={selectedCustomerId} 
+                  onChange={e => setSelectedCustomerId(e.target.value)}
+                  className="input-field cursor-pointer"
+                >
+                  <option value="">— Select a customer —</option>
+                  {customers?.map(c => (
+                    <option key={c.id} value={c.id}>{c.name} {c.invoice_number ? \`(\${c.invoice_number})\` : ''}</option>
+                  ))}
+                </select>
+              </div>
+
+              {selectedCustomer && (
+                <div className="bg-white border border-border rounded-xl p-4 text-sm grid grid-cols-2 gap-y-3">
+                  <div className="flex flex-col"><span className="text-ink-muted text-xs font-semibold">Name</span><span className="font-medium text-ink">{selectedCustomer.name}</span></div>
+                  <div className="flex flex-col"><span className="text-ink-muted text-xs font-semibold">Contact</span><span className="font-medium text-ink">{selectedCustomer.phone || '—'}</span></div>
+                  <div className="flex flex-col"><span className="text-ink-muted text-xs font-semibold">Email</span><span className="font-medium text-ink">{selectedCustomer.email || '—'}</span></div>
+                  <div className="flex flex-col"><span className="text-ink-muted text-xs font-semibold">Trip</span><span className="font-medium text-ink">{selectedTrip?.name || '—'}</span></div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Price per person (₹)</label>
+                  <input type="number" min="0" value={form.price} onChange={e => setForm({...form, price: +e.target.value})} className="input-field" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">No. of people</label>
+                  <input type="number" min="1" value={form.ppl} onChange={e => setForm({...form, ppl: +e.target.value})} className="input-field" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Discount (₹)</label>
+                  <input type="number" min="0" value={form.discount} onChange={e => setForm({...form, discount: +e.target.value})} className="input-field" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Amount Paid (₹)</label>
+                  <input type="number" min="0" value={form.amountPaid} onChange={e => setForm({...form, amountPaid: +e.target.value})} className="input-field" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Transaction Date</label>
+                  <input type="date" value={form.transDate} onChange={e => setForm({...form, transDate: e.target.value})} className="input-field" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Due Date</label>
+                  <input type="date" value={form.dueDate} onChange={e => setForm({...form, dueDate: e.target.value})} className="input-field" />
+                </div>
+                <div className="flex flex-col gap-2 col-span-2">
+                  <label className="input-label">Pick-up Location</label>
+                  <input type="text" value={form.pickup} onChange={e => setForm({...form, pickup: e.target.value})} placeholder="e.g. Srinagar Airport" className="input-field" />
+                </div>
+              </div>
+
+              {/* Financial Summary */}
+              <div className="bg-white border border-border rounded-xl p-5 mt-2">
+                <div className="flex justify-between py-2 text-sm text-ink-soft border-b border-border">
+                  <span>Line Total</span>
+                  <span className="font-semibold text-ink">{formatINR(lineTotalPaise)}</span>
+                </div>
+                <div className="flex justify-between py-2 text-sm text-ink-soft border-b border-border">
+                  <span>Sub Total</span>
+                  <span className="font-semibold text-ink">{formatINR(subTotalPaise)}</span>
+                </div>
+                <div className="flex justify-between py-2 mt-1">
+                  <span className="font-bold text-ink">Remaining Due</span>
+                  <span className={\`font-bold \${remainingDuePaise < 0 ? 'text-danger' : 'text-accent'}\`}>
+                    {formatINR(remainingDuePaise)}
+                  </span>
+                </div>
+              </div>
+              
+              {validationErrors.length > 0 && (
+                <div className="bg-danger/10 text-danger p-4 rounded-xl text-sm flex flex-col gap-1">
+                  <div className="font-bold flex items-center gap-2"><AlertCircle size={16} /> Validation Errors</div>
+                  <ul className="list-disc pl-6">
+                    {validationErrors.map((e, i) => <li key={i}>{e}</li>)}
+                  </ul>
+                </div>
+              )}
+
+            </div>
+          ) : (
+            <div className="w-full h-full flex flex-col items-center bg-surface-alt">
+              {/* Iframe Sandbox for CSS Isolation */}
+              <div className="w-full max-w-[210mm] bg-white shadow-2xl mx-auto h-[600px] rounded overflow-hidden">
+                <iframe 
+                  ref={iframeRef}
+                  srcDoc={generatedHtml}
+                  className="w-full h-full border-none"
+                  title="Invoice Preview"
+                />
+              </div>
+            </div>
+          )}
+
+        </div>
+
+        {/* Footer Actions */}
+        <div className="p-4 border-t border-border bg-white flex justify-end gap-3 shrink-0">
+          {view === 'form' ? (
+             <button 
+               onClick={handlePreview} 
+               disabled={!selectedCustomer || validationErrors.length > 0}
+               className="btn-primary w-full md:w-auto"
+             >
+               <FileText size={18} /> Preview Invoice
+             </button>
+          ) : (
+             <div className="flex justify-between w-full">
+                <button onClick={() => setView('form')} className="btn-secondary">
+                  <ArrowLeft size={18} /> Edit Details
+                </button>
+                <div className="flex gap-2">
+                  {!isPdfReady && <div className="text-sm text-warning font-semibold flex items-center">PDF engine unavailable</div>}
+                  <button 
+                    onClick={downloadPDF}
+                    className="btn-primary"
+                  >
+                    {isPdfReady ? <Download size={18} /> : <FileText size={18} />} 
+                    {isPdfReady ? 'Download PDF' : 'Fallback Print PDF'}
+                  </button>
+                </div>
+             </div>
+          )}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+export default function InvoiceGenerator({ isOpen, onClose, customers, trips }) {
+  if (!isOpen) return null;
+  return (
+    <InvoiceErrorBoundary onClose={onClose}>
+      <InvoiceGeneratorInner onClose={onClose} customers={customers} trips={trips} />
+    </InvoiceErrorBoundary>
+  );
+}
