@@ -25,8 +25,8 @@ const INVOICE_TEMPLATE = `
       @page { size: A4; margin: 0; }
       * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family:'Outfit',Arial,sans-serif; color:#2b2b2b; -webkit-print-color-adjust:exact; print-color-adjust:exact; background: white; line-height:1.5; }
-  .page { width:100%; height: 100%; padding:24mm 20mm; background: white; }
-  .top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 30px; }
+  .page { width:100%; height: 100%; padding:16mm 16mm; background: white; }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 20px; }
   .logo { font-size: 28px; font-weight: 700; color: #2b2b2b; }
   .logo img { height:85px; object-fit: contain; }
   .title { text-align:right; }
@@ -38,13 +38,13 @@ const INVOICE_TEMPLATE = `
   .bill { margin-top:20px; font-size:13px; line-height:1.8; }
   .bill .h { letter-spacing:1px; color:#555; margin-bottom:12px; text-transform: uppercase; font-size:12px; }
   .bill .name { font-weight:700; font-size:15px; color: #2b2b2b; margin-bottom: 2px; }
-  table { width:100%; border-collapse: separate; border-spacing: 0; margin-top:35px; }
+  table { width:100%; border-collapse: separate; border-spacing: 0; margin-top:25px; }
   thead th { background:#2b2b2b; color:#fff; font-size:13px; font-weight:600; letter-spacing:1px; padding:16px 20px; text-align:left; text-transform: uppercase; }
   thead th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
   thead th:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
   th.num,td.num { text-align:right; }
   tbody td { padding:20px 20px; font-size:14px; border-bottom:1px solid #eee; }
-  .mid { display:flex; justify-content:space-between; gap:40px; margin-top:30px; }
+  .mid { display:flex; justify-content:space-between; gap:40px; margin-top:20px; }
   .pay { padding-top: 10px; }
   .pay .h { font-weight:800; font-size:14px; margin-bottom:15px; text-transform: uppercase; }
   .pay .l { font-size:13px; line-height:2; display:flex; }
@@ -53,9 +53,9 @@ const INVOICE_TEMPLATE = `
   .sum .r { display:flex; justify-content:space-between; padding:14px 20px; font-size:14px; font-weight:700; text-transform: uppercase; }
   .sum .r.dark { background:#2b2b2b; color:#fff; border-radius: 8px; margin: 4px 0; }
   .sum .red { color:#d32f2f; }
-  .terms { margin-top:80px; font-size:12px; line-height:1.6; color: #333; }
-  .terms .h { font-weight:800; margin-bottom:8px; font-size: 14px; }
-  .sign { margin-top:70px; text-align:right; }
+  .terms { margin-top:40px; font-size:12px; line-height:1.6; color: #333; }
+  .terms .h { font-weight:800; margin-bottom:6px; font-size: 14px; }
+  .sign { margin-top:30px; text-align:right; }
   .sign img { height:75px; max-width: 220px; object-fit: contain; margin-left: auto; display: block; margin-bottom: 10px; }
   .sign .text-fallback { font-family: 'Brush Script MT', cursive; font-size: 28px; padding-bottom: 8px; }
   .sign .l { border-top:1px solid #2b2b2b; width:220px; margin-left:auto; padding-top:8px; font-weight:800; font-size:13px; }
