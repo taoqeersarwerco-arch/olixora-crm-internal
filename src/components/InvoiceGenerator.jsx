@@ -9,7 +9,7 @@ const MOCK_COMPANY_SETTINGS = {
   signatureUrl: 'https://placehold.co/150x60/ffffff/2b2b2b?text=Signature',
   website: 'www.olixoratravels.com',
   address: 'Giridih, Jharkhand - 815301',
-  terms: 'Full Payment to be made on the 1 day or the pickup day. Team Olixora will not compensate or will not be responsible for any issue created/happened due to Nature & Climate changes'
+  terms: 'Full Payment to be made on the 1st day or the pickup day. Team Olixora will not compensate or will not be responsible for any issue created/happened due to Nature & Climate changes'
 };
 
 const INVOICE_TEMPLATE = `
@@ -24,38 +24,41 @@ const INVOICE_TEMPLATE = `
     <style>
       @page { size: A4; margin: 0; }
       * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:'Outfit',Arial,sans-serif; color:#2b2b2b; -webkit-print-color-adjust:exact; print-color-adjust:exact; background: white; }
-  .page { width:100%; height: 100%; padding:18mm 16mm; background: white; }
-  .top { display:flex; justify-content:space-between; align-items:flex-start; }
-  .logo { font-size: 24px; font-weight: 700; color: #2b2b2b; }
-  .logo img { height:54px; object-fit: contain; }
+  body { font-family:'Outfit',Arial,sans-serif; color:#2b2b2b; -webkit-print-color-adjust:exact; print-color-adjust:exact; background: white; line-height:1.5; }
+  .page { width:100%; height: 100%; padding:24mm 20mm; background: white; }
+  .top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 30px; }
+  .logo { font-size: 28px; font-weight: 700; color: #2b2b2b; }
+  .logo img { height:85px; object-fit: contain; }
   .title { text-align:right; }
-  .title h1 { font-weight:400; font-size:34px; letter-spacing:8px; }
-  .meta { font-size:11px; margin-top:8px; line-height:1.7; }
-  .meta .r { display:flex; justify-content:flex-end; gap:10px; }
+  .title h1 { font-weight:400; font-size:38px; letter-spacing:10px; margin-bottom: 12px; }
+  .meta { font-size:13px; line-height:1.8; }
+  .meta .r { display:flex; justify-content:flex-end; gap:12px; }
   .meta .k { color:#555; }
-  .web { text-align:right; font-size:11px; margin-top:14px; line-height:1.7; }
-  .bill { margin-top:38px; font-size:11px; line-height:1.7; }
-  .bill .h { letter-spacing:1px; color:#444; margin-bottom:10px; }
-  .bill .name { font-weight:700; font-size:13px; }
-  table { width:100%; border-collapse:collapse; margin-top:26px; }
-  thead th { background:#2b2b2b; color:#fff; font-size:11px; font-weight:600; letter-spacing:1px; padding:12px 16px; text-align:left; }
+  .web { text-align:right; font-size:12px; margin-top:20px; line-height:1.8; color: #444; }
+  .bill { margin-top:20px; font-size:13px; line-height:1.8; }
+  .bill .h { letter-spacing:1px; color:#555; margin-bottom:12px; text-transform: uppercase; font-size:12px; }
+  .bill .name { font-weight:700; font-size:15px; color: #2b2b2b; margin-bottom: 2px; }
+  table { width:100%; border-collapse: separate; border-spacing: 0; margin-top:35px; }
+  thead th { background:#2b2b2b; color:#fff; font-size:13px; font-weight:600; letter-spacing:1px; padding:16px 20px; text-align:left; text-transform: uppercase; }
+  thead th:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; }
+  thead th:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; }
   th.num,td.num { text-align:right; }
-  tbody td { padding:18px 16px; font-size:12px; border-bottom:1px solid #e3e3e3; }
-  .mid { display:flex; justify-content:space-between; gap:30px; margin-top:22px; }
-  .pay .h { font-weight:700; font-size:12px; margin-bottom:12px; }
-  .pay .l { font-size:11px; line-height:1.9; display:flex; }
-  .pay .k { width:95px; }
-  .sum { width:46%; }
-  .sum .r { display:flex; justify-content:space-between; padding:10px 16px; font-size:12px; font-weight:600; }
-  .sum .r.dark { background:#2b2b2b; color:#fff; }
-  .sum .red { color:#c0392b; }
-  .terms { margin-top:70px; font-size:11px; line-height:1.6; }
-  .terms .h { font-weight:700; margin-bottom:6px; }
-  .sign { margin-top:60px; text-align:right; }
-  .sign img { height:60px; max-width: 200px; object-fit: contain; margin-left: auto; display: block; margin-bottom: 8px; }
-  .sign .text-fallback { font-family: 'Brush Script MT', cursive; font-size: 24px; padding-bottom: 5px; }
-  .sign .l { border-top:1px solid #2b2b2b; width:200px; margin-left:auto; padding-top:6px; font-weight:700; font-size:12px; }
+  tbody td { padding:20px 20px; font-size:14px; border-bottom:1px solid #eee; }
+  .mid { display:flex; justify-content:space-between; gap:40px; margin-top:30px; }
+  .pay { padding-top: 10px; }
+  .pay .h { font-weight:800; font-size:14px; margin-bottom:15px; text-transform: uppercase; }
+  .pay .l { font-size:13px; line-height:2; display:flex; }
+  .pay .k { width:110px; color: #444; }
+  .sum { width:45%; }
+  .sum .r { display:flex; justify-content:space-between; padding:14px 20px; font-size:14px; font-weight:700; text-transform: uppercase; }
+  .sum .r.dark { background:#2b2b2b; color:#fff; border-radius: 8px; margin: 4px 0; }
+  .sum .red { color:#d32f2f; }
+  .terms { margin-top:80px; font-size:12px; line-height:1.6; color: #333; }
+  .terms .h { font-weight:800; margin-bottom:8px; font-size: 14px; }
+  .sign { margin-top:70px; text-align:right; }
+  .sign img { height:75px; max-width: 220px; object-fit: contain; margin-left: auto; display: block; margin-bottom: 10px; }
+  .sign .text-fallback { font-family: 'Brush Script MT', cursive; font-size: 28px; padding-bottom: 8px; }
+  .sign .l { border-top:1px solid #2b2b2b; width:220px; margin-left:auto; padding-top:8px; font-weight:800; font-size:13px; }
     </style>
     <div class="top">
       <div class="logo">
@@ -103,11 +106,11 @@ const INVOICE_TEMPLATE = `
     <div class="terms"><div class="h">Terms &amp; Conditions</div><div>{{termsText}}</div></div>
     <div class="sign">
       {{#if signatureUrl}}
-        <img src="{{signatureUrl}}" alt="Signature" onerror="this.outerHTML='<div class=\\'text-fallback\\'>Authorised Signatory</div>'" />
+        <img src="{{signatureUrl}}" alt="Signature" onerror="this.outerHTML='<div class=\\'text-fallback\\'>C.E.O. Olixora</div>'" />
       {{else}}
-        <div class="text-fallback">Authorised Signatory</div>
+        <div class="text-fallback">C.E.O. Olixora</div>
       {{/if}}
-      <div class="l">Authorised Signatory</div>
+      <div class="l">C.E.O. Olixora</div>
     </div>
   </div>
 </body>
