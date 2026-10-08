@@ -199,31 +199,31 @@ export default function UserManual() {
             return (
               <div 
                 key={section.id} 
-                className={\`card-shell transition-all duration-medium overflow-hidden \${isOpen ? 'ring-1 ring-accent/20' : ''}\`}
-                style={{ animationDelay: \`\${(index + 1) * 100}ms\` }}
+                className={`card-shell transition-all duration-medium overflow-hidden ${isOpen ? 'ring-1 ring-accent/20' : ''}`}
+                style={{ animationDelay: `${(index + 1) * 100}ms` }}
               >
                 <div 
                   className="card-core p-6 cursor-pointer flex items-center justify-between group hover:bg-surface-alt/50 transition-colors"
                   onClick={() => setOpenSection(isOpen ? '' : section.id)}
                 >
                   <div className="flex items-center gap-4">
-                    <div className={\`w-10 h-10 rounded-full border flex items-center justify-center transition-colors \${isOpen ? 'bg-accent/10 border-accent/20 text-accent' : 'bg-surface-alt border-border text-ink'}\`}>
+                    <div className={`w-10 h-10 rounded-full border flex items-center justify-center transition-colors ${isOpen ? 'bg-accent/10 border-accent/20 text-accent' : 'bg-surface-alt border-border text-ink'}`}>
                       {section.icon}
                     </div>
                     <div>
-                      <h3 className={\`font-bold text-base transition-colors \${isOpen ? 'text-accent' : 'text-ink group-hover:text-accent'}\`}>
+                      <h3 className={`font-bold text-base transition-colors ${isOpen ? 'text-accent' : 'text-ink group-hover:text-accent'}`}>
                         {section.title}
                       </h3>
                       <p className="text-xs text-ink-muted font-medium mt-0.5">{section.description}</p>
                     </div>
                   </div>
-                  <div className={\`w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-medium \${isOpen ? 'rotate-180 bg-surface text-ink shadow-sm' : 'text-ink-soft group-hover:bg-surface-alt'}\`}>
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-medium ${isOpen ? 'rotate-180 bg-surface text-ink shadow-sm' : 'text-ink-soft group-hover:bg-surface-alt'}`}>
                     <ChevronDown size={18} />
                   </div>
                 </div>
 
                 <div 
-                  className={\`grid transition-all duration-medium ease-spring \${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}\`}
+                  className={`grid transition-all duration-medium ease-spring ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
                 >
                   <div className="overflow-hidden">
                     <div className="p-6 pt-0 mt-2 border-t border-border/50">
