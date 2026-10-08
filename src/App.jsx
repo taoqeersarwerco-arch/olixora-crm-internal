@@ -6,6 +6,7 @@ import Customer360 from './pages/Customer360';
 import TripInventory from './pages/TripInventory';
 import ContentCommandCentre from './pages/ContentCommandCentre';
 import Settings from './pages/Settings';
+import UserManual from './pages/UserManual';
 import Auth from './pages/Auth';
 import { useDialog } from './Store';
 import { supabase } from './services/supabase';
@@ -74,6 +75,7 @@ function App() {
               <Route path="customers" element={<Customer360 />} />
               <Route path="inventory" element={<TripInventory />} />
               <Route path="content" element={<ContentCommandCentre />} />
+              <Route path="manual" element={<UserManual />} />
               <Route path="settings" element={<Settings />} />
             </Route>
         </Routes>

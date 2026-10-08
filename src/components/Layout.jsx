@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Users, Map, Calendar, Settings, Menu, X, Mountain, LayoutDashboard } from 'lucide-react';
+import { Users, Map, Calendar, Settings, Menu, X, Mountain, LayoutDashboard, BookOpen } from 'lucide-react';
 import { useCompanySettings } from '../CompanyContext';
 
   const Layout = () => {
@@ -96,6 +96,14 @@ import { useCompanySettings } from '../CompanyContext';
           >
             <Calendar size={18} />
             Content Command
+          </NavLink>
+          <NavLink 
+            to="/manual" 
+            onClick={closeMenu}
+            className={({isActive}) => isActive ? 'nav-item-active' : 'nav-item-inactive'}
+          >
+            <BookOpen size={18} />
+            User Manual
           </NavLink>
         </nav>
 
