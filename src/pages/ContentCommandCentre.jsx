@@ -273,7 +273,9 @@ export default function ContentCommandCentre() {
                 <div className="p-12 text-center text-ink-muted text-sm font-medium">No content scheduled. Upload the Excel file.</div>
               ) : (
                 <div className="overflow-x-auto pb-4">
-                  <table className="w-full text-left border-collapse">
+                  
+                  <div className="hidden md:block overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="table-header">
                         <th className="w-10">
@@ -370,6 +372,83 @@ export default function ContentCommandCentre() {
                       ))}
                     </tbody>
                   </table>
+                  </div>
+
+                  <div className="md:hidden flex flex-col gap-4 p-4">
+                    {content.map((item) => (
+                      <div 
+                        key={item.post_id || item.id} 
+                        onClick={() => setViewingPost(item)}
+                        className="card-shell p-4 flex flex-col gap-3 relative cursor-pointer"
+                      >
+                        <div className="flex justify-between items-start gap-4">
+                          <div className="flex flex-col">
+                            <span className="font-bold text-ink text-base">{item.post_id}</span>
+                            <span className="text-xs text-ink-soft">{item.date ? new Date(item.date).toLocaleDateString() : 'No date'}</span>
+                          </div>
+                          <div onClick={(e) => e.stopPropagation()}>
+                            <select
+                              className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border outline-none cursor-pointer transition-colors appearance-none ${
+                                item.status === 'Posted' || item.status === 'Published'
+                                  ? 'bg-success/10 text-success border-success/30'
+                                  : 'bg-surface-alt text-ink-soft border-border hover:bg-border/50'
+                              }`}
+                              value={item.status}
+                              onChange={async (e) => {
+                                const newStatus = e.target.value;
+                                try {
+                                  await updateContentStatus(item.id, newStatus);
+                                  setContent(content.map(c => c.id === item.id ? { ...c, status: newStatus } : c));
+                                } catch (err) {
+                                  console.error("Failed to update status");
+                                  showAlert('Update Failed', 'Failed to update post status', 'error');
+                                }
+                              }}
+                            >
+                              <option value="Idea">Idea</option>
+                              <option value="Drafted">Drafted</option>
+                              <option value="Scheduled">Scheduled</option>
+                              <option value="Posted">Posted</option>
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col gap-1 mt-1">
+                           <span className="text-sm font-medium text-ink line-clamp-2">
+                             {item.content_theme || 'No theme provided'}
+                           </span>
+                        </div>
+                        
+                        <div className="flex items-center gap-2 mt-2">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-accent bg-accent/10 px-2 py-0.5 rounded-full">
+                            {item.content_pillar}
+                          </span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-ink-soft bg-surface-alt border border-border px-2 py-0.5 rounded-full">
+                            {item.post_type}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-end mt-2 pt-3 border-t border-border/50" onClick={e => e.stopPropagation()}>
+                          <div className="relative">
+                            <button 
+                              onClick={(e) => { e.stopPropagation(); setOpenDropdownId(openDropdownId === item.id ? null : item.id); }}
+                              className="p-2 text-ink-soft hover:bg-surface-alt rounded-full"
+                            >
+                              <MoreHorizontal size={18} />
+                            </button>
+                            {openDropdownId === item.id && (
+                              <div className="dropdown-menu right-0 bottom-full mb-2">
+                                <button className="dropdown-item-danger" onClick={(e) => { handleDeletePost(e, item.id); setOpenDropdownId(null); }}>
+                                  <Trash2 size={16} /> Delete Post
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
                 </div>
               )}
             </div>

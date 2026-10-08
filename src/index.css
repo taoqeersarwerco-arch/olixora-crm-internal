@@ -42,6 +42,13 @@
 @layer base {
   body {
     @apply bg-surface text-ink font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (max-width: 768px) {
+    input, select, textarea {
+      font-size: 16px !important; /* Prevents iOS auto-zoom */
+    }
   }
 
   h1, h2, h3, h4, h5, h6 {

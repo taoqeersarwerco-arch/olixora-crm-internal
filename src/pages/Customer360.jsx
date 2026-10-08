@@ -686,7 +686,9 @@ export default function Customer360() {
             ) : filteredCustomers.length === 0 ? (
               <div className="p-12 text-center text-ink-muted text-sm">No customers match your search/filter criteria.</div>
             ) : (
-              <table className="w-full min-w-max text-left border-collapse">
+              
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full min-w-max text-left border-collapse">
                 <thead className="sticky top-0 z-10 bg-[#F7F5F0] shadow-sm">
                   <tr className="table-header">
                     <th className="w-12 text-center pl-6">
@@ -811,6 +813,73 @@ export default function Customer360() {
                   ))}
                 </tbody>
               </table>
+              </div>
+
+              <div className="md:hidden flex flex-col gap-4 p-4">
+                {filteredCustomers.map((customer) => (
+                  <div key={customer.id} onClick={() => setViewingCustomer(customer)} className="card-shell p-4 flex flex-col gap-3 relative cursor-pointer">
+                    <div className="flex justify-between items-start gap-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-accent-soft border border-accent/10 flex items-center justify-center shrink-0">
+                          <User size={18} className="text-accent" />
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="font-bold text-ink text-base">{customer.name}</span>
+                          <span className="text-xs text-ink-muted">{customer.phone || 'No phone'}</span>
+                        </div>
+                      </div>
+                      <div onClick={e => e.stopPropagation()}>{getStatusBadge(customer.status)}</div>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-2 mt-2">
+                      <div className="flex flex-col">
+                        <span className="text-[10px] text-ink-muted uppercase tracking-wider font-semibold">Trip</span>
+                        <span className="text-sm text-ink font-medium">{trips.find(t => t.id === customer.interested_trip_id)?.name || '-'}</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-[10px] text-ink-muted uppercase tracking-wider font-semibold">Revenue</span>
+                        <span className="text-sm text-ink font-medium">{customer.amount_paid || customer.total_amount ? `₹${customer.amount_paid || customer.total_amount}` : '-'}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between mt-2 pt-3 border-t border-border/50" onClick={e => e.stopPropagation()}>
+                      {(customer.status === 'Confirmed' || customer.status === 'booked' || customer.status === 'Past Traveler' || customer.status === 'past_customer') ? (
+                        <button 
+                          onClick={() => setViewingCustomer(customer)}
+                          className="btn-ghost !py-1.5 !px-3 !text-xs text-ink-soft border border-border"
+                        >
+                          View Profile
+                        </button>
+                      ) : (
+                        <button 
+                          onClick={() => openAssignDrawer(customer)}
+                          className="btn-secondary !py-1.5 !px-3 !text-xs"
+                        >
+                          Assign Trip
+                        </button>
+                      )}
+                      
+                      <div className="relative">
+                        <button 
+                          onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === customer.id ? null : customer.id); }}
+                          className="p-2 text-ink-soft hover:bg-surface-alt rounded-full"
+                        >
+                          <MoreHorizontal size={18} />
+                        </button>
+                        {activeDropdown === customer.id && (
+                          <div className="dropdown-menu right-0 bottom-full mb-2">
+                            <button className="dropdown-item" onClick={() => { setViewingCustomer(customer); setActiveDropdown(null); }}>View Profile</button>
+                            <button className="dropdown-item" onClick={() => { openEditModal(customer); setActiveDropdown(null); }}>Edit Customer</button>
+                            <div className="w-full h-px bg-border my-1" />
+                            <button className="dropdown-item-danger" onClick={() => { handleDeleteCustomer(customer.id); setActiveDropdown(null); }}>Delete Customer</button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
             )}
           </div>
         </div>
