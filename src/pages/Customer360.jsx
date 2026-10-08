@@ -696,7 +696,7 @@ export default function Customer360() {
             ) : (
               
               <>
-              <div className="hidden md:block overflow-x-auto">
+              <div className="hidden md:block">
                 <table className="w-full min-w-max text-left border-collapse">
                 <thead className="sticky top-0 z-10 bg-[#F7F5F0] shadow-sm">
                   <tr className="table-header">

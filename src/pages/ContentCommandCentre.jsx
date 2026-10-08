@@ -275,7 +275,7 @@ export default function ContentCommandCentre() {
                 <div className="overflow-x-auto pb-4">
                   
                   <>
-              <div className="hidden md:block overflow-x-auto">
+              <div className="hidden md:block">
                     <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="table-header">
