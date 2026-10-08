@@ -326,6 +326,10 @@ export default function Customer360() {
         if (!payload.travel_start_date) payload.travel_start_date = null;
         if (!payload.travel_end_date) payload.travel_end_date = null;
         if (!payload.invoice_date) payload.invoice_date = null;
+        if (payload.budget === '') payload.budget = null;
+        if (payload.total_amount === '') payload.total_amount = null;
+        if (payload.amount_paid === '') payload.amount_paid = null;
+        if (payload.group_size === '') payload.group_size = null;
 
         if (invoiceFile) {
           const fileUrl = await uploadInvoice(invoiceFile, editingCustomer.id);
@@ -360,6 +364,10 @@ export default function Customer360() {
         if (!payload.travel_start_date) payload.travel_start_date = null;
         if (!payload.travel_end_date) payload.travel_end_date = null;
         if (!payload.invoice_date) payload.invoice_date = null;
+        if (payload.budget === '') payload.budget = null;
+        if (payload.total_amount === '') payload.total_amount = null;
+        if (payload.amount_paid === '') payload.amount_paid = null;
+        if (payload.group_size === '') payload.group_size = null;
         
         const created = await createCustomer(payload);
         
