@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import JSZip from 'jszip';
-import { User, Shield, Key, Download, Mail, Edit3, Camera, Plus, CheckCircle, Smartphone, X, ArrowRight, Calendar, Monitor, Building } from 'lucide-react';
-import { updateUserProfile, updateUserPassword, checkTeamMembership, getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember, updateCompanySettings } from '../services/api';
+import { User, Shield, Key, Download, Mail, Edit3, Camera, Plus, CheckCircle, Smartphone, X, ArrowRight, Calendar, Monitor, Building, UploadCloud } from 'lucide-react';
+import { updateUserProfile, updateUserPassword, checkTeamMembership, getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember, updateCompanySettings, uploadCompanyAsset } from '../services/api';
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
 
@@ -24,6 +24,30 @@ export default function Settings() {
     signature_url: ''
   });
   const [isUpdatingCompany, setIsUpdatingCompany] = useState(false);
+  const [isUploadingLogo, setIsUploadingLogo] = useState(false);
+  const [isUploadingSignature, setIsUploadingSignature] = useState(false);
+
+  const handleAssetUpload = async (e, type) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      if (type === 'logo') setIsUploadingLogo(true);
+      if (type === 'signature') setIsUploadingSignature(true);
+      
+      const publicURL = await uploadCompanyAsset(file, type);
+      setCompanyForm(prev => ({
+        ...prev,
+        [type === 'logo' ? 'logo_url' : 'signature_url']: publicURL
+      }));
+      showToast(`${type === 'logo' ? 'Logo' : 'Signature'} uploaded successfully!`);
+    } catch (error) {
+      console.error("Asset upload error:", error);
+      showAlert('Upload Failed', error.message, 'error');
+    } finally {
+      if (type === 'logo') setIsUploadingLogo(false);
+      if (type === 'signature') setIsUploadingSignature(false);
+    }
+  };
 
   useEffect(() => {
     if (globalSettings) {
@@ -701,12 +725,24 @@ export default function Settings() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
-                    <label className="input-label">Logo URL</label>
-                    <input type="text" value={companyForm.logo_url} onChange={e => setCompanyForm({...companyForm, logo_url: e.target.value})} className="input-field" placeholder="https://..." />
+                    <label className="input-label">Company Logo URL</label>
+                    <div className="flex gap-2">
+                      <input type="text" value={companyForm.logo_url} onChange={e => setCompanyForm({...companyForm, logo_url: e.target.value})} className="input-field flex-1" placeholder="https://..." />
+                      <button type="button" onClick={() => document.getElementById('logo-upload').click()} className="btn-secondary !px-3" disabled={isUploadingLogo}>
+                        <UploadCloud size={16} className={isUploadingLogo ? "animate-pulse" : ""} />
+                      </button>
+                      <input type="file" id="logo-upload" accept="image/*" className="hidden" onChange={e => handleAssetUpload(e, 'logo')} />
+                    </div>
                   </div>
                   <div className="flex flex-col gap-2">
                     <label className="input-label">Signature URL</label>
-                    <input type="text" value={companyForm.signature_url} onChange={e => setCompanyForm({...companyForm, signature_url: e.target.value})} className="input-field" placeholder="https://..." />
+                    <div className="flex gap-2">
+                      <input type="text" value={companyForm.signature_url} onChange={e => setCompanyForm({...companyForm, signature_url: e.target.value})} className="input-field flex-1" placeholder="https://..." />
+                      <button type="button" onClick={() => document.getElementById('signature-upload').click()} className="btn-secondary !px-3" disabled={isUploadingSignature}>
+                        <UploadCloud size={16} className={isUploadingSignature ? "animate-pulse" : ""} />
+                      </button>
+                      <input type="file" id="signature-upload" accept="image/*" className="hidden" onChange={e => handleAssetUpload(e, 'signature')} />
+                    </div>
                   </div>
                 </div>
 
