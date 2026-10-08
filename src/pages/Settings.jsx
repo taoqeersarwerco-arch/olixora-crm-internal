@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import JSZip from 'jszip';
-import { User, Shield, Key, Download, Mail, Edit3, Camera, Plus, CheckCircle, Smartphone, X, ArrowRight, Calendar, Monitor } from 'lucide-react';
-import { updateUserProfile, updateUserPassword, checkTeamMembership, getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember } from '../services/api';
+import { User, Shield, Key, Download, Mail, Edit3, Camera, Plus, CheckCircle, Smartphone, X, ArrowRight, Calendar, Monitor, Building } from 'lucide-react';
+import { updateUserProfile, updateUserPassword, checkTeamMembership, getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember, updateCompanySettings } from '../services/api';
 import { useDialog } from '../Store';
+import { useCompanySettings } from '../CompanyContext';
 
 export default function Settings() {
   const { showAlert } = useDialog();
@@ -11,6 +12,46 @@ export default function Settings() {
   const [isSyncingMoments, setIsSyncingMoments] = useState(false);
   const [isProfileDrawerOpen, setIsProfileDrawerOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+
+  const { settings: globalSettings, refreshSettings } = useCompanySettings();
+  const [isCompanySettingsOpen, setIsCompanySettingsOpen] = useState(false);
+  const [companyForm, setCompanyForm] = useState({
+    company_name: '',
+    company_website: '',
+    company_address: '',
+    terms_text: '',
+    logo_url: '',
+    signature_url: ''
+  });
+  const [isUpdatingCompany, setIsUpdatingCompany] = useState(false);
+
+  useEffect(() => {
+    if (globalSettings) {
+      setCompanyForm({
+        company_name: globalSettings.company_name || '',
+        company_website: globalSettings.company_website || '',
+        company_address: globalSettings.company_address || '',
+        terms_text: globalSettings.terms_text || '',
+        logo_url: globalSettings.logo_url || '',
+        signature_url: globalSettings.signature_url || ''
+      });
+    }
+  }, [globalSettings]);
+
+  const handleCompanySave = async (e) => {
+    e.preventDefault();
+    try {
+      setIsUpdatingCompany(true);
+      await updateCompanySettings(companyForm);
+      refreshSettings();
+      setIsCompanySettingsOpen(false);
+      showToast('Brand settings updated successfully.');
+    } catch (err) {
+      showAlert('Update Failed', err.message, 'error');
+    } finally {
+      setIsUpdatingCompany(false);
+    }
+  };
 
   const [profile, setProfile] = useState({
     id: '',
@@ -425,6 +466,31 @@ export default function Settings() {
             </div>
           </div>
         </div>
+
+        {/* Brand & Invoice Settings */}
+        <div className="card-shell h-fit">
+          <div className="card-core p-8">
+            <h3 className="section-title mb-6 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
+                <Building size={20} strokeWidth={2.5}/>
+              </div>
+              Brand & Invoice Settings
+            </h3>
+
+            <div className="flex flex-col gap-5">
+              <div className="group">
+                <h4 className="font-semibold text-ink text-sm mb-1 group-hover:text-accent transition-colors">Global Company Profile</h4>
+                <p className="text-xs text-ink-soft font-medium mb-3">Manage your logo, address, and default invoice terms.</p>
+                <button 
+                  onClick={() => setIsCompanySettingsOpen(true)}
+                  className="btn-secondary w-full justify-center text-ink-soft hover:text-ink"
+                >
+                  <Edit3 size={16} /> Edit Brand Settings
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Toast Notification */}
@@ -592,6 +658,67 @@ export default function Settings() {
               </div>
               <button type="submit" className="btn-primary w-full justify-center mt-2">Send Invite</button>
             </form>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Company Settings Drawer */}
+      {isCompanySettingsOpen && createPortal(
+        <div className="fixed inset-0 z-[100] flex justify-end">
+          <div className="modal-backdrop" onClick={() => setIsCompanySettingsOpen(false)} />
+          <div className="drawer-panel w-full max-w-lg h-full flex flex-col border-l border-border">
+            
+            <div className="p-6 md:p-8 flex items-center justify-between border-b border-border bg-surface-alt shrink-0">
+              <h2 className="section-title">Brand Settings</h2>
+              <button onClick={() => setIsCompanySettingsOpen(false)} className="btn-ghost !p-2 !rounded-full">
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 md:p-8">
+              <form id="company-form" onSubmit={handleCompanySave} className="flex flex-col gap-6">
+                
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Company Name</label>
+                  <input type="text" value={companyForm.company_name} onChange={e => setCompanyForm({...companyForm, company_name: e.target.value})} className="input-field" required />
+                </div>
+                
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Website</label>
+                  <input type="text" value={companyForm.company_website} onChange={e => setCompanyForm({...companyForm, company_website: e.target.value})} className="input-field" />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Address</label>
+                  <textarea value={companyForm.company_address} onChange={e => setCompanyForm({...companyForm, company_address: e.target.value})} className="input-field min-h-[80px]" />
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label className="input-label">Default Invoice Terms & Conditions</label>
+                  <textarea value={companyForm.terms_text} onChange={e => setCompanyForm({...companyForm, terms_text: e.target.value})} className="input-field min-h-[100px]" />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-2">
+                    <label className="input-label">Logo URL</label>
+                    <input type="text" value={companyForm.logo_url} onChange={e => setCompanyForm({...companyForm, logo_url: e.target.value})} className="input-field" placeholder="https://..." />
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <label className="input-label">Signature URL</label>
+                    <input type="text" value={companyForm.signature_url} onChange={e => setCompanyForm({...companyForm, signature_url: e.target.value})} className="input-field" placeholder="https://..." />
+                  </div>
+                </div>
+
+              </form>
+            </div>
+
+            <div className="p-6 md:p-8 border-t border-border bg-surface-alt shrink-0">
+              <button type="submit" form="company-form" className="btn-primary w-full justify-center" disabled={isUpdatingCompany}>
+                {isUpdatingCompany ? 'Saving...' : 'Save Brand Settings'} <ArrowRight size={16} />
+              </button>
+            </div>
+            
           </div>
         </div>,
         document.body
