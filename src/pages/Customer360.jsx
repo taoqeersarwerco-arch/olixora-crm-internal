@@ -695,6 +695,7 @@ export default function Customer360() {
               <div className="p-12 text-center text-ink-muted text-sm">No customers match your search/filter criteria.</div>
             ) : (
               
+              <>
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full min-w-max text-left border-collapse">
                 <thead className="sticky top-0 z-10 bg-[#F7F5F0] shadow-sm">
@@ -887,6 +888,7 @@ export default function Customer360() {
                   </div>
                 ))}
               </div>
+              </>
 
             )}
           </div>
