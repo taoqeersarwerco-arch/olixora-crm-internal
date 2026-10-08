@@ -165,7 +165,9 @@ export default function Customer360() {
         if (idxInvoiceDate >= 0 && cleanRow[idxInvoiceDate]) {
           const d = new Date(cleanRow[idxInvoiceDate]);
           if (!isNaN(d)) {
-            parsedInvoiceDate = d.toISOString().split('T')[0];
+            // Avoid timezone shift by adjusting for local offset before converting to ISO
+            const adjusted = new Date(d.getTime() - (d.getTimezoneOffset() * 60000));
+            parsedInvoiceDate = adjusted.toISOString().split('T')[0];
           }
         }
 
@@ -315,6 +317,11 @@ export default function Customer360() {
     if (editingCustomer) {
       try {
         let payload = { ...newCustomerForm };
+        // Remove system fields to prevent RLS update violations
+        delete payload.id;
+        delete payload.created_at;
+        delete payload.updated_at;
+        
         if (!payload.interested_trip_id) payload.interested_trip_id = null;
         if (!payload.travel_start_date) payload.travel_start_date = null;
         if (!payload.travel_end_date) payload.travel_end_date = null;
@@ -456,14 +463,21 @@ export default function Customer360() {
 
   const openEditModal = (customer) => {
     setEditingCustomer(customer);
+    
+    // Safely parse dates to YYYY-MM-DD avoiding timezone shifts for the inputs
+    const extractDate = (dateStr) => {
+      if (!dateStr) return '';
+      return dateStr.split('T')[0]; 
+    };
+
     setNewCustomerForm({
       name: customer.name || '',
       email: customer.email || '',
       phone: customer.phone || '',
       status: customer.status || 'Lead',
       interested_trip_id: customer.interested_trip_id || '',
-      travel_start_date: customer.travel_start_date || '',
-      travel_end_date: customer.travel_end_date || '',
+      travel_start_date: extractDate(customer.travel_start_date),
+      travel_end_date: extractDate(customer.travel_end_date),
       lead_source: customer.lead_source || 'WhatsApp',
       budget: customer.budget || '',
       highest_altitude_reached: customer.highest_altitude_reached || '',
@@ -473,7 +487,7 @@ export default function Customer360() {
       amount_paid: customer.amount_paid || '',
       group_size: customer.group_size || 1,
       invoice_number: customer.invoice_number || '',
-      invoice_date: customer.invoice_date || '',
+      invoice_date: extractDate(customer.invoice_date),
       invoice_file_url: customer.invoice_file_url || ''
     });
     setInvoiceFile(null);
