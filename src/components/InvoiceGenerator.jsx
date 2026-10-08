@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, FileText, Download, AlertCircle, ArrowLeft, RefreshCw } from 'lucide-react';
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
+import { generateNextInvoiceNumber } from '../services/api';
 
 // Temporary Mock Config (Will be replaced by DB Settings later)
 const MOCK_COMPANY_SETTINGS = {
@@ -199,7 +200,12 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
   const [signatureBase64, setSignatureBase64] = useState(MOCK_COMPANY_SETTINGS.signatureUrl);
 
   useEffect(() => {
-    setInvoiceNumber(`INV-${Math.floor(Math.random() * 90000) + 10000}`);
+    generateNextInvoiceNumber()
+      .then(num => setInvoiceNumber(num))
+      .catch(err => {
+        console.error("Failed to fetch invoice number", err);
+        setInvoiceNumber(`INV-${Math.floor(Math.random() * 90000) + 10000}`); // fallback
+      });
   }, []);
 
   useEffect(() => {
@@ -335,9 +341,13 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
       if(!element) {
         throw new Error("Invoice element not found in iframe");
       }
+      
+      const customerName = selectedCustomer?.name || 'Unknown';
+      const dynamicFilename = `Olixora Invoice - ${invoiceNumber} (${customerName}).pdf`;
+      
       const opt = {
         margin: 0,
-        filename: 'Invoice.pdf', // Will be dynamic later
+        filename: dynamicFilename,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
