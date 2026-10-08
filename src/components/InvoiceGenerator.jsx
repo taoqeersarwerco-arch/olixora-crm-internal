@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, FileText, Download, AlertCircle, ArrowLeft, RefreshCw } from 'lucide-react';
 import { useDialog } from '../Store';
+import { useCompanySettings } from '../CompanyContext';
 
 // Temporary Mock Config (Will be replaced by DB Settings later)
 const MOCK_COMPANY_SETTINGS = {
@@ -187,6 +188,7 @@ class InvoiceErrorBoundary extends React.Component {
 
 function InvoiceGeneratorInner({ onClose, customers, trips }) {
   const { showAlert } = useDialog();
+  const { settings } = useCompanySettings();
   const [view, setView] = useState('form'); // 'form' | 'preview'
   const [isPdfReady, setIsPdfReady] = useState(false);
   const iframeRef = useRef(null);
@@ -199,6 +201,13 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
   useEffect(() => {
     setInvoiceNumber(`INV-${Math.floor(Math.random() * 90000) + 10000}`);
   }, []);
+
+  useEffect(() => {
+    if (settings) {
+      if (settings.logo_url) setLogoBase64(settings.logo_url);
+      if (settings.signature_url) setSignatureBase64(settings.signature_url);
+    }
+  }, [settings]);
 
   const handleImageUpload = (e, setter) => {
     const file = e.target.files[0];
@@ -285,10 +294,10 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
     if (!validate()) return;
     
     const templateData = {
-      ...MOCK_COMPANY_SETTINGS,
-      companyWebsite: MOCK_COMPANY_SETTINGS.website,
-      companyAddress: MOCK_COMPANY_SETTINGS.address,
-      termsTextRaw: MOCK_COMPANY_SETTINGS.terms,
+      companyName: settings?.company_name || 'Olixora',
+      companyWebsite: settings?.company_website || MOCK_COMPANY_SETTINGS.website,
+      companyAddress: settings?.company_address || MOCK_COMPANY_SETTINGS.address,
+      termsTextRaw: settings?.terms_text || MOCK_COMPANY_SETTINGS.terms,
       logoUrl: logoBase64,
       signatureUrl: signatureBase64,
       invoiceId: invoiceNumber || `INV-${Math.floor(Math.random() * 90000) + 10000}`,

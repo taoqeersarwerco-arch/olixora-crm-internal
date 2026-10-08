@@ -366,3 +366,43 @@ export async function checkTeamMembership(email) {
   }
   return data;
 }
+
+// --- COMPANY SETTINGS ---
+
+export async function getCompanySettings() {
+  const { data, error } = await supabase
+    .from('company_settings')
+    .select('*')
+    .eq('id', 1)
+    .single();
+  
+  if (error && error.code !== 'PGRST116') throw error;
+  return data;
+}
+
+export async function updateCompanySettings(settingsData) {
+  const { data, error } = await supabase
+    .from('company_settings')
+    .upsert([{ id: 1, ...settingsData }])
+    .select();
+    
+  if (error) throw error;
+  return data[0];
+}
+
+// --- INVOICES ---
+
+export async function generateNextInvoiceNumber() {
+  const { data, error } = await supabase.rpc('generate_next_invoice_number');
+  if (error) throw error;
+  return data;
+}
+
+export async function createInvoiceRecord(invoiceData) {
+  const { data, error } = await supabase
+    .from('invoices')
+    .insert([invoiceData])
+    .select();
+  if (error) throw error;
+  return data[0];
+}

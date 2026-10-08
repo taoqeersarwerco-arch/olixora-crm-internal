@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Users, Map, Calendar, Settings, Menu, X, Mountain, LayoutDashboard } from 'lucide-react';
+import { useCompanySettings } from '../CompanyContext';
 
-const Layout = () => {
+  const Layout = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { settings } = useCompanySettings();
 
   const closeMenu = () => setMobileMenuOpen(false);
 
@@ -13,10 +15,14 @@ const Layout = () => {
       {/* Mobile Header */}
       <div className="md:hidden flex items-center justify-between px-5 py-4 bg-white border-b border-border shrink-0 z-20">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-btn bg-accent flex items-center justify-center" style={{ boxShadow: '0 2px 8px rgba(37,99,235,0.25)' }}>
-            <Mountain size={18} color="white" strokeWidth={2.5} />
-          </div>
-          <h1 className="text-xl font-sans font-bold text-ink">Olixora</h1>
+          {settings?.logo_url ? (
+            <img src={settings.logo_url} alt="Logo" className="w-9 h-9 object-contain" />
+          ) : (
+            <div className="w-9 h-9 rounded-btn bg-accent flex items-center justify-center" style={{ boxShadow: '0 2px 8px rgba(37,99,235,0.25)' }}>
+              <Mountain size={18} color="white" strokeWidth={2.5} />
+            </div>
+          )}
+          <h1 className="text-xl font-sans font-bold text-ink">{settings?.company_name || 'Olixora'}</h1>
         </div>
         <button 
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -42,11 +48,15 @@ const Layout = () => {
 
         {/* Brand */}
         <div className="hidden md:flex items-center gap-3 pt-2">
-          <div className="w-10 h-10 rounded-btn bg-accent flex items-center justify-center" style={{ boxShadow: '0 2px 8px rgba(37,99,235,0.25)' }}>
-            <Mountain size={20} color="white" strokeWidth={2.5} />
-          </div>
+          {settings?.logo_url ? (
+            <img src={settings.logo_url} alt="Logo" className="w-10 h-10 object-contain" />
+          ) : (
+            <div className="w-10 h-10 rounded-btn bg-accent flex items-center justify-center" style={{ boxShadow: '0 2px 8px rgba(37,99,235,0.25)' }}>
+              <Mountain size={20} color="white" strokeWidth={2.5} />
+            </div>
+          )}
           <div>
-            <h1 className="text-xl font-sans font-bold tracking-tight text-ink leading-none">Olixora</h1>
+            <h1 className="text-xl font-sans font-bold tracking-tight text-ink leading-none">{settings?.company_name || 'Olixora'}</h1>
             <span className="text-[10px] font-medium text-ink-muted tracking-wide">Travel CRM</span>
           </div>
         </div>

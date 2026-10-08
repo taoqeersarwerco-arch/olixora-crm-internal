@@ -10,6 +10,7 @@ import Auth from './pages/Auth';
 import { useDialog } from './Store';
 import { supabase } from './services/supabase';
 import { checkTeamMembership, signOutUser } from './services/api';
+import { CompanyProvider } from './CompanyContext';
 
 function App() {
   const { showAlert } = useDialog();
@@ -61,21 +62,23 @@ function App() {
   }
 
   return (
-    <BrowserRouter>
-      <Routes>
-          {/* Public Auth Route */}
-          <Route path="/auth" element={!session ? <Auth /> : <Navigate to="/" />} />
-          
-          {/* Protected Routes */}
-          <Route path="/" element={session ? <Layout /> : <Navigate to="/auth" />}>
-            <Route index element={<Dashboard />} />
-            <Route path="customers" element={<Customer360 />} />
-            <Route path="inventory" element={<TripInventory />} />
-            <Route path="content" element={<ContentCommandCentre />} />
-            <Route path="settings" element={<Settings />} />
-          </Route>
-      </Routes>
-    </BrowserRouter>
+    <CompanyProvider>
+      <BrowserRouter>
+        <Routes>
+            {/* Public Auth Route */}
+            <Route path="/auth" element={!session ? <Auth /> : <Navigate to="/" />} />
+            
+            {/* Protected Routes */}
+            <Route path="/" element={session ? <Layout /> : <Navigate to="/auth" />}>
+              <Route index element={<Dashboard />} />
+              <Route path="customers" element={<Customer360 />} />
+              <Route path="inventory" element={<TripInventory />} />
+              <Route path="content" element={<ContentCommandCentre />} />
+              <Route path="settings" element={<Settings />} />
+            </Route>
+        </Routes>
+      </BrowserRouter>
+    </CompanyProvider>
   );
 }
 
