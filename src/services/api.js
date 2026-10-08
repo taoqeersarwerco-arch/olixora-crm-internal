@@ -105,12 +105,12 @@ export async function uploadCompanyAsset(file, type) {
 }
 
 export async function uploadInvoice(file, customerId) {
-  const fileExt = file.name.split('.').pop();
-  const fileName = `invoice_${customerId}_${Date.now()}.${fileExt}`;
+  // Preserve the custom filename provided by the generator
+  const fileName = file.name;
   
   const { error: uploadError } = await supabase.storage
     .from('invoices')
-    .upload(fileName, file);
+    .upload(fileName, file, { upsert: true });
 
   if (uploadError) throw uploadError;
 
