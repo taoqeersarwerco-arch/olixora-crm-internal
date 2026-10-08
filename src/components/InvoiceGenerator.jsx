@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { X, FileText, Download, AlertCircle, ArrowLeft, RefreshCw } from 'lucide-react';
+import { X, FileText, Download, AlertCircle, ArrowLeft, RefreshCw, CloudUpload, CheckCircle } from 'lucide-react';
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
-import { generateNextInvoiceNumber } from '../services/api';
+import { generateNextInvoiceNumber, uploadInvoice, createInvoiceRecord, updateCustomer } from '../services/api';
 
 // Temporary Mock Config (Will be replaced by DB Settings later)
 const MOCK_COMPANY_SETTINGS = {
@@ -239,6 +239,12 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
 
   const [validationErrors, setValidationErrors] = useState([]);
   const [generatedHtml, setGeneratedHtml] = useState('');
+  const [currentTemplateData, setCurrentTemplateData] = useState(null);
+  
+  // Phase 4: Button Workflow States
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSavedToCloud, setIsSavedToCloud] = useState(false);
+  const [savedPdfUrl, setSavedPdfUrl] = useState(null);
 
   // Derived Customer
   const selectedCustomer = customers?.find(c => c.id === selectedCustomerId) || null;
@@ -326,17 +332,17 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
 
     const rawHtml = renderTemplate(INVOICE_TEMPLATE, templateData);
     setGeneratedHtml(rawHtml);
+    setCurrentTemplateData(templateData);
     setView('preview');
   };
 
-  const downloadPDF = async () => {
-    if (!iframeRef.current || !window.html2pdf) {
-      // Graceful fallback to print if library failed to load
-      iframeRef.current?.contentWindow?.print();
+  const finalizeAndSaveInvoice = async () => {
+    if (!iframeRef.current || !window.html2pdf || !selectedCustomer || !currentTemplateData) {
       return;
     }
 
     try {
+      setIsSaving(true);
       const element = iframeRef.current.contentDocument.getElementById('invoice');
       if(!element) {
         throw new Error("Invoice element not found in iframe");
@@ -353,14 +359,60 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
 
-      await window.html2pdf().set(opt).from(element).save();
-      showAlert("Success", "Invoice generated and downloaded successfully. (Snapshot saved conceptually)", "success");
-      onClose();
+      // 1. Generate Blob instead of downloading directly
+      const pdfBlob = await window.html2pdf().set(opt).from(element).output('blob');
+      const pdfFile = new File([pdfBlob], dynamicFilename, { type: 'application/pdf' });
+
+      // 2. Upload to storage
+      const publicUrl = await uploadInvoice(pdfFile, selectedCustomer.id);
+      
+      // 3. Save to Invoices table
+      const lineTotalPaise = form.price * form.ppl * 100;
+      const discountPaise = form.discount * 100;
+      const subTotalPaise = lineTotalPaise - discountPaise;
+      
+      await createInvoiceRecord({
+        invoice_number: invoiceNumber,
+        customer_id: selectedCustomer.id,
+        trip_id: selectedTrip ? selectedTrip.id : null,
+        invoice_date: new Date(form.transDate).toISOString(),
+        amount_total: subTotalPaise,
+        pdf_url: publicUrl,
+        snapshot_data: currentTemplateData
+      });
+
+      // 4. Update Customer record directly
+      await updateCustomer(selectedCustomer.id, { invoice_pdf_url: publicUrl });
+
+      // 5. Done! Update UI state
+      setSavedPdfUrl(publicUrl);
+      setIsSavedToCloud(true);
+      showAlert("Success", "Invoice finalized, saved to cloud, and linked to customer!", "success");
+      
     } catch (err) {
-      console.error("PDF Generation failed", err);
-      showAlert("PDF Failed", "Could not generate PDF. Falling back to browser print.", "error");
-      iframeRef.current?.contentWindow?.print();
+      console.error("PDF Generation/Save failed", err);
+      showAlert("Save Failed", "Could not finalize and upload invoice. " + err.message, "error");
+    } finally {
+      setIsSaving(false);
     }
+  };
+
+  const downloadSavedInvoice = () => {
+    if (!iframeRef.current || !window.html2pdf) {
+      iframeRef.current?.contentWindow?.print();
+      return;
+    }
+    const element = iframeRef.current.contentDocument.getElementById('invoice');
+    const customerName = selectedCustomer?.name || 'Unknown';
+    const dynamicFilename = `Olixora Invoice - ${invoiceNumber} (${customerName}).pdf`;
+    const opt = {
+      margin: 0,
+      filename: dynamicFilename,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    window.html2pdf().set(opt).from(element).save();
   };
 
   return createPortal(
@@ -523,18 +575,30 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
              </button>
           ) : (
              <div className="flex justify-between w-full">
-                <button onClick={() => setView('form')} className="btn-secondary">
+                <button onClick={() => setView('form')} className="btn-secondary" disabled={isSaving || isSavedToCloud}>
                   <ArrowLeft size={18} /> Edit Details
                 </button>
                 <div className="flex gap-2">
                   {!isPdfReady && <div className="text-sm text-warning font-semibold flex items-center">PDF engine unavailable</div>}
-                  <button 
-                    onClick={downloadPDF}
-                    className="btn-primary"
-                  >
-                    {isPdfReady ? <Download size={18} /> : <FileText size={18} />} 
-                    {isPdfReady ? 'Download PDF' : 'Fallback Print PDF'}
-                  </button>
+                  
+                  {!isSavedToCloud ? (
+                    <button 
+                      onClick={finalizeAndSaveInvoice}
+                      disabled={!isPdfReady || isSaving}
+                      className="btn-primary"
+                    >
+                      <CloudUpload size={18} className={isSaving ? 'animate-pulse' : ''} /> 
+                      {isSaving ? 'Saving to Cloud...' : 'Finalize & Save Invoice'}
+                    </button>
+                  ) : (
+                    <button 
+                      onClick={downloadSavedInvoice}
+                      className="btn-primary bg-emerald-600 hover:bg-emerald-700 text-white"
+                    >
+                      <Download size={18} /> 
+                      Download PDF Copy
+                    </button>
+                  )}
                 </div>
              </div>
           )}
