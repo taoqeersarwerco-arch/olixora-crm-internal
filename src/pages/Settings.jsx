@@ -12,6 +12,7 @@ export default function Settings() {
   const [isSyncingMoments, setIsSyncingMoments] = useState(false);
   const [isProfileDrawerOpen, setIsProfileDrawerOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState('');
+  const [activeTab, setActiveTab] = useState('profile');
 
   const { settings: globalSettings, refreshSettings } = useCompanySettings();
   const [isCompanySettingsOpen, setIsCompanySettingsOpen] = useState(false);
@@ -305,6 +306,7 @@ export default function Settings() {
 
   return (
     <div className="flex flex-col gap-10 animate-stagger-enter delay-50 pb-20 relative">
+      
       {/* Header Section */}
       <div className="flex justify-between items-end pb-8 border-b border-border">
         <div>
@@ -314,7 +316,47 @@ export default function Settings() {
         </div>
       </div>
 
-      {/* Admin Profile - Premium ID Card Style */}
+      
+      <div className="flex flex-col lg:flex-row gap-10 items-start">
+        {/* Sidebar Nav */}
+        <div className="w-full lg:w-64 flex flex-col gap-2 shrink-0 sticky top-8">
+          <button 
+            onClick={() => setActiveTab('profile')}
+            className={`flex items-center gap-3 px-4 py-3 rounded-btn text-sm font-semibold transition-colors ${activeTab === 'profile' ? 'bg-surface-alt text-ink' : 'text-ink-soft hover:bg-surface-alt/50 hover:text-ink'}`}
+          >
+            <User size={18} /> Personal Profile
+          </button>
+          <button 
+            onClick={() => setActiveTab('team')}
+            className={`flex items-center gap-3 px-4 py-3 rounded-btn text-sm font-semibold transition-colors ${activeTab === 'team' ? 'bg-surface-alt text-ink' : 'text-ink-soft hover:bg-surface-alt/50 hover:text-ink'}`}
+          >
+            <Shield size={18} /> Team Access
+          </button>
+          <button 
+            onClick={() => setActiveTab('brand')}
+            className={`flex items-center gap-3 px-4 py-3 rounded-btn text-sm font-semibold transition-colors ${activeTab === 'brand' ? 'bg-surface-alt text-ink' : 'text-ink-soft hover:bg-surface-alt/50 hover:text-ink'}`}
+          >
+            <Building size={18} /> Brand & Invoice
+          </button>
+          <button 
+            onClick={() => setActiveTab('marketing')}
+            className={`flex items-center gap-3 px-4 py-3 rounded-btn text-sm font-semibold transition-colors ${activeTab === 'marketing' ? 'bg-surface-alt text-ink' : 'text-ink-soft hover:bg-surface-alt/50 hover:text-ink'}`}
+          >
+            <Calendar size={18} /> Marketing Data
+          </button>
+          <button 
+            onClick={() => setActiveTab('security')}
+            className={`flex items-center gap-3 px-4 py-3 rounded-btn text-sm font-semibold transition-colors ${activeTab === 'security' ? 'bg-surface-alt text-ink' : 'text-ink-soft hover:bg-surface-alt/50 hover:text-ink'}`}
+          >
+            <Key size={18} /> Data & Security
+          </button>
+        </div>
+
+        {/* Main Content Area */}
+        <div className="flex-1 w-full max-w-4xl flex flex-col gap-8">
+          {activeTab === 'profile' && (
+            <div className="animate-stagger-enter w-full">
+              {/* Admin Profile - Premium ID Card Style */}
       <div className="card-shell animate-stagger-enter delay-100">
         <div className="card-core p-8 md:p-12 relative overflow-hidden">
           {/* Decorative background element */}
@@ -356,11 +398,12 @@ export default function Settings() {
           </div>
         </div>
       </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-10 animate-stagger-enter delay-150">
-        
-        {/* Team & Access */}
-        <div className="card-shell h-fit">
+            </div>
+          )}
+          {activeTab === 'team' && (
+            <div className="animate-stagger-enter w-full">
+              {/* Team & Access */}
+        <div className="card-shell w-full">
           <div className="card-core p-8">
             <h3 className="section-title mb-6 flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
@@ -413,9 +456,70 @@ export default function Settings() {
             </div>
           </div>
         </div>
+            </div>
+          )}
+          {activeTab === 'brand' && (
+            <div className="animate-stagger-enter w-full">
+              {/* Brand & Invoice Settings */}
+        <div className="card-shell w-full">
+          <div className="card-core p-8">
+            <h3 className="section-title mb-6 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
+                <Building size={20} strokeWidth={2.5}/>
+              </div>
+              Brand & Invoice Settings
+            </h3>
 
-        {/* Data & Security */}
-        <div className="card-shell h-fit">
+            <div className="flex flex-col gap-5">
+              <div className="group">
+                <h4 className="font-semibold text-ink text-sm mb-1 group-hover:text-accent transition-colors">Global Company Profile</h4>
+                <p className="text-xs text-ink-soft font-medium mb-3">Manage your logo, address, and default invoice terms.</p>
+                <button 
+                  onClick={() => setIsCompanySettingsOpen(true)}
+                  className="btn-secondary w-full justify-center text-ink-soft hover:text-ink"
+                >
+                  <Edit3 size={16} /> Edit Brand Settings
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+            </div>
+          )}
+          {activeTab === 'marketing' && (
+            <div className="animate-stagger-enter w-full">
+              {/* Marketing Data */}
+        <div className="card-shell w-full">
+          <div className="card-core p-8">
+            <h3 className="section-title mb-6 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
+                <Calendar size={20} strokeWidth={2.5}/>
+              </div>
+              Marketing Data
+            </h3>
+
+            <div className="flex flex-col gap-5">
+              <div className="group">
+                <h4 className="font-semibold text-ink text-sm mb-1 group-hover:text-accent transition-colors">Sync Social Moments</h4>
+                <p className="text-xs text-ink-soft font-medium mb-3">Auto-fetch this year's major Indian festivals (Diwali, Dussehra, Holi) and national holidays.</p>
+                <button 
+                  onClick={handleSyncMoments}
+                  disabled={isSyncingMoments}
+                  className="btn-secondary w-full justify-center text-ink-soft hover:text-ink disabled:opacity-50"
+                >
+                  <Calendar size={16} className={isSyncingMoments ? "animate-pulse" : ""} /> 
+                  {isSyncingMoments ? "Syncing..." : "Sync Yearly Moments"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+            </div>
+          )}
+          {activeTab === 'security' && (
+            <div className="animate-stagger-enter w-full">
+              {/* Data & Security */}
+        <div className="card-shell w-full">
           <div className="card-core p-8">
             <h3 className="section-title mb-6 flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
@@ -463,61 +567,11 @@ export default function Settings() {
             </div>
           </div>
         </div>
-
-        {/* Marketing Data */}
-        <div className="card-shell h-fit">
-          <div className="card-core p-8">
-            <h3 className="section-title mb-6 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
-                <Calendar size={20} strokeWidth={2.5}/>
-              </div>
-              Marketing Data
-            </h3>
-
-            <div className="flex flex-col gap-5">
-              <div className="group">
-                <h4 className="font-semibold text-ink text-sm mb-1 group-hover:text-accent transition-colors">Sync Social Moments</h4>
-                <p className="text-xs text-ink-soft font-medium mb-3">Auto-fetch this year's major Indian festivals (Diwali, Dussehra, Holi) and national holidays.</p>
-                <button 
-                  onClick={handleSyncMoments}
-                  disabled={isSyncingMoments}
-                  className="btn-secondary w-full justify-center text-ink-soft hover:text-ink disabled:opacity-50"
-                >
-                  <Calendar size={16} className={isSyncingMoments ? "animate-pulse" : ""} /> 
-                  {isSyncingMoments ? "Syncing..." : "Sync Yearly Moments"}
-                </button>
-              </div>
             </div>
-          </div>
-        </div>
-
-        {/* Brand & Invoice Settings */}
-        <div className="card-shell h-fit">
-          <div className="card-core p-8">
-            <h3 className="section-title mb-6 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
-                <Building size={20} strokeWidth={2.5}/>
-              </div>
-              Brand & Invoice Settings
-            </h3>
-
-            <div className="flex flex-col gap-5">
-              <div className="group">
-                <h4 className="font-semibold text-ink text-sm mb-1 group-hover:text-accent transition-colors">Global Company Profile</h4>
-                <p className="text-xs text-ink-soft font-medium mb-3">Manage your logo, address, and default invoice terms.</p>
-                <button 
-                  onClick={() => setIsCompanySettingsOpen(true)}
-                  className="btn-secondary w-full justify-center text-ink-soft hover:text-ink"
-                >
-                  <Edit3 size={16} /> Edit Brand Settings
-                </button>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
       </div>
-
-      {/* Toast Notification */}
+{/* Toast Notification */}
       {toastMessage && createPortal(
         <div className="fixed bottom-6 right-6 z-[200] bg-ink text-white px-6 py-3 rounded-btn shadow-xl flex items-center gap-3 animate-stagger-enter">
           <CheckCircle size={18} className="text-success" />
