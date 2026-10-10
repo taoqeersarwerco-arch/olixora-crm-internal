@@ -378,7 +378,7 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
         invoice_date: new Date(form.transDate).toISOString(),
         amount_total: subTotalPaise,
         pdf_url: publicUrl,
-        snapshot_data: currentTemplateData
+        snapshot: currentTemplateData
       });
 
       // 4. Update Customer record directly
