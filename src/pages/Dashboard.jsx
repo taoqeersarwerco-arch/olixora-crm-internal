@@ -89,14 +89,14 @@ export default function Dashboard() {
           <h2 className="page-title">Executive Dashboard</h2>
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-          <div className="flex items-center gap-2 bg-surface-alt px-3 py-1.5 rounded-full border border-border focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20 transition-all shadow-sm">
-            <Calendar size={14} className="text-ink-soft" />
+          <div className="flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-full border border-border focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/20 transition-all shadow-sm">
+            <Calendar size={14} className="text-ink-soft shrink-0" />
             <div className="flex items-center">
               <input 
                 type="date" 
                 value={startDate}
                 onChange={e => setStartDate(e.target.value)}
-                className="bg-transparent border-none text-sm font-medium text-ink focus:ring-0 px-1 py-1 cursor-pointer outline-none w-[110px]"
+                className="bg-transparent border-none text-xs font-medium text-ink focus:ring-0 px-1 py-0.5 cursor-pointer outline-none w-[110px]"
                 title="Start Date"
               />
               <span className="text-ink-muted/50 text-xs px-2">-</span>
@@ -104,7 +104,7 @@ export default function Dashboard() {
                 type="date" 
                 value={endDate}
                 onChange={e => setEndDate(e.target.value)}
-                className="bg-transparent border-none text-sm font-medium text-ink focus:ring-0 px-1 py-1 cursor-pointer outline-none w-[110px]"
+                className="bg-transparent border-none text-xs font-medium text-ink focus:ring-0 px-1 py-0.5 cursor-pointer outline-none w-[110px]"
                 title="End Date"
               />
             </div>
@@ -112,7 +112,7 @@ export default function Dashboard() {
           {(startDate || endDate) && (
             <button 
               onClick={() => { setStartDate(''); setEndDate(''); }}
-              className="text-xs font-semibold text-accent hover:text-accent-hover transition-colors"
+              className="btn-ghost !px-3 !py-1.5 text-xs text-accent hover:text-accent-hover font-semibold"
             >
               Clear Filters
             </button>
@@ -122,10 +122,12 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* KPI Cards */}
-        <div className="card-shell p-6 flex flex-col justify-between gap-6 group hover:border-accent/40 transition-colors duration-300">
+        <div className="card-interactive p-6 flex flex-col justify-between gap-6 group hover:border-accent/40">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-ink-soft uppercase tracking-widest">Total Revenue</span>
-            <IndianRupee size={16} className="text-accent" />
+            <span className="text-[11px] font-bold text-ink-soft uppercase tracking-wider">Total Revenue</span>
+            <div className="w-8 h-8 rounded-full bg-accent-soft flex items-center justify-center transition-transform duration-fast group-hover:scale-110">
+              <IndianRupee size={15} className="text-accent" />
+            </div>
           </div>
           <div>
             <h3 className="text-3xl font-bold text-ink tracking-tight mb-1">₹{totalRevenue.toLocaleString()}</h3>
@@ -133,24 +135,28 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="card-shell p-6 flex flex-col justify-between gap-6 group hover:border-accent/40 transition-colors duration-300">
+        <div className="card-interactive p-6 flex flex-col justify-between gap-6 group hover:border-accent/40">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-ink-soft uppercase tracking-widest">Total Customers</span>
-            <Users size={16} className="text-accent" />
+            <span className="text-[11px] font-bold text-ink-soft uppercase tracking-wider">Total Customers</span>
+            <div className="w-8 h-8 rounded-full bg-accent-soft flex items-center justify-center transition-transform duration-fast group-hover:scale-110">
+              <Users size={15} className="text-accent" />
+            </div>
           </div>
           <div>
             <div className="flex items-baseline gap-3 mb-1">
               <h3 className="text-3xl font-bold text-ink tracking-tight">{totalCustomers}</h3>
-              <span className="px-2 py-0.5 rounded bg-accent/10 text-accent text-xs font-semibold">{totalPax} Pax</span>
+              <span className="px-2 py-0.5 rounded-full bg-accent/10 text-accent text-xs font-semibold">{totalPax} Pax</span>
             </div>
             <span className="text-[13px] font-medium text-ink-muted">Listed in Customer 360</span>
           </div>
         </div>
 
-        <div className="card-shell p-6 flex flex-col justify-between gap-6 group hover:border-accent/40 transition-colors duration-300">
+        <div className="card-interactive p-6 flex flex-col justify-between gap-6 group hover:border-accent/40">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-ink-soft uppercase tracking-widest">Listed Trips</span>
-            <Map size={16} className="text-accent" />
+            <span className="text-[11px] font-bold text-ink-soft uppercase tracking-wider">Listed Trips</span>
+            <div className="w-8 h-8 rounded-full bg-accent-soft flex items-center justify-center transition-transform duration-fast group-hover:scale-110">
+              <Map size={15} className="text-accent" />
+            </div>
           </div>
           <div>
             <h3 className="text-3xl font-bold text-ink tracking-tight mb-1">{totalTrips}</h3>
@@ -158,10 +164,12 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="card-shell p-6 flex flex-col justify-between gap-6 group hover:border-accent/40 transition-colors duration-300">
+        <div className="card-interactive p-6 flex flex-col justify-between gap-6 group hover:border-accent/40">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-ink-soft uppercase tracking-widest">Conversion</span>
-            <TrendingUp size={16} className="text-accent" />
+            <span className="text-[11px] font-bold text-ink-soft uppercase tracking-wider">Conversion</span>
+            <div className="w-8 h-8 rounded-full bg-accent-soft flex items-center justify-center transition-transform duration-fast group-hover:scale-110">
+              <TrendingUp size={15} className="text-accent" />
+            </div>
           </div>
           <div>
             <h3 className="text-3xl font-bold text-ink tracking-tight mb-1">
@@ -177,17 +185,17 @@ export default function Dashboard() {
         {/* Pipeline Breakdown */}
         <div className="flex flex-col gap-6">
           <div className="flex items-center gap-3">
-             <div className="w-9 h-9 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
+             <div className="w-9 h-9 rounded-2xl bg-white border border-border flex items-center justify-center text-ink shadow-sm">
                <Users size={18} />
              </div>
              <h3 className="section-title">Pipeline Breakdown</h3>
           </div>
           
-          <div className="card-shell p-6 flex flex-col gap-3">
+          <div className="card-interactive p-6 flex flex-col gap-3">
             
-            <div className="group flex items-center justify-between p-4 bg-surface-alt rounded-xl border border-border hover:border-border-hover transition-colors">
+            <div className="group flex items-center justify-between p-4 bg-surface-alt/60 hover:bg-white rounded-xl border border-border hover:border-border-hover hover:shadow-sm transition-all duration-fast">
               <div className="flex items-center gap-4">
-                <div className="w-1 h-10 rounded-full bg-amber-500" />
+                <div className="w-1.5 h-10 rounded-full bg-amber-500" />
                 <div>
                   <h4 className="font-semibold text-ink text-sm">Leads / In Talks</h4>
                   <span className="text-[13px] font-medium text-ink-soft">Potential future travelers</span>
@@ -196,9 +204,9 @@ export default function Dashboard() {
               <span className="text-2xl font-bold text-ink pr-2">{leads}</span>
             </div>
 
-            <div className="group flex items-center justify-between p-4 bg-surface-alt rounded-xl border border-border hover:border-border-hover transition-colors">
+            <div className="group flex items-center justify-between p-4 bg-surface-alt/60 hover:bg-white rounded-xl border border-border hover:border-border-hover hover:shadow-sm transition-all duration-fast">
               <div className="flex items-center gap-4">
-                <div className="w-1 h-10 rounded-full bg-yellow-400" />
+                <div className="w-1.5 h-10 rounded-full bg-yellow-400" />
                 <div>
                   <h4 className="font-semibold text-ink text-sm">Booked</h4>
                   <span className="text-[13px] font-medium text-ink-soft">In process of confirmation</span>
@@ -207,9 +215,9 @@ export default function Dashboard() {
               <span className="text-2xl font-bold text-ink pr-2">{booked}</span>
             </div>
 
-            <div className="group flex items-center justify-between p-4 bg-surface-alt rounded-xl border border-border hover:border-border-hover transition-colors">
+            <div className="group flex items-center justify-between p-4 bg-surface-alt/60 hover:bg-white rounded-xl border border-border hover:border-border-hover hover:shadow-sm transition-all duration-fast">
               <div className="flex items-center gap-4">
-                <div className="w-1 h-10 rounded-full bg-emerald-500" />
+                <div className="w-1.5 h-10 rounded-full bg-emerald-500" />
                 <div>
                   <h4 className="font-semibold text-ink text-sm">Confirmed</h4>
                   <span className="text-[13px] font-medium text-ink-soft">Fully booked and ready</span>
@@ -218,9 +226,9 @@ export default function Dashboard() {
               <span className="text-2xl font-bold text-ink pr-2">{confirmed}</span>
             </div>
 
-            <div className="group flex items-center justify-between p-4 bg-surface-alt rounded-xl border border-border hover:border-border-hover transition-colors">
+            <div className="group flex items-center justify-between p-4 bg-surface-alt/60 hover:bg-white rounded-xl border border-border hover:border-border-hover hover:shadow-sm transition-all duration-fast">
               <div className="flex items-center gap-4">
-                <div className="w-1 h-10 rounded-full bg-blue-500" />
+                <div className="w-1.5 h-10 rounded-full bg-blue-500" />
                 <div>
                   <h4 className="font-semibold text-ink text-sm">Past Travelers</h4>
                   <span className="text-[13px] font-medium text-ink-soft">Completed expeditions</span>
@@ -235,13 +243,13 @@ export default function Dashboard() {
         {/* Content Calendar Progress */}
         <div className="flex flex-col gap-6">
           <div className="flex items-center gap-3">
-             <div className="w-9 h-9 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
+             <div className="w-9 h-9 rounded-2xl bg-white border border-border flex items-center justify-center text-ink shadow-sm">
                <TrendingUp size={18} />
              </div>
              <h3 className="section-title">Content Progress</h3>
           </div>
           
-          <div className="card-shell p-8 flex flex-col justify-center gap-10 h-full min-h-[300px]">
+          <div className="card-interactive p-8 flex flex-col justify-center gap-10 h-full min-h-[300px]">
             <div className="text-center mt-4">
               <h4 className="text-[80px] leading-none font-black text-ink tracking-tighter mb-2">{contentProgress}%</h4>
               <p className="text-[11px] font-bold text-ink-soft uppercase tracking-widest">Completion Rate</p>
@@ -251,11 +259,11 @@ export default function Dashboard() {
               {/* Dynamic Progress Bar */}
               <div className="w-full bg-surface-alt rounded-full h-3 border border-border overflow-hidden flex shadow-inner">
                 <div 
-                  className="bg-accent h-full transition-all duration-1000 ease-out" 
+                  className="bg-accent h-full transition-all duration-700 ease-out" 
                   style={{ width: `${contentProgress}%` }}
                 />
                 <div 
-                  className="bg-accent-soft h-full transition-all duration-1000 ease-out"
+                  className="bg-accent-soft h-full transition-all duration-700 ease-out"
                   style={{ width: `${totalContent > 0 ? Math.round((draftedContent / totalContent) * 100) : 0}%` }}
                   title="Drafted"
                 />
@@ -263,11 +271,11 @@ export default function Dashboard() {
               
               <div className="flex justify-between items-center text-[13px] font-medium pt-1">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-accent"></div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-accent shadow-sm"></div>
                   <span className="text-ink-soft">Posted ({postedContent})</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-accent-soft"></div>
+                  <div className="w-2.5 h-2.5 rounded-full bg-accent-soft border border-accent/20"></div>
                   <span className="text-ink-soft">Drafted ({draftedContent})</span>
                 </div>
                 <div className="flex text-right">

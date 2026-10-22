@@ -199,7 +199,7 @@ export default function UserManual() {
             return (
               <div 
                 key={section.id} 
-                className={`card-shell transition-all duration-medium overflow-hidden ${isOpen ? 'ring-1 ring-accent/20' : ''}`}
+                className={`card-shell transition-all duration-normal overflow-hidden ${isOpen ? 'ring-1 ring-accent/20' : ''}`}
                 style={{ animationDelay: `${(index + 1) * 100}ms` }}
               >
                 <div 
@@ -217,13 +217,13 @@ export default function UserManual() {
                       <p className="text-xs text-ink-muted font-medium mt-0.5">{section.description}</p>
                     </div>
                   </div>
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-medium ${isOpen ? 'rotate-180 bg-surface text-ink shadow-sm' : 'text-ink-soft group-hover:bg-surface-alt'}`}>
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-transform duration-normal ${isOpen ? 'rotate-180 bg-surface text-ink shadow-sm' : 'text-ink-soft group-hover:bg-surface-alt'}`}>
                     <ChevronDown size={18} />
                   </div>
                 </div>
 
                 <div 
-                  className={`grid transition-all duration-medium ease-spring ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
+                  className={`grid transition-all duration-normal ease-spring ${isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
                 >
                   <div className="overflow-hidden">
                     <div className="p-6 pt-0 mt-2 border-t border-border/50">

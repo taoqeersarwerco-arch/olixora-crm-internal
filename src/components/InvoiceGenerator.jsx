@@ -417,21 +417,21 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div className="absolute inset-0 bg-ink/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="modal-backdrop" onClick={onClose} />
       
-      <div className="relative bg-surface rounded-2xl shadow-2xl border border-border w-full max-w-4xl max-h-[95vh] flex flex-col overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="modal-panel w-full max-w-4xl max-h-[95vh] flex flex-col">
         
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border bg-white z-10 shrink-0">
+        <div className="flex items-center justify-between px-8 py-5 border-b border-border bg-white z-10 shrink-0">
           <div>
-            <h2 className="text-xl font-bold text-ink">
+            <h2 className="text-xl font-bold tracking-tight text-ink">
               {view === 'form' ? 'Generate New Invoice' : 'Preview Invoice'}
             </h2>
-            <p className="text-sm text-ink-soft">
+            <p className="text-xs text-ink-soft mt-0.5">
               {view === 'form' ? 'Enter details to preview the invoice.' : 'Review before generating. (Snapshot pending)'}
             </p>
           </div>
-          <button onClick={onClose} className="btn-ghost !p-2 !rounded-full">
+          <button onClick={onClose} className="p-2 text-ink-soft hover:bg-surface-alt rounded-full active:scale-95 transition-all">
             <X size={20} />
           </button>
         </div>
@@ -564,38 +564,38 @@ function InvoiceGeneratorInner({ onClose, customers, trips }) {
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-border bg-white flex justify-end gap-3 shrink-0">
+        <div className="px-8 py-4 border-t border-border bg-white flex justify-end gap-3 shrink-0">
           {view === 'form' ? (
              <button 
                onClick={handlePreview} 
                disabled={!selectedCustomer || validationErrors.length > 0}
-               className="btn-primary w-full md:w-auto"
+               className="btn-primary w-full md:w-auto !px-5 !py-2.5 text-xs uppercase tracking-wider"
              >
-               <FileText size={18} /> Preview Invoice
+               <FileText size={16} /> Preview Invoice
              </button>
           ) : (
-             <div className="flex justify-between w-full">
-                <button onClick={() => setView('form')} className="btn-secondary" disabled={isSaving || isSavedToCloud}>
-                  <ArrowLeft size={18} /> Edit Details
+             <div className="flex justify-between w-full items-center">
+                <button onClick={() => setView('form')} className="btn-secondary !px-4 !py-2 text-xs" disabled={isSaving || isSavedToCloud}>
+                  <ArrowLeft size={16} /> Edit Details
                 </button>
-                <div className="flex gap-2">
-                  {!isPdfReady && <div className="text-sm text-warning font-semibold flex items-center">PDF engine unavailable</div>}
+                <div className="flex items-center gap-3">
+                  {!isPdfReady && <div className="text-xs text-amber-700 font-semibold flex items-center">PDF engine unavailable</div>}
                   
                   {!isSavedToCloud ? (
                     <button 
                       onClick={finalizeAndSaveInvoice}
                       disabled={!isPdfReady || isSaving}
-                      className="btn-primary"
+                      className="btn-primary !px-5 !py-2 text-xs uppercase tracking-wider"
                     >
-                      <CloudUpload size={18} className={isSaving ? 'animate-pulse' : ''} /> 
+                      <CloudUpload size={16} className={isSaving ? 'animate-pulse' : ''} /> 
                       {isSaving ? 'Saving to Cloud...' : 'Finalize & Save Invoice'}
                     </button>
                   ) : (
                     <button 
                       onClick={downloadSavedInvoice}
-                      className="btn-primary bg-emerald-600 hover:bg-emerald-700 text-white"
+                      className="btn-success !px-5 !py-2 text-xs uppercase tracking-wider"
                     >
-                      <Download size={18} /> 
+                      <Download size={16} /> 
                       Download PDF Copy
                     </button>
                   )}

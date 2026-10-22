@@ -319,36 +319,36 @@ export default function Settings() {
       
       <div className="flex flex-col lg:flex-row gap-10 items-start">
         {/* Sidebar Nav */}
-        <div className="w-full lg:w-64 flex flex-col gap-2 shrink-0 sticky top-8">
+        <div className="w-full lg:w-64 flex flex-col gap-1.5 shrink-0 sticky top-8">
           <button 
             onClick={() => setActiveTab('profile')}
-            className={`flex items-center gap-3 px-4 py-3 rounded-btn text-sm font-semibold transition-colors ${activeTab === 'profile' ? 'bg-surface-alt text-ink' : 'text-ink-soft hover:bg-surface-alt/50 hover:text-ink'}`}
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-btn text-xs font-semibold uppercase tracking-wider select-none active:scale-[0.98] transition-all duration-fast ${activeTab === 'profile' ? 'bg-white text-ink shadow-sm border border-border font-bold' : 'text-ink-soft hover:bg-surface-alt/70 hover:text-ink'}`}
           >
-            <User size={18} /> Personal Profile
+            <User size={16} /> Personal Profile
           </button>
           <button 
             onClick={() => setActiveTab('team')}
-            className={`flex items-center gap-3 px-4 py-3 rounded-btn text-sm font-semibold transition-colors ${activeTab === 'team' ? 'bg-surface-alt text-ink' : 'text-ink-soft hover:bg-surface-alt/50 hover:text-ink'}`}
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-btn text-xs font-semibold uppercase tracking-wider select-none active:scale-[0.98] transition-all duration-fast ${activeTab === 'team' ? 'bg-white text-ink shadow-sm border border-border font-bold' : 'text-ink-soft hover:bg-surface-alt/70 hover:text-ink'}`}
           >
-            <Shield size={18} /> Team Access
+            <Shield size={16} /> Team Access
           </button>
           <button 
             onClick={() => setActiveTab('brand')}
-            className={`flex items-center gap-3 px-4 py-3 rounded-btn text-sm font-semibold transition-colors ${activeTab === 'brand' ? 'bg-surface-alt text-ink' : 'text-ink-soft hover:bg-surface-alt/50 hover:text-ink'}`}
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-btn text-xs font-semibold uppercase tracking-wider select-none active:scale-[0.98] transition-all duration-fast ${activeTab === 'brand' ? 'bg-white text-ink shadow-sm border border-border font-bold' : 'text-ink-soft hover:bg-surface-alt/70 hover:text-ink'}`}
           >
-            <Building size={18} /> Brand & Invoice
+            <Building size={16} /> Brand & Invoice
           </button>
           <button 
             onClick={() => setActiveTab('marketing')}
-            className={`flex items-center gap-3 px-4 py-3 rounded-btn text-sm font-semibold transition-colors ${activeTab === 'marketing' ? 'bg-surface-alt text-ink' : 'text-ink-soft hover:bg-surface-alt/50 hover:text-ink'}`}
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-btn text-xs font-semibold uppercase tracking-wider select-none active:scale-[0.98] transition-all duration-fast ${activeTab === 'marketing' ? 'bg-white text-ink shadow-sm border border-border font-bold' : 'text-ink-soft hover:bg-surface-alt/70 hover:text-ink'}`}
           >
-            <Calendar size={18} /> Marketing Data
+            <Calendar size={16} /> Marketing Data
           </button>
           <button 
             onClick={() => setActiveTab('security')}
-            className={`flex items-center gap-3 px-4 py-3 rounded-btn text-sm font-semibold transition-colors ${activeTab === 'security' ? 'bg-surface-alt text-ink' : 'text-ink-soft hover:bg-surface-alt/50 hover:text-ink'}`}
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-btn text-xs font-semibold uppercase tracking-wider select-none active:scale-[0.98] transition-all duration-fast ${activeTab === 'security' ? 'bg-white text-ink shadow-sm border border-border font-bold' : 'text-ink-soft hover:bg-surface-alt/70 hover:text-ink'}`}
           >
-            <Key size={18} /> Data & Security
+            <Key size={16} /> Data & Security
           </button>
         </div>
 
@@ -364,7 +364,7 @@ export default function Settings() {
           
           <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-8">
             <div className="relative group cursor-pointer" onClick={() => document.getElementById('avatar-upload-main').click()}>
-              <div className="w-24 h-24 rounded-full bg-surface-alt border-2 border-border overflow-hidden flex items-center justify-center">
+              <div className="w-24 h-24 rounded-full bg-surface-alt border-2 border-border overflow-hidden flex items-center justify-center shadow-inner">
                 {profile.avatarUrl ? (
                   <img src={profile.avatarUrl} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
@@ -380,18 +380,18 @@ export default function Settings() {
             <div className="flex-1">
               <div className="flex items-center gap-3 mb-1">
                 <h3 className="text-2xl font-semibold text-ink">{profile.firstName} {profile.lastName}</h3>
-                <span className="badge-booked bg-accent text-white border-transparent px-2.5 py-0.5 text-[10px]">{profile.role}</span>
+                <span className="badge-booked bg-accent text-white border-transparent px-2.5 py-0.5 text-[10px] shadow-sm">{profile.role}</span>
               </div>
               <p className="text-ink-soft flex items-center gap-2 text-sm font-medium">
                 <Mail size={14} /> {profile.email}
               </p>
             </div>
 
-            <div className="flex gap-3">
-              <button onClick={() => setIsProfileDrawerOpen(true)} className="btn-secondary">
-                <Edit3 size={16} /> Edit Profile
+            <div className="flex gap-2.5">
+              <button onClick={() => setIsProfileDrawerOpen(true)} className="btn-secondary !px-4 !py-2 text-xs">
+                <Edit3 size={15} /> Edit Profile
               </button>
-              <button onClick={handleSignOut} className="btn-secondary !bg-warning/10 !text-warning !border-warning/30 hover:!bg-warning/20 transition-colors">
+              <button onClick={handleSignOut} className="btn-secondary !bg-amber-500/10 !text-amber-700 !border-amber-500/30 hover:!bg-amber-500/20 !px-4 !py-2 text-xs transition-colors">
                 Sign Out
               </button>
             </div>

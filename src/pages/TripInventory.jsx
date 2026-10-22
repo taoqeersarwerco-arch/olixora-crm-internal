@@ -183,23 +183,23 @@ export default function TripInventory() {
           {isSelectionMode ? (
             <button 
               onClick={() => selectedTrips.length > 0 ? handleDeleteSelectedTrips() : setIsSelectionMode(false)}
-              className={`shrink-0 text-sm font-semibold px-4 py-2.5 rounded-btn transition-colors ${selectedTrips.length > 0 ? 'bg-warning/10 text-warning hover:bg-warning/20' : 'bg-surface-alt text-ink-soft hover:bg-surface-alt/80'}`}
+              className={`shrink-0 text-xs font-semibold px-4 py-2 rounded-btn active:scale-95 transition-all ${selectedTrips.length > 0 ? 'btn-danger' : 'btn-secondary'}`}
             >
               {selectedTrips.length > 0 ? `Delete ${selectedTrips.length} Selected` : 'Cancel Selection'}
             </button>
           ) : (
             <button 
               onClick={() => setIsSelectionMode(true)}
-              className="btn-secondary shrink-0 !text-warning !border-warning/30 hover:!bg-warning/10"
+              className="btn-secondary shrink-0 !text-amber-700 !border-amber-500/30 hover:!bg-amber-500/10 !px-3.5 !py-2 text-xs"
             >
-              <Trash2 size={16} /> <span className="hidden sm:inline">Delete Expeditions</span>
+              <Trash2 size={15} /> <span className="hidden sm:inline">Delete Expeditions</span>
             </button>
           )}
           <button 
             onClick={() => setIsModalOpen(true)}
-            className="btn-primary shrink-0"
+            className="btn-primary shrink-0 !px-4 !py-2 text-xs uppercase tracking-wider"
           >
-            <Plus size={16} /> <span className="hidden sm:inline">Add Expedition</span>
+            <Plus size={15} /> <span className="hidden sm:inline">Add Expedition</span>
           </button>
         </div>
       </div>
@@ -209,7 +209,7 @@ export default function TripInventory() {
         {/* Trip Showcase */}
         <div className="xl:col-span-2 flex flex-col gap-6">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
+            <div className="w-9 h-9 rounded-2xl bg-white border border-border flex items-center justify-center text-ink shadow-sm">
               <Calendar size={18} />
             </div>
             <h3 className="section-title">Expedition Catalog</h3>
@@ -244,7 +244,7 @@ export default function TripInventory() {
                         setViewingTrip(trip); setEditingTrip(false); setEditNoCampaign(!trip.campaign_start_date); 
                       }
                     }}
-                    className={`group cursor-pointer animate-stagger-enter relative overflow-hidden rounded-[20px] border bg-white shadow-sm hover:shadow-md transition-all duration-normal flex flex-col ${isSelectionMode && selectedTrips.includes(trip.id) ? 'border-accent ring-2 ring-accent/20' : 'border-border'}`}
+                    className={`group cursor-pointer animate-stagger-enter relative overflow-hidden rounded-[20px] border bg-white shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-normal flex flex-col ${isSelectionMode && selectedTrips.includes(trip.id) ? 'border-accent ring-2 ring-accent/20' : 'border-border'}`}
                     style={{ animationDelay: `${i * 100}ms`, animationFillMode: 'both' }}
                   >
                     {isSelectionMode && (

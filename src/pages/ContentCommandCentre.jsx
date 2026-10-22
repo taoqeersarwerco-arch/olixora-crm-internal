@@ -232,16 +232,16 @@ export default function ContentCommandCentre() {
       )}
 
       {/* Tabs */}
-      <div className="flex gap-2 p-1 bg-surface-alt border border-border rounded-full w-fit mb-4">
+      <div className="flex gap-1.5 p-1 bg-surface-alt border border-border rounded-full w-fit mb-4 shadow-sm">
         <button 
           onClick={() => setActiveTab('calendar')}
-          className={`px-6 py-2 rounded-full text-sm font-bold transition-all duration-300 ${activeTab === 'calendar' ? 'bg-white text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}
+          className={`px-5 py-2 rounded-full text-xs font-bold tracking-wide active:scale-95 transition-all duration-normal ${activeTab === 'calendar' ? 'bg-white text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}
         >
           Content Calendar
         </button>
         <button 
           onClick={() => setActiveTab('moments')}
-          className={`px-6 py-2 rounded-full text-sm font-bold transition-all duration-300 ${activeTab === 'moments' ? 'bg-white text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}
+          className={`px-5 py-2 rounded-full text-xs font-bold tracking-wide active:scale-95 transition-all duration-normal ${activeTab === 'moments' ? 'bg-white text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}
         >
           Social Moments
         </button>
@@ -253,16 +253,16 @@ export default function ContentCommandCentre() {
         {activeTab === 'calendar' ? (
           <div className="card-shell">
             <div className="card-core p-0 overflow-hidden">
-              <div className="p-4 border-b border-border bg-surface-alt flex justify-between items-center min-h-[64px]">
+              <div className="p-4 border-b border-border bg-surface-alt/70 flex justify-between items-center min-h-[64px]">
                  <div className="flex items-center gap-3">
-                   <div className="w-10 h-10 rounded-full bg-white border border-border flex items-center justify-center text-ink shadow-sm">
-                    <Calendar size={20} strokeWidth={2.5}/>
+                   <div className="w-10 h-10 rounded-2xl bg-white border border-border flex items-center justify-center text-ink shadow-sm">
+                    <Calendar size={18} strokeWidth={2.2}/>
                   </div>
                   <h3 className="section-title">Master Content Schedule</h3>
                  </div>
                  {selectedPosts.length > 0 && (
-                   <button onClick={handleBulkDelete} className="btn-secondary !text-warning !border-warning/30 hover:!bg-warning/10 text-sm">
-                     <Trash2 size={16} /> Delete {selectedPosts.length} Selected
+                   <button onClick={handleBulkDelete} className="btn-secondary !text-red-700 !border-red-500/30 hover:!bg-red-500/10 !px-3.5 !py-1.5 text-xs">
+                     <Trash2 size={14} /> Delete {selectedPosts.length} Selected
                    </button>
                  )}
               </div>

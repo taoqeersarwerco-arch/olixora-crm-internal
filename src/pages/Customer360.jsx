@@ -628,10 +628,10 @@ export default function Customer360() {
           <div className="flex items-center gap-2">
             <button 
               onClick={exportToCSV}
-              className="btn-ghost shrink-0 hidden sm:flex text-ink-soft"
+              className="btn-ghost shrink-0 hidden sm:flex text-ink-soft !px-3 !py-2"
               title="Export to CSV"
             >
-              <Download size={16} /> <span className="hidden lg:inline">Export CSV</span>
+              <Download size={15} /> <span className="hidden lg:inline text-xs font-semibold">Export CSV</span>
             </button>
             <input 
               type="file" 
@@ -642,21 +642,21 @@ export default function Customer360() {
             />
             <button 
               onClick={() => fileInputRef.current?.click()}
-              className="btn-secondary shrink-0 hidden sm:flex"
+              className="btn-secondary shrink-0 hidden sm:flex !px-3.5 !py-2 text-xs"
             >
-              <Upload size={16} /> <span className="hidden lg:inline">Import CSV</span>
-            </button>
-            <button 
-              onClick={() => setIsNewCustomerModalOpen(true)}
-              className="btn-primary shrink-0"
-            >
-              <User size={16} /> <span className="hidden sm:inline">New Customer</span>
+              <Upload size={15} /> <span className="hidden lg:inline">Import CSV</span>
             </button>
             <button 
               onClick={() => setIsInvoiceModalOpen(true)}
-              className="btn-primary shrink-0"
+              className="btn-secondary shrink-0 !px-3.5 !py-2 text-xs"
             >
-              <FileText size={16} /> <span className="hidden sm:inline">Create Invoice</span>
+              <FileText size={15} /> <span className="hidden sm:inline">Create Invoice</span>
+            </button>
+            <button 
+              onClick={() => setIsNewCustomerModalOpen(true)}
+              className="btn-primary shrink-0 !px-4 !py-2 text-xs uppercase tracking-wider"
+            >
+              <User size={15} /> <span className="hidden sm:inline">New Customer</span>
             </button>
           </div>
         </div>
@@ -666,23 +666,23 @@ export default function Customer360() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         
         {/* KPI Column */}
-        <div className="lg:col-span-1 flex flex-col gap-6">
-          <div className="card-shell animate-stagger-enter delay-100">
-            <div className="card-core">
+        <div className="lg:col-span-1 flex flex-col gap-5">
+          <div className="card-interactive p-6 animate-stagger-enter delay-100 flex flex-col justify-between min-h-[130px]">
+            <div>
               <h3 className="kpi-label">Total Audience</h3>
               <div className="kpi-value">{customers.length}</div>
-              <div className="kpi-meta">+12% this month</div>
             </div>
+            <div className="kpi-meta text-emerald-600 font-semibold">+12% this month</div>
           </div>
           
-          <div className="card-shell animate-stagger-enter delay-150">
-            <div className="card-core">
+          <div className="card-interactive p-6 animate-stagger-enter delay-150 flex flex-col justify-between min-h-[130px]">
+            <div>
               <h3 className="kpi-label">Active Leads</h3>
               <div className="kpi-value">
                 {customers.filter(c => c.status === 'lead' || c.status === 'Lead').length}
               </div>
-              <div className="kpi-meta">Requires follow-up</div>
             </div>
+            <div className="kpi-meta text-amber-600 font-semibold">Requires follow-up</div>
           </div>
         </div>
 
@@ -1597,29 +1597,29 @@ export default function Customer360() {
 
       {/* ─── Bulk Action Floating Bar ──────────────────────── */}
       {selectedCustomers.length > 0 && createPortal(
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 animate-stagger-enter">
-          <div className="bg-ink text-white rounded-full px-6 py-3 flex items-center gap-6 shadow-2xl border border-white/10 backdrop-blur-md">
-            <div className="flex items-center gap-2 border-r border-white/20 pr-6">
-              <span className="w-6 h-6 rounded-full bg-accent text-white flex items-center justify-center text-xs font-bold">
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 floating-dock">
+          <div className="bg-ink/95 text-white rounded-full px-5 py-2.5 flex items-center gap-5 border border-white/15 backdrop-blur-xl shadow-floating">
+            <div className="flex items-center gap-2.5 border-r border-white/15 pr-5">
+              <span className="w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center text-[11px] font-bold shadow-sm">
                 {selectedCustomers.length}
               </span>
-              <span className="text-sm font-medium">Selected</span>
+              <span className="text-xs font-semibold tracking-wide uppercase text-white/90">Selected</span>
             </div>
             
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-white/50 uppercase tracking-widest mr-2">Mark As:</span>
-              <button onClick={() => handleBulkUpdateStatus('Lead')} className="text-sm font-medium hover:text-accent transition-colors px-2 py-1">Lead</button>
-              <button onClick={() => handleBulkUpdateStatus('In Talks')} className="text-sm font-medium hover:text-accent transition-colors px-2 py-1">In Talks</button>
-              <button onClick={() => handleBulkUpdateStatus('Confirmed')} className="text-sm font-medium hover:text-accent transition-colors px-2 py-1">Confirmed</button>
-              <button onClick={() => handleBulkUpdateStatus('Past Traveler')} className="text-sm font-medium hover:text-accent transition-colors px-2 py-1">Past</button>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[10px] text-white/50 uppercase tracking-widest mr-1 font-bold">Status:</span>
+              <button onClick={() => handleBulkUpdateStatus('Lead')} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition-all">Lead</button>
+              <button onClick={() => handleBulkUpdateStatus('In Talks')} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition-all">In Talks</button>
+              <button onClick={() => handleBulkUpdateStatus('Confirmed')} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition-all">Confirmed</button>
+              <button onClick={() => handleBulkUpdateStatus('Past Traveler')} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition-all">Past</button>
             </div>
 
-            <div className="border-l border-white/20 pl-6 flex items-center gap-2">
-              <button onClick={handleBulkDelete} className="text-sm font-medium text-red-400 hover:text-red-300 transition-colors flex items-center gap-2 px-2 py-1">
-                <Trash2 size={16} /> Delete
+            <div className="border-l border-white/15 pl-4 flex items-center gap-2">
+              <button onClick={handleBulkDelete} className="text-xs font-semibold px-3 py-1 rounded-full bg-red-500/20 text-red-300 hover:bg-red-500/30 hover:text-white active:scale-95 transition-all flex items-center gap-1.5">
+                <Trash2 size={13} /> Delete
               </button>
-              <button onClick={() => setSelectedCustomers([])} className="text-sm font-medium text-white/50 hover:text-white transition-colors ml-2 p-1 rounded-full hover:bg-white/10">
-                <X size={16} />
+              <button onClick={() => setSelectedCustomers([])} className="p-1 rounded-full text-white/60 hover:text-white hover:bg-white/10 active:scale-90 transition-all" title="Deselect all">
+                <X size={15} />
               </button>
             </div>
           </div>
