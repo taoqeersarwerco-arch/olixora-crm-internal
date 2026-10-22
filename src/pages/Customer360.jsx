@@ -1,12 +1,80 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Search, User, Filter, MoreHorizontal, Check, Clock, X, ArrowRight, Mail, Phone, CheckCircle2, Map, Calendar, IndianRupee, Activity, Upload, Trash2, Download, FileText } from 'lucide-react';
+import { 
+  Search, 
+  User, 
+  Filter, 
+  MoreHorizontal, 
+  Check, 
+  Clock, 
+  X, 
+  ArrowRight, 
+  Mail, 
+  Phone, 
+  CheckCircle2, 
+  Map, 
+  Calendar, 
+  IndianRupee, 
+  Activity, 
+  Upload, 
+  Trash2, 
+  Download, 
+  FileText,
+  Sparkles,
+  Compass,
+  ShieldCheck,
+  TrendingUp,
+  ChevronRight
+} from 'lucide-react';
 import { getCustomers, getTrips, createBooking, createCustomer, updateCustomer, deleteCustomer, uploadInvoice, deleteInvoiceByUrl } from '../services/api';
 import { useDialog } from '../Store';
 import InvoiceGenerator from '../components/InvoiceGenerator';
 
+// Fluid 60fps Ease-Out Exponential Curve for Counters
+function easeOutExpo(x) {
+  return x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+}
+
+// Custom Hook for Kinetic Number Counting (0 -> Target)
+function useCountUp(target, duration = 1000) {
+  const [count, setCount] = useState(0);
+  const startRef = useRef(0);
+  const frameRef = useRef(null);
+
+  useEffect(() => {
+    const startVal = startRef.current;
+    const endVal = Number(target) || 0;
+    const startTime = performance.now();
+
+    const animate = (currentTime) => {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = easeOutExpo(progress);
+      const current = startVal + (endVal - startVal) * eased;
+      
+      setCount(current);
+
+      if (progress < 1) {
+        frameRef.current = requestAnimationFrame(animate);
+      } else {
+        startRef.current = endVal;
+        setCount(endVal);
+      }
+    };
+
+    frameRef.current = requestAnimationFrame(animate);
+
+    return () => {
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    };
+  }, [target, duration]);
+
+  return count;
+}
+
 export default function Customer360() {
   const { showAlert, showConfirm } = useDialog();
+
   const [customers, setCustomers] = useState([]);
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -511,17 +579,50 @@ export default function Customer360() {
   };
 
   const getStatusBadge = (status) => {
-    switch (status) {
-      case 'Past Traveler':
-      case 'past_customer':
-        return <span className="badge-past"><Check size={12} /> Past</span>;
-      case 'Confirmed':
-      case 'booked':
-        return <span className="badge-booked"><CheckCircle2 size={12} /> Booked</span>;
-      default:
-        return <span className="badge-lead"><Clock size={12} /> Lead</span>;
+    const s = (status || '').toLowerCase();
+    if (s.includes('past')) {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200/80 shadow-2xs">
+          <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
+          Past
+        </span>
+      );
     }
+    if (s.includes('confirm') || s.includes('book')) {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200/70 shadow-2xs">
+          <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
+          Booked
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/70 shadow-2xs">
+        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+        Lead
+      </span>
+    );
   };
+
+  // Spotlight mouse tracking
+  const handleCardMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    e.currentTarget.style.setProperty('--mouse-x', `${x}px`);
+    e.currentTarget.style.setProperty('--mouse-y', `${y}px`);
+  };
+
+  // Calculations for KPI stack
+  const totalAudience = customers.length;
+  const activeLeads = customers.filter(c => c.status?.toLowerCase().includes('lead') || c.status?.toLowerCase().includes('talk')).length;
+  const confirmedBookings = customers.filter(c => c.status?.toLowerCase().includes('book') || c.status?.toLowerCase().includes('confirm')).length;
+  const totalPaxInPipeline = customers.reduce((sum, c) => sum + (parseInt(c.group_size) || 1), 0);
+
+  // Animated kinetic counters
+  const animatedAudience = useCountUp(totalAudience, 900);
+  const animatedLeads = useCountUp(activeLeads, 800);
+  const animatedBooked = useCountUp(confirmedBookings, 850);
 
   const filteredCustomers = customers.filter(c => {
     const fullName = (c.name || '').toLowerCase();
@@ -582,57 +683,91 @@ export default function Customer360() {
   };
 
   return (
-    <div className="flex flex-col gap-10 animate-stagger-enter delay-50 pb-20">
+    <div className="flex flex-col gap-8 pb-16">
       
-      {/* Header Section */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 pb-8 border-b border-border">
+      {/* Executive Header Section */}
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 pb-6 border-b border-slate-300/40">
         <div>
-          <span className="eyebrow">CRM Directory</span>
-          <h2 className="page-title">Customer <em className="font-normal not-italic text-accent">360</em></h2>
+          <div className="flex items-center gap-2.5 mb-1.5">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-700 text-[11px] font-bold tracking-wide uppercase shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
+              Live Directory
+            </span>
+            <span className="text-xs text-slate-500 font-semibold">Traveler 360 Matrix</span>
+          </div>
+          <div className="flex items-baseline gap-3">
+            <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Customer 360</h1>
+            <span className="text-xs font-bold text-slate-500 bg-slate-200/60 px-2.5 py-0.5 rounded-full">
+              {filteredCustomers.length} Records
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="flex-1 md:flex-none flex items-center gap-3 bg-white px-4 py-2.5 rounded-btn border border-border focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/10 transition-all duration-normal" style={{ boxShadow: 'var(--shadow-sm)' }}>
-            <Search size={16} className="text-ink-muted" />
+
+        {/* Action Bar & Controls */}
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+          {/* Spotlight Search Input */}
+          <div className="flex-1 sm:flex-none flex items-center gap-2.5 bg-white px-3.5 py-2 rounded-2xl border border-slate-200 shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
+            <Search size={15} className="text-slate-400 shrink-0" />
             <input 
               type="text" 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search customers..." 
-              className="bg-transparent border-none outline-none font-sans text-sm text-ink placeholder-ink-muted w-full md:w-48" 
+              className="bg-transparent border-none outline-none font-sans text-xs font-semibold text-slate-800 placeholder-slate-400 w-full sm:w-44 focus:ring-0 p-0" 
             />
+            {searchQuery && (
+              <button 
+                onClick={() => setSearchQuery('')}
+                className="text-slate-400 hover:text-slate-600 p-0.5"
+              >
+                <X size={13} />
+              </button>
+            )}
           </div>
           
-          <div className="relative hidden sm:block">
+          {/* Filter Dropdown Button */}
+          <div className="relative">
             <button 
               onClick={() => setIsFilterDropdownOpen(!isFilterDropdownOpen)}
-              className={`btn-secondary ${statusFilter !== 'All' ? '!bg-accent !text-white !border-accent' : ''}`}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold border transition-all duration-150 shadow-2xs ${
+                statusFilter !== 'All' 
+                  ? 'bg-blue-600 text-white border-blue-600 shadow-blue-500/20' 
+                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+              }`}
             >
-              <Filter size={16} /> {statusFilter !== 'All' ? statusFilter : 'Filter'}
+              <Filter size={14} /> 
+              <span>{statusFilter !== 'All' ? statusFilter : 'Filter'}</span>
             </button>
             
             {isFilterDropdownOpen && (
-              <div className="absolute right-0 top-full mt-2 w-48 bg-white border border-border rounded-xl shadow-lg overflow-hidden z-50 animate-stagger-enter">
-                {['All', 'Lead', 'In Talks', 'Confirmed', 'Past Traveler'].map(opt => (
-                  <button 
-                    key={opt}
-                    onClick={() => { setStatusFilter(opt); setIsFilterDropdownOpen(false); }}
-                    className="w-full text-left px-4 py-2.5 text-sm font-medium hover:bg-surface-alt transition-colors border-b border-border last:border-none flex items-center justify-between text-ink"
-                  >
-                    {opt}
-                    {statusFilter === opt && <Check size={14} className="text-accent" />}
-                  </button>
-                ))}
+              <div className="absolute right-0 top-full mt-2 w-48 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-xl overflow-hidden z-50 animate-fadeIn">
+                <div className="p-1">
+                  {['All', 'Lead', 'In Talks', 'Confirmed', 'Past Traveler'].map(opt => (
+                    <button 
+                      key={opt}
+                      onClick={() => { setStatusFilter(opt); setIsFilterDropdownOpen(false); }}
+                      className="w-full text-left px-3.5 py-2 text-xs font-bold hover:bg-slate-50 rounded-xl transition-colors flex items-center justify-between text-slate-800"
+                    >
+                      <span>{opt}</span>
+                      {statusFilter === opt && <Check size={14} className="text-blue-600" />}
+                    </button>
+                  ))}
+                </div>
               </div>
             )}
           </div>
+
+          {/* Action Buttons */}
           <div className="flex items-center gap-2">
             <button 
               onClick={exportToCSV}
-              className="btn-ghost shrink-0 hidden sm:flex text-ink-soft !px-3 !py-2"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all shadow-2xs"
               title="Export to CSV"
             >
-              <Download size={15} /> <span className="hidden lg:inline text-xs font-semibold">Export CSV</span>
+              <Download size={14} /> 
+              <span className="hidden xl:inline">Export CSV</span>
             </button>
+            
             <input 
               type="file" 
               accept=".csv" 
@@ -642,255 +777,376 @@ export default function Customer360() {
             />
             <button 
               onClick={() => fileInputRef.current?.click()}
-              className="btn-secondary shrink-0 hidden sm:flex !px-3.5 !py-2 text-xs"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all shadow-2xs"
             >
-              <Upload size={15} /> <span className="hidden lg:inline">Import CSV</span>
+              <Upload size={14} /> 
+              <span className="hidden xl:inline">Import CSV</span>
             </button>
+
             <button 
               onClick={() => setIsInvoiceModalOpen(true)}
-              className="btn-secondary shrink-0 !px-3.5 !py-2 text-xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold text-slate-800 bg-white border border-slate-200/90 hover:bg-slate-50 transition-all shadow-2xs"
             >
-              <FileText size={15} /> <span className="hidden sm:inline">Create Invoice</span>
+              <FileText size={14} className="text-blue-600" /> 
+              <span className="hidden sm:inline">Create Invoice</span>
             </button>
+
             <button 
               onClick={() => setIsNewCustomerModalOpen(true)}
-              className="btn-primary shrink-0 !px-4 !py-2 text-xs uppercase tracking-wider"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-md shadow-blue-500/25 tracking-wider uppercase"
             >
-              <User size={15} /> <span className="hidden sm:inline">New Customer</span>
+              <User size={14} /> 
+              <span>New Customer</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Grid Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      {/* Main Layout Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         
-        {/* KPI Column */}
-        <div className="lg:col-span-1 flex flex-col gap-5">
-          <div className="card-interactive p-6 animate-stagger-enter delay-100 flex flex-col justify-between min-h-[130px]">
-            <div>
-              <h3 className="kpi-label">Total Audience</h3>
-              <div className="kpi-value">{customers.length}</div>
-            </div>
-            <div className="kpi-meta text-emerald-600 font-semibold">+12% this month</div>
-          </div>
+        {/* Left Column: 3 Double-Bezel KPI Cards with Kinetic Counters */}
+        <div className="lg:col-span-1 flex flex-col gap-4">
           
-          <div className="card-interactive p-6 animate-stagger-enter delay-150 flex flex-col justify-between min-h-[130px]">
-            <div>
-              <h3 className="kpi-label">Active Leads</h3>
-              <div className="kpi-value">
-                {customers.filter(c => c.status === 'lead' || c.status === 'Lead').length}
+          {/* Card 1: Total Audience */}
+          <div 
+            onMouseMove={handleCardMouseMove}
+            className="double-bezel-outer spotlight-card group"
+          >
+            <div className="spotlight-glow" />
+            <div className="double-bezel-inner p-5 flex flex-col justify-between min-h-[136px] relative z-10">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Audience</span>
+                <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200/70 flex items-center justify-center text-blue-600 group-hover:scale-105 transition-transform shadow-2xs">
+                  <Users size={15} />
+                </div>
+              </div>
+              <div>
+                <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
+                  {Math.round(animatedAudience)}
+                </h3>
+                <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-bold mt-1">
+                  <TrendingUp size={13} />
+                  <span>+12% this month</span>
+                </div>
               </div>
             </div>
-            <div className="kpi-meta text-amber-600 font-semibold">Requires follow-up</div>
           </div>
+
+          {/* Card 2: Active Leads */}
+          <div 
+            onMouseMove={handleCardMouseMove}
+            className="double-bezel-outer spotlight-card group"
+          >
+            <div className="spotlight-glow" />
+            <div className="double-bezel-inner p-5 flex flex-col justify-between min-h-[136px] relative z-10">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Leads</span>
+                <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-600 group-hover:scale-105 transition-transform shadow-2xs">
+                  <Clock size={15} />
+                </div>
+              </div>
+              <div>
+                <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
+                  {Math.round(animatedLeads)}
+                </h3>
+                <div className="flex items-center gap-1.5 text-xs text-amber-700 font-bold mt-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  <span>Requires follow-up</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Card 3: Booked Expeditions */}
+          <div 
+            onMouseMove={handleCardMouseMove}
+            className="double-bezel-outer spotlight-card group"
+          >
+            <div className="spotlight-glow" />
+            <div className="double-bezel-inner p-5 flex flex-col justify-between min-h-[136px] relative z-10">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Booked Expeditions</span>
+                <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-emerald-600 group-hover:scale-105 transition-transform shadow-2xs">
+                  <CheckCircle2 size={15} />
+                </div>
+              </div>
+              <div>
+                <div className="flex items-baseline gap-2">
+                  <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
+                    {Math.round(animatedBooked)}
+                  </h3>
+                  <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/60">
+                    {totalPaxInPipeline} Pax
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold mt-1">
+                  <ShieldCheck size={13} className="text-emerald-500" />
+                  <span>Pipeline active</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
 
-        {/* Data Table */}
-        <div className="lg:col-span-3 overflow-hidden">
-          <div className="minimal-card overflow-auto max-h-[70vh] animate-stagger-enter delay-100">
-            {loading ? (
-              <div className="p-12 text-center text-ink-muted text-sm">Loading database...</div>
-            ) : filteredCustomers.length === 0 ? (
-              <div className="p-12 text-center text-ink-muted text-sm">No customers match your search/filter criteria.</div>
-            ) : (
+        {/* Right Column: Double-Bezel Hardware Table Enclosure */}
+        <div className="lg:col-span-3">
+          <div 
+            onMouseMove={handleCardMouseMove}
+            className="double-bezel-outer spotlight-card"
+          >
+            <div className="spotlight-glow" />
+            <div className="double-bezel-inner overflow-hidden flex flex-col relative z-10">
               
-              <>
-              <div className="hidden md:block">
-                <table className="w-full min-w-max text-left border-collapse">
-                <thead className="sticky top-0 z-10 bg-[#F7F5F0] shadow-sm">
-                  <tr className="table-header">
-                    <th className="w-12 text-center pl-6">
-                      <input 
-                        type="checkbox" 
-                        className="rounded border-border text-accent focus:ring-accent cursor-pointer"
-                        checked={selectedCustomers.length > 0 && selectedCustomers.length === filteredCustomers.length}
-                        onChange={toggleSelectAll}
-                      />
-                    </th>
-                    <th className="whitespace-nowrap">Client</th>
-                    <th>Contact</th>
-                    <th>Status</th>
-                    <th>Trek/Trip</th>
-                    <th>Revenue</th>
-                    <th className="text-right w-40 min-w-[160px] pr-6">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredCustomers.map((customer) => (
-                    <tr key={customer.id} className={`table-row group ${selectedCustomers.includes(customer.id) ? 'bg-accent/5' : ''}`}>
-                      <td className="w-12 text-center pl-6">
-                        <input 
-                          type="checkbox" 
-                          className="rounded border-border text-accent focus:ring-accent cursor-pointer"
-                          checked={selectedCustomers.includes(customer.id)}
-                          onChange={() => toggleSelectCustomer(customer.id)}
-                          onClick={(e) => e.stopPropagation()}
-                        />
-                      </td>
-                      <td>
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-accent-soft border border-accent/10 flex items-center justify-center shrink-0">
-                            <User size={16} className="text-accent" />
-                          </div>
-                          <div className="flex flex-col gap-0.5">
-                            <div className="flex items-center gap-2 font-semibold text-ink whitespace-nowrap">
-                              {customer.name}
-                              {customer.group_size && parseInt(customer.group_size) > 1 && (
-                                <span className="px-1.5 py-0.5 rounded-full bg-accent/10 text-accent text-[10px] font-bold">
-                                  +{parseInt(customer.group_size) - 1} Pax
+              {/* Optional Bulk Selection Toolbar */}
+              {selectedCustomers.length > 0 && (
+                <div className="bg-blue-50/90 border-b border-blue-200 px-5 py-2.5 flex items-center justify-between text-xs font-bold text-blue-900 animate-fadeIn">
+                  <span>{selectedCustomers.length} customer(s) selected</span>
+                  <button 
+                    onClick={() => setSelectedCustomers([])}
+                    className="text-xs text-blue-700 hover:text-blue-900 underline"
+                  >
+                    Clear selection
+                  </button>
+                </div>
+              )}
+
+              {/* Scrollable Table Area */}
+              <div className="overflow-auto max-h-[72vh] custom-scrollbar">
+                {loading ? (
+                  <div className="p-16 text-center text-slate-400 text-sm flex flex-col items-center gap-3">
+                    <div className="w-8 h-8 rounded-full border-2 border-blue-600 border-t-transparent animate-spin" />
+                    <span>Synchronizing customer directory...</span>
+                  </div>
+                ) : filteredCustomers.length === 0 ? (
+                  <div className="p-16 text-center text-slate-500 text-sm">
+                    No customers match your search or filter criteria.
+                  </div>
+                ) : (
+                  <>
+                    {/* Desktop Table View */}
+                    <div className="hidden md:block">
+                      <table className="w-full min-w-max text-left border-collapse">
+                        <thead className="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+                          <tr className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                            <th className="w-12 text-center pl-5 py-3.5">
+                              <input 
+                                type="checkbox" 
+                                className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                checked={selectedCustomers.length > 0 && selectedCustomers.length === filteredCustomers.length}
+                                onChange={toggleSelectAll}
+                              />
+                            </th>
+                            <th className="py-3.5 px-4">Client</th>
+                            <th className="py-3.5 px-4">Contact</th>
+                            <th className="py-3.5 px-4">Status</th>
+                            <th className="py-3.5 px-4">Trek / Trip</th>
+                            <th className="py-3.5 px-4">Revenue</th>
+                            <th className="py-3.5 pr-6 text-right w-44">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {filteredCustomers.map((customer) => (
+                            <tr 
+                              key={customer.id} 
+                              className={`group hover:bg-blue-50/30 transition-colors duration-150 ${
+                                selectedCustomers.includes(customer.id) ? 'bg-blue-50/60' : ''
+                              }`}
+                            >
+                              <td className="w-12 text-center pl-5 py-4">
+                                <input 
+                                  type="checkbox" 
+                                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                  checked={selectedCustomers.includes(customer.id)}
+                                  onChange={() => toggleSelectCustomer(customer.id)}
+                                  onClick={(e) => e.stopPropagation()}
+                                />
+                              </td>
+                              <td className="py-4 px-4">
+                                <div className="flex items-center gap-3">
+                                  <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200/70 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                                    {customer.name ? customer.name.slice(0, 2).toUpperCase() : <User size={15} />}
+                                  </div>
+                                  <div className="flex flex-col min-w-0">
+                                    <div className="flex items-center gap-2">
+                                      <span className="font-bold text-slate-900 text-sm truncate">
+                                        {customer.name}
+                                      </span>
+                                      {customer.group_size && parseInt(customer.group_size) > 1 && (
+                                        <span className="px-1.5 py-0.5 rounded-md bg-blue-50 border border-blue-200/60 text-blue-700 text-[10px] font-extrabold tracking-tight">
+                                          +{parseInt(customer.group_size) - 1} Pax
+                                        </span>
+                                      )}
+                                    </div>
+                                    {(customer.invoice_number || customer.invoice_date) && (
+                                      <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5">
+                                        {customer.invoice_file_url ? (
+                                          <a 
+                                            href={customer.invoice_file_url} 
+                                            target="_blank" 
+                                            rel="noreferrer" 
+                                            className="text-blue-600 hover:text-blue-700 hover:underline inline-flex items-center gap-1 font-semibold"
+                                          >
+                                            <FileText size={11} /> {customer.invoice_number || 'INV'}
+                                          </a>
+                                        ) : (
+                                          <span className="inline-flex items-center gap-1">
+                                            <FileText size={11} /> {customer.invoice_number || 'INV'}
+                                          </span>
+                                        )}
+                                        {customer.invoice_date && (
+                                          <span>· {new Date(customer.invoice_date).toLocaleDateString()}</span>
+                                        )}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-4 px-4">
+                                <div className="text-xs font-semibold text-slate-700 mb-0.5 truncate max-w-[190px]">
+                                  {customer.email}
+                                </div>
+                                <div className="text-[11px] text-slate-400 font-medium">
+                                  {customer.phone || 'No phone'}
+                                </div>
+                              </td>
+                              <td className="py-4 px-4 whitespace-nowrap">
+                                {getStatusBadge(customer.status)}
+                              </td>
+                              <td className="py-4 px-4">
+                                <span className="text-xs font-semibold text-slate-800 whitespace-nowrap">
+                                  {trips.find(t => t.id === customer.interested_trip_id)?.name || '—'}
                                 </span>
+                              </td>
+                              <td className="py-4 px-4">
+                                {customer.amount_paid || customer.total_amount ? (
+                                  <div className="flex flex-col">
+                                    <span className="text-sm font-extrabold text-slate-900 tabular-nums">
+                                      ₹{Number(customer.amount_paid || customer.total_amount).toLocaleString()}
+                                    </span>
+                                    <span className="text-[11px] text-slate-400 font-medium">
+                                      Rate: ₹{Math.round((customer.amount_paid || customer.total_amount) / (customer.group_size || 1)).toLocaleString()} pp
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <span className="text-xs text-slate-400">—</span>
+                                )}
+                              </td>
+                              <td className="py-4 pr-6 text-right whitespace-nowrap">
+                                <div className="flex items-center justify-end gap-2">
+                                  {(customer.status === 'Confirmed' || customer.status === 'booked' || customer.status === 'Past Traveler' || customer.status === 'past_customer') ? (
+                                    <button 
+                                      onClick={() => setViewingCustomer(customer)}
+                                      className="px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200/80 transition-colors"
+                                    >
+                                      View Profile
+                                    </button>
+                                  ) : (
+                                    <button 
+                                      onClick={() => openAssignDrawer(customer)}
+                                      className="px-3 py-1.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl border border-blue-200/70 transition-colors"
+                                    >
+                                      Assign Trip
+                                    </button>
+                                  )}
+                                  <div className="relative">
+                                    <button 
+                                      onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === customer.id ? null : customer.id); }}
+                                      className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
+                                    >
+                                      <MoreHorizontal size={16} />
+                                    </button>
+                                    {activeDropdown === customer.id && (
+                                      <div className="dropdown-menu">
+                                        <button className="dropdown-item" onClick={() => { setViewingCustomer(customer); setActiveDropdown(null); }}>View Profile</button>
+                                        <button className="dropdown-item" onClick={() => openEditModal(customer)}>Edit Customer</button>
+                                        <div className="w-full h-px bg-slate-100 my-1" />
+                                        <button className="dropdown-item-danger" onClick={() => { handleDeleteCustomer(customer.id); setActiveDropdown(null); }}>Delete Customer</button>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Mobile Cards View */}
+                    <div className="md:hidden flex flex-col gap-3 p-4">
+                      {filteredCustomers.map((customer) => (
+                        <div 
+                          key={customer.id} 
+                          onClick={() => setViewingCustomer(customer)} 
+                          className="p-4 bg-slate-50/70 hover:bg-white rounded-2xl border border-slate-200/80 flex flex-col gap-3 relative cursor-pointer shadow-2xs transition-all"
+                        >
+                          <div className="flex justify-between items-start gap-4">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200/70 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0">
+                                {customer.name ? customer.name.slice(0, 2).toUpperCase() : <User size={16} />}
+                              </div>
+                              <div className="flex flex-col">
+                                <span className="font-bold text-slate-900 text-sm">{customer.name}</span>
+                                <span className="text-xs text-slate-400">{customer.phone || 'No phone'}</span>
+                              </div>
+                            </div>
+                            <div onClick={e => e.stopPropagation()}>{getStatusBadge(customer.status)}</div>
+                          </div>
+                          
+                          <div className="grid grid-cols-2 gap-2 mt-1 pt-2 border-t border-slate-100">
+                            <div className="flex flex-col">
+                              <span className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Trip</span>
+                              <span className="text-xs text-slate-800 font-semibold">{trips.find(t => t.id === customer.interested_trip_id)?.name || '—'}</span>
+                            </div>
+                            <div className="flex flex-col">
+                              <span className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Revenue</span>
+                              <span className="text-xs text-slate-900 font-extrabold">{customer.amount_paid || customer.total_amount ? `₹${Number(customer.amount_paid || customer.total_amount).toLocaleString()}` : '—'}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between mt-1 pt-2 border-t border-slate-100" onClick={e => e.stopPropagation()}>
+                            {(customer.status === 'Confirmed' || customer.status === 'booked' || customer.status === 'Past Traveler' || customer.status === 'past_customer') ? (
+                              <button 
+                                onClick={() => setViewingCustomer(customer)}
+                                className="px-3 py-1 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl"
+                              >
+                                View Profile
+                              </button>
+                            ) : (
+                              <button 
+                                onClick={() => openAssignDrawer(customer)}
+                                className="px-3 py-1 text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-xl"
+                              >
+                                Assign Trip
+                              </button>
+                            )}
+                            
+                            <div className="relative">
+                              <button 
+                                onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === customer.id ? null : customer.id); }}
+                                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl"
+                              >
+                                <MoreHorizontal size={17} />
+                              </button>
+                              {activeDropdown === customer.id && (
+                                <div className="dropdown-menu right-0 bottom-full mb-2">
+                                  <button className="dropdown-item" onClick={() => { setViewingCustomer(customer); setActiveDropdown(null); }}>View Profile</button>
+                                  <button className="dropdown-item" onClick={() => { openEditModal(customer); setActiveDropdown(null); }}>Edit Customer</button>
+                                  <div className="w-full h-px bg-slate-100 my-1" />
+                                  <button className="dropdown-item-danger" onClick={() => { handleDeleteCustomer(customer.id); setActiveDropdown(null); }}>Delete Customer</button>
+                                </div>
                               )}
                             </div>
-                            {(customer.invoice_number || customer.invoice_date) && (
-                              <div className="flex items-center gap-1.5 text-xs text-ink-muted mt-0.5">
-                                {customer.invoice_file_url ? (
-                                  <a href={customer.invoice_file_url} target="_blank" rel="noreferrer" className="text-accent hover:underline flex items-center gap-1">
-                                    <FileText size={12} /> {customer.invoice_number || 'INV'}
-                                  </a>
-                                ) : (
-                                  <span className="flex items-center gap-1"><FileText size={12} /> {customer.invoice_number || 'INV'}</span>
-                                )}
-                                {customer.invoice_date && <span>| {new Date(customer.invoice_date).toLocaleDateString()}</span>}
-                              </div>
-                            )}
                           </div>
                         </div>
-                      </td>
-                      <td>
-                        <div className="text-sm text-ink-soft mb-0.5">{customer.email}</div>
-                        <div className="text-xs text-ink-muted">{customer.phone || 'No phone'}</div>
-                      </td>
-                      <td>
-                        {getStatusBadge(customer.status)}
-                      </td>
-                      <td>
-                        <span className="text-sm font-medium text-ink-soft whitespace-nowrap">
-                          {trips.find(t => t.id === customer.interested_trip_id)?.name || '-'}
-                        </span>
-                      </td>
-                      <td>
-                        {customer.amount_paid || customer.total_amount ? (
-                          <div className="flex flex-col">
-                            <span className="text-sm font-semibold text-ink whitespace-nowrap">
-                              ₹{customer.amount_paid || customer.total_amount}
-                            </span>
-                            <span className="text-xs text-ink-muted whitespace-nowrap">
-                              Rate: ₹{Math.round((customer.amount_paid || customer.total_amount) / (customer.group_size || 1))} pp
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-sm text-ink-muted">-</span>
-                        )}
-                      </td>
-                      <td className="text-right pr-6">
-                        <div className="flex items-center justify-end gap-2">
-                          {(customer.status === 'Confirmed' || customer.status === 'booked' || customer.status === 'Past Traveler' || customer.status === 'past_customer') ? (
-                            <button 
-                              onClick={() => setViewingCustomer(customer)}
-                              className="btn-ghost !py-2 !px-4 !text-xs text-ink-soft border border-border whitespace-nowrap"
-                            >
-                              View Profile
-                            </button>
-                          ) : (
-                            <button 
-                              onClick={() => openAssignDrawer(customer)}
-                              className="btn-secondary !py-2 !px-4 !text-xs whitespace-nowrap"
-                            >
-                              Assign Trip
-                            </button>
-                          )}
-                          <div className="relative">
-                            <button 
-                              onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === customer.id ? null : customer.id); }}
-                              className="btn-ghost !p-2 !rounded-btn"
-                            >
-                              <MoreHorizontal size={16} />
-                            </button>
-                            {activeDropdown === customer.id && (
-                              <div className="dropdown-menu">
-                                <button className="dropdown-item" onClick={() => { setViewingCustomer(customer); setActiveDropdown(null); }}>View Profile</button>
-                                <button className="dropdown-item" onClick={() => openEditModal(customer)}>Edit Customer</button>
-                                <div className="w-full h-px bg-border my-1" />
-                                <button className="dropdown-item-danger" onClick={() => { handleDeleteCustomer(customer.id); setActiveDropdown(null); }}>Delete Customer</button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
-
-              <div className="md:hidden flex flex-col gap-4 p-4">
-                {filteredCustomers.map((customer) => (
-                  <div key={customer.id} onClick={() => setViewingCustomer(customer)} className="card-shell p-4 flex flex-col gap-3 relative cursor-pointer">
-                    <div className="flex justify-between items-start gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-accent-soft border border-accent/10 flex items-center justify-center shrink-0">
-                          <User size={18} className="text-accent" />
-                        </div>
-                        <div className="flex flex-col">
-                          <span className="font-bold text-ink text-base">{customer.name}</span>
-                          <span className="text-xs text-ink-muted">{customer.phone || 'No phone'}</span>
-                        </div>
-                      </div>
-                      <div onClick={e => e.stopPropagation()}>{getStatusBadge(customer.status)}</div>
-                    </div>
-                    
-                    <div className="grid grid-cols-2 gap-2 mt-2">
-                      <div className="flex flex-col">
-                        <span className="text-[10px] text-ink-muted uppercase tracking-wider font-semibold">Trip</span>
-                        <span className="text-sm text-ink font-medium">{trips.find(t => t.id === customer.interested_trip_id)?.name || '-'}</span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-[10px] text-ink-muted uppercase tracking-wider font-semibold">Revenue</span>
-                        <span className="text-sm text-ink font-medium">{customer.amount_paid || customer.total_amount ? `₹${customer.amount_paid || customer.total_amount}` : '-'}</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between mt-2 pt-3 border-t border-border/50" onClick={e => e.stopPropagation()}>
-                      {(customer.status === 'Confirmed' || customer.status === 'booked' || customer.status === 'Past Traveler' || customer.status === 'past_customer') ? (
-                        <button 
-                          onClick={() => setViewingCustomer(customer)}
-                          className="btn-ghost !py-1.5 !px-3 !text-xs text-ink-soft border border-border"
-                        >
-                          View Profile
-                        </button>
-                      ) : (
-                        <button 
-                          onClick={() => openAssignDrawer(customer)}
-                          className="btn-secondary !py-1.5 !px-3 !text-xs"
-                        >
-                          Assign Trip
-                        </button>
-                      )}
-                      
-                      <div className="relative">
-                        <button 
-                          onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === customer.id ? null : customer.id); }}
-                          className="p-2 text-ink-soft hover:bg-surface-alt rounded-full"
-                        >
-                          <MoreHorizontal size={18} />
-                        </button>
-                        {activeDropdown === customer.id && (
-                          <div className="dropdown-menu right-0 bottom-full mb-2">
-                            <button className="dropdown-item" onClick={() => { setViewingCustomer(customer); setActiveDropdown(null); }}>View Profile</button>
-                            <button className="dropdown-item" onClick={() => { openEditModal(customer); setActiveDropdown(null); }}>Edit Customer</button>
-                            <div className="w-full h-px bg-border my-1" />
-                            <button className="dropdown-item-danger" onClick={() => { handleDeleteCustomer(customer.id); setActiveDropdown(null); }}>Delete Customer</button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              </>
-
-            )}
+            </div>
           </div>
         </div>
 
