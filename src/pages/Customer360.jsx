@@ -35,30 +35,30 @@ function easeOutExpo(x) {
   return x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
 }
 
-// Custom Hook for Kinetic Number Counting (0 -> Target)
-function useCountUp(target, duration = 1000) {
-  const [count, setCount] = useState(0);
+// Isolated Kinetic Number Counter Component (prevents parent re-render cascades)
+function AnimatedNumber({ value = 0, duration = 900 }) {
+  const [displayValue, setDisplayValue] = useState(0);
   const startRef = useRef(0);
   const frameRef = useRef(null);
 
   useEffect(() => {
     const startVal = startRef.current;
-    const endVal = Number(target) || 0;
+    const endVal = Number(value) || 0;
     const startTime = performance.now();
 
     const animate = (currentTime) => {
       const elapsed = currentTime - startTime;
       const progress = Math.min(elapsed / duration, 1);
       const eased = easeOutExpo(progress);
-      const current = startVal + (endVal - startVal) * eased;
+      const current = Math.round(startVal + (endVal - startVal) * eased);
       
-      setCount(current);
+      setDisplayValue(current);
 
       if (progress < 1) {
         frameRef.current = requestAnimationFrame(animate);
       } else {
         startRef.current = endVal;
-        setCount(endVal);
+        setDisplayValue(endVal);
       }
     };
 
@@ -67,9 +67,17 @@ function useCountUp(target, duration = 1000) {
     return () => {
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
     };
-  }, [target, duration]);
+  }, [value, duration]);
 
-  return count;
+  return <>{displayValue}</>;
+}
+
+// Safe Initials Extraction Helper
+function getCustomerInitials(name) {
+  if (!name) return null;
+  const str = String(name).trim();
+  if (!str) return null;
+  return str.slice(0, 2).toUpperCase();
 }
 
 export default function Customer360() {
@@ -255,9 +263,9 @@ export default function Customer360() {
         
         try {
           // Check if customer already exists by name (case-insensitive) or email
-          const existingCustomer = customers.find(c => 
-            (c.email && customerData.email && c.email.toLowerCase() === customerData.email.toLowerCase()) || 
-            (c.name && customerData.name && c.name.toLowerCase() === customerData.name.toLowerCase())
+          const existingCustomer = (customers || []).find(c => 
+            (c.email && customerData.email && String(c.email).toLowerCase() === String(customerData.email).toLowerCase()) || 
+            (c.name && customerData.name && String(c.name).toLowerCase() === String(customerData.name).toLowerCase())
           );
 
           if (existingCustomer) {
@@ -328,10 +336,12 @@ export default function Customer360() {
         getCustomers(),
         getTrips()
       ]);
-      setCustomers(customersData);
-      setTrips(tripsData);
+      setCustomers(Array.isArray(customersData) ? customersData : []);
+      setTrips(Array.isArray(tripsData) ? tripsData : []);
     } catch (error) {
       console.error("Error fetching data:", error);
+      setCustomers([]);
+      setTrips([]);
     } finally {
       setLoading(false);
     }
@@ -579,7 +589,7 @@ export default function Customer360() {
   };
 
   const getStatusBadge = (status) => {
-    const s = (status || '').toLowerCase();
+    const s = String(status || '').toLowerCase();
     if (s.includes('past')) {
       return (
         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200/80 shadow-2xs">
@@ -614,20 +624,22 @@ export default function Customer360() {
   };
 
   // Calculations for KPI stack
-  const totalAudience = customers.length;
-  const activeLeads = customers.filter(c => c.status?.toLowerCase().includes('lead') || c.status?.toLowerCase().includes('talk')).length;
-  const confirmedBookings = customers.filter(c => c.status?.toLowerCase().includes('book') || c.status?.toLowerCase().includes('confirm')).length;
-  const totalPaxInPipeline = customers.reduce((sum, c) => sum + (parseInt(c.group_size) || 1), 0);
+  const totalAudience = (customers || []).length;
+  const activeLeads = (customers || []).filter(c => {
+    const s = String(c?.status || '').toLowerCase();
+    return s.includes('lead') || s.includes('talk');
+  }).length;
+  const confirmedBookings = (customers || []).filter(c => {
+    const s = String(c?.status || '').toLowerCase();
+    return s.includes('book') || s.includes('confirm');
+  }).length;
+  const totalPaxInPipeline = (customers || []).reduce((sum, c) => sum + (parseInt(c?.group_size) || 1), 0);
 
-  // Animated kinetic counters
-  const animatedAudience = useCountUp(totalAudience, 900);
-  const animatedLeads = useCountUp(activeLeads, 800);
-  const animatedBooked = useCountUp(confirmedBookings, 850);
-
-  const filteredCustomers = customers.filter(c => {
-    const fullName = (c.name || '').toLowerCase();
-    const email = (c.email || '').toLowerCase();
-    const phone = (c.phone || '').toLowerCase();
+  const filteredCustomers = (customers || []).filter(c => {
+    if (!c) return false;
+    const fullName = String(c.name || '').toLowerCase();
+    const email = String(c.email || '').toLowerCase();
+    const phone = String(c.phone || '').toLowerCase();
     const query = searchQuery.toLowerCase();
     
     const matchesSearch = fullName.includes(query) || email.includes(query) || phone.includes(query);
@@ -823,7 +835,7 @@ export default function Customer360() {
               </div>
               <div>
                 <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
-                  {Math.round(animatedAudience)}
+                  <AnimatedNumber value={totalAudience} duration={900} />
                 </h3>
                 <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-bold mt-1">
                   <TrendingUp size={13} />
@@ -848,7 +860,7 @@ export default function Customer360() {
               </div>
               <div>
                 <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
-                  {Math.round(animatedLeads)}
+                  <AnimatedNumber value={activeLeads} duration={800} />
                 </h3>
                 <div className="flex items-center gap-1.5 text-xs text-amber-700 font-bold mt-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
@@ -874,7 +886,7 @@ export default function Customer360() {
               <div>
                 <div className="flex items-baseline gap-2">
                   <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
-                    {Math.round(animatedBooked)}
+                    <AnimatedNumber value={confirmedBookings} duration={850} />
                   </h3>
                   <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/60">
                     {totalPaxInPipeline} Pax
@@ -966,7 +978,7 @@ export default function Customer360() {
                               <td className="py-4 px-4">
                                 <div className="flex items-center gap-3">
                                   <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200/70 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                                    {customer.name ? customer.name.slice(0, 2).toUpperCase() : <User size={15} />}
+                                    {getCustomerInitials(customer?.name) || <User size={15} />}
                                   </div>
                                   <div className="flex flex-col min-w-0">
                                     <div className="flex items-center gap-2">
@@ -1016,18 +1028,30 @@ export default function Customer360() {
                               </td>
                               <td className="py-4 px-4">
                                 <span className="text-xs font-semibold text-slate-800 whitespace-nowrap">
-                                  {trips.find(t => t.id === customer.interested_trip_id)?.name || '—'}
+                                  {(trips || []).find(t => t.id === customer.interested_trip_id)?.name || '—'}
                                 </span>
                               </td>
                               <td className="py-4 px-4">
                                 {customer.amount_paid || customer.total_amount ? (
                                   <div className="flex flex-col">
                                     <span className="text-sm font-extrabold text-slate-900 tabular-nums">
-                                      ₹{Number(customer.amount_paid || customer.total_amount).toLocaleString()}
+                                      {String(customer.amount_paid || customer.total_amount).startsWith('₹') 
+                                        ? (customer.amount_paid || customer.total_amount) 
+                                        : `₹${customer.amount_paid || customer.total_amount}`}
                                     </span>
-                                    <span className="text-[11px] text-slate-400 font-medium">
-                                      Rate: ₹{Math.round((customer.amount_paid || customer.total_amount) / (customer.group_size || 1)).toLocaleString()} pp
-                                    </span>
+                                    {(() => {
+                                      const rawVal = String(customer.amount_paid || customer.total_amount).replace(/[^0-9.-]+/g, '');
+                                      const numVal = parseFloat(rawVal);
+                                      const groupSize = parseInt(customer.group_size) || 1;
+                                      if (!isNaN(numVal) && numVal > 0) {
+                                        return (
+                                          <span className="text-[11px] text-slate-400 font-medium">
+                                            Rate: ₹{Math.round(numVal / groupSize).toLocaleString()} pp
+                                          </span>
+                                        );
+                                      }
+                                      return null;
+                                    })()}
                                   </div>
                                 ) : (
                                   <span className="text-xs text-slate-400">—</span>
@@ -1085,7 +1109,7 @@ export default function Customer360() {
                           <div className="flex justify-between items-start gap-4">
                             <div className="flex items-center gap-3">
                               <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200/70 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0">
-                                {customer.name ? customer.name.slice(0, 2).toUpperCase() : <User size={16} />}
+                                {getCustomerInitials(customer?.name) || <User size={16} />}
                               </div>
                               <div className="flex flex-col">
                                 <span className="font-bold text-slate-900 text-sm">{customer.name}</span>
@@ -1098,11 +1122,17 @@ export default function Customer360() {
                           <div className="grid grid-cols-2 gap-2 mt-1 pt-2 border-t border-slate-100">
                             <div className="flex flex-col">
                               <span className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Trip</span>
-                              <span className="text-xs text-slate-800 font-semibold">{trips.find(t => t.id === customer.interested_trip_id)?.name || '—'}</span>
+                              <span className="text-xs text-slate-800 font-semibold">{(trips || []).find(t => t.id === customer.interested_trip_id)?.name || '—'}</span>
                             </div>
                             <div className="flex flex-col">
                               <span className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Revenue</span>
-                              <span className="text-xs text-slate-900 font-extrabold">{customer.amount_paid || customer.total_amount ? `₹${Number(customer.amount_paid || customer.total_amount).toLocaleString()}` : '—'}</span>
+                              <span className="text-xs text-slate-900 font-extrabold">
+                                {customer.amount_paid || customer.total_amount 
+                                  ? (String(customer.amount_paid || customer.total_amount).startsWith('₹') 
+                                      ? (customer.amount_paid || customer.total_amount) 
+                                      : `₹${customer.amount_paid || customer.total_amount}`) 
+                                  : '—'}
+                              </span>
                             </div>
                           </div>
 
