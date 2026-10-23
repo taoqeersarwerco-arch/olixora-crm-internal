@@ -1,7 +1,37 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { CheckCircle, Clock, Image as ImageIcon, AlertCircle, Calendar, UploadCloud, X, LayoutTemplate, MoreHorizontal, Trash2 } from 'lucide-react';
+import { 
+  CheckCircle, 
+  Clock, 
+  Image as ImageIcon, 
+  AlertCircle, 
+  Calendar, 
+  UploadCloud, 
+  X, 
+  LayoutTemplate, 
+  MoreHorizontal, 
+  Trash2,
+  Sparkles,
+  TrendingUp,
+  Sliders,
+  Send,
+  Eye,
+  Check,
+  Compass,
+  Layers,
+  ArrowRight
+} from 'lucide-react';
 import * as XLSX from 'xlsx';
-import { getContentCalendar, getActiveCampaigns, getTrips, updateContentStatus, upsertContentCalendar, getSocialMoments, upsertSocialMoments, deleteContentPost, syncYearlyMoments } from '../services/api';
+import { 
+  getContentCalendar, 
+  getActiveCampaigns, 
+  getTrips, 
+  updateContentStatus, 
+  upsertContentCalendar, 
+  getSocialMoments, 
+  upsertSocialMoments, 
+  deleteContentPost, 
+  syncYearlyMoments 
+} from '../services/api';
 import { createPortal } from 'react-dom';
 import { useDialog } from '../Store';
 
@@ -19,6 +49,18 @@ export default function ContentCommandCentre() {
   const [selectedPosts, setSelectedPosts] = useState([]);
   const fileInputRef = useRef(null);
 
+  // Vertix Reference 4 Automation Channel Switches State
+  const [channelToggles, setChannelToggles] = useState({
+    instagramDispatch: true,
+    whatsappNewsletter: true,
+    seoBlogSync: true,
+    briefingAlerts: false
+  });
+
+  const toggleChannel = (key) => {
+    setChannelToggles(prev => ({ ...prev, [key]: !prev[key] }));
+  };
+
   useEffect(() => {
     fetchMarketingData();
   }, []);
@@ -31,9 +73,9 @@ export default function ContentCommandCentre() {
         getSocialMoments().catch(() => []),
         getActiveCampaigns().catch(() => [])
       ]);
-      setContent(contentData);
-      setMoments(momentsData);
-      setActiveCampaigns(activeCamps);
+      setContent(contentData || []);
+      setMoments(momentsData || []);
+      setActiveCampaigns(activeCamps || []);
     } catch (error) {
       console.error("Error fetching marketing data:", error);
     } finally {
@@ -46,6 +88,7 @@ export default function ContentCommandCentre() {
       setIsSyncingMoments(true);
       await syncYearlyMoments();
       await fetchMarketingData();
+      showAlert('Moments Synced', 'Successfully updated cultural calendar!', 'success');
     } catch (error) {
       console.error("Failed to sync moments:", error);
       showAlert('Sync Failed', 'Failed to sync moments.', 'error');
@@ -62,26 +105,19 @@ export default function ContentCommandCentre() {
     try {
       setLoading(true);
       const data = await file.arrayBuffer();
-      // Use cellDates: true so Excel dates are parsed as JS Date objects instead of numbers
       const workbook = XLSX.read(data, { type: 'array', cellDates: true });
       
       let parsedCalendarCount = 0;
-      let parsedMomentsCount = 0;
 
-      // Parse Content Calendar
       if (workbook.SheetNames.includes('Content Calendar')) {
         const calendarSheet = workbook.Sheets['Content Calendar'];
         const rows = XLSX.utils.sheet_to_json(calendarSheet, { defval: '' });
         
         const calendarPayload = rows.map(row => {
-          // Robust date handling
           let dateStr = null;
           if (row['Date']) {
             const d = new Date(row['Date']);
-            // Add 1 day to correct for JS date offset when parsing raw cell dates
             if (!isNaN(d)) {
-               // Sometimes JS dates from Excel are exactly at midnight UTC, which can shift when converted
-               // Let's grab the local string or ISO string safely
                dateStr = d.toISOString().split('T')[0];
             }
           }
@@ -90,14 +126,14 @@ export default function ContentCommandCentre() {
             post_id: String(row['Post ID'] || '').trim(),
             date: dateStr,
             product: String(row['Product'] || ''),
-          content_pillar: String(row['Content Pillar'] || ''),
-          post_type: String(row['Post Type'] || ''),
-          social_moment: String(row['Social Moment'] || ''),
-          content_theme: String(row['Content Theme / Hook'] || ''),
-          visual_brief: String(row['Visual Ideation Brief'] || ''),
-          status: String(row['Status'] || 'Idea')
+            content_pillar: String(row['Content Pillar'] || ''),
+            post_type: String(row['Post Type'] || ''),
+            social_moment: String(row['Social Moment'] || ''),
+            content_theme: String(row['Content Theme / Hook'] || ''),
+            visual_brief: String(row['Visual Ideation Brief'] || ''),
+            status: String(row['Status'] || 'Idea')
           };
-        }).filter(item => item.post_id && item.post_id !== 'Post ID'); // Filter valid rows
+        }).filter(item => item.post_id && item.post_id !== 'Post ID');
         
         if (calendarPayload.length > 0) {
           await upsertContentCalendar(calendarPayload);
@@ -105,7 +141,7 @@ export default function ContentCommandCentre() {
         }
       }
 
-      showAlert('Import Successful', `Successfully imported ${parsedCalendarCount} posts! Social Moments are managed autonomously.`, 'success');
+      showAlert('Import Successful', `Successfully imported ${parsedCalendarCount} posts!`, 'success');
       await fetchMarketingData();
 
     } catch (error) {
@@ -121,6 +157,7 @@ export default function ContentCommandCentre() {
     try {
       const updated = await updateContentStatus(id, 'Published');
       setContent(content.map(c => c.id === id ? updated : c));
+      showAlert('Published', 'Post marked as published!', 'success');
     } catch (error) {
       console.error("Error updating content:", error);
       showAlert('Update Failed', `Failed to update status: ${error.message}`, 'error');
@@ -136,6 +173,7 @@ export default function ContentCommandCentre() {
         setContent(content.filter(c => c.id !== id));
         setOpenDropdownId(null);
         setSelectedPosts(selectedPosts.filter(p => p !== id));
+        showAlert('Deleted', 'Post removed from schedule.', 'success');
       } catch (error) {
         console.error("Error deleting post:", error);
         showAlert('Delete Failed', `Failed to delete: ${error.message}`, 'error');
@@ -153,6 +191,7 @@ export default function ContentCommandCentre() {
         }
         setContent(content.filter(c => !selectedPosts.includes(c.id)));
         setSelectedPosts([]);
+        showAlert('Deleted', 'Selected posts deleted successfully.', 'success');
       } catch (error) {
         console.error("Bulk delete error:", error);
         showAlert('Delete Failed', `Failed to delete some posts: ${error.message}`, 'error');
@@ -170,14 +209,13 @@ export default function ContentCommandCentre() {
   };
 
   const toggleSelectAll = () => {
-    if (selectedPosts.length === content.length) {
+    if (selectedPosts.length === content.length && content.length > 0) {
       setSelectedPosts([]);
     } else {
       setSelectedPosts(content.map(c => c.id));
     }
   };
 
-  // Helper to compute actual days away instead of relying on excel static value
   const getDaysAway = (dateString) => {
     if (!dateString) return 'N/A';
     const target = new Date(dateString);
@@ -187,17 +225,28 @@ export default function ContentCommandCentre() {
     return diffDays;
   };
 
+  const publishedCount = content.filter(c => c.status === 'Posted' || c.status === 'Published').length;
+  const scheduledCount = content.filter(c => c.status === 'Scheduled').length;
+  const draftCount = content.filter(c => c.status === 'Idea' || c.status === 'Drafted').length;
+
   return (
-    <div className="flex flex-col gap-10 animate-stagger-enter delay-50 pb-20">
+    <div className="flex flex-col gap-8 pb-20 animate-fadeIn">
       
-      {/* Header Section */}
-      <div className="flex justify-between items-end pb-8 border-b border-border">
+      {/* ── Top Header Section (Vertix Aesthetic) ───────────────── */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span className="eyebrow">Marketing</span>
-          <h2 className="page-title">Content Command Centre</h2>
-          <p className="text-ink-soft text-sm mt-2 font-medium">Synced exactly to your Master Excel Sheet.</p>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="w-2 h-2 rounded-full bg-coral animate-pulse" />
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Marketing Studio</span>
+          </div>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-obsidian tracking-tight">Content Command Centre</h1>
+          <p className="text-xs md:text-sm text-slate-500 mt-1 font-medium">
+            Coordinate editorial pillars, sync annual moments, and dispatch campaign assets.
+          </p>
         </div>
-        <div className="flex gap-4">
+
+        {/* Top Action Pills */}
+        <div className="flex flex-wrap items-center gap-2.5">
           <input 
             type="file" 
             accept=".xlsx" 
@@ -205,501 +254,554 @@ export default function ContentCommandCentre() {
             ref={fileInputRef} 
             onChange={handleFileUpload} 
           />
-          <button 
-            className="btn-primary"
+          
+          <button
             onClick={() => fileInputRef.current?.click()}
             disabled={loading}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-obsidian hover:bg-black text-white text-xs font-bold transition-all shadow-sm active:scale-95 disabled:opacity-50"
           >
-            <UploadCloud size={16} /> Import Master .XLSX
+            <UploadCloud size={14} />
+            <span>Import Master .XLSX</span>
+          </button>
+
+          <button
+            onClick={handleSyncMoments}
+            disabled={isSyncingMoments}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-slate-700 border border-slate-200/80 text-xs font-semibold hover:bg-slate-50 transition-all shadow-xs"
+          >
+            <Calendar size={13} className={isSyncingMoments ? "animate-spin text-coral" : "text-coral"} />
+            <span>{isSyncingMoments ? "Syncing..." : "Sync Moments"}</span>
           </button>
         </div>
       </div>
 
+      {/* ── Active Campaigns Notice (If Any) ────────────────────── */}
       {activeCampaigns.length > 0 && (
-        <div className="p-6 bg-surface-alt border border-border rounded-card flex items-start gap-4 animate-stagger-enter" style={{ boxShadow: 'var(--shadow-sm)' }}>
-          <AlertCircle className="text-warning shrink-0 mt-1" size={24} strokeWidth={2.5} />
+        <div className="p-4 bg-orange-50/70 border border-orange-200/80 rounded-2xl flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-xl bg-coral text-white flex items-center justify-center shrink-0">
+              <Sparkles size={16} />
+            </div>
+            <div>
+              <span className="text-xs font-extrabold text-obsidian block">Active Season Campaigns Detected</span>
+              <p className="text-[11px] text-slate-600">Syncing with live departures in the inventory.</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {activeCampaigns.map(t => (
+              <span key={t.id} className="text-[10px] font-extrabold bg-white text-coral border border-coral/30 px-2.5 py-1 rounded-full uppercase tracking-wider">
+                {t.name}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── Vertix Reference 4: 2-Column Top Section ─────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        {/* Left Column (7 cols): Deep Obsidian Matte Card (Cloning Reference 4 Card) */}
+        <div className="lg:col-span-7 bg-[#111318] text-white rounded-squircle p-7 flex flex-col justify-between relative overflow-hidden shadow-xl min-h-[310px]">
+          {/* Subtle Ambient Radial Glow */}
+          <div className="absolute top-0 right-0 w-64 h-64 bg-coral/10 rounded-full blur-3xl pointer-events-none" />
+          
+          {/* Card Top Row */}
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-coral animate-ping" />
+              <span className="text-xs font-bold text-white/90 uppercase tracking-wider">Master Content Pipeline</span>
+            </div>
+            <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white/10 text-white border border-white/15">
+              Live Production
+            </span>
+          </div>
+
+          {/* Card Middle: Key Counts */}
+          <div className="relative z-10 my-6">
+            <span className="text-xs font-bold text-white/50 uppercase tracking-widest block mb-1">Total Scheduled Content</span>
+            <div className="text-4xl md:text-5xl font-black text-white tracking-tight">
+              {content.length} Assets
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 mt-4">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/10 px-3 py-1 rounded-full border border-white/10 text-emerald-400">
+                <CheckCircle size={12} /> {publishedCount} Published
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/10 px-3 py-1 rounded-full border border-white/10 text-coral">
+                <Clock size={12} /> {scheduledCount} Scheduled
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/10 px-3 py-1 rounded-full border border-white/10 text-white/80">
+                <Layers size={12} /> {draftCount} Drafts
+              </span>
+            </div>
+          </div>
+
+          {/* Card Bottom: 4 Action Pills (Cloning Ref 4 action row) */}
+          <div className="relative z-10 pt-4 border-t border-white/10 flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-obsidian text-xs font-bold hover:bg-slate-100 transition-all shadow-xs active:scale-95"
+            >
+              <UploadCloud size={13} className="text-coral" />
+              <span>Import XLSX</span>
+            </button>
+
+            <button
+              onClick={handleSyncMoments}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all border border-white/15"
+            >
+              <Calendar size={13} />
+              <span>Sync Moments</span>
+            </button>
+
+            {selectedPosts.length > 0 && (
+              <button
+                onClick={handleBulkDelete}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-red-500/20 text-red-300 hover:bg-red-500/30 text-xs font-bold transition-all border border-red-500/30"
+              >
+                <Trash2 size={13} />
+                <span>Delete {selectedPosts.length} Selected</span>
+              </button>
+            )}
+
+            <button
+              onClick={toggleSelectAll}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all border border-white/15"
+            >
+              <span>{selectedPosts.length === content.length && content.length > 0 ? 'Deselect All' : 'Select All'}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Right Column (5 cols): Vertix Channel Controls & Distribution Switches (Cloning Ref 4 Controls) */}
+        <div className="lg:col-span-5 vertix-card rounded-squircle p-7 flex flex-col justify-between">
           <div>
-            <h4 className="font-semibold text-lg text-ink mb-1">Active Marketing Campaigns</h4>
-            <div className="flex flex-wrap gap-2 mt-3">
-              {activeCampaigns.map(t => (
-                <span key={t.id} className="badge bg-warning/10 text-warning border border-warning/20 px-3 py-1.5 uppercase tracking-wider">
-                  {t.name}
-                </span>
-              ))}
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Channel Controls</span>
+              <span className="text-xs font-bold text-coral bg-coral/10 px-2.5 py-0.5 rounded-full">
+                Auto-Dispatch
+              </span>
+            </div>
+            <h3 className="text-xl font-black text-obsidian tracking-tight mb-1">
+              Distribution & Triggers
+            </h3>
+            <p className="text-xs text-slate-500 font-medium mb-5">
+              Automated multi-channel broadcast limits and social triggers.
+            </p>
+
+            {/* Coral Switch Toggles */}
+            <div className="space-y-4">
+              
+              {/* Switch 1 */}
+              <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors">
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-obsidian">Instagram Dispatch Engine</span>
+                  <span className="text-[11px] text-slate-400">High-res 4:5 vertical framing for alpine reels</span>
+                </div>
+                <div 
+                  onClick={() => toggleChannel('instagramDispatch')}
+                  className={`vertix-switch shrink-0 ${channelToggles.instagramDispatch ? 'vertix-switch-active' : ''}`}
+                >
+                  <div className={`vertix-switch-thumb ${channelToggles.instagramDispatch ? 'vertix-switch-thumb-active' : ''}`} />
+                </div>
+              </div>
+
+              {/* Switch 2 */}
+              <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors">
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-obsidian">Weekly WhatsApp Newsletter</span>
+                  <span className="text-[11px] text-slate-400">Spotlight featured treks every Friday at 11am</span>
+                </div>
+                <div 
+                  onClick={() => toggleChannel('whatsappNewsletter')}
+                  className={`vertix-switch shrink-0 ${channelToggles.whatsappNewsletter ? 'vertix-switch-active' : ''}`}
+                >
+                  <div className={`vertix-switch-thumb ${channelToggles.whatsappNewsletter ? 'vertix-switch-thumb-active' : ''}`} />
+                </div>
+              </div>
+
+              {/* Switch 3 */}
+              <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors">
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-obsidian">SEO Blog Engine Sync</span>
+                  <span className="text-[11px] text-slate-400">Cross-posts destination guides to olixoratravels.com</span>
+                </div>
+                <div 
+                  onClick={() => toggleChannel('seoBlogSync')}
+                  className={`vertix-switch shrink-0 ${channelToggles.seoBlogSync ? 'vertix-switch-active' : ''}`}
+                >
+                  <div className={`vertix-switch-thumb ${channelToggles.seoBlogSync ? 'vertix-switch-thumb-active' : ''}`} />
+                </div>
+              </div>
+
+              {/* Switch 4 */}
+              <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors">
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-obsidian">Pre-departure Briefings</span>
+                  <span className="text-[11px] text-slate-400">Automated safety checklists to booked travelers</span>
+                </div>
+                <div 
+                  onClick={() => toggleChannel('briefingAlerts')}
+                  className={`vertix-switch shrink-0 ${channelToggles.briefingAlerts ? 'vertix-switch-active' : ''}`}
+                >
+                  <div className={`vertix-switch-thumb ${channelToggles.briefingAlerts ? 'vertix-switch-thumb-active' : ''}`} />
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          {/* Monthly Target Progress Slider */}
+          <div className="mt-6 pt-4 border-t border-slate-100">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
+              <span>Monthly Publishing Target</span>
+              <span className="text-coral">
+                {publishedCount + scheduledCount} / 30 Posts
+              </span>
+            </div>
+            <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-gradient-to-r from-coral to-orange-400 rounded-full transition-all duration-700" 
+                style={{ width: `${Math.min(100, Math.round(((publishedCount + scheduledCount) / 30) * 100))}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      {/* ── Segmented Continuous Pill Tabs ───────────────────────── */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="inline-flex items-center p-1 bg-white rounded-full border border-slate-200/80 shadow-xs">
+          <button
+            onClick={() => setActiveTab('calendar')}
+            className={`px-5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 ${
+              activeTab === 'calendar' ? 'bg-obsidian text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            <Calendar size={13} />
+            <span>Content Calendar</span>
+            <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === 'calendar' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
+              {content.length}
+            </span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('moments')}
+            className={`px-5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 ${
+              activeTab === 'moments' ? 'bg-obsidian text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
+            }`}
+          >
+            <Sparkles size={13} />
+            <span>Social Moments</span>
+            <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === 'moments' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
+              {moments.length}
+            </span>
+          </button>
+        </div>
+
+        <span className="text-xs font-bold text-slate-400">
+          {activeTab === 'calendar' ? 'Excel Master Sync' : 'Annual Travel Milestones'}
+        </span>
+      </div>
+
+      {/* ── Tab Content Area ─────────────────────────────────────── */}
+      {activeTab === 'calendar' ? (
+        <div className="vertix-card rounded-squircle overflow-hidden">
+          {loading ? (
+            <div className="p-16 text-center text-slate-400 text-xs font-bold flex flex-col items-center gap-3">
+              <div className="w-8 h-8 rounded-full border-2 border-coral border-t-transparent animate-spin" />
+              <span>Syncing content calendar...</span>
+            </div>
+          ) : content.length === 0 ? (
+            <div className="p-16 text-center text-slate-500 text-sm">
+              No content scheduled yet. Click <strong>Import Master .XLSX</strong> above to populate the calendar.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-max text-left border-collapse">
+                <thead className="bg-slate-50/80 border-b border-slate-200/80">
+                  <tr className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    <th className="w-12 text-center pl-5 py-3.5">
+                      <input 
+                        type="checkbox" 
+                        checked={content.length > 0 && selectedPosts.length === content.length}
+                        onChange={toggleSelectAll}
+                        className="rounded border-slate-300 text-coral focus:ring-coral cursor-pointer"
+                      />
+                    </th>
+                    <th className="py-3.5 px-4">Post ID / Date</th>
+                    <th className="py-3.5 px-4">Product & Pillar</th>
+                    <th className="py-3.5 px-4">Format & Creative Hook</th>
+                    <th className="py-3.5 px-4">Status</th>
+                    <th className="py-3.5 pr-6 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {content.map((item) => (
+                    <tr 
+                      key={item.post_id || item.id} 
+                      onClick={() => setViewingPost(item)}
+                      className="hover:bg-slate-50/60 transition-colors cursor-pointer group"
+                    >
+                      <td className="w-12 text-center pl-5 py-4" onClick={e => e.stopPropagation()}>
+                        <input 
+                          type="checkbox"
+                          checked={selectedPosts.includes(item.id)}
+                          onChange={(e) => toggleSelectPost(e, item.id)}
+                          className="rounded border-slate-300 text-coral focus:ring-coral cursor-pointer"
+                        />
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="font-extrabold text-obsidian text-sm">{item.post_id}</div>
+                        <div className="text-xs text-slate-400 font-medium">
+                          {item.date ? new Date(item.date).toLocaleDateString() : 'Unscheduled'}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="font-bold text-slate-800 text-xs mb-1">{item.product || 'General'}</div>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-coral bg-coral/10 px-2 py-0.5 rounded-full">
+                          {item.content_pillar}
+                        </span>
+                      </td>
+                      <td className="py-4 px-4 max-w-sm">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                          {item.post_type}
+                        </span>
+                        <div className="text-xs font-semibold text-slate-800 line-clamp-1">
+                          {item.content_theme || 'No theme provided'}
+                        </div>
+                      </td>
+                      <td className="py-4 px-4" onClick={e => e.stopPropagation()}>
+                        <select
+                          className={`text-[10px] font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-full border outline-none cursor-pointer transition-colors appearance-none ${
+                            item.status === 'Posted' || item.status === 'Published'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : item.status === 'Scheduled'
+                              ? 'bg-coral/10 text-coral border-coral/30'
+                              : 'bg-slate-100 text-slate-600 border-slate-200'
+                          }`}
+                          value={item.status}
+                          onChange={async (e) => {
+                            const newStatus = e.target.value;
+                            try {
+                              await updateContentStatus(item.id, newStatus);
+                              setContent(content.map(c => c.id === item.id ? { ...c, status: newStatus } : c));
+                            } catch (err) {
+                              showAlert('Update Failed', 'Failed to update post status', 'error');
+                            }
+                          }}
+                        >
+                          <option value="Idea">Idea</option>
+                          <option value="Drafted">Drafted</option>
+                          <option value="Scheduled">Scheduled</option>
+                          <option value="Posted">Posted</option>
+                        </select>
+                      </td>
+                      <td className="py-4 pr-6 text-right" onClick={e => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => setViewingPost(item)}
+                            className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors"
+                          >
+                            Preview
+                          </button>
+                          <button
+                            onClick={(e) => handleDeletePost(e, item.id)}
+                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors"
+                            title="Delete Post"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ) : (
+        /* ── Social Moments Tab ───────────────────────────────── */
+        <div className="space-y-8">
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="w-2 h-2 rounded-full bg-coral" />
+              <h3 className="text-base font-extrabold text-obsidian">National & Cultural Observances</h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {moments.filter(m => ['Republic Day', 'Holi', 'Independence Day', 'Gandhi Jayanti', 'Dussehra', 'Diwali'].includes(m.moment)).map(m => {
+                const daysAway = getDaysAway(m.date);
+                const isPassed = daysAway < 0;
+
+                return (
+                  <div key={m.moment} className="vertix-card vertix-card-hover rounded-squircle p-5 flex flex-col justify-between">
+                    <div>
+                      <div className="flex justify-between items-start mb-3">
+                        <div>
+                          <h4 className="font-extrabold text-sm text-obsidian mb-0.5">{m.moment}</h4>
+                          <span className="text-xs text-slate-400 font-semibold">{m.date ? new Date(m.date).toLocaleDateString() : ''}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className={`text-base font-black ${isPassed ? 'text-slate-400' : 'text-coral'}`}>
+                            {isPassed ? 'Passed' : `${daysAway}d`}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs text-slate-600 font-medium leading-relaxed mb-3">
+                        <strong className="text-obsidian">Creative Angle:</strong> {m.creative_angle}
+                      </div>
+                    </div>
+
+                    {m.lead_product && (
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full w-fit">
+                        {m.lead_product}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              <h3 className="text-base font-extrabold text-obsidian">Global Travel & Mountain Observances</h3>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {moments.filter(m => ['World Heritage Day', 'Earth Day', 'World Environment Day', 'International Yoga Day', 'World Tourism Day', 'International Mountain Day'].includes(m.moment)).map(m => {
+                const daysAway = getDaysAway(m.date);
+                const isPassed = daysAway < 0;
+
+                return (
+                  <div key={m.moment} className="vertix-card vertix-card-hover rounded-squircle p-5 flex flex-col justify-between">
+                    <div>
+                      <div className="flex justify-between items-start mb-3">
+                        <div>
+                          <h4 className="font-extrabold text-sm text-obsidian mb-0.5">{m.moment}</h4>
+                          <span className="text-xs text-slate-400 font-semibold">{m.date ? new Date(m.date).toLocaleDateString() : ''}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className={`text-base font-black ${isPassed ? 'text-slate-400' : 'text-emerald-600'}`}>
+                            {isPassed ? 'Passed' : `${daysAway}d`}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs text-slate-600 font-medium leading-relaxed mb-3">
+                        <strong className="text-obsidian">Creative Angle:</strong> {m.creative_angle}
+                      </div>
+                    </div>
+
+                    {m.lead_product && (
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full w-fit">
+                        {m.lead_product}
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>
       )}
 
-      {/* Tabs */}
-      <div className="flex gap-1.5 p-1 bg-surface-alt border border-border rounded-full w-fit mb-4 shadow-sm">
-        <button 
-          onClick={() => setActiveTab('calendar')}
-          className={`px-5 py-2 rounded-full text-xs font-bold tracking-wide active:scale-95 transition-all duration-normal ${activeTab === 'calendar' ? 'bg-white text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}
-        >
-          Content Calendar
-        </button>
-        <button 
-          onClick={() => setActiveTab('moments')}
-          className={`px-5 py-2 rounded-full text-xs font-bold tracking-wide active:scale-95 transition-all duration-normal ${activeTab === 'moments' ? 'bg-white text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}
-        >
-          Social Moments
-        </button>
-      </div>
-
-      {/* Tab Content */}
-      <div className="grid grid-cols-1 animate-stagger-enter delay-100">
-        
-        {activeTab === 'calendar' ? (
-          <div className="card-shell">
-            <div className="card-core p-0 overflow-hidden">
-              <div className="p-4 border-b border-border bg-surface-alt/70 flex justify-between items-center min-h-[64px]">
-                 <div className="flex items-center gap-3">
-                   <div className="w-10 h-10 rounded-2xl bg-white border border-border flex items-center justify-center text-ink shadow-sm">
-                    <Calendar size={18} strokeWidth={2.2}/>
-                  </div>
-                  <h3 className="section-title">Master Content Schedule</h3>
-                 </div>
-                 {selectedPosts.length > 0 && (
-                   <button onClick={handleBulkDelete} className="btn-secondary !text-red-700 !border-red-500/30 hover:!bg-red-500/10 !px-3.5 !py-1.5 text-xs">
-                     <Trash2 size={14} /> Delete {selectedPosts.length} Selected
-                   </button>
-                 )}
-              </div>
-              
-              {loading ? (
-                <div className="p-12 text-center text-ink-muted text-sm font-medium">Syncing data...</div>
-              ) : content.length === 0 ? (
-                <div className="p-12 text-center text-ink-muted text-sm font-medium">No content scheduled. Upload the Excel file.</div>
-              ) : (
-                <div className="overflow-x-auto pb-4">
-                  
-                  <>
-              <div className="hidden md:block">
-                    <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="table-header">
-                        <th className="w-10">
-                          <input 
-                            type="checkbox" 
-                            checked={content.length > 0 && selectedPosts.length === content.length}
-                            onChange={toggleSelectAll}
-                            className="w-4 h-4 rounded border-border text-accent focus:ring-accent"
-                          />
-                        </th>
-                        <th>Post ID / Date</th>
-                        <th>Product & Pillar</th>
-                        <th>Format & Hook</th>
-                        <th>Status</th>
-                        <th className="w-10"></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {content.map((item) => (
-                        <tr 
-                          key={item.post_id || item.id} 
-                          className="table-row group cursor-pointer hover:bg-surface-alt/50"
-                          onClick={() => setViewingPost(item)}
-                        >
-                          <td onClick={(e) => e.stopPropagation()}>
-                            <input 
-                              type="checkbox"
-                              checked={selectedPosts.includes(item.id)}
-                              onChange={(e) => toggleSelectPost(e, item.id)}
-                              className="w-4 h-4 rounded border-border text-accent focus:ring-accent"
-                            />
-                          </td>
-                          <td className="whitespace-nowrap">
-                            <div className="font-bold text-ink mb-0.5">{item.post_id}</div>
-                            <div className="text-xs text-ink-soft">{item.date ? new Date(item.date).toLocaleDateString() : 'No date'}</div>
-                          </td>
-                          <td>
-                            <div className="font-semibold text-ink mb-1">{item.product || 'General'}</div>
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-accent bg-accent/10 px-2 py-0.5 rounded-full">{item.content_pillar}</span>
-                          </td>
-                          <td>
-                            <div className="text-xs font-bold text-ink-soft mb-1 uppercase">{item.post_type}</div>
-                            <div className="text-sm font-medium text-ink line-clamp-1 max-w-xs">
-                              {item.content_theme || 'No theme provided'}
-                            </div>
-                          </td>
-                          <td onClick={(e) => e.stopPropagation()}>
-                            <select
-                              className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border outline-none cursor-pointer transition-colors appearance-none ${
-                                item.status === 'Posted' || item.status === 'Published'
-                                  ? 'bg-success/10 text-success border-success/30'
-                                  : 'bg-surface-alt text-ink-soft border-border hover:bg-border/50'
-                              }`}
-                              value={item.status}
-                              onChange={async (e) => {
-                                const newStatus = e.target.value;
-                                try {
-                                  await updateContentStatus(item.id, newStatus);
-                                  setContent(content.map(c => c.id === item.id ? { ...c, status: newStatus } : c));
-                                } catch (err) {
-                                  console.error("Failed to update status");
-                                  showAlert('Update Failed', 'Failed to update post status', 'error');
-                                }
-                              }}
-                            >
-                              <option value="Idea">Idea</option>
-                              <option value="Drafted">Drafted</option>
-                              <option value="Scheduled">Scheduled</option>
-                              <option value="Posted">Posted</option>
-                            </select>
-                          </td>
-                          <td className="relative">
-                            <button 
-                              className="p-2 hover:bg-surface-alt rounded-full transition-colors text-ink-muted hover:text-ink"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setOpenDropdownId(openDropdownId === item.id ? null : item.id);
-                              }}
-                            >
-                              <MoreHorizontal size={20} />
-                            </button>
-                            {openDropdownId === item.id && (
-                              <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-lg shadow-lg border border-border z-50 overflow-hidden">
-                                <button 
-                                  className="w-full text-left px-4 py-3 text-sm text-warning hover:bg-warning/5 flex items-center gap-2 transition-colors font-medium"
-                                  onClick={(e) => handleDeletePost(e, item.id)}
-                                >
-                                  <Trash2 size={16} /> Delete Post
-                                </button>
-                              </div>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  </div>
-
-                  <div className="md:hidden flex flex-col gap-4 p-4">
-                    {content.map((item) => (
-                      <div 
-                        key={item.post_id || item.id} 
-                        onClick={() => setViewingPost(item)}
-                        className="card-shell p-4 flex flex-col gap-3 relative cursor-pointer"
-                      >
-                        <div className="flex justify-between items-start gap-4">
-                          <div className="flex flex-col">
-                            <span className="font-bold text-ink text-base">{item.post_id}</span>
-                            <span className="text-xs text-ink-soft">{item.date ? new Date(item.date).toLocaleDateString() : 'No date'}</span>
-                          </div>
-                          <div onClick={(e) => e.stopPropagation()}>
-                            <select
-                              className={`text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full border outline-none cursor-pointer transition-colors appearance-none ${
-                                item.status === 'Posted' || item.status === 'Published'
-                                  ? 'bg-success/10 text-success border-success/30'
-                                  : 'bg-surface-alt text-ink-soft border-border hover:bg-border/50'
-                              }`}
-                              value={item.status}
-                              onChange={async (e) => {
-                                const newStatus = e.target.value;
-                                try {
-                                  await updateContentStatus(item.id, newStatus);
-                                  setContent(content.map(c => c.id === item.id ? { ...c, status: newStatus } : c));
-                                } catch (err) {
-                                  console.error("Failed to update status");
-                                  showAlert('Update Failed', 'Failed to update post status', 'error');
-                                }
-                              }}
-                            >
-                              <option value="Idea">Idea</option>
-                              <option value="Drafted">Drafted</option>
-                              <option value="Scheduled">Scheduled</option>
-                              <option value="Posted">Posted</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-col gap-1 mt-1">
-                           <span className="text-sm font-medium text-ink line-clamp-2">
-                             {item.content_theme || 'No theme provided'}
-                           </span>
-                        </div>
-                        
-                        <div className="flex items-center gap-2 mt-2">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-accent bg-accent/10 px-2 py-0.5 rounded-full">
-                            {item.content_pillar}
-                          </span>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-ink-soft bg-surface-alt border border-border px-2 py-0.5 rounded-full">
-                            {item.post_type}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center justify-end mt-2 pt-3 border-t border-border/50" onClick={e => e.stopPropagation()}>
-                          <div className="relative">
-                            <button 
-                              onClick={(e) => { e.stopPropagation(); setOpenDropdownId(openDropdownId === item.id ? null : item.id); }}
-                              className="p-2 text-ink-soft hover:bg-surface-alt rounded-full"
-                            >
-                              <MoreHorizontal size={18} />
-                            </button>
-                            {openDropdownId === item.id && (
-                              <div className="dropdown-menu right-0 bottom-full mb-2">
-                                <button className="dropdown-item-danger" onClick={(e) => { handleDeletePost(e, item.id); setOpenDropdownId(null); }}>
-                                  <Trash2 size={16} /> Delete Post
-                                </button>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  </>
-
-                </div>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="card-shell">
-            <div className="card-core p-8">
-              <div className="flex justify-between items-center mb-8 pb-6 border-b border-border">
-                <h3 className="section-title flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
-                    <Clock size={20} strokeWidth={2.5}/>
-                  </div>
-                  The Moments That Matter
-                </h3>
-                <button 
-                  onClick={handleSyncMoments}
-                  disabled={isSyncingMoments}
-                  className="btn-secondary"
-                >
-                  <Calendar size={16} className={isSyncingMoments ? "animate-pulse" : ""} />
-                  {isSyncingMoments ? "Syncing..." : "Sync Yearly Moments"}
-                </button>
-              </div>
-              
-              {loading ? (
-                <div className="p-12 text-center text-ink-muted text-sm font-medium">Syncing data...</div>
-              ) : moments.length === 0 ? (
-                <div className="p-12 text-center text-ink-muted text-sm font-medium">No moments tracked. Click 'Sync Yearly Moments' to fetch the calendar.</div>
-              ) : (
-                <div className="space-y-12">
-                  {/* Category: National & Cultural */}
-                  <div>
-                    <h4 className="text-xl font-bold text-ink mb-6 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-accent"></span>
-                      National & Cultural Holidays
-                    </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                      {moments.filter(m => ['Republic Day', 'Holi', 'Independence Day', 'Gandhi Jayanti', 'Dussehra', 'Diwali'].includes(m.moment)).map(m => {
-                        const daysAway = getDaysAway(m.date);
-                        const isPassed = daysAway < 0;
-                        
-                        const getBgStyle = (momentName) => {
-                          const name = momentName.toLowerCase();
-                          if (name.includes('dussehra')) return { background: '#f59e0b' }; // Amber
-                          if (name.includes('diwali')) return { background: '#eab308' }; // Yellow
-                          if (name.includes('republic') || name.includes('independence')) return { background: '#ea580c' }; // Orange
-                          if (name.includes('holi')) return { background: '#ec4899' }; // Pink
-                          if (name.includes('gandhi')) return { background: '#78716c' }; // Stone
-                          return { background: '#3b82f6' }; // Blue
-                        };
-                        
-                        return (
-                          <div key={m.moment} className="bg-white border border-border rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between min-h-[160px]">
-                            {/* Color Strip */}
-                            <div className="absolute left-0 top-0 bottom-0 w-1.5" style={getBgStyle(m.moment)} />
-                            
-                            <div className="pl-3 flex-1 flex flex-col">
-                              <div className="flex justify-between items-start mb-3">
-                                <div>
-                                  <h5 className="font-bold text-lg text-ink leading-tight mb-1">{m.moment}</h5>
-                                  <div className="text-xs font-semibold text-ink-muted">{m.date ? new Date(m.date).toLocaleDateString() : ''}</div>
-                                </div>
-                                <div className="text-right flex flex-col items-end">
-                                  <div className="text-xl font-black text-ink">
-                                    {isPassed ? <span className="text-ink-muted text-sm uppercase">Passed</span> : daysAway}
-                                    {!isPassed && <span className="text-[10px] font-bold text-ink-soft ml-1 uppercase tracking-wide">Days</span>}
-                                  </div>
-                                </div>
-                              </div>
-                              
-                              <div className="mt-auto space-y-3">
-                                <div className="text-sm text-ink-soft bg-surface-alt/50 p-2.5 rounded-lg border border-border/50">
-                                  <span className="font-bold text-ink mr-2">Angle:</span> 
-                                  {m.creative_angle}
-                                </div>
-                                
-                                {m.lead_product && (
-                                  <div className="flex items-center">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted border border-border px-2.5 py-1 rounded-full bg-white">
-                                      {m.lead_product}
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Category: Global Travel */}
-                  <div>
-                    <h4 className="text-xl font-bold text-ink mb-6 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-warning"></span>
-                      Global Travel Observances
-                    </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                      {moments.filter(m => ['World Heritage Day', 'Earth Day', 'World Environment Day', 'International Yoga Day', 'World Tourism Day', 'International Mountain Day'].includes(m.moment)).map(m => {
-                        const daysAway = getDaysAway(m.date);
-                        const isPassed = daysAway < 0;
-                        
-                        const getBgStyle = (momentName) => {
-                          const name = momentName.toLowerCase();
-                          if (name.includes('environment') || name.includes('earth')) return { background: '#10b981' }; // Emerald
-                          if (name.includes('heritage')) return { background: '#b45309' }; // Amber Dark
-                          if (name.includes('yoga')) return { background: '#8b5cf6' }; // Violet
-                          if (name.includes('tourism')) return { background: '#0ea5e9' }; // Sky
-                          if (name.includes('mountain')) return { background: '#64748b' }; // Slate
-                          return { background: '#3b82f6' }; // Blue
-                        };
-                        
-                        return (
-                          <div key={m.moment} className="bg-white border border-border rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden flex flex-col justify-between min-h-[160px]">
-                            {/* Color Strip */}
-                            <div className="absolute left-0 top-0 bottom-0 w-1.5" style={getBgStyle(m.moment)} />
-                            
-                            <div className="pl-3 flex-1 flex flex-col">
-                              <div className="flex justify-between items-start mb-3">
-                                <div>
-                                  <h5 className="font-bold text-lg text-ink leading-tight mb-1">{m.moment}</h5>
-                                  <div className="text-xs font-semibold text-ink-muted">{m.date ? new Date(m.date).toLocaleDateString() : ''}</div>
-                                </div>
-                                <div className="text-right flex flex-col items-end">
-                                  <div className="text-xl font-black text-ink">
-                                    {isPassed ? <span className="text-ink-muted text-sm uppercase">Passed</span> : daysAway}
-                                    {!isPassed && <span className="text-[10px] font-bold text-ink-soft ml-1 uppercase tracking-wide">Days</span>}
-                                  </div>
-                                </div>
-                              </div>
-                              
-                              <div className="mt-auto space-y-3">
-                                <div className="text-sm text-ink-soft bg-surface-alt/50 p-2.5 rounded-lg border border-border/50">
-                                  <span className="font-bold text-ink mr-2">Angle:</span> 
-                                  {m.creative_angle}
-                                </div>
-                                
-                                {m.lead_product && (
-                                  <div className="flex items-center">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-ink-muted border border-border px-2.5 py-1 rounded-full bg-white">
-                                      {m.lead_product}
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* ─── View Post Drawer ──────────────────────── */}
+      {/* ── View Post Drawer ───────────────────────────────────── */}
       {viewingPost && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-end">
+        <div className="fixed inset-0 z-[100] flex items-center justify-end animate-fadeIn">
           <div className="modal-backdrop" onClick={() => setViewingPost(null)} />
-          <div className="drawer-panel w-full max-w-lg h-full flex flex-col bg-white">
+          <div className="drawer-panel w-full max-w-lg h-full flex flex-col bg-white shadow-2xl overflow-hidden">
             
             {/* Header */}
-            <div className="relative pt-12 pb-6 px-8 border-b border-border bg-surface-alt overflow-hidden">
+            <div className="relative pt-10 pb-6 px-8 border-b border-slate-100 bg-slate-50/70">
               <button 
                 onClick={() => setViewingPost(null)}
-                className="absolute top-4 right-4 btn-ghost !p-2 !rounded-full z-10 bg-white/50 backdrop-blur"
+                className="absolute top-4 right-4 p-2 rounded-full bg-white text-slate-400 hover:text-slate-700 shadow-xs"
               >
                 <X size={18} />
               </button>
               
-              <div className="relative z-10 flex flex-col items-start gap-4">
-                <div className="w-16 h-16 rounded-2xl bg-white border border-border flex items-center justify-center shadow-sm">
-                  <LayoutTemplate size={28} className="text-accent" />
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200 text-coral flex items-center justify-center shadow-xs">
+                  <LayoutTemplate size={24} />
                 </div>
                 <div>
-                  <h3 className="text-2xl font-bold text-ink tracking-tight mb-2">
+                  <h3 className="text-xl font-black text-obsidian tracking-tight">
                     {viewingPost.post_id}
                   </h3>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="badge-booked px-3 py-1 uppercase">{viewingPost.status}</span>
-                    <span className="text-xs font-semibold text-ink-soft bg-white border border-border px-3 py-1 rounded-full shadow-sm">
-                      {viewingPost.date ? new Date(viewingPost.date).toLocaleDateString() : 'TBD'}
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-coral/10 text-coral uppercase tracking-wider">
+                      {viewingPost.status}
+                    </span>
+                    <span className="text-xs text-slate-400 font-semibold">
+                      {viewingPost.date ? new Date(viewingPost.date).toLocaleDateString() : 'No date'}
                     </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Body */}
-            <div className="p-8 flex-1 overflow-y-auto space-y-8 custom-scrollbar">
+            {/* Scrollable Body */}
+            <div className="p-6 flex-1 overflow-y-auto space-y-6 custom-scrollbar">
               
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-ink-soft uppercase tracking-wider">The Concept</h4>
-                <div className="bg-surface-alt rounded-2xl p-5 border border-border/60 space-y-4">
+              <div className="space-y-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Content Strategy</span>
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-3 text-xs">
                   <div>
-                    <div className="text-[11px] font-bold text-ink-muted uppercase mb-1">Product</div>
-                    <div className="text-sm font-semibold text-ink">{viewingPost.product || 'N/A'}</div>
+                    <span className="text-[10px] text-slate-400 block font-bold">Featured Product</span>
+                    <span className="font-bold text-obsidian">{viewingPost.product || 'General'}</span>
                   </div>
                   <div>
-                    <div className="text-[11px] font-bold text-ink-muted uppercase mb-1">Theme / Hook</div>
-                    <div className="text-sm font-medium text-ink">{viewingPost.content_theme || 'N/A'}</div>
+                    <span className="text-[10px] text-slate-400 block font-bold">Theme / Hook</span>
+                    <span className="font-semibold text-slate-800 leading-relaxed">{viewingPost.content_theme || 'N/A'}</span>
                   </div>
-                  {(viewingPost.social_moment && viewingPost.social_moment !== '-') && (
-                     <div>
-                       <div className="text-[11px] font-bold text-ink-muted uppercase mb-1">Social Moment</div>
-                       <div className="text-sm font-semibold text-accent">{viewingPost.social_moment}</div>
-                     </div>
+                  {viewingPost.social_moment && viewingPost.social_moment !== '-' && (
+                    <div>
+                      <span className="text-[10px] text-slate-400 block font-bold">Social Moment</span>
+                      <span className="font-bold text-coral">{viewingPost.social_moment}</span>
+                    </div>
                   )}
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-ink-soft uppercase tracking-wider flex items-center gap-2">
-                  <ImageIcon size={14}/> Visual Ideation Brief
-                </h4>
-                <div className="bg-white rounded-2xl p-5 border border-border shadow-sm text-sm text-ink leading-relaxed whitespace-pre-wrap font-medium">
-                  {viewingPost.visual_brief || 'No visual brief provided.'}
+              <div className="space-y-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                  <ImageIcon size={13} className="text-coral" />
+                  <span>Visual Ideation Brief</span>
+                </span>
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-700 font-medium leading-relaxed whitespace-pre-wrap">
+                  {viewingPost.visual_brief || 'No visual brief provided in sheet.'}
                 </div>
               </div>
-              
+
             </div>
-            
-            {/* Footer Action */}
-            <div className="p-6 border-t border-border bg-surface-alt">
+
+            {/* Drawer Footer */}
+            <div className="p-4 border-t border-slate-100 bg-slate-50/80">
               {viewingPost.status !== 'Posted' && viewingPost.status !== 'Published' ? (
-                 <button 
+                <button 
                   onClick={() => {
                     handleMarkPublished(viewingPost.id || viewingPost.post_id);
                     setViewingPost(null);
                   }}
-                  className="btn-primary w-full justify-center"
-                 >
-                   Mark as Published
-                 </button>
+                  className="w-full py-2.5 rounded-full bg-coral hover:bg-coral-dark text-white text-xs font-bold transition-all shadow-sm"
+                >
+                  Mark as Published
+                </button>
               ) : (
-                <button disabled className="btn-secondary w-full justify-center opacity-50">
-                   Already Published
-                 </button>
+                <button disabled className="w-full py-2.5 rounded-full bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">
+                  Already Published
+                </button>
               )}
             </div>
-            
           </div>
         </div>,
         document.body
       )}
-      
+
     </div>
   );
 }

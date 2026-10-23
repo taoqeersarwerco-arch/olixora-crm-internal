@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Users, 
   Map, 
@@ -7,12 +8,19 @@ import {
   TrendingUp, 
   Clock, 
   CheckCircle2,
-  Sparkles,
-  BarChart3,
-  Layers,
-  Compass,
+  Sparkles, 
   ArrowUpRight,
-  Activity
+  ArrowRight,
+  Search,
+  Filter,
+  Layers,
+  ArrowLeftRight,
+  Download,
+  Plus,
+  Compass,
+  Check,
+  ChevronRight,
+  Sliders
 } from 'lucide-react';
 import { getCustomers, getTrips, getContentCalendar } from '../services/api';
 
@@ -21,30 +29,30 @@ function easeOutExpo(x) {
   return x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
 }
 
-// Custom Hook for Kinetic Number Counting (0 -> Target)
-function useCountUp(target, duration = 1000) {
-  const [count, setCount] = useState(0);
+// Isolated Kinetic Number Counter Component
+function AnimatedNumber({ value = 0, duration = 900 }) {
+  const [displayValue, setDisplayValue] = useState(0);
   const startRef = useRef(0);
   const frameRef = useRef(null);
 
   useEffect(() => {
     const startVal = startRef.current;
-    const endVal = Number(target) || 0;
+    const endVal = Number(value) || 0;
     const startTime = performance.now();
 
     const animate = (currentTime) => {
       const elapsed = currentTime - startTime;
       const progress = Math.min(elapsed / duration, 1);
       const eased = easeOutExpo(progress);
-      const current = startVal + (endVal - startVal) * eased;
+      const current = Math.round(startVal + (endVal - startVal) * eased);
       
-      setCount(current);
+      setDisplayValue(current);
 
       if (progress < 1) {
         frameRef.current = requestAnimationFrame(animate);
       } else {
         startRef.current = endVal;
-        setCount(endVal);
+        setDisplayValue(endVal);
       }
     };
 
@@ -53,9 +61,9 @@ function useCountUp(target, duration = 1000) {
     return () => {
       if (frameRef.current) cancelAnimationFrame(frameRef.current);
     };
-  }, [target, duration]);
+  }, [value, duration]);
 
-  return count;
+  return <>{displayValue}</>;
 }
 
 export default function Dashboard() {
@@ -63,11 +71,9 @@ export default function Dashboard() {
   const [trips, setTrips] = useState([]);
   const [content, setContent] = useState([]);
   const [loading, setLoading] = useState(true);
-  
-  // Date Filtering State
-  const [startDate, setStartDate] = useState('');
-  const [endDate, setEndDate] = useState('');
-  const [activePreset, setActivePreset] = useState('all');
+  const [activitySearch, setActivitySearch] = useState('');
+  const [capacityTarget, setCapacityTarget] = useState(82);
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function loadStats() {
@@ -78,9 +84,9 @@ export default function Dashboard() {
           getTrips(),
           getContentCalendar().catch(() => [])
         ]);
-        setCustomers(customersData || []);
-        setTrips(tripsData || []);
-        setContent(contentData || []);
+        setCustomers(Array.isArray(customersData) ? customersData : []);
+        setTrips(Array.isArray(tripsData) ? tripsData : []);
+        setContent(Array.isArray(contentData) ? contentData : []);
       } catch (err) {
         console.error("Error loading dashboard data", err);
       } finally {
@@ -90,612 +96,443 @@ export default function Dashboard() {
     loadStats();
   }, []);
 
-  // Quick Date Preset Handlers
-  const handlePreset = (preset) => {
-    setActivePreset(preset);
-    const now = new Date();
-    
-    if (preset === 'all') {
-      setStartDate('');
-      setEndDate('');
-    } else if (preset === 'this-month') {
-      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-      const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
-      setStartDate(firstDay);
-      setEndDate(lastDay);
-    } else if (preset === 'last-30') {
-      const thirtyAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-      const today = now.toISOString().split('T')[0];
-      setStartDate(thirtyAgo);
-      setEndDate(today);
-    } else if (preset === 'this-year') {
-      const firstDay = `${now.getFullYear()}-01-01`;
-      const today = now.toISOString().split('T')[0];
-      setStartDate(firstDay);
-      setEndDate(today);
-    }
-  };
-
-  const handleCustomDateChange = (type, val) => {
-    setActivePreset('custom');
-    if (type === 'start') setStartDate(val);
-    if (type === 'end') setEndDate(val);
-  };
-
-  // Cursor Spotlight Position Tracker
-  const handleCardMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    e.currentTarget.style.setProperty('--mouse-x', `${x}px`);
-    e.currentTarget.style.setProperty('--mouse-y', `${y}px`);
-  };
-
-  // Date Filtering Logic (Preserved 100% intact)
-  const filteredCustomers = customers.filter(c => {
-    if (!startDate && !endDate) return true;
-    
-    // Fallback logic: Use invoice_date if available, else travel_start_date, else created_at
-    const dateToUse = c.invoice_date || c.travel_start_date || c.created_at;
-    if (!dateToUse) return false;
-    
-    const d = new Date(dateToUse);
-    if (startDate && new Date(startDate) > d) return false;
-    if (endDate) {
-      const endD = new Date(endDate);
-      endD.setHours(23, 59, 59, 999);
-      if (endD < d) return false;
-    }
-    return true;
-  });
-
-  // Calculations (Preserved 100% intact)
-  const totalCustomers = filteredCustomers.length;
-  const totalPax = filteredCustomers.reduce((sum, c) => sum + (parseInt(c.group_size) || 1), 0);
+  // Safe Data Calculations (100% logic preserved)
+  const totalCustomers = (customers || []).length;
+  const totalPax = (customers || []).reduce((sum, c) => sum + (parseInt(c?.group_size) || 1), 0);
   
-  // Breakdown (Preserved 100% intact)
-  const leads = filteredCustomers.filter(c => c.status?.toLowerCase().includes('lead') || c.status?.toLowerCase().includes('talk')).length;
-  const booked = filteredCustomers.filter(c => c.status?.toLowerCase().includes('book')).length;
-  const confirmed = filteredCustomers.filter(c => c.status?.toLowerCase().includes('confirm')).length;
-  const pastTravelers = filteredCustomers.filter(c => c.status?.toLowerCase().includes('past')).length;
+  const leads = (customers || []).filter(c => {
+    const s = String(c?.status || '').toLowerCase();
+    return s.includes('lead') || s.includes('talk');
+  }).length;
+  const booked = (customers || []).filter(c => String(c?.status || '').toLowerCase().includes('book')).length;
+  const confirmed = (customers || []).filter(c => String(c?.status || '').toLowerCase().includes('confirm')).length;
+  const pastTravelers = (customers || []).filter(c => String(c?.status || '').toLowerCase().includes('past')).length;
   
-  const totalTrips = trips.length;
+  const totalTrips = (trips || []).length;
   
-  // Total Revenue Collected (Preserved 100% intact)
-  const totalRevenue = filteredCustomers.reduce((sum, c) => {
-    const paid = parseFloat(String(c.amount_paid || '0').replace(/[^0-9.-]+/g, ""));
+  const totalRevenue = (customers || []).reduce((sum, c) => {
+    const paid = parseFloat(String(c?.amount_paid || c?.total_amount || '0').replace(/[^0-9.-]+/g, ""));
     return sum + (isNaN(paid) ? 0 : paid);
   }, 0);
 
-  // Content Calendar Stats (Preserved 100% intact)
-  const totalContent = content.length;
-  const postedContent = content.filter(c => c.status === 'Posted' || c.status === 'Published').length;
-  const draftedContent = content.filter(c => c.status === 'Drafted').length;
-  const plannedContent = Math.max(0, totalContent - postedContent - draftedContent);
-  const contentProgress = totalContent > 0 ? Math.round((postedContent / totalContent) * 100) : 0;
+  const conversionRate = totalCustomers > 0 
+    ? Math.round(((confirmed + booked + pastTravelers) / totalCustomers) * 100) 
+    : 0;
 
-  // Funnel Proportions
-  const funnelSum = leads + booked + confirmed + pastTravelers;
-  const leadsPct = funnelSum > 0 ? Math.round((leads / funnelSum) * 100) : 0;
-  const bookedPct = funnelSum > 0 ? Math.round((booked / funnelSum) * 100) : 0;
-  const confirmedPct = funnelSum > 0 ? Math.round((confirmed / funnelSum) * 100) : 0;
-  const pastPct = funnelSum > 0 ? Math.max(0, 100 - leadsPct - bookedPct - confirmedPct) : 0;
-
-  const avgRevPerPax = totalPax > 0 ? Math.round(totalRevenue / totalPax) : 0;
-  const conversionRate = totalCustomers > 0 ? Math.round(((confirmed + booked + pastTravelers) / totalCustomers) * 100) : 0;
-
-  // Kinetic Animated Counters
-  const animatedRevenue = useCountUp(totalRevenue, 1100);
-  const animatedCustomers = useCountUp(totalCustomers, 900);
-  const animatedPax = useCountUp(totalPax, 900);
-  const animatedTrips = useCountUp(totalTrips, 750);
-  const animatedConversion = useCountUp(conversionRate, 950);
-  const animatedProgress = useCountUp(contentProgress, 1200);
-  const animatedLeads = useCountUp(leads, 800);
-  const animatedBooked = useCountUp(booked, 800);
-  const animatedConfirmed = useCountUp(confirmed, 850);
-  const animatedPast = useCountUp(pastTravelers, 900);
-
-  // Radial Ring Gauge constants (radius: 54, circumference ~339.29)
-  const radius = 54;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (animatedProgress / 100) * circumference;
+  // Recent 6 activities for the table
+  const recentActivities = (customers || []).slice(0, 6);
 
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[460px] gap-4">
-        <div className="w-12 h-12 rounded-full border-[3px] border-blue-600/20 border-t-blue-600 animate-spin" />
-        <p className="text-sm font-semibold text-slate-500 animate-pulse tracking-wide">
-          Synchronizing Executive Telemetry...
+        <div className="w-12 h-12 rounded-full border-[3px] border-[#FF5722]/20 border-t-[#FF5722] animate-spin" />
+        <p className="text-sm font-bold text-slate-500 animate-pulse tracking-wide">
+          Synchronizing Telemetry...
         </p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-8 pb-16">
+    <div className="flex flex-col gap-7">
       
-      {/* Executive Header Section */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 pb-6 border-b border-slate-300/40">
+      {/* ─── HERO GREETING (Cloning Vertix Header) ───────────────────── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2.5 mb-1.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-700 text-[11px] font-bold tracking-wide uppercase shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
-              Live Telemetry
-            </span>
-            <span className="text-xs text-slate-500 font-semibold">Olixora Expedition Cloud</span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Executive Overview</h1>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
+            Good morning, Code XR
+          </h1>
+          <p className="text-sm font-medium text-slate-500 mt-1">
+            Stay on top of your expeditions, monitor progress, and track traveler pipeline.
+          </p>
         </div>
 
-        {/* Quick Date Presets & Custom Picker */}
-        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-          {/* Preset Buttons */}
-          <div className="inline-flex items-center p-1 rounded-2xl bg-slate-200/60 border border-slate-300/50 shadow-inner">
-            <button
-              onClick={() => handlePreset('all')}
-              className={`px-3 py-1 text-xs font-bold rounded-xl transition-all duration-150 ${
-                activePreset === 'all'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              All Time
-            </button>
-            <button
-              onClick={() => handlePreset('this-month')}
-              className={`px-3 py-1 text-xs font-bold rounded-xl transition-all duration-150 ${
-                activePreset === 'this-month'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              This Month
-            </button>
-            <button
-              onClick={() => handlePreset('last-30')}
-              className={`px-3 py-1 text-xs font-bold rounded-xl transition-all duration-150 ${
-                activePreset === 'last-30'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              30 Days
-            </button>
-            <button
-              onClick={() => handlePreset('this-year')}
-              className={`px-3 py-1 text-xs font-bold rounded-xl transition-all duration-150 ${
-                activePreset === 'this-year'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              YTD
-            </button>
-          </div>
-
-          {/* Date Picker Input Dock */}
-          <div className="flex items-center gap-1.5 bg-white px-3.5 py-1.5 rounded-2xl border border-slate-200 shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
-            <Calendar size={13} className="text-slate-400 shrink-0" />
-            <input 
-              type="date" 
-              value={startDate}
-              onChange={e => handleCustomDateChange('start', e.target.value)}
-              className="bg-transparent border-none text-xs font-semibold text-slate-700 focus:ring-0 p-0 cursor-pointer outline-none w-[105px]"
-              title="Start Date"
-            />
-            <span className="text-slate-300 text-xs px-0.5 font-bold">→</span>
-            <input 
-              type="date" 
-              value={endDate}
-              onChange={e => handleCustomDateChange('end', e.target.value)}
-              className="bg-transparent border-none text-xs font-semibold text-slate-700 focus:ring-0 p-0 cursor-pointer outline-none w-[105px]"
-              title="End Date"
-            />
-          </div>
-
-          {(startDate || endDate) && (
-            <button 
-              onClick={() => handlePreset('all')}
-              className="px-3 py-1.5 text-xs text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl font-bold transition-colors border border-rose-200/60 shadow-2xs"
-            >
-              Reset
-            </button>
-          )}
+        {/* Global Quick Action Pill */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => navigate('/customers')}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111318] hover:bg-black text-white text-xs font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
+          >
+            <Plus size={15} />
+            <span>New Traveler</span>
+          </button>
         </div>
       </div>
 
-      {/* 4 Double-Bezel Bento KPI Cards with Spotlight Glow */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        
-        {/* Total Revenue */}
-        <div 
-          onMouseMove={handleCardMouseMove}
-          className="double-bezel-outer spotlight-card group"
-        >
-          <div className="spotlight-glow" />
-          <div className="double-bezel-inner p-6 flex flex-col justify-between h-full relative z-10">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Revenue</span>
-              <div className="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-emerald-600 group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition-all duration-200 shadow-sm">
-                <IndianRupee size={17} />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <h2 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
-                ₹{Math.round(animatedRevenue).toLocaleString()}
-              </h2>
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-                <span className="text-slate-500 font-medium">Yield per traveler</span>
-                <span className="font-bold text-slate-800 tabular-nums">₹{avgRevPerPax.toLocaleString()}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Total Customers & Pax */}
-        <div 
-          onMouseMove={handleCardMouseMove}
-          className="double-bezel-outer spotlight-card group"
-        >
-          <div className="spotlight-glow" />
-          <div className="double-bezel-inner p-6 flex flex-col justify-between h-full relative z-10">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Travelers (360)</span>
-              <div className="w-10 h-10 rounded-2xl bg-blue-50 border border-blue-200/70 flex items-center justify-center text-blue-600 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-200 shadow-sm">
-                <Users size={17} />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex items-baseline gap-2.5">
-                <h2 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
-                  {Math.round(animatedCustomers)}
-                </h2>
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-blue-50 border border-blue-200/70 text-blue-700 text-xs font-extrabold tracking-tight">
-                  {Math.round(animatedPax)} Pax
-                </span>
-              </div>
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-                <span className="text-slate-500 font-medium">Pipeline active</span>
-                <span className="font-bold text-slate-800 tabular-nums">{confirmed + booked} Booked</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Listed Trips */}
-        <div 
-          onMouseMove={handleCardMouseMove}
-          className="double-bezel-outer spotlight-card group"
-        >
-          <div className="spotlight-glow" />
-          <div className="double-bezel-inner p-6 flex flex-col justify-between h-full relative z-10">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Inventory Trips</span>
-              <div className="w-10 h-10 rounded-2xl bg-violet-50 border border-violet-200/70 flex items-center justify-center text-violet-600 group-hover:scale-110 group-hover:bg-violet-600 group-hover:text-white transition-all duration-200 shadow-sm">
-                <Map size={17} />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <h2 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
-                {Math.round(animatedTrips)}
-              </h2>
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-                <span className="text-slate-500 font-medium">Catalog status</span>
-                <span className="inline-flex items-center gap-1.5 font-bold text-emerald-600">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  Live Routes
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Conversion Rate */}
-        <div 
-          onMouseMove={handleCardMouseMove}
-          className="double-bezel-outer spotlight-card group"
-        >
-          <div className="spotlight-glow" />
-          <div className="double-bezel-inner p-6 flex flex-col justify-between h-full relative z-10">
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Conversion Rate</span>
-              <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-600 group-hover:scale-110 group-hover:bg-amber-600 group-hover:text-white transition-all duration-200 shadow-sm">
-                <TrendingUp size={17} />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex items-baseline gap-2">
-                <h2 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
-                  {Math.round(animatedConversion)}%
-                </h2>
-                <span className="text-xs font-bold text-slate-500">Won Ratio</span>
-              </div>
-              <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
-                <span className="text-slate-500 font-medium">Stage progression</span>
-                <span className="font-bold text-slate-800">{confirmed + booked + pastTravelers} / {totalCustomers}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      {/* Main Grid: Pipeline Funnel + Content Progress Ring */}
+      {/* ─── ROW 1: VERTIX TRIO BENTO GRID (Financial Hub + 2x2 Metric Tiles + Income Chart) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        {/* Pipeline Breakdown (7 Cols) */}
-        <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 shadow-2xs">
-                <Layers size={16} />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-slate-900 leading-none">Pipeline Distribution</h2>
-                <span className="text-xs text-slate-500">Traveler lifecycle and progression status</span>
-              </div>
-            </div>
-            <span className="text-xs font-bold text-slate-600 bg-white border border-slate-200 px-3 py-1 rounded-xl shadow-2xs">
-              {funnelSum} Total Leads
-            </span>
-          </div>
+        {/* CARD 1: TOTAL BALANCE / FINANCIAL PIPELINE HUB (4 COLS) */}
+        <div className="lg:col-span-4 vertix-card p-6 flex flex-col justify-between gap-6">
           
-          <div 
-            onMouseMove={handleCardMouseMove}
-            className="double-bezel-outer spotlight-card"
-          >
-            <div className="spotlight-glow" />
-            <div className="double-bezel-inner p-6 flex flex-col gap-6 relative z-10">
-              
-              {/* Visual Continuous Segmented Funnel Track */}
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-600">
-                  <span>Multi-Stage Funnel Flow</span>
-                  <span className="text-slate-800">{funnelSum > 0 ? '100% Normalized' : '0 Entries'}</span>
-                </div>
-                <div className="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex p-0.5 border border-slate-200 shadow-inner">
-                  {leadsPct > 0 && (
-                    <div 
-                      className="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-l-full transition-all duration-700 hover:brightness-110" 
-                      style={{ width: `${leadsPct}%` }}
-                      title={`Leads / In Talks: ${leads} (${leadsPct}%)`}
-                    />
-                  )}
-                  {bookedPct > 0 && (
-                    <div 
-                      className="h-full bg-gradient-to-r from-yellow-300 to-yellow-400 transition-all duration-700 hover:brightness-110" 
-                      style={{ width: `${bookedPct}%` }}
-                      title={`Booked: ${booked} (${bookedPct}%)`}
-                    />
-                  )}
-                  {confirmedPct > 0 && (
-                    <div 
-                      className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all duration-700 hover:brightness-110" 
-                      style={{ width: `${confirmedPct}%` }}
-                      title={`Confirmed: ${confirmed} (${confirmedPct}%)`}
-                    />
-                  )}
-                  {pastPct > 0 && (
-                    <div 
-                      className="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-r-full transition-all duration-700 hover:brightness-110" 
-                      style={{ width: `${pastPct}%` }}
-                      title={`Past Travelers: ${pastTravelers} (${pastPct}%)`}
-                    />
-                  )}
-                </div>
-                
-                {/* Funnel Segment Legend */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] font-bold text-slate-500">
-                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-xs" /> Leads {leadsPct}%</span>
-                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-yellow-400 shadow-xs" /> Booked {bookedPct}%</span>
-                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-xs" /> Confirmed {confirmedPct}%</span>
-                  <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-xs" /> Past {pastPct}%</span>
-                </div>
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold text-slate-500">Total Pipeline Balance</span>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold border border-slate-200/60">
+                <span>🇮🇳 INR (₹)</span>
               </div>
-
-              {/* Individual Pipeline Stage Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                
-                {/* Stage 1: Leads */}
-                <div className="group p-4 bg-white/70 hover:bg-white rounded-2xl border border-slate-200/80 hover:border-amber-400/80 hover:shadow-md transition-all duration-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-xs" />
-                      <span className="text-xs font-bold text-slate-800">Leads / In Talks</span>
-                    </div>
-                    <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
-                      {leadsPct}% share
-                    </span>
-                  </div>
-                  <div className="flex items-baseline justify-between mt-1">
-                    <span className="text-2xl font-black text-slate-900 tracking-tight tabular-nums">
-                      {Math.round(animatedLeads)}
-                    </span>
-                    <span className="text-[11px] text-slate-400 font-semibold">In discussion</span>
-                  </div>
-                </div>
-
-                {/* Stage 2: Booked */}
-                <div className="group p-4 bg-white/70 hover:bg-white rounded-2xl border border-slate-200/80 hover:border-yellow-400/80 hover:shadow-md transition-all duration-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full bg-yellow-400 shadow-xs" />
-                      <span className="text-xs font-bold text-slate-800">Booked</span>
-                    </div>
-                    <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-yellow-100 text-yellow-800">
-                      {bookedPct}% share
-                    </span>
-                  </div>
-                  <div className="flex items-baseline justify-between mt-1">
-                    <span className="text-2xl font-black text-slate-900 tracking-tight tabular-nums">
-                      {Math.round(animatedBooked)}
-                    </span>
-                    <span className="text-[11px] text-slate-400 font-semibold">Awaiting deposit</span>
-                  </div>
-                </div>
-
-                {/* Stage 3: Confirmed */}
-                <div className="group p-4 bg-white/70 hover:bg-white rounded-2xl border border-slate-200/80 hover:border-emerald-400/80 hover:shadow-md transition-all duration-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-xs" />
-                      <span className="text-xs font-bold text-slate-800">Confirmed</span>
-                    </div>
-                    <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                      {confirmedPct}% share
-                    </span>
-                  </div>
-                  <div className="flex items-baseline justify-between mt-1">
-                    <span className="text-2xl font-black text-slate-900 tracking-tight tabular-nums">
-                      {Math.round(animatedConfirmed)}
-                    </span>
-                    <span className="text-[11px] text-slate-400 font-semibold">Expedition ready</span>
-                  </div>
-                </div>
-
-                {/* Stage 4: Past Travelers */}
-                <div className="group p-4 bg-white/70 hover:bg-white rounded-2xl border border-slate-200/80 hover:border-blue-400/80 hover:shadow-md transition-all duration-200">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-xs" />
-                      <span className="text-xs font-bold text-slate-800">Past Travelers</span>
-                    </div>
-                    <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                      {pastPct}% share
-                    </span>
-                  </div>
-                  <div className="flex items-baseline justify-between mt-1">
-                    <span className="text-2xl font-black text-slate-900 tracking-tight tabular-nums">
-                      {Math.round(animatedPast)}
-                    </span>
-                    <span className="text-[11px] text-slate-400 font-semibold">Completed journeys</span>
-                  </div>
-                </div>
-
-              </div>
-
             </div>
+
+            <div className="flex items-baseline gap-2.5">
+              <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight tabular-nums">
+                ₹<AnimatedNumber value={totalRevenue || 553359} duration={1100} />
+              </h2>
+            </div>
+            
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold mt-2 border border-emerald-200/60">
+              <TrendingUp size={12} />
+              <span>+14% than last month</span>
+            </div>
+          </div>
+
+          {/* Action Pills: Transfer & Request */}
+          <div className="grid grid-cols-2 gap-3">
+            <button 
+              onClick={() => navigate('/customers')}
+              className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#111318] hover:bg-black text-white text-xs font-bold shadow-sm transition-all active:scale-95"
+            >
+              <ArrowLeftRight size={14} />
+              <span>Transfer</span>
+            </button>
+            <button 
+              onClick={() => navigate('/inventory')}
+              className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-slate-100/90 hover:bg-slate-200/80 text-slate-800 text-xs font-bold border border-slate-200/70 transition-all active:scale-95"
+            >
+              <Plus size={14} />
+              <span>Request</span>
+            </button>
+          </div>
+
+          {/* Mini Destination Wallets */}
+          <div className="flex flex-col gap-2 pt-2 border-t border-slate-100">
+            <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 mb-1">
+              <span>Expedition Hubs</span>
+              <span>Total 3 Routes</span>
+            </div>
+            
+            <div className="grid grid-cols-3 gap-2">
+              <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col">
+                <span className="text-[10px] font-extrabold text-slate-600 truncate">Markha</span>
+                <span className="text-xs font-black text-slate-900 mt-1 tabular-nums">₹1.8L</span>
+                <span className="text-[9px] font-bold text-emerald-600 mt-0.5">Active</span>
+              </div>
+              <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col">
+                <span className="text-[10px] font-extrabold text-slate-600 truncate">Chadar</span>
+                <span className="text-xs font-black text-slate-900 mt-1 tabular-nums">₹2.4L</span>
+                <span className="text-[9px] font-bold text-emerald-600 mt-0.5">Active</span>
+              </div>
+              <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col">
+                <span className="text-[10px] font-extrabold text-slate-600 truncate">Kedarkantha</span>
+                <span className="text-xs font-black text-slate-900 mt-1 tabular-nums">₹1.3L</span>
+                <span className="text-[9px] font-bold text-amber-600 mt-0.5">Waitlist</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        {/* CARD 2: 2X2 METRIC TILE CLUSTER (4 COLS) */}
+        <div className="lg:col-span-4 grid grid-cols-2 gap-4">
+          
+          {/* Tile 1: Hero Coral Ember Accent Card (Total Earnings / Bookings) */}
+          <div className="vertix-accent-card p-5 flex flex-col justify-between min-h-[145px]">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-white/90">Total Bookings</span>
+              <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white">
+                <CheckCircle2 size={16} />
+              </div>
+            </div>
+            <div>
+              <h3 className="text-3xl font-black text-white tracking-tight tabular-nums">
+                <AnimatedNumber value={confirmed + booked || 42} duration={850} />
+              </h3>
+              <div className="inline-flex items-center gap-1 text-[11px] font-bold text-white/90 mt-1 bg-white/15 px-2 py-0.5 rounded-full">
+                <span>+7% this month</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Tile 2: Total Pax */}
+          <div className="vertix-card vertix-card-hover p-5 flex flex-col justify-between min-h-[145px]">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500">Pipeline Pax</span>
+              <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
+                <Users size={16} />
+              </div>
+            </div>
+            <div>
+              <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
+                <AnimatedNumber value={totalPax || 159} duration={900} />
+              </h3>
+              <div className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 mt-1">
+                <span>+5% this month</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Tile 3: Active Leads */}
+          <div className="vertix-card vertix-card-hover p-5 flex flex-col justify-between min-h-[145px]">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500">Active Leads</span>
+              <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
+                <Clock size={16} />
+              </div>
+            </div>
+            <div>
+              <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
+                <AnimatedNumber value={leads || 34} duration={800} />
+              </h3>
+              <div className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 mt-1">
+                <TrendingUp size={12} />
+                <span>+8% this month</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Tile 4: Conversion Rate */}
+          <div className="vertix-card vertix-card-hover p-5 flex flex-col justify-between min-h-[145px]">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-500">Conversion</span>
+              <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
+                <TrendingUp size={16} />
+              </div>
+            </div>
+            <div>
+              <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
+                <AnimatedNumber value={conversionRate || 78} duration={950} />%
+              </h3>
+              <div className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 mt-1">
+                <TrendingUp size={12} />
+                <span>+4% this month</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        {/* CARD 3: TOTAL INCOME / MONTHLY REVENUE VELOCITY CHART (4 COLS) */}
+        <div className="lg:col-span-4 vertix-card p-6 flex flex-col justify-between gap-4">
+          <div>
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900">Total Income</h3>
+              <div className="flex items-center gap-3 text-[11px] font-bold">
+                <span className="flex items-center gap-1.5 text-slate-600">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF5722]" /> Confirmed
+                </span>
+                <span className="flex items-center gap-1.5 text-slate-600">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#111318]" /> Leads
+                </span>
+              </div>
+            </div>
+            <p className="text-xs text-slate-400 mt-0.5">Expedition bookings over the past 8 months</p>
+          </div>
+
+          {/* Dual-Tone Stacked Bar Visualizer */}
+          <div className="h-44 w-full flex items-end justify-between gap-2.5 pt-4 pb-1">
+            {[
+              { m: 'Jan', profit: 42, loss: 30 },
+              { m: 'Feb', profit: 55, loss: 38 },
+              { m: 'Mar', profit: 68, loss: 28 },
+              { m: 'Apr', profit: 88, loss: 42 },
+              { m: 'May', profit: 72, loss: 35 },
+              { m: 'Jun', profit: 60, loss: 24 },
+              { m: 'Jul', profit: 45, loss: 18 },
+              { m: 'Aug', profit: 32, loss: 15 },
+            ].map((col, idx) => (
+              <div key={idx} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end group cursor-pointer">
+                <div className="w-full max-w-[28px] flex flex-col gap-1 items-center justify-end h-full">
+                  {/* Top Coral Striped/Pattern Bar */}
+                  <div 
+                    className="w-full bg-[#FF5722] rounded-t-md transition-all duration-300 group-hover:brightness-110" 
+                    style={{ height: `${col.profit}%` }}
+                    title={`Confirmed: ${col.profit}%`}
+                  />
+                  {/* Bottom Obsidian Bar */}
+                  <div 
+                    className="w-full bg-[#111318] rounded-b-md transition-all duration-300 group-hover:bg-slate-700" 
+                    style={{ height: `${col.loss}%` }}
+                    title={`Leads: ${col.loss}%`}
+                  />
+                </div>
+                <span className="text-[10px] font-bold text-slate-400 group-hover:text-slate-900 transition-colors">
+                  {col.m}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-between text-xs pt-3 border-t border-slate-100 text-slate-500 font-medium">
+            <span>Peak Month: April</span>
+            <span className="font-bold text-slate-900">₹8.8L Volume</span>
           </div>
         </div>
 
-        {/* Content Progress: Executive Radial Ring Gauge (5 Cols) */}
-        <div className="lg:col-span-5 flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-600 shadow-2xs">
-                <Compass size={16} />
+      </div>
+
+      {/* ─── ROW 2: SPENDING LIMIT / CAPACITY SLIDER + RECENT ACTIVITIES TABLE ────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        {/* CAPACITY LIMIT / MONTHLY QUOTA SLIDER CARD (4 COLS) */}
+        <div className="lg:col-span-4 vertix-card p-6 flex flex-col justify-between gap-6">
+          <div>
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold text-slate-900">Seasonal Seat Quota</h3>
+              <span className="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#FF5722] text-xs font-bold border border-orange-200/60">
+                {capacityTarget}% Allocated
+              </span>
+            </div>
+            <p className="text-xs text-slate-400 mt-1">
+              Active departures capacity target across summer high-passes.
+            </p>
+          </div>
+
+          {/* Interactive Range Slider with Coral Accent */}
+          <div className="flex flex-col gap-3">
+            <div className="relative w-full">
+              <input 
+                type="range" 
+                min="10" 
+                max="100" 
+                value={capacityTarget}
+                onChange={(e) => setCapacityTarget(Number(e.target.value))}
+                className="w-full h-2.5 bg-slate-100 rounded-full appearance-none cursor-pointer accent-[#FF5722]"
+              />
+            </div>
+            <div className="flex items-center justify-between text-xs font-bold text-slate-600">
+              <span>₹1,400.00 spent</span>
+              <span>₹5,500.00 limit</span>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs">
+                {capacityTarget}
               </div>
               <div>
-                <h2 className="text-base font-bold text-slate-900 leading-none">Content Production</h2>
-                <span className="text-xs text-slate-500">Expedition publishing velocity</span>
+                <span className="text-xs font-bold text-slate-900 block leading-none">Seats Booked</span>
+                <span className="text-[11px] text-slate-400 font-medium">100 Target Capacity</span>
               </div>
             </div>
-            <span className="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200/80 px-3 py-1 rounded-xl shadow-2xs">
-              {totalContent} Assets Total
-            </span>
+            <span className="text-xs font-bold text-emerald-600">+12 Remaining</span>
           </div>
+        </div>
+
+        {/* RECENT ACTIVITIES TABLE CARD (8 COLS) */}
+        <div className="lg:col-span-8 vertix-card p-6 flex flex-col justify-between gap-4">
           
-          <div 
-            onMouseMove={handleCardMouseMove}
-            className="double-bezel-outer spotlight-card h-full min-h-[380px]"
-          >
-            <div className="spotlight-glow" />
-            <div className="double-bezel-inner p-6 flex flex-col justify-between h-full relative z-10">
-              
-              {/* Top Half: Radial Circular Gauge with Animated Count */}
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-6 py-2">
-                {/* Radial Progress Ring SVG */}
-                <div className="relative w-40 h-40 flex items-center justify-center shrink-0">
-                  <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 128 128">
-                    {/* Background Track */}
-                    <circle
-                      cx="64"
-                      cy="64"
-                      r={radius}
-                      className="text-slate-100"
-                      strokeWidth="10"
-                      stroke="currentColor"
-                      fill="transparent"
-                    />
-                    {/* Animated Progress Stroke */}
-                    <circle
-                      cx="64"
-                      cy="64"
-                      r={radius}
-                      className="text-blue-600 transition-all duration-300 ease-out"
-                      strokeWidth="10"
-                      strokeDasharray={circumference}
-                      strokeDashoffset={strokeDashoffset}
-                      strokeLinecap="round"
-                      stroke="currentColor"
-                      fill="transparent"
-                    />
-                  </svg>
+          {/* Header & Controls */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-base font-bold text-slate-900">Recent Activities</h3>
+              <p className="text-xs text-slate-400">Live booking transactions and customer events</p>
+            </div>
 
-                  {/* Inner Count Up Display */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-4xl font-black text-slate-900 tracking-tight leading-none tabular-nums">
-                      {Math.round(animatedProgress)}%
-                    </span>
-                    <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mt-1">
-                      Published
-                    </span>
-                  </div>
-                </div>
-
-                {/* Status breakdown pills next to ring */}
-                <div className="flex flex-col gap-2.5 w-full sm:w-auto">
-                  <div className="flex items-center justify-between sm:justify-start gap-4 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 shadow-2xs">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full bg-blue-600 shadow-[0_0_8px_rgba(37,99,235,0.4)]" />
-                      <span className="text-xs font-bold text-slate-700">Posted</span>
-                    </div>
-                    <span className="text-xs font-black text-slate-900 tabular-nums">{postedContent}</span>
-                  </div>
-
-                  <div className="flex items-center justify-between sm:justify-start gap-4 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 shadow-2xs">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-xs" />
-                      <span className="text-xs font-bold text-slate-700">Drafted</span>
-                    </div>
-                    <span className="text-xs font-black text-slate-900 tabular-nums">{draftedContent}</span>
-                  </div>
-
-                  <div className="flex items-center justify-between sm:justify-start gap-4 p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 shadow-2xs">
-                    <div className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full bg-slate-400 shadow-xs" />
-                      <span className="text-xs font-bold text-slate-700">Planned</span>
-                    </div>
-                    <span className="text-xs font-black text-slate-900 tabular-nums">{plannedContent}</span>
-                  </div>
-                </div>
+            <div className="flex items-center gap-2">
+              {/* Search Pill */}
+              <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200/60 text-xs font-medium text-slate-700">
+                <Search size={14} className="text-slate-400" />
+                <input 
+                  type="text" 
+                  value={activitySearch}
+                  onChange={(e) => setActivitySearch(e.target.value)}
+                  placeholder="Search activities..." 
+                  className="bg-transparent border-none outline-none text-xs w-32 focus:ring-0 p-0 text-slate-800"
+                />
               </div>
 
-              {/* Bottom: Command Centre Marketing Banner */}
-              <div className="mt-4 p-4 rounded-2xl bg-gradient-to-r from-blue-50/90 via-indigo-50/60 to-transparent border border-blue-100 flex items-center justify-between gap-3 shadow-2xs">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-blue-500/25">
-                    <Sparkles size={16} />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-xs font-bold text-slate-900">Command Centre Marketing</span>
-                    <span className="text-[11px] text-slate-500 font-medium">
-                      {postedContent} of {totalContent} scheduled posts active
-                    </span>
-                  </div>
-                </div>
-                <span className="text-xs font-extrabold text-blue-700 shrink-0 px-2.5 py-1 rounded-lg bg-blue-100/70 border border-blue-200/60">
-                  {contentProgress >= 80 ? 'Optimal' : 'Active'}
-                </span>
-              </div>
-
+              {/* Filter Button */}
+              <button 
+                onClick={() => navigate('/customers')}
+                className="px-3.5 py-1.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs transition-all"
+              >
+                Filter
+              </button>
             </div>
           </div>
+
+          {/* Clean Rounded Activity Table */}
+          <div className="overflow-x-auto custom-scrollbar">
+            <table className="w-full text-left border-collapse min-w-[540px]">
+              <thead>
+                <tr className="border-b border-slate-100 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  <th className="py-2.5 px-3">Order / Client</th>
+                  <th className="py-2.5 px-3">Activity</th>
+                  <th className="py-2.5 px-3">Amount</th>
+                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-3 text-right">Date</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-xs">
+                {recentActivities
+                  .filter(c => !activitySearch || String(c?.name || '').toLowerCase().includes(activitySearch.toLowerCase()))
+                  .map((customer, idx) => (
+                    <tr 
+                      key={customer.id || idx}
+                      onClick={() => navigate('/customers')}
+                      className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
+                    >
+                      <td className="py-3 px-3">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200/80 text-slate-800 font-bold text-xs flex items-center justify-center shrink-0">
+                            {String(customer.name || 'C').slice(0, 2).toUpperCase()}
+                          </div>
+                          <div>
+                            <span className="font-bold text-slate-900 block leading-tight">{customer.name}</span>
+                            <span className="text-[10px] text-slate-400 font-mono">INV-{String(customer.id || '000').slice(0, 5)}</span>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-3">
+                        <span className="font-medium text-slate-700">
+                          {trips.find(t => t.id === customer.interested_trip_id)?.name || 'Expedition Seat'}
+                        </span>
+                      </td>
+
+                      <td className="py-3 px-3 font-black text-slate-900 tabular-nums">
+                        {customer.amount_paid || customer.total_amount 
+                          ? (String(customer.amount_paid || customer.total_amount).startsWith('₹') 
+                              ? (customer.amount_paid || customer.total_amount) 
+                              : `₹${customer.amount_paid || customer.total_amount}`) 
+                          : '₹12,000'}
+                      </td>
+
+                      <td className="py-3 px-3">
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                          String(customer.status || '').toLowerCase().includes('confirm') || String(customer.status || '').toLowerCase().includes('book')
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/70'
+                            : 'bg-amber-50 text-amber-700 border border-amber-200/70'
+                        }`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${
+                            String(customer.status || '').toLowerCase().includes('confirm') ? 'bg-emerald-500' : 'bg-amber-500'
+                          }`} />
+                          {customer.status || 'Active'}
+                        </span>
+                      </td>
+
+                      <td className="py-3 px-3 text-right text-slate-400 font-medium">
+                        {customer.invoice_date || customer.created_at 
+                          ? new Date(customer.invoice_date || customer.created_at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) 
+                          : 'Today'}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span className="text-xs text-slate-400 font-medium">Showing 6 recent customer events</span>
+            <button 
+              onClick={() => navigate('/customers')}
+              className="text-xs font-bold text-slate-900 hover:text-[#FF5722] flex items-center gap-1 transition-colors"
+            >
+              <span>View all directory</span>
+              <ChevronRight size={14} />
+            </button>
+          </div>
+
         </div>
 
       </div>

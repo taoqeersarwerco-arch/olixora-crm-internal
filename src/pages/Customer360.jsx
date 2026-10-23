@@ -25,7 +25,12 @@ import {
   Compass,
   ShieldCheck,
   TrendingUp,
-  ChevronRight
+  LayoutGrid,
+  List,
+  ChevronRight,
+  Plus,
+  Send,
+  Star
 } from 'lucide-react';
 import { getCustomers, getTrips, createBooking, createCustomer, updateCustomer, deleteCustomer, uploadInvoice, deleteInvoiceByUrl } from '../services/api';
 import { useDialog } from '../Store';
@@ -36,7 +41,7 @@ function easeOutExpo(x) {
   return x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
 }
 
-// Isolated Kinetic Number Counter Component (prevents parent re-render cascades)
+// Isolated Kinetic Number Counter Component
 function AnimatedNumber({ value = 0, duration = 900 }) {
   const [displayValue, setDisplayValue] = useState(0);
   const startRef = useRef(0);
@@ -78,6 +83,10 @@ function getCustomerInitials(name) {
   if (!name) return null;
   const str = String(name).trim();
   if (!str) return null;
+  const parts = str.split(' ').filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
   return str.slice(0, 2).toUpperCase();
 }
 
@@ -91,7 +100,7 @@ export default function Customer360() {
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
-  const [isFilterDropdownOpen, setIsFilterDropdownOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('cards'); // 'cards' or 'table'
   
   // Assign Trip Drawer state
   const [selectedCustomer, setSelectedCustomer] = useState(null);
@@ -105,6 +114,11 @@ export default function Customer360() {
     group_size: 1
   });
   const [activeDropdown, setActiveDropdown] = useState(null);
+
+  // Quick Assign Strip State
+  const [quickSelectedId, setQuickSelectedId] = useState(null);
+  const [quickTripId, setQuickTripId] = useState('');
+  const [quickAmount, setQuickAmount] = useState('25000');
 
   // New Customer Modal state
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = useState(false);
@@ -135,7 +149,6 @@ export default function Customer360() {
 
   const [newCustomerForm, setNewCustomerForm] = useState(defaultCustomerForm);
   const fileInputRef = useRef(null);
-  const invoiceFileInputRef = useRef(null);
   const [invoiceFile, setInvoiceFile] = useState(null);
 
   // Bulk Selection State
@@ -157,11 +170,10 @@ export default function Customer360() {
         currentRow.push(currentCell.trim());
         currentCell = '';
       } else if ((char === '\n' || char === '\r') && !inQuotes) {
-        if (char === '\r' && text[i + 1] === '\n') i++; // Skip \n in \r\n
+        if (char === '\r' && text[i + 1] === '\n') i++;
         currentRow.push(currentCell.trim());
-        // Only push row if it contains some data
         if (currentRow.some(cell => cell !== '')) {
-            result.push(currentRow);
+          result.push(currentRow);
         }
         currentRow = [];
         currentCell = '';
@@ -169,11 +181,10 @@ export default function Customer360() {
         currentCell += char;
       }
     }
-    // Handle the last cell/row
     if (currentCell !== '' || currentRow.length > 0) {
       currentRow.push(currentCell.trim());
       if (currentRow.some(cell => cell !== '')) {
-          result.push(currentRow);
+        result.push(currentRow);
       }
     }
     return result;
@@ -199,13 +210,12 @@ export default function Customer360() {
       const idxEmail = headers.findIndex(h => h.includes('email') || h.includes('e-mail'));
       const idxPhone = headers.findIndex(h => h.includes('phone') || h.includes('contact') || h.includes('mobile') || h.includes('number'));
       const idxStatus = headers.findIndex(h => h.includes('status') || h.includes('stage') || h.includes('state'));
-      // Strict matching for Amount Paid
+      
       let idxAmountPaid = headers.findIndex(h => h === 'amount paid' || h === '[amount paid]' || h.includes('amount paid') || h.includes('[amount paid]'));
       if (idxAmountPaid === -1) {
         idxAmountPaid = headers.findIndex(h => h.includes('paid') || h.includes('advance') || h.includes('collected') || h.includes('received'));
       }
 
-      // Strict matching for Total Amount
       let idxTotalAmount = headers.findIndex(h => h === 'total rate' || h === 'total amount' || h === '[total rate]');
       if (idxTotalAmount === -1) {
         idxTotalAmount = headers.findIndex(h => h.includes('total') || h.includes('cost') || (h.includes('amount') && !h.includes('paid')) || h.includes('fee') || h.includes('rate') || h.includes('price'));
@@ -242,7 +252,6 @@ export default function Customer360() {
         if (idxInvoiceDate >= 0 && cleanRow[idxInvoiceDate]) {
           const d = new Date(cleanRow[idxInvoiceDate]);
           if (!isNaN(d)) {
-            // Avoid timezone shift by adjusting for local offset before converting to ISO
             const adjusted = new Date(d.getTime() - (d.getTimezoneOffset() * 60000));
             parsedInvoiceDate = adjusted.toISOString().split('T')[0];
           }
@@ -263,14 +272,12 @@ export default function Customer360() {
         };
         
         try {
-          // Check if customer already exists by name (case-insensitive) or email
           const existingCustomer = (customers || []).find(c => 
             (c.email && customerData.email && String(c.email).toLowerCase() === String(customerData.email).toLowerCase()) || 
             (c.name && customerData.name && String(c.name).toLowerCase() === String(customerData.name).toLowerCase())
           );
 
           if (existingCustomer) {
-            // Update existing customer, keeping their old data but overriding with new CSV data if provided
             const payloadToUpdate = {};
             if (customerData.total_amount) payloadToUpdate.total_amount = customerData.total_amount;
             if (customerData.amount_paid) payloadToUpdate.amount_paid = customerData.amount_paid;
@@ -314,7 +321,6 @@ export default function Customer360() {
         if (newCustomers.length > 0) {
           setCustomers(prev => [...newCustomers, ...prev]);
         }
-        // Refetch to ensure existing updated customers reflect latest data
         fetchData();
         showAlert('Import Successful', `Successfully processed ${successCount} customers!`, 'success');
       } else {
@@ -357,7 +363,7 @@ export default function Customer360() {
     setIsDrawerOpen(false);
     setTimeout(() => {
       setSelectedCustomer(null);
-      setBookingForm({ trip_id: '', payment_status: 'pending', gear_notes: '', total_amount: '', amount_paid: '' });
+      setBookingForm({ trip_id: '', payment_status: 'pending', gear_notes: '', total_amount: '', amount_paid: '', group_size: 1 });
     }, 400);
   };
 
@@ -373,7 +379,6 @@ export default function Customer360() {
         gear_requirements: { notes: bookingForm.gear_notes }
       });
       
-      // Upgrade customer status to Confirmed
       const updatedCustomer = await updateCustomer(selectedCustomer.id, { 
         status: 'Confirmed', 
         interested_trip_id: bookingForm.trip_id,
@@ -383,11 +388,44 @@ export default function Customer360() {
       });
       
       setCustomers(customers.map(c => c.id === selectedCustomer.id ? updatedCustomer : c));
-      
       showAlert('Booking Successful', `Successfully booked ${selectedCustomer.name}!`, 'success');
       closeDrawer();
     } catch (error) {
       showAlert('Booking Error', 'Error booking trip: ' + error.message, 'error');
+    }
+  }
+
+  // Quick Action Assign Handler from top strip
+  async function handleQuickAssignSubmit() {
+    if (!quickSelectedId) {
+      showAlert('Select Traveler', 'Please tap on a traveler avatar first to assign them.', 'warning');
+      return;
+    }
+    if (!quickTripId) {
+      showAlert('Select Expedition', 'Please pick an expedition for this assignment.', 'warning');
+      return;
+    }
+    const targetCustomer = customers.find(c => c.id === quickSelectedId);
+    if (!targetCustomer) return;
+
+    try {
+      await createBooking({
+        customer_id: quickSelectedId,
+        trip_id: quickTripId,
+        payment_status: 'paid',
+        gear_requirements: { notes: 'Assigned via Vertix Quick Command' }
+      });
+      const updatedCustomer = await updateCustomer(quickSelectedId, {
+        status: 'Confirmed',
+        interested_trip_id: quickTripId,
+        total_amount: quickAmount,
+        amount_paid: quickAmount
+      });
+      setCustomers(customers.map(c => c.id === quickSelectedId ? updatedCustomer : c));
+      showAlert('Quick Booking Confirmed', `Assigned ${targetCustomer.name} to expedition!`, 'success');
+      setQuickSelectedId(null);
+    } catch (err) {
+      showAlert('Assign Error', err.message, 'error');
     }
   }
 
@@ -396,7 +434,6 @@ export default function Customer360() {
     if (editingCustomer) {
       try {
         let payload = { ...newCustomerForm };
-        // Remove system fields to prevent RLS update violations
         delete payload.id;
         delete payload.created_at;
         delete payload.updated_at;
@@ -417,7 +454,6 @@ export default function Customer360() {
         
         try {
           const updated = await updateCustomer(editingCustomer.id, payload);
-          // If update succeeds and we just uploaded a new invoice, delete the old one if it existed
           if (invoiceFile && editingCustomer.invoice_file_url) {
             await deleteInvoiceByUrl(editingCustomer.invoice_file_url);
           }
@@ -427,11 +463,10 @@ export default function Customer360() {
           setNewCustomerForm(defaultCustomerForm);
           setInvoiceFile(null);
         } catch (dbError) {
-          // If DB update fails but we uploaded a file, delete the orphaned file
           if (invoiceFile && payload.invoice_file_url) {
             await deleteInvoiceByUrl(payload.invoice_file_url);
           }
-          throw dbError; // throw to outer catch
+          throw dbError;
         }
       } catch (error) {
         showAlert('Update Error', 'Error updating customer: ' + error.message, 'error');
@@ -465,7 +500,6 @@ export default function Customer360() {
           }
         }
         
-        // Auto-create booking if trip is selected and they are booked/confirmed
         if (newCustomerForm.interested_trip_id && (newCustomerForm.status === 'Confirmed' || newCustomerForm.status === 'Past Traveler')) {
           await createBooking({
             customer_id: created.id,
@@ -551,7 +585,6 @@ export default function Customer360() {
   const openEditModal = (customer) => {
     setEditingCustomer(customer);
     
-    // Safely parse dates to YYYY-MM-DD avoiding timezone shifts for the inputs
     const extractDate = (dateStr) => {
       if (!dateStr) return '';
       return dateStr.split('T')[0]; 
@@ -593,35 +626,34 @@ export default function Customer360() {
     const s = String(status || '').toLowerCase();
     if (s.includes('past')) {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200/80 shadow-2xs">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
           <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
-          Past
+          Past Traveler
         </span>
       );
     }
     if (s.includes('confirm') || s.includes('book')) {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200/70 shadow-2xs">
-          <span className="w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse" />
-          Booked
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+          Confirmed
+        </span>
+      );
+    }
+    if (s.includes('talk')) {
+      return (
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200">
+          <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+          In Talks
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/70 shadow-2xs">
+      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
         <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
         Lead
       </span>
     );
-  };
-
-  // Spotlight mouse tracking
-  const handleCardMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    e.currentTarget.style.setProperty('--mouse-x', `${x}px`);
-    e.currentTarget.style.setProperty('--mouse-y', `${y}px`);
   };
 
   // Calculations for KPI stack
@@ -688,501 +720,561 @@ export default function Customer360() {
     const link = document.createElement('a');
     const url = URL.createObjectURL(blob);
     link.setAttribute('href', url);
-    link.setAttribute('download', `olixora_customers_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `olixora_travelers_${new Date().toISOString().split('T')[0]}.csv`);
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
+  // Recent 6 travelers for quick transfer strip
+  const quickTravelerList = (customers || []).slice(0, 6);
+  const activeQuickCustomer = customers.find(c => c.id === quickSelectedId);
+
   return (
-    <div className="flex flex-col gap-8 pb-16">
+    <div className="flex flex-col gap-8 pb-20 animate-fadeIn">
       
-      {/* Executive Header Section */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 pb-6 border-b border-slate-300/40">
+      {/* ── Top Header Section (Vertix Aesthetic) ───────────────── */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2.5 mb-1.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-700 text-[11px] font-bold tracking-wide uppercase shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
-              Live Directory
-            </span>
-            <span className="text-xs text-slate-500 font-semibold">Traveler 360 Matrix</span>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="w-2 h-2 rounded-full bg-coral animate-pulse" />
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Traveler Directory</span>
           </div>
-          <div className="flex items-baseline gap-3">
-            <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Customer 360</h1>
-            <span className="text-xs font-bold text-slate-500 bg-slate-200/60 px-2.5 py-0.5 rounded-full">
-              {filteredCustomers.length} Records
-            </span>
-          </div>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-obsidian tracking-tight">Traveler 360</h1>
+          <p className="text-xs md:text-sm text-slate-500 mt-1 font-medium">
+            The adventurers and expedition clients in your pipeline, one tap away.
+          </p>
         </div>
 
-        {/* Action Bar & Controls */}
-        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-          {/* Spotlight Search Input */}
-          <div className="flex-1 sm:flex-none flex items-center gap-2.5 bg-white px-3.5 py-2 rounded-2xl border border-slate-200 shadow-sm focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/10 transition-all">
-            <Search size={15} className="text-slate-400 shrink-0" />
-            <input 
-              type="text" 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search customers..." 
-              className="bg-transparent border-none outline-none font-sans text-xs font-semibold text-slate-800 placeholder-slate-400 w-full sm:w-44 focus:ring-0 p-0" 
-            />
-            {searchQuery && (
-              <button 
-                onClick={() => setSearchQuery('')}
-                className="text-slate-400 hover:text-slate-600 p-0.5"
-              >
-                <X size={13} />
-              </button>
-            )}
-          </div>
-          
-          {/* Filter Dropdown Button */}
-          <div className="relative">
-            <button 
-              onClick={() => setIsFilterDropdownOpen(!isFilterDropdownOpen)}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-bold border transition-all duration-150 shadow-2xs ${
-                statusFilter !== 'All' 
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-blue-500/20' 
-                  : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-              }`}
+        {/* Top Action Pills */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* View Toggle */}
+          <div className="flex items-center bg-white p-1 rounded-full border border-slate-200/80 shadow-xs">
+            <button
+              onClick={() => setViewMode('cards')}
+              className={`p-1.5 rounded-full transition-all ${viewMode === 'cards' ? 'bg-obsidian text-white' : 'text-slate-400 hover:text-slate-700'}`}
+              title="Cards Grid View"
             >
-              <Filter size={14} /> 
-              <span>{statusFilter !== 'All' ? statusFilter : 'Filter'}</span>
+              <LayoutGrid size={15} />
             </button>
-            
-            {isFilterDropdownOpen && (
-              <div className="absolute right-0 top-full mt-2 w-48 bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-xl overflow-hidden z-50 animate-fadeIn">
-                <div className="p-1">
-                  {['All', 'Lead', 'In Talks', 'Confirmed', 'Past Traveler'].map(opt => (
-                    <button 
-                      key={opt}
-                      onClick={() => { setStatusFilter(opt); setIsFilterDropdownOpen(false); }}
-                      className="w-full text-left px-3.5 py-2 text-xs font-bold hover:bg-slate-50 rounded-xl transition-colors flex items-center justify-between text-slate-800"
-                    >
-                      <span>{opt}</span>
-                      {statusFilter === opt && <Check size={14} className="text-blue-600" />}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex items-center gap-2">
-            <button 
-              onClick={exportToCSV}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all shadow-2xs"
-              title="Export to CSV"
+            <button
+              onClick={() => setViewMode('table')}
+              className={`p-1.5 rounded-full transition-all ${viewMode === 'table' ? 'bg-obsidian text-white' : 'text-slate-400 hover:text-slate-700'}`}
+              title="Table View"
             >
-              <Download size={14} /> 
-              <span className="hidden xl:inline">Export CSV</span>
-            </button>
-            
-            <input 
-              type="file" 
-              accept=".csv" 
-              className="hidden" 
-              ref={fileInputRef} 
-              onChange={handleFileUpload} 
-            />
-            <button 
-              onClick={() => fileInputRef.current?.click()}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all shadow-2xs"
-            >
-              <Upload size={14} /> 
-              <span className="hidden xl:inline">Import CSV</span>
-            </button>
-
-            <button 
-              onClick={() => setIsInvoiceModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs font-bold text-slate-800 bg-white border border-slate-200/90 hover:bg-slate-50 transition-all shadow-2xs"
-            >
-              <FileText size={14} className="text-blue-600" /> 
-              <span className="hidden sm:inline">Create Invoice</span>
-            </button>
-
-            <button 
-              onClick={() => setIsNewCustomerModalOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all shadow-md shadow-blue-500/25 tracking-wider uppercase"
-            >
-              <User size={14} /> 
-              <span>New Customer</span>
+              <List size={15} />
             </button>
           </div>
+
+          <button
+            onClick={exportToCSV}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-slate-700 border border-slate-200/80 text-xs font-semibold hover:bg-slate-50 transition-all shadow-xs"
+          >
+            <Download size={13} />
+            <span className="hidden sm:inline">Export</span>
+          </button>
+
+          <input 
+            type="file" 
+            accept=".csv" 
+            className="hidden" 
+            ref={fileInputRef} 
+            onChange={handleFileUpload} 
+          />
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-slate-700 border border-slate-200/80 text-xs font-semibold hover:bg-slate-50 transition-all shadow-xs"
+          >
+            <Upload size={13} />
+            <span className="hidden sm:inline">Import</span>
+          </button>
+
+          <button
+            onClick={() => setIsInvoiceModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-slate-700 border border-slate-200/80 text-xs font-semibold hover:bg-slate-50 transition-all shadow-xs"
+          >
+            <FileText size={13} className="text-coral" />
+            <span>Invoice</span>
+          </button>
+
+          <button
+            onClick={() => setIsNewCustomerModalOpen(true)}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-obsidian hover:bg-black text-white text-xs font-bold transition-all shadow-sm active:scale-95"
+          >
+            <Plus size={14} />
+            <span>New Traveler</span>
+          </button>
         </div>
       </div>
 
-      {/* Main Layout Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        
-        {/* Left Column: 3 Double-Bezel KPI Cards with Kinetic Counters */}
-        <div className="lg:col-span-1 flex flex-col gap-4">
+      {/* ── Vertix Reference 2 Quick Transfer Strip (Quick Expedition Assign) ──── */}
+      <div className="vertix-card rounded-squircle p-6">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6">
           
-          {/* Card 1: Total Audience */}
-          <div 
-            onMouseMove={handleCardMouseMove}
-            className="double-bezel-outer spotlight-card group"
-          >
-            <div className="spotlight-glow" />
-            <div className="double-bezel-inner p-5 flex flex-col justify-between min-h-[136px] relative z-10">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Audience</span>
-                <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200/70 flex items-center justify-center text-blue-600 group-hover:scale-105 transition-transform shadow-2xs">
-                  <Users size={15} />
-                </div>
-              </div>
-              <div>
-                <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
-                  <AnimatedNumber value={totalAudience} duration={900} />
-                </h3>
-                <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-bold mt-1">
-                  <TrendingUp size={13} />
-                  <span>+12% this month</span>
-                </div>
-              </div>
+          {/* Left Side: Avatar Carousel */}
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Quick Traveler Select</span>
+              <span className="text-[11px] font-semibold text-slate-400">Tap to select & fast-invoice</span>
             </div>
-          </div>
-
-          {/* Card 2: Active Leads */}
-          <div 
-            onMouseMove={handleCardMouseMove}
-            className="double-bezel-outer spotlight-card group"
-          >
-            <div className="spotlight-glow" />
-            <div className="double-bezel-inner p-5 flex flex-col justify-between min-h-[136px] relative z-10">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Active Leads</span>
-                <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/70 flex items-center justify-center text-amber-600 group-hover:scale-105 transition-transform shadow-2xs">
-                  <Clock size={15} />
-                </div>
-              </div>
-              <div>
-                <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
-                  <AnimatedNumber value={activeLeads} duration={800} />
-                </h3>
-                <div className="flex items-center gap-1.5 text-xs text-amber-700 font-bold mt-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                  <span>Requires follow-up</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 3: Booked Expeditions */}
-          <div 
-            onMouseMove={handleCardMouseMove}
-            className="double-bezel-outer spotlight-card group"
-          >
-            <div className="spotlight-glow" />
-            <div className="double-bezel-inner p-5 flex flex-col justify-between min-h-[136px] relative z-10">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Booked Expeditions</span>
-                <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-emerald-600 group-hover:scale-105 transition-transform shadow-2xs">
-                  <CheckCircle2 size={15} />
-                </div>
-              </div>
-              <div>
-                <div className="flex items-baseline gap-2">
-                  <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
-                    <AnimatedNumber value={confirmedBookings} duration={850} />
-                  </h3>
-                  <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/60">
-                    {totalPaxInPipeline} Pax
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 text-xs text-slate-500 font-semibold mt-1">
-                  <ShieldCheck size={13} className="text-emerald-500" />
-                  <span>Pipeline active</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        {/* Right Column: Double-Bezel Hardware Table Enclosure */}
-        <div className="lg:col-span-3">
-          <div 
-            onMouseMove={handleCardMouseMove}
-            className="double-bezel-outer spotlight-card"
-          >
-            <div className="spotlight-glow" />
-            <div className="double-bezel-inner overflow-hidden flex flex-col relative z-10">
-              
-              {/* Optional Bulk Selection Toolbar */}
-              {selectedCustomers.length > 0 && (
-                <div className="bg-blue-50/90 border-b border-blue-200 px-5 py-2.5 flex items-center justify-between text-xs font-bold text-blue-900 animate-fadeIn">
-                  <span>{selectedCustomers.length} customer(s) selected</span>
-                  <button 
-                    onClick={() => setSelectedCustomers([])}
-                    className="text-xs text-blue-700 hover:text-blue-900 underline"
+            
+            <div className="flex items-center gap-4 overflow-x-auto pb-1 custom-scrollbar">
+              {quickTravelerList.map((cust) => {
+                const isSelected = quickSelectedId === cust.id;
+                return (
+                  <button
+                    key={cust.id}
+                    onClick={() => setQuickSelectedId(isSelected ? null : cust.id)}
+                    className="flex flex-col items-center gap-1.5 shrink-0 group focus:outline-none"
                   >
-                    Clear selection
+                    <div className={`w-13 h-13 rounded-full flex items-center justify-center font-bold text-xs transition-all ${
+                      isSelected 
+                        ? 'bg-coral text-white ring-4 ring-coral/20 scale-105 shadow-md' 
+                        : 'bg-slate-100 text-slate-700 border border-slate-200 hover:border-coral/50 group-hover:scale-102'
+                    }`}>
+                      {getCustomerInitials(cust.name) || <User size={16} />}
+                    </div>
+                    <span className="text-[11px] font-bold text-slate-700 truncate max-w-[68px]">
+                      {cust.name.split(' ')[0]}
+                    </span>
                   </button>
+                );
+              })}
+
+              {/* Add New Quick Button */}
+              <button
+                onClick={() => setIsNewCustomerModalOpen(true)}
+                className="flex flex-col items-center gap-1.5 shrink-0 group"
+              >
+                <div className="w-13 h-13 rounded-full bg-white border border-dashed border-slate-300 text-slate-400 flex items-center justify-center hover:border-coral hover:text-coral transition-all">
+                  <Plus size={18} />
                 </div>
-              )}
-
-              {/* Scrollable Table Area */}
-              <div className="overflow-auto max-h-[72vh] custom-scrollbar">
-                {loading ? (
-                  <div className="p-16 text-center text-slate-400 text-sm flex flex-col items-center gap-3">
-                    <div className="w-8 h-8 rounded-full border-2 border-blue-600 border-t-transparent animate-spin" />
-                    <span>Synchronizing customer directory...</span>
-                  </div>
-                ) : filteredCustomers.length === 0 ? (
-                  <div className="p-16 text-center text-slate-500 text-sm">
-                    No customers match your search or filter criteria.
-                  </div>
-                ) : (
-                  <>
-                    {/* Desktop Table View */}
-                    <div className="hidden md:block">
-                      <table className="w-full min-w-max text-left border-collapse">
-                        <thead className="sticky top-0 z-10 bg-slate-50/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
-                          <tr className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                            <th className="w-12 text-center pl-5 py-3.5">
-                              <input 
-                                type="checkbox" 
-                                className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                                checked={selectedCustomers.length > 0 && selectedCustomers.length === filteredCustomers.length}
-                                onChange={toggleSelectAll}
-                              />
-                            </th>
-                            <th className="py-3.5 px-4">Client</th>
-                            <th className="py-3.5 px-4">Contact</th>
-                            <th className="py-3.5 px-4">Status</th>
-                            <th className="py-3.5 px-4">Trek / Trip</th>
-                            <th className="py-3.5 px-4">Revenue</th>
-                            <th className="py-3.5 pr-6 text-right w-44">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100">
-                          {filteredCustomers.map((customer) => (
-                            <tr 
-                              key={customer.id} 
-                              className={`group hover:bg-blue-50/30 transition-colors duration-150 ${
-                                selectedCustomers.includes(customer.id) ? 'bg-blue-50/60' : ''
-                              }`}
-                            >
-                              <td className="w-12 text-center pl-5 py-4">
-                                <input 
-                                  type="checkbox" 
-                                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                                  checked={selectedCustomers.includes(customer.id)}
-                                  onChange={() => toggleSelectCustomer(customer.id)}
-                                  onClick={(e) => e.stopPropagation()}
-                                />
-                              </td>
-                              <td className="py-4 px-4">
-                                <div className="flex items-center gap-3">
-                                  <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200/70 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
-                                    {getCustomerInitials(customer?.name) || <User size={15} />}
-                                  </div>
-                                  <div className="flex flex-col min-w-0">
-                                    <div className="flex items-center gap-2">
-                                      <span className="font-bold text-slate-900 text-sm truncate">
-                                        {customer.name}
-                                      </span>
-                                      {customer.group_size && parseInt(customer.group_size) > 1 && (
-                                        <span className="px-1.5 py-0.5 rounded-md bg-blue-50 border border-blue-200/60 text-blue-700 text-[10px] font-extrabold tracking-tight">
-                                          +{parseInt(customer.group_size) - 1} Pax
-                                        </span>
-                                      )}
-                                    </div>
-                                    {(customer.invoice_number || customer.invoice_date) && (
-                                      <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5">
-                                        {customer.invoice_file_url ? (
-                                          <a 
-                                            href={customer.invoice_file_url} 
-                                            target="_blank" 
-                                            rel="noreferrer" 
-                                            className="text-blue-600 hover:text-blue-700 hover:underline inline-flex items-center gap-1 font-semibold"
-                                          >
-                                            <FileText size={11} /> {customer.invoice_number || 'INV'}
-                                          </a>
-                                        ) : (
-                                          <span className="inline-flex items-center gap-1">
-                                            <FileText size={11} /> {customer.invoice_number || 'INV'}
-                                          </span>
-                                        )}
-                                        {customer.invoice_date && (
-                                          <span>· {new Date(customer.invoice_date).toLocaleDateString()}</span>
-                                        )}
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="py-4 px-4">
-                                <div className="text-xs font-semibold text-slate-700 mb-0.5 truncate max-w-[190px]">
-                                  {customer.email}
-                                </div>
-                                <div className="text-[11px] text-slate-400 font-medium">
-                                  {customer.phone || 'No phone'}
-                                </div>
-                              </td>
-                              <td className="py-4 px-4 whitespace-nowrap">
-                                {getStatusBadge(customer.status)}
-                              </td>
-                              <td className="py-4 px-4">
-                                <span className="text-xs font-semibold text-slate-800 whitespace-nowrap">
-                                  {(trips || []).find(t => t.id === customer.interested_trip_id)?.name || '—'}
-                                </span>
-                              </td>
-                              <td className="py-4 px-4">
-                                {customer.amount_paid || customer.total_amount ? (
-                                  <div className="flex flex-col">
-                                    <span className="text-sm font-extrabold text-slate-900 tabular-nums">
-                                      {String(customer.amount_paid || customer.total_amount).startsWith('₹') 
-                                        ? (customer.amount_paid || customer.total_amount) 
-                                        : `₹${customer.amount_paid || customer.total_amount}`}
-                                    </span>
-                                    {(() => {
-                                      const rawVal = String(customer.amount_paid || customer.total_amount).replace(/[^0-9.-]+/g, '');
-                                      const numVal = parseFloat(rawVal);
-                                      const groupSize = parseInt(customer.group_size) || 1;
-                                      if (!isNaN(numVal) && numVal > 0) {
-                                        return (
-                                          <span className="text-[11px] text-slate-400 font-medium">
-                                            Rate: ₹{Math.round(numVal / groupSize).toLocaleString()} pp
-                                          </span>
-                                        );
-                                      }
-                                      return null;
-                                    })()}
-                                  </div>
-                                ) : (
-                                  <span className="text-xs text-slate-400">—</span>
-                                )}
-                              </td>
-                              <td className="py-4 pr-6 text-right whitespace-nowrap">
-                                <div className="flex items-center justify-end gap-2">
-                                  {(customer.status === 'Confirmed' || customer.status === 'booked' || customer.status === 'Past Traveler' || customer.status === 'past_customer') ? (
-                                    <button 
-                                      onClick={() => setViewingCustomer(customer)}
-                                      className="px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-50 hover:bg-slate-100 rounded-xl border border-slate-200/80 transition-colors"
-                                    >
-                                      View Profile
-                                    </button>
-                                  ) : (
-                                    <button 
-                                      onClick={() => openAssignDrawer(customer)}
-                                      className="px-3 py-1.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl border border-blue-200/70 transition-colors"
-                                    >
-                                      Assign Trip
-                                    </button>
-                                  )}
-                                  <div className="relative">
-                                    <button 
-                                      onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === customer.id ? null : customer.id); }}
-                                      className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
-                                    >
-                                      <MoreHorizontal size={16} />
-                                    </button>
-                                    {activeDropdown === customer.id && (
-                                      <div className="dropdown-menu">
-                                        <button className="dropdown-item" onClick={() => { setViewingCustomer(customer); setActiveDropdown(null); }}>View Profile</button>
-                                        <button className="dropdown-item" onClick={() => openEditModal(customer)}>Edit Customer</button>
-                                        <div className="w-full h-px bg-slate-100 my-1" />
-                                        <button className="dropdown-item-danger" onClick={() => { handleDeleteCustomer(customer.id); setActiveDropdown(null); }}>Delete Customer</button>
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    {/* Mobile Cards View */}
-                    <div className="md:hidden flex flex-col gap-3 p-4">
-                      {filteredCustomers.map((customer) => (
-                        <div 
-                          key={customer.id} 
-                          onClick={() => setViewingCustomer(customer)} 
-                          className="p-4 bg-slate-50/70 hover:bg-white rounded-2xl border border-slate-200/80 flex flex-col gap-3 relative cursor-pointer shadow-2xs transition-all"
-                        >
-                          <div className="flex justify-between items-start gap-4">
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-200/70 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0">
-                                {getCustomerInitials(customer?.name) || <User size={16} />}
-                              </div>
-                              <div className="flex flex-col">
-                                <span className="font-bold text-slate-900 text-sm">{customer.name}</span>
-                                <span className="text-xs text-slate-400">{customer.phone || 'No phone'}</span>
-                              </div>
-                            </div>
-                            <div onClick={e => e.stopPropagation()}>{getStatusBadge(customer.status)}</div>
-                          </div>
-                          
-                          <div className="grid grid-cols-2 gap-2 mt-1 pt-2 border-t border-slate-100">
-                            <div className="flex flex-col">
-                              <span className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Trip</span>
-                              <span className="text-xs text-slate-800 font-semibold">{(trips || []).find(t => t.id === customer.interested_trip_id)?.name || '—'}</span>
-                            </div>
-                            <div className="flex flex-col">
-                              <span className="text-[10px] text-slate-400 uppercase tracking-wider font-bold">Revenue</span>
-                              <span className="text-xs text-slate-900 font-extrabold">
-                                {customer.amount_paid || customer.total_amount 
-                                  ? (String(customer.amount_paid || customer.total_amount).startsWith('₹') 
-                                      ? (customer.amount_paid || customer.total_amount) 
-                                      : `₹${customer.amount_paid || customer.total_amount}`) 
-                                  : '—'}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center justify-between mt-1 pt-2 border-t border-slate-100" onClick={e => e.stopPropagation()}>
-                            {(customer.status === 'Confirmed' || customer.status === 'booked' || customer.status === 'Past Traveler' || customer.status === 'past_customer') ? (
-                              <button 
-                                onClick={() => setViewingCustomer(customer)}
-                                className="px-3 py-1 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-xl"
-                              >
-                                View Profile
-                              </button>
-                            ) : (
-                              <button 
-                                onClick={() => openAssignDrawer(customer)}
-                                className="px-3 py-1 text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 rounded-xl"
-                              >
-                                Assign Trip
-                              </button>
-                            )}
-                            
-                            <div className="relative">
-                              <button 
-                                onClick={(e) => { e.stopPropagation(); setActiveDropdown(activeDropdown === customer.id ? null : customer.id); }}
-                                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-xl"
-                              >
-                                <MoreHorizontal size={17} />
-                              </button>
-                              {activeDropdown === customer.id && (
-                                <div className="dropdown-menu right-0 bottom-full mb-2">
-                                  <button className="dropdown-item" onClick={() => { setViewingCustomer(customer); setActiveDropdown(null); }}>View Profile</button>
-                                  <button className="dropdown-item" onClick={() => { openEditModal(customer); setActiveDropdown(null); }}>Edit Customer</button>
-                                  <div className="w-full h-px bg-slate-100 my-1" />
-                                  <button className="dropdown-item-danger" onClick={() => { handleDeleteCustomer(customer.id); setActiveDropdown(null); }}>Delete Customer</button>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                )}
-              </div>
+                <span className="text-[11px] font-bold text-slate-400">Add New</span>
+              </button>
             </div>
+          </div>
+
+          {/* Vertical Divider */}
+          <div className="hidden lg:block w-px self-stretch bg-slate-200/80 my-1" />
+
+          {/* Right Side: Quick Assign Command Tile */}
+          <div className="lg:w-96 flex flex-col gap-3 bg-slate-50/70 p-4 rounded-2xl border border-slate-200/60">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-700">
+                {activeQuickCustomer ? `Assign: ${activeQuickCustomer.name}` : 'Select a traveler'}
+              </span>
+              {activeQuickCustomer && (
+                <span className="text-[10px] font-bold text-coral bg-coral/10 px-2 py-0.5 rounded-full">
+                  {activeQuickCustomer.status}
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={quickTripId}
+                onChange={e => setQuickTripId(e.target.value)}
+                className="col-span-2 bg-white text-xs font-semibold text-slate-800 rounded-xl px-3 py-2 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-coral/20"
+              >
+                <option value="">Select expedition destination...</option>
+                {trips.map(t => (
+                  <option key={t.id} value={t.id}>{t.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1">
+                {['25000', '50000', '100000'].map(amt => (
+                  <button
+                    key={amt}
+                    onClick={() => setQuickAmount(amt)}
+                    className={`text-[10px] font-extrabold px-2.5 py-1 rounded-lg transition-all ${
+                      quickAmount === amt 
+                        ? 'bg-obsidian text-white' 
+                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    ₹{parseInt(amt) >= 100000 ? '1L' : `${parseInt(amt)/1000}k`}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={handleQuickAssignSubmit}
+                disabled={!quickSelectedId || !quickTripId}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-coral hover:bg-coral-dark text-white text-xs font-bold transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed active:scale-95"
+              >
+                <Send size={12} />
+                <span>Confirm Booking</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {/* ── KPI 3-Cluster Metric Strip ───────────────────────────── */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        
+        {/* Total Audience */}
+        <div className="vertix-card rounded-squircle p-5 flex items-center justify-between">
+          <div>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Total Audience</span>
+            <div className="text-3xl font-black text-obsidian tracking-tight">
+              <AnimatedNumber value={totalAudience} duration={800} />
+            </div>
+            <div className="flex items-center gap-1 text-xs font-semibold text-emerald-600 mt-1">
+              <TrendingUp size={13} />
+              <span>+{Math.max(5, Math.round(totalAudience * 0.1))} new this month</span>
+            </div>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-obsidian font-bold">
+            <Users size={22} />
+          </div>
+        </div>
+
+        {/* Active Leads */}
+        <div className="vertix-card rounded-squircle p-5 flex items-center justify-between">
+          <div>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Active Leads</span>
+            <div className="text-3xl font-black text-amber-600 tracking-tight">
+              <AnimatedNumber value={activeLeads} duration={850} />
+            </div>
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 mt-1">
+              <Clock size={13} className="text-amber-500" />
+              <span>Awaiting follow-up dispatch</span>
+            </div>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 flex items-center justify-center text-amber-600 font-bold">
+            <Clock size={22} />
+          </div>
+        </div>
+
+        {/* Confirmed Pax Hero Card */}
+        <div className="vertix-accent-card rounded-squircle p-5 flex items-center justify-between">
+          <div>
+            <span className="text-xs font-bold text-white/80 uppercase tracking-wider block mb-1">Confirmed Pax</span>
+            <div className="text-3xl font-black text-white tracking-tight">
+              <AnimatedNumber value={confirmedBookings} duration={900} />
+            </div>
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-white/90 mt-1">
+              <ShieldCheck size={14} />
+              <span>{totalPaxInPipeline} seats locked in inventory</span>
+            </div>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center text-white font-bold">
+            <CheckCircle2 size={22} />
           </div>
         </div>
 
       </div>
 
+      {/* ── Filter & Search Continuous Capsule Bar ───────────────── */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        {/* Continuous Segmented Pill Bar */}
+        <div className="inline-flex items-center p-1 bg-white rounded-full border border-slate-200/80 shadow-xs overflow-x-auto">
+          {['All', 'Lead', 'In Talks', 'Confirmed', 'Past Traveler'].map((tab) => {
+            const count = tab === 'All' 
+              ? customers.length 
+              : customers.filter(c => {
+                  const s = String(c?.status || '').toLowerCase();
+                  if (tab === 'Lead') return s.includes('lead');
+                  if (tab === 'In Talks') return s.includes('talk');
+                  if (tab === 'Confirmed') return s.includes('book') || s.includes('confirm');
+                  if (tab === 'Past Traveler') return s.includes('past');
+                  return false;
+                }).length;
+
+            const isActive = statusFilter === tab;
+
+            return (
+              <button
+                key={tab}
+                onClick={() => setStatusFilter(tab)}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                  isActive 
+                    ? 'bg-obsidian text-white shadow-xs' 
+                    : 'text-slate-500 hover:text-slate-900'
+                }`}
+              >
+                <span>{tab}</span>
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Search Capsule Input */}
+        <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-slate-200/80 shadow-xs focus-within:border-coral focus-within:ring-2 focus-within:ring-coral/10 sm:w-64 transition-all">
+          <Search size={14} className="text-slate-400 shrink-0" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Search traveler name, phone, email..."
+            className="bg-transparent border-none outline-none font-sans text-xs font-semibold text-slate-800 placeholder-slate-400 w-full p-0"
+          />
+          {searchQuery && (
+            <button onClick={() => setSearchQuery('')} className="text-slate-400 hover:text-slate-700">
+              <X size={13} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* ── Main Showcase Area: Cards View or Table View ─────────── */}
+      {loading ? (
+        <div className="vertix-card rounded-squircle p-16 text-center text-slate-400 text-xs font-bold flex flex-col items-center gap-3">
+          <div className="w-8 h-8 rounded-full border-2 border-coral border-t-transparent animate-spin" />
+          <span>Synchronizing traveler directory...</span>
+        </div>
+      ) : filteredCustomers.length === 0 ? (
+        <div className="vertix-card rounded-squircle p-16 text-center text-slate-500 text-sm">
+          No adventurers found matching your search or active filter.
+        </div>
+      ) : viewMode === 'cards' ? (
+        /* ── Vertix Modern Squircle Cards Grid ────────────────── */
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredCustomers.map((cust) => {
+            const assignedTrip = trips.find(t => t.id === cust.interested_trip_id);
+            const isSelected = selectedCustomers.includes(cust.id);
+            const initials = getCustomerInitials(cust.name);
+
+            return (
+              <div
+                key={cust.id}
+                onClick={() => setViewingCustomer(cust)}
+                className={`vertix-card vertix-card-hover rounded-squircle p-6 flex flex-col justify-between cursor-pointer relative group ${
+                  isSelected ? 'ring-2 ring-coral' : ''
+                }`}
+              >
+                {/* Top Row: Avatar + Name + Checkbox + Status */}
+                <div>
+                  <div className="flex items-start justify-between gap-3 mb-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-200/80 text-coral flex items-center justify-center font-black text-sm shrink-0 shadow-2xs">
+                        {initials || <User size={18} />}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-extrabold text-obsidian text-sm tracking-tight truncate group-hover:text-coral transition-colors">
+                            {cust.name}
+                          </h3>
+                          {cust.group_size && parseInt(cust.group_size) > 1 && (
+                            <span className="text-[10px] font-bold bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded-md">
+                              +{parseInt(cust.group_size) - 1} Pax
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-400 font-medium truncate">{cust.email || 'No email provided'}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleSelectCustomer(cust.id)}
+                        className="rounded border-slate-300 text-coral focus:ring-coral w-4 h-4 cursor-pointer"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Status & Trip Pills */}
+                  <div className="flex flex-wrap items-center gap-2 mb-4">
+                    {getStatusBadge(cust.status)}
+                    {assignedTrip ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full border border-slate-200 truncate max-w-[170px]">
+                        <Compass size={11} className="text-coral shrink-0" />
+                        <span className="truncate">{assignedTrip.name}</span>
+                      </span>
+                    ) : (
+                      <span className="text-[11px] font-semibold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full">
+                        No trip assigned
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Quick Metadata: Phone & Health */}
+                  <div className="space-y-1.5 text-xs text-slate-500 font-medium pb-4 border-b border-slate-100">
+                    <div className="flex items-center gap-2">
+                      <Phone size={12} className="text-slate-400" />
+                      <span>{cust.phone || 'No phone'}</span>
+                    </div>
+                    {cust.highest_altitude_reached && (
+                      <div className="flex items-center gap-2">
+                        <Activity size={12} className="text-emerald-500" />
+                        <span>Max Alt: {cust.highest_altitude_reached}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Bottom Row: Amount / Revenue + Action Buttons */}
+                <div className="pt-4 flex items-center justify-between" onClick={e => e.stopPropagation()}>
+                  <div>
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Revenue</span>
+                    <span className="text-base font-black text-obsidian tracking-tight">
+                      {cust.amount_paid || cust.total_amount 
+                        ? (String(cust.amount_paid || cust.total_amount).startsWith('₹') 
+                            ? (cust.amount_paid || cust.total_amount) 
+                            : `₹${cust.amount_paid || cust.total_amount}`)
+                        : '—'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {cust.status === 'Confirmed' || cust.status === 'booked' || cust.status === 'Past Traveler' ? (
+                      <button
+                        onClick={() => setViewingCustomer(cust)}
+                        className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors"
+                      >
+                        Profile
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => openAssignDrawer(cust)}
+                        className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-coral hover:bg-coral-dark text-white transition-all shadow-xs"
+                      >
+                        Assign
+                      </button>
+                    )}
+
+                    <div className="relative">
+                      <button
+                        onClick={() => setActiveDropdown(activeDropdown === cust.id ? null : cust.id)}
+                        className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full transition-colors"
+                      >
+                        <MoreHorizontal size={16} />
+                      </button>
+                      {activeDropdown === cust.id && (
+                        <div className="dropdown-menu right-0 bottom-full mb-2 z-50">
+                          <button className="dropdown-item" onClick={() => { setViewingCustomer(cust); setActiveDropdown(null); }}>View Details</button>
+                          <button className="dropdown-item" onClick={() => openEditModal(cust)}>Edit Traveler</button>
+                          <div className="w-full h-px bg-slate-100 my-1" />
+                          <button className="dropdown-item-danger" onClick={() => { handleDeleteCustomer(cust.id); setActiveDropdown(null); }}>Delete</button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        /* ── Vertix Table View ────────────────────────────────── */
+        <div className="vertix-card rounded-squircle overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-max text-left border-collapse">
+              <thead className="bg-slate-50/80 border-b border-slate-200/80">
+                <tr className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  <th className="w-12 text-center pl-5 py-3.5">
+                    <input 
+                      type="checkbox" 
+                      className="rounded border-slate-300 text-coral focus:ring-coral cursor-pointer"
+                      checked={selectedCustomers.length > 0 && selectedCustomers.length === filteredCustomers.length}
+                      onChange={toggleSelectAll}
+                    />
+                  </th>
+                  <th className="py-3.5 px-4">Adventurer</th>
+                  <th className="py-3.5 px-4">Contact</th>
+                  <th className="py-3.5 px-4">Status</th>
+                  <th className="py-3.5 px-4">Expedition</th>
+                  <th className="py-3.5 px-4">Revenue</th>
+                  <th className="py-3.5 pr-6 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredCustomers.map((cust) => (
+                  <tr 
+                    key={cust.id} 
+                    onClick={() => setViewingCustomer(cust)}
+                    className="hover:bg-slate-50/60 transition-colors cursor-pointer"
+                  >
+                    <td className="w-12 text-center pl-5 py-4" onClick={e => e.stopPropagation()}>
+                      <input 
+                        type="checkbox" 
+                        className="rounded border-slate-300 text-coral focus:ring-coral cursor-pointer"
+                        checked={selectedCustomers.includes(cust.id)}
+                        onChange={() => toggleSelectCustomer(cust.id)}
+                      />
+                    </td>
+                    <td className="py-4 px-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-orange-50 border border-orange-200/80 text-coral flex items-center justify-center font-bold text-xs shrink-0">
+                          {getCustomerInitials(cust.name) || <User size={15} />}
+                        </div>
+                        <div>
+                          <div className="font-bold text-obsidian text-sm">{cust.name}</div>
+                          {cust.invoice_number && (
+                            <span className="text-[10px] text-slate-400 font-semibold flex items-center gap-1 mt-0.5">
+                              <FileText size={10} /> {cust.invoice_number}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-4 px-4">
+                      <div className="text-xs font-semibold text-slate-700">{cust.email}</div>
+                      <div className="text-[11px] text-slate-400">{cust.phone || 'No phone'}</div>
+                    </td>
+                    <td className="py-4 px-4">
+                      {getStatusBadge(cust.status)}
+                    </td>
+                    <td className="py-4 px-4">
+                      <span className="text-xs font-bold text-slate-800">
+                        {trips.find(t => t.id === cust.interested_trip_id)?.name || '—'}
+                      </span>
+                    </td>
+                    <td className="py-4 px-4">
+                      <span className="text-xs font-extrabold text-obsidian">
+                        {cust.amount_paid || cust.total_amount 
+                          ? (String(cust.amount_paid || cust.total_amount).startsWith('₹') 
+                              ? (cust.amount_paid || cust.total_amount) 
+                              : `₹${cust.amount_paid || cust.total_amount}`) 
+                          : '—'}
+                      </span>
+                    </td>
+                    <td className="py-4 pr-6 text-right" onClick={e => e.stopPropagation()}>
+                      <div className="flex items-center justify-end gap-2">
+                        {cust.status === 'Confirmed' || cust.status === 'booked' || cust.status === 'Past Traveler' ? (
+                          <button
+                            onClick={() => setViewingCustomer(cust)}
+                            className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors"
+                          >
+                            Profile
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => openAssignDrawer(cust)}
+                            className="px-3 py-1 rounded-full text-xs font-bold bg-coral hover:bg-coral-dark text-white transition-all"
+                          >
+                            Assign
+                          </button>
+                        )}
+                        <button
+                          onClick={() => openEditModal(cust)}
+                          className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full"
+                        >
+                          <MoreHorizontal size={15} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* ── Invoice Generator Modal ─────────────────────────────── */}
       <InvoiceGenerator 
         isOpen={isInvoiceModalOpen} 
         onClose={() => setIsInvoiceModalOpen(false)} 
@@ -1190,550 +1282,342 @@ export default function Customer360() {
         trips={trips} 
       />
 
-      {/* ─── Assign Trip Modal ─────────────────────────── */}
+      {/* ── Assign Trip Modal ───────────────────────────────────── */}
       {isDrawerOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 animate-fadeIn">
           <div className="modal-backdrop" onClick={closeDrawer} />
           
-          <div className="modal-panel w-full max-w-4xl max-h-[90vh] flex flex-col md:flex-row">
+          <div className="modal-panel w-full max-w-4xl max-h-[90vh] flex flex-col md:flex-row overflow-hidden rounded-squircle bg-white shadow-2xl">
             {/* Left Column */}
-            <div className="w-full md:w-5/12 p-8 md:p-10 flex flex-col justify-between border-b md:border-b-0 md:border-r border-border bg-surface-alt shrink-0">
+            <div className="w-full md:w-5/12 p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-100 bg-slate-50/70 shrink-0">
               <div>
-                <h2 className="page-title mb-4">Assign Trip</h2>
-                <p className="text-ink-soft leading-relaxed text-sm">
-                  Book an expedition for the selected customer. Specify their payment status and any special gear requirements.
+                <span className="text-[10px] font-bold text-coral uppercase tracking-widest block mb-1">Expedition Booking</span>
+                <h2 className="text-2xl font-black text-obsidian tracking-tight mb-2">Assign Trip</h2>
+                <p className="text-slate-500 leading-relaxed text-xs">
+                  Lock this traveler into an expedition slot, set their payment record, and append specialized gear requirements.
                 </p>
               </div>
               
-              <div className="hidden md:flex flex-col gap-6 mt-12">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-accent-soft border border-accent/10 flex items-center justify-center shrink-0">
-                    <User size={18} className="text-accent" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-ink text-sm">Customer Details</h4>
-                    <p className="text-xs text-ink-soft mt-0.5">{selectedCustomer?.name}</p>
-                  </div>
-                </div>
+              <div className="mt-8 p-4 rounded-2xl bg-white border border-slate-200/80">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Target Client</span>
+                <h4 className="font-extrabold text-obsidian text-sm">{selectedCustomer?.name}</h4>
+                <p className="text-xs text-slate-400">{selectedCustomer?.email || selectedCustomer?.phone}</p>
               </div>
             </div>
 
             {/* Right Column */}
-            <div className="w-full md:w-7/12 p-6 md:p-10 bg-white relative overflow-y-auto">
+            <div className="w-full md:w-7/12 p-6 md:p-8 bg-white relative overflow-y-auto custom-scrollbar">
               <button 
                 onClick={closeDrawer}
-                className="absolute top-4 right-4 btn-ghost !p-2 !rounded-full z-10"
+                className="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 z-10"
               >
                 <X size={18} />
               </button>
 
-              <div className="bg-surface-alt rounded-[20px] p-6 md:p-8 border border-border">
-                <form id="assign-form" onSubmit={handleAssignTrip} className="flex flex-col gap-5">
-                  
-                  <div className="flex flex-col gap-2">
-                    <label className="input-label">Select Expedition</label>
-                    <div className="relative">
-                      <select 
-                        required
-                        value={bookingForm.trip_id}
-                        onChange={e => setBookingForm({...bookingForm, trip_id: e.target.value})}
-                        className="input-field appearance-none cursor-pointer"
+              <form id="assign-form" onSubmit={handleAssignTrip} className="flex flex-col gap-4">
+                
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-bold text-slate-700">Select Expedition</label>
+                  <select 
+                    required
+                    value={bookingForm.trip_id}
+                    onChange={e => setBookingForm({...bookingForm, trip_id: e.target.value})}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-coral/20"
+                  >
+                    <option value="" disabled>Choose a destination...</option>
+                    {trips.map(t => (
+                      <option key={t.id} value={t.id}>{t.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-bold text-slate-700">Payment Status</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    {['pending', 'paid'].map(st => (
+                      <button
+                        type="button"
+                        key={st}
+                        onClick={() => setBookingForm({...bookingForm, payment_status: st})}
+                        className={`py-2 rounded-xl text-xs font-bold capitalize transition-all border ${
+                          bookingForm.payment_status === st 
+                            ? 'bg-obsidian text-white border-obsidian' 
+                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                        }`}
                       >
-                        <option value="" disabled>Choose a destination...</option>
-                        {trips.map(t => (
-                          <option key={t.id} value={t.id}>
-                            {t.name}
-                          </option>
-                        ))}
-                      </select>
-                      <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-ink-muted">
-                        <ArrowRight size={16} />
-                      </div>
-                    </div>
+                        {st}
+                      </button>
+                    ))}
                   </div>
+                </div>
 
-                  <div className="flex flex-col gap-2">
-                    <label className="input-label">Payment Status</label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <label className={`cursor-pointer px-4 py-3 border rounded-btn text-center text-sm font-semibold transition-all duration-normal ease-spring active:scale-[0.97] ${bookingForm.payment_status === 'pending' ? 'bg-accent text-white border-accent shadow-btn' : 'bg-white border-border text-ink-soft hover:border-border-hover'}`}>
-                        <input type="radio" className="hidden" name="payment_status" value="pending" checked={bookingForm.payment_status === 'pending'} onChange={e => setBookingForm({...bookingForm, payment_status: e.target.value})} />
-                        Pending
-                      </label>
-                      <label className={`cursor-pointer px-4 py-3 border rounded-btn text-center text-sm font-semibold transition-all duration-normal ease-spring active:scale-[0.97] ${bookingForm.payment_status === 'paid' ? 'bg-accent text-white border-accent shadow-btn' : 'bg-white border-border text-ink-soft hover:border-border-hover'}`}>
-                        <input type="radio" className="hidden" name="payment_status" value="paid" checked={bookingForm.payment_status === 'paid'} onChange={e => setBookingForm({...bookingForm, payment_status: e.target.value})} />
-                        Paid
-                      </label>
-                    </div>
-                  </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-bold text-slate-700">No. of Travelers</label>
+                  <input 
+                    type="number"
+                    min="1"
+                    value={bookingForm.group_size}
+                    onChange={e => setBookingForm({...bookingForm, group_size: e.target.value})}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-coral/20"
+                  />
+                </div>
 
-                  <div className="flex flex-col gap-2">
-                    <label className="input-label">No. of Travelers</label>
-                    <div className="relative">
-                      <User size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
-                      <input 
-                        type="number"
-                        min="1"
-                        value={bookingForm.group_size}
-                        onChange={e => setBookingForm({...bookingForm, group_size: e.target.value})}
-                        className="input-field pl-10"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-2">
-                      <label className="input-label">Total Trip Rate</label>
-                      <div className="relative">
-                        <IndianRupee size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
-                        <input 
-                          type="number"
-                          placeholder="0.00"
-                          value={bookingForm.total_amount}
-                          onChange={e => setBookingForm({...bookingForm, total_amount: e.target.value})}
-                          className="input-field pl-10"
-                        />
-                      </div>
-                    </div>
-                    <div className="flex flex-col gap-2">
-                      <label className="input-label">Amount Paid</label>
-                      <div className="relative">
-                        <IndianRupee size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
-                        <input 
-                          type="number"
-                          placeholder="0.00"
-                          value={bookingForm.amount_paid}
-                          onChange={e => setBookingForm({...bookingForm, amount_paid: e.target.value})}
-                          className="input-field pl-10"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <label className="input-label">Gear Requirements (Optional)</label>
-                    <textarea 
-                      rows="3"
-                      value={bookingForm.gear_notes}
-                      onChange={e => setBookingForm({...bookingForm, gear_notes: e.target.value})}
-                      className="input-field resize-none"
-                      placeholder="e.g. Size L Jacket, Trekking Poles"
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-bold text-slate-700">Total Rate (₹)</label>
+                    <input 
+                      type="number"
+                      placeholder="0.00"
+                      value={bookingForm.total_amount}
+                      onChange={e => setBookingForm({...bookingForm, total_amount: e.target.value})}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
                     />
                   </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-xs font-bold text-slate-700">Amount Paid (₹)</label>
+                    <input 
+                      type="number"
+                      placeholder="0.00"
+                      value={bookingForm.amount_paid}
+                      onChange={e => setBookingForm({...bookingForm, amount_paid: e.target.value})}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
+                    />
+                  </div>
+                </div>
 
-                </form>
-              </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-bold text-slate-700">Gear Notes (Optional)</label>
+                  <textarea 
+                    rows="2"
+                    value={bookingForm.gear_notes}
+                    onChange={e => setBookingForm({...bookingForm, gear_notes: e.target.value})}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 resize-none focus:outline-none"
+                    placeholder="e.g. Size L Jacket, Trekking Poles"
+                  />
+                </div>
 
-              <div className="mt-8 flex justify-end gap-3">
-                <button type="button" onClick={closeDrawer} className="btn-secondary">
-                  Cancel
-                </button>
-                <button type="submit" form="assign-form" className="btn-primary">
-                  Confirm Booking
-                </button>
-              </div>
+                <div className="mt-4 flex justify-end gap-2.5">
+                  <button type="button" onClick={closeDrawer} className="px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                    Cancel
+                  </button>
+                  <button type="submit" className="px-5 py-2 rounded-full bg-coral hover:bg-coral-dark text-white text-xs font-bold shadow-sm">
+                    Confirm Booking
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>,
         document.body
       )}
 
-      {/* ─── Add/Edit Customer Modal ──────────────────── */}
+      {/* ── Add/Edit Customer Modal ─────────────────────────────── */}
       {isNewCustomerModalOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 animate-fadeIn">
           <div className="modal-backdrop" onClick={closeCustomerModal} />
           
-          <div className="modal-panel w-full max-w-5xl max-h-[90vh] flex flex-col md:flex-row">
-            {/* Left Column (Editorial Image) */}
-            <div className="w-full md:w-5/12 relative overflow-hidden flex flex-col justify-between p-8 md:p-10 shrink-0 border-b md:border-b-0 md:border-r border-border min-h-[300px]">
-              {/* Background Image & Gradient */}
-              <img src="/customer_cover.jpg" alt="Customer Profile" className="absolute inset-0 w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/40 to-ink/20 mix-blend-multiply" />
-              <div className="absolute inset-0 bg-ink/30" />
+          <div className="modal-panel w-full max-w-4xl max-h-[90vh] flex flex-col md:flex-row overflow-hidden rounded-squircle bg-white shadow-2xl">
+            {/* Left Column (Brand Image) */}
+            <div className="w-full md:w-5/12 relative overflow-hidden flex flex-col justify-between p-8 shrink-0 border-b md:border-b-0 md:border-r border-slate-100 min-h-[260px]">
+              <img src="/customer_cover.jpg" alt="Profile" className="absolute inset-0 w-full h-full object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20" />
               
               <div className="relative z-10">
-                <span className="text-[10px] font-bold tracking-[0.15em] uppercase text-white/80 mb-3 block">Traveler Profile</span>
-                <h2 className="text-3xl md:text-4xl font-semibold tracking-tight text-white leading-tight mb-4">{editingCustomer ? 'Edit customer' : 'Add a new customer'}</h2>
-                <p className="text-white/80 leading-relaxed text-sm">
-                  Fill out the details to {editingCustomer ? 'update the' : 'add a new'} traveler in the CRM.
+                <span className="text-[10px] font-bold tracking-widest uppercase text-coral mb-2 block">Traveler Dossier</span>
+                <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-tight mb-2">
+                  {editingCustomer ? 'Update Traveler' : 'New Traveler Entry'}
+                </h2>
+                <p className="text-white/80 text-xs leading-relaxed">
+                  Enter traveler credentials, destination interest, and emergency metrics into Olixora CRM.
                 </p>
               </div>
 
-              <div className="relative z-10 hidden md:flex flex-col gap-6 mt-12">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur border border-white/20 flex items-center justify-center shrink-0">
-                    <User size={18} className="text-white" />
+              <div className="relative z-10 hidden md:flex flex-col gap-3 mt-6">
+                <div className="flex items-center gap-2.5 text-white/90 text-xs font-semibold">
+                  <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+                    <User size={13} className="text-white" />
                   </div>
-                  <div>
-                    <h4 className="font-semibold text-white text-sm">Personal Details</h4>
-                  </div>
+                  <span>Personal Contacts</span>
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur border border-white/20 flex items-center justify-center shrink-0">
-                    <CheckCircle2 size={18} className="text-white" />
+                <div className="flex items-center gap-2.5 text-white/90 text-xs font-semibold">
+                  <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+                    <Compass size={13} className="text-white" />
                   </div>
-                  <div>
-                    <h4 className="font-semibold text-white text-sm">Status Tracking</h4>
-                  </div>
+                  <span>Trip Categorization</span>
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur border border-white/20 flex items-center justify-center shrink-0">
-                    <Map size={18} className="text-white" />
+                <div className="flex items-center gap-2.5 text-white/90 text-xs font-semibold">
+                  <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center">
+                    <Activity size={13} className="text-white" />
                   </div>
-                  <div>
-                    <h4 className="font-semibold text-white text-sm">Trip History</h4>
-                  </div>
+                  <span>Altitude Health Tracking</span>
                 </div>
               </div>
             </div>
 
-            {/* Right Column */}
-            <div className="w-full md:w-7/12 p-6 md:p-10 bg-white relative overflow-y-auto custom-scrollbar">
+            {/* Right Column Form */}
+            <div className="w-full md:w-7/12 p-6 md:p-8 bg-white relative overflow-y-auto custom-scrollbar">
               <button 
                 onClick={closeCustomerModal}
-                className="absolute top-4 right-4 btn-ghost !p-2 !rounded-full z-10"
+                className="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 z-10"
               >
                 <X size={18} />
               </button>
 
-              <div className="bg-surface-alt rounded-[20px] p-6 md:p-8 border border-border">
-                <form id="create-customer-form" onSubmit={handleCreateCustomer} className="flex flex-col gap-8">
-                  
-                  {/* Basic Details Section */}
-                  <div className="flex flex-col gap-5">
-                    <h3 className="text-sm font-bold text-ink uppercase tracking-wider mb-2 flex items-center gap-2">
-                      <User size={16} className="text-accent" /> Basic Info
-                    </h3>
-                    
-                    <div className="grid grid-cols-1 gap-3">
-                      <div className="flex flex-col gap-2">
-                        <label className="input-label">Name</label>
-                        <input 
-                          type="text" required 
-                          value={newCustomerForm.name}
-                          onChange={e => setNewCustomerForm({...newCustomerForm, name: e.target.value})}
-                          className="input-field"
-                          placeholder="Enter Full Name"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="flex flex-col gap-2">
-                        <label className="input-label">Email Address</label>
-                        <input 
-                          type="email" required 
-                          value={newCustomerForm.email}
-                          onChange={e => setNewCustomerForm({...newCustomerForm, email: e.target.value})}
-                          className="input-field"
-                          placeholder="Enter Email Address"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <label className="input-label">Phone Number</label>
-                        <input 
-                          type="tel" 
-                          value={newCustomerForm.phone}
-                          onChange={e => setNewCustomerForm({...newCustomerForm, phone: e.target.value})}
-                          className="input-field"
-                          placeholder="+91 98765 43210"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col gap-3 mt-2">
-                      <label className="input-label">Status</label>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                        {['Lead', 'In Talks', 'Confirmed', 'Past Traveler'].map(statusOption => (
-                          <label 
-                            key={statusOption}
-                            className={`cursor-pointer px-2 py-3 rounded-btn flex flex-col items-center justify-center gap-1.5 text-center text-xs font-semibold transition-all duration-fast ease-spring active:scale-[0.97] ${
-                              newCustomerForm.status === statusOption 
-                                ? 'bg-accent text-white' 
-                                : 'bg-white text-ink-soft border border-border hover:border-border-hover'
-                            }`}
-                            style={newCustomerForm.status === statusOption ? { boxShadow: '0 2px 8px rgba(37,99,235,0.25)' } : { boxShadow: 'var(--shadow-sm)' }}
-                          >
-                            <input type="radio" className="hidden" name="customer_status" value={statusOption} checked={newCustomerForm.status === statusOption} onChange={e => setNewCustomerForm({...newCustomerForm, status: e.target.value})} />
-                            {statusOption === 'Lead' && <User size={16} className={newCustomerForm.status === 'Lead' ? 'text-white' : 'text-ink-muted'} />}
-                            {statusOption === 'In Talks' && <Mail size={16} className={newCustomerForm.status === 'In Talks' ? 'text-white' : 'text-ink-muted'} />}
-                            {statusOption === 'Confirmed' && <CheckCircle2 size={16} className={newCustomerForm.status === 'Confirmed' ? 'text-white' : 'text-ink-muted'} />}
-                            {statusOption === 'Past Traveler' && <Check size={16} className={newCustomerForm.status === 'Past Traveler' ? 'text-white' : 'text-ink-muted'} />}
-                            <span>{statusOption}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </div>
+              <form onSubmit={handleCreateCustomer} className="flex flex-col gap-4">
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-slate-700">Full Name *</label>
+                    <input 
+                      type="text" 
+                      required 
+                      value={newCustomerForm.name} 
+                      onChange={e => setNewCustomerForm({...newCustomerForm, name: e.target.value})} 
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
+                      placeholder="e.g. Ayesha Khan" 
+                    />
                   </div>
-
-                  {/* Divider */}
-                  <hr className="border-border border-dashed" />
-
-                  {/* Travel Requirements Section */}
-                  <div className="flex flex-col gap-5">
-                    <h3 className="text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-2">
-                      <Map size={16} className="text-accent" /> Travel Requirements
-                    </h3>
-
-                    <div className="flex flex-col gap-2">
-                      <label className="input-label">Trip Interest / Booking</label>
-                      <div className="relative">
-                        <select 
-                          value={newCustomerForm.interested_trip_id}
-                          onChange={e => setNewCustomerForm({...newCustomerForm, interested_trip_id: e.target.value})}
-                          className="input-field appearance-none cursor-pointer"
-                        >
-                          <option value="">None / Undecided</option>
-                          {trips.map(t => (
-                            <option key={t.id} value={t.id}>
-                              {t.name}
-                            </option>
-                          ))}
-                        </select>
-                        <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-ink-muted">
-                          <ArrowRight size={16} />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <label className="input-label">No. of Travelers (Group Size)</label>
-                      <div className="relative">
-                        <User size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
-                        <input 
-                          type="number"
-                          min="1"
-                          value={newCustomerForm.group_size}
-                          onChange={e => setNewCustomerForm({...newCustomerForm, group_size: e.target.value})}
-                          className="input-field pl-10"
-                        />
-                      </div>
-                    </div>
-
-                    {newCustomerForm.interested_trip_id && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-1 animate-stagger-enter">
-                        <div className="flex flex-col gap-2">
-                          <label className="input-label">Total Trip Rate</label>
-                          <div className="relative">
-                            <IndianRupee size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-muted" />
-                            <input 
-                              type="number"
-                              placeholder="0.00"
-                              value={newCustomerForm.total_amount}
-                              onChange={e => setNewCustomerForm({...newCustomerForm, total_amount: e.target.value})}
-                              className="input-field pl-10"
-                            />
-                          </div>
-                        </div>
-                        
-                        {(newCustomerForm.status === 'Past Traveler' || newCustomerForm.status === 'past_customer' || newCustomerForm.amount_paid) && (
-                          <div className="flex flex-col gap-2 animate-stagger-enter delay-75">
-                            <label className="input-label text-accent">Revenue Collected (Amount Paid)</label>
-                            <div className="relative">
-                              <IndianRupee size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-accent" />
-                              <input 
-                                type="number"
-                                placeholder="0.00"
-                                value={newCustomerForm.amount_paid}
-                                onChange={e => setNewCustomerForm({...newCustomerForm, amount_paid: e.target.value})}
-                                className="input-field pl-10 border-accent focus:ring-accent/10 transition-colors bg-accent/5"
-                              />
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="flex flex-col gap-2">
-                        <label className="input-label">Travel Start Date</label>
-                        <input 
-                          type="date" 
-                          value={newCustomerForm.travel_start_date}
-                          onChange={e => setNewCustomerForm({...newCustomerForm, travel_start_date: e.target.value})}
-                          className="input-field"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <label className="input-label">Travel End Date</label>
-                        <input 
-                          type="date" 
-                          value={newCustomerForm.travel_end_date}
-                          onChange={e => setNewCustomerForm({...newCustomerForm, travel_end_date: e.target.value})}
-                          className="input-field"
-                        />
-                      </div>
-                    </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-slate-700">Email Address</label>
+                    <input 
+                      type="email" 
+                      value={newCustomerForm.email} 
+                      onChange={e => setNewCustomerForm({...newCustomerForm, email: e.target.value})} 
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
+                      placeholder="ayesha@example.com" 
+                    />
                   </div>
+                </div>
 
-                  {/* Invoice Details */}
-                  {(newCustomerForm.status === 'Confirmed' || newCustomerForm.status === 'booked' || newCustomerForm.status === 'Past Traveler' || newCustomerForm.status === 'past_customer') && (
-                    <div className="flex flex-col gap-5 pt-4 animate-stagger-enter delay-100">
-                      <h3 className="text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-2">
-                        <FileText size={16} className="text-accent" /> Invoice Details
-                      </h3>
-                      
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div className="flex flex-col gap-2">
-                          <label className="input-label">Invoice Number</label>
-                          <input 
-                            type="text" 
-                            value={newCustomerForm.invoice_number}
-                            onChange={e => setNewCustomerForm({...newCustomerForm, invoice_number: e.target.value})}
-                            className="input-field"
-                            placeholder="e.g. INV-2026-001"
-                          />
-                        </div>
-                        <div className="flex flex-col gap-2">
-                          <label className="input-label">Invoice Date</label>
-                          <input 
-                            type="date" 
-                            value={newCustomerForm.invoice_date}
-                            onChange={e => setNewCustomerForm({...newCustomerForm, invoice_date: e.target.value})}
-                            className="input-field"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col gap-2">
-                        <label className="input-label">Upload Invoice (PDF)</label>
-                        <div className="flex items-center gap-3">
-                          <input 
-                            type="file" 
-                            accept=".pdf,.png,.jpg,.jpeg"
-                            ref={invoiceFileInputRef}
-                            onChange={(e) => setInvoiceFile(e.target.files[0])}
-                            className="hidden"
-                          />
-                          <button 
-                            type="button"
-                            onClick={() => invoiceFileInputRef.current?.click()}
-                            className="btn-secondary !py-2 shrink-0"
-                          >
-                            <Upload size={14} /> {invoiceFile ? 'Change File' : 'Choose File'}
-                          </button>
-                          <span className="text-sm text-ink-soft truncate">
-                            {invoiceFile ? invoiceFile.name : (newCustomerForm.invoice_file_url ? 'Existing file uploaded' : 'No file chosen')}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <hr className="border-border border-dashed mt-4" />
-
-                  {/* CRM & Profile Details */}
-                  <div className="flex flex-col gap-5">
-                    <h3 className="text-sm font-bold text-ink uppercase tracking-wider flex items-center gap-2">
-                      <Activity size={16} className="text-accent" /> Adventure Profile
-                    </h3>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="flex flex-col gap-2">
-                        <label className="input-label">Lead Source</label>
-                        <select 
-                          value={newCustomerForm.lead_source}
-                          onChange={e => setNewCustomerForm({...newCustomerForm, lead_source: e.target.value})}
-                          className="input-field appearance-none"
-                        >
-                          <option value="WhatsApp">WhatsApp</option>
-                          <option value="Organic Search">Organic Search</option>
-                          <option value="Instagram">Instagram</option>
-                          <option value="Word of Mouth">Word of Mouth</option>
-                          <option value="Paid Ad">Paid Ad</option>
-                          <option value="Direct Inquiry">Direct Inquiry</option>
-                        </select>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <label className="input-label">Budget Range</label>
-                        <input 
-                          type="text" 
-                          value={newCustomerForm.budget}
-                          onChange={e => setNewCustomerForm({...newCustomerForm, budget: e.target.value})}
-                          className="input-field"
-                          placeholder="e.g. ₹50k - ₹1L"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <label className="input-label">Highest Altitude Reached</label>
-                      <input 
-                        type="text" 
-                        value={newCustomerForm.highest_altitude_reached}
-                        onChange={e => setNewCustomerForm({...newCustomerForm, highest_altitude_reached: e.target.value})}
-                        className="input-field"
-                        placeholder="e.g. 12,500 ft (Kedarkantha)"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="flex flex-col gap-2">
-                        <label className="input-label">Medical Flags</label>
-                        <input 
-                          type="text" 
-                          value={newCustomerForm.medical_flags}
-                          onChange={e => setNewCustomerForm({...newCustomerForm, medical_flags: e.target.value})}
-                          className="input-field"
-                          placeholder="e.g. Asthma, Knee pain"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <label className="input-label">Dietary Restrictions</label>
-                        <input 
-                          type="text" 
-                          value={newCustomerForm.dietary_restrictions}
-                          onChange={e => setNewCustomerForm({...newCustomerForm, dietary_restrictions: e.target.value})}
-                          className="input-field"
-                          placeholder="e.g. Veg, Jain, No Onion/Garlic"
-                        />
-                      </div>
-                    </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-slate-700">Phone / WhatsApp</label>
+                    <input 
+                      type="text" 
+                      value={newCustomerForm.phone} 
+                      onChange={e => setNewCustomerForm({...newCustomerForm, phone: e.target.value})} 
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
+                      placeholder="+91 98765 43210" 
+                    />
                   </div>
-
-                  <div className="pt-4 mt-2 border-t border-border">
-                    <button type="submit" form="create-customer-form" className="btn-primary w-full justify-center">
-                      {editingCustomer ? 'Update Customer' : 'Save Customer'} <ArrowRight size={16} />
-                    </button>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-slate-700">Pipeline Status</label>
+                    <select 
+                      value={newCustomerForm.status} 
+                      onChange={e => setNewCustomerForm({...newCustomerForm, status: e.target.value})} 
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
+                    >
+                      <option value="Lead">Lead</option>
+                      <option value="In Talks">In Talks</option>
+                      <option value="Confirmed">Confirmed</option>
+                      <option value="Past Traveler">Past Traveler</option>
+                    </select>
                   </div>
-                </form>
-              </div>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-bold text-slate-700">Interested Expedition</label>
+                  <select 
+                    value={newCustomerForm.interested_trip_id || ''} 
+                    onChange={e => setNewCustomerForm({...newCustomerForm, interested_trip_id: e.target.value})} 
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
+                  >
+                    <option value="">No trip selected</option>
+                    {trips.map(t => (
+                      <option key={t.id} value={t.id}>{t.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-slate-700">Total Rate (₹)</label>
+                    <input 
+                      type="number" 
+                      value={newCustomerForm.total_amount} 
+                      onChange={e => setNewCustomerForm({...newCustomerForm, total_amount: e.target.value})} 
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
+                      placeholder="e.g. 35000" 
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-slate-700">Amount Paid (₹)</label>
+                    <input 
+                      type="number" 
+                      value={newCustomerForm.amount_paid} 
+                      onChange={e => setNewCustomerForm({...newCustomerForm, amount_paid: e.target.value})} 
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
+                      placeholder="e.g. 15000" 
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-slate-700">Max Altitude Reached</label>
+                    <input 
+                      type="text" 
+                      value={newCustomerForm.highest_altitude_reached} 
+                      onChange={e => setNewCustomerForm({...newCustomerForm, highest_altitude_reached: e.target.value})} 
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
+                      placeholder="e.g. 14,000 ft (Kedarkantha)" 
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-slate-700">Medical Flags</label>
+                    <input 
+                      type="text" 
+                      value={newCustomerForm.medical_flags} 
+                      onChange={e => setNewCustomerForm({...newCustomerForm, medical_flags: e.target.value})} 
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
+                      placeholder="e.g. Asthma, Knee pain" 
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-4 flex justify-end gap-2.5">
+                  <button type="button" onClick={closeCustomerModal} className="px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                    Cancel
+                  </button>
+                  <button type="submit" className="px-6 py-2 rounded-full bg-obsidian hover:bg-black text-white text-xs font-bold shadow-sm">
+                    {editingCustomer ? 'Update Traveler' : 'Save Traveler'}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>,
         document.body
       )}
 
-      {/* ─── View Profile Drawer ──────────────────────── */}
+      {/* ── View Profile Drawer ─────────────────────────────────── */}
       {viewingCustomer && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-end">
+        <div className="fixed inset-0 z-[100] flex items-center justify-end animate-fadeIn">
           <div className="modal-backdrop" onClick={() => setViewingCustomer(null)} />
-          <div className="drawer-panel w-full max-w-md h-full flex flex-col">
+          <div className="drawer-panel w-full max-w-md h-full flex flex-col bg-white shadow-2xl overflow-hidden">
             
-            {/* Premium Header */}
-            <div className="relative pt-12 pb-6 px-8 border-b border-border bg-surface-alt overflow-hidden">
-              {/* Background accent glow */}
-              <div className="absolute top-0 right-0 w-64 h-64 bg-accent/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3" />
-              
+            {/* Header */}
+            <div className="relative pt-10 pb-6 px-8 border-b border-slate-100 bg-slate-50/70 overflow-hidden">
               <button 
                 onClick={() => setViewingCustomer(null)}
-                className="absolute top-4 right-4 btn-ghost !p-2 !rounded-full z-10 bg-white/50 backdrop-blur"
+                className="absolute top-4 right-4 p-2 rounded-full bg-white text-slate-400 hover:text-slate-700 shadow-xs"
               >
                 <X size={18} />
               </button>
               
-              <div className="relative z-10 flex flex-col items-start gap-4">
-                <div className="w-20 h-20 rounded-full bg-white border border-border flex items-center justify-center shadow-sm">
-                  <User size={36} className="text-accent" />
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 rounded-2xl bg-orange-50 border border-orange-200 text-coral flex items-center justify-center font-black text-xl shadow-xs">
+                  {getCustomerInitials(viewingCustomer.name) || <User size={24} />}
                 </div>
                 <div>
-                  <h3 className="text-3xl font-bold text-ink tracking-tight mb-2">
+                  <h3 className="text-xl font-black text-obsidian tracking-tight">
                     {viewingCustomer.name}
                   </h3>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2 mt-1">
                     {getStatusBadge(viewingCustomer.status)}
                     {viewingCustomer.lead_source && (
-                      <span className="text-xs font-semibold text-ink-soft bg-white border border-border px-2 py-1 rounded-full shadow-sm">
-                        Via {viewingCustomer.lead_source}
+                      <span className="text-[10px] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-full">
+                        {viewingCustomer.lead_source}
                       </span>
                     )}
                   </div>
@@ -1741,140 +1625,75 @@ export default function Customer360() {
               </div>
             </div>
 
-            <div className="p-8 flex-1 overflow-y-auto space-y-8 bg-white custom-scrollbar">
+            {/* Scrollable details */}
+            <div className="p-6 flex-1 overflow-y-auto space-y-6 custom-scrollbar">
               
-              {/* Contact Info */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-ink-soft uppercase tracking-wider flex items-center gap-2">
-                  <User size={14} /> Contact Details
-                </h4>
-                <div className="bg-surface-alt rounded-2xl p-5 border border-border/60 flex flex-col gap-4">
-                  <div className="flex items-center gap-3">
-                    <Mail size={16} className="text-ink-muted" />
-                    <span className="text-sm font-medium text-ink">{viewingCustomer.email || 'N/A'}</span>
+              {/* Contact */}
+              <div className="space-y-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Contact Info</span>
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs font-semibold text-slate-700">
+                  <div className="flex items-center gap-2">
+                    <Mail size={14} className="text-slate-400" />
+                    <span>{viewingCustomer.email || 'No email registered'}</span>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <Phone size={16} className="text-ink-muted" />
-                    <span className="text-sm font-medium text-ink">{viewingCustomer.phone || 'N/A'}</span>
+                  <div className="flex items-center gap-2">
+                    <Phone size={14} className="text-slate-400" />
+                    <span>{viewingCustomer.phone || 'No phone registered'}</span>
                   </div>
                 </div>
               </div>
-              
-              {/* Travel Requirements */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-ink-soft uppercase tracking-wider flex items-center gap-2">
-                  <Map size={14} /> Travel Profile
-                </h4>
-                <div className="bg-surface-alt rounded-2xl p-5 border border-border/60 flex flex-col gap-4">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold text-ink-muted uppercase">Interested Expedition</span>
-                    <span className="text-sm font-medium text-ink">
-                      {trips.find(t => t.id === viewingCustomer.interested_trip_id)?.name || 'Undecided'}
-                    </span>
-                  </div>
-                  
-                  {(viewingCustomer.travel_start_date || viewingCustomer.travel_end_date) && (
-                    <div className="flex gap-6 pt-2">
-                      <div className="flex flex-col gap-1">
-                        <span className="text-[11px] font-semibold text-ink-muted uppercase">Start Date</span>
-                        <span className="text-sm font-medium text-ink">{viewingCustomer.travel_start_date ? new Date(viewingCustomer.travel_start_date).toLocaleDateString() : 'N/A'}</span>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <span className="text-[11px] font-semibold text-ink-muted uppercase">End Date</span>
-                        <span className="text-sm font-medium text-ink">{viewingCustomer.travel_end_date ? new Date(viewingCustomer.travel_end_date).toLocaleDateString() : 'N/A'}</span>
-                      </div>
-                    </div>
-                  )}
 
-                  {viewingCustomer.budget && (
-                    <div className="flex flex-col gap-1 pt-2">
-                      <span className="text-[11px] font-semibold text-ink-muted uppercase">Budget Range</span>
-                      <span className="text-sm font-medium text-ink">{viewingCustomer.budget}</span>
-                    </div>
-                  )}
+              {/* Trip & Finances */}
+              <div className="space-y-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Expedition & Financials</span>
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-bold">Assigned Trip</span>
+                    <span className="font-bold text-obsidian">{trips.find(t => t.id === viewingCustomer.interested_trip_id)?.name || 'Undecided'}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-bold">Group Size</span>
+                    <span className="font-bold text-obsidian">{viewingCustomer.group_size || 1} Pax</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-bold">Total Rate</span>
+                    <span className="font-extrabold text-obsidian">₹{viewingCustomer.total_amount || 0}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-bold">Amount Paid</span>
+                    <span className="font-extrabold text-coral">₹{viewingCustomer.amount_paid || 0}</span>
+                  </div>
                 </div>
               </div>
 
-              {/* Financial Details */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-ink-soft uppercase tracking-wider flex items-center gap-2">
-                  <IndianRupee size={14} /> Financial Details
-                </h4>
-                <div className="bg-surface-alt rounded-2xl p-5 border border-border/60 grid grid-cols-2 gap-y-4 gap-x-4">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold text-ink-muted uppercase">Total Trip Rate</span>
-                    <span className="text-sm font-medium text-ink">{viewingCustomer.total_amount ? `₹${viewingCustomer.total_amount}` : '-'}</span>
+              {/* Health & Safety */}
+              <div className="space-y-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Health & Mountain Readiness</span>
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-bold">Highest Altitude</span>
+                    <span className="font-semibold text-slate-800">{viewingCustomer.highest_altitude_reached || 'Not recorded'}</span>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold text-ink-muted uppercase">Rate Per Person</span>
-                    <span className="text-sm font-medium text-ink">
-                      {viewingCustomer.amount_paid || viewingCustomer.total_amount 
-                        ? `₹${Math.round((viewingCustomer.amount_paid || viewingCustomer.total_amount) / (viewingCustomer.group_size || 1))}` 
-                        : '-'}
-                    </span>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold text-ink-muted uppercase">Revenue Collected</span>
-                    <span className="text-sm font-medium text-accent font-bold">{viewingCustomer.amount_paid ? `₹${viewingCustomer.amount_paid}` : '-'}</span>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold text-ink-muted uppercase">Group Size</span>
-                    <span className="text-sm font-medium text-ink">{viewingCustomer.group_size || 1} Pax</span>
-                  </div>
-                  {(viewingCustomer.invoice_number || viewingCustomer.invoice_date) && (
-                    <>
-                      <div className="flex flex-col gap-1">
-                        <span className="text-[11px] font-semibold text-ink-muted uppercase">Invoice</span>
-                        <span className="text-sm font-medium text-ink">{viewingCustomer.invoice_number || '-'} {viewingCustomer.invoice_date ? `(${new Date(viewingCustomer.invoice_date).toLocaleDateString()})` : ''}</span>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <span className="text-[11px] font-semibold text-ink-muted uppercase">Document</span>
-                        {viewingCustomer.invoice_file_url ? (
-                          <a href={viewingCustomer.invoice_file_url} target="_blank" rel="noreferrer" className="text-sm font-medium text-accent hover:underline flex items-center gap-1">
-                            <FileText size={14} /> Download
-                          </a>
-                        ) : (
-                          <span className="text-sm font-medium text-ink-muted">-</span>
-                        )}
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              {/* Adventure Details */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-ink-soft uppercase tracking-wider flex items-center gap-2">
-                  <Activity size={14} /> Health & Safety
-                </h4>
-                <div className="bg-surface-alt rounded-2xl p-5 border border-border/60 grid grid-cols-2 gap-y-4 gap-x-4">
-                  <div className="flex flex-col gap-1 col-span-2">
-                    <span className="text-[11px] font-semibold text-ink-muted uppercase">Highest Altitude</span>
-                    <span className="text-sm font-medium text-ink">{viewingCustomer.highest_altitude_reached || 'Not recorded'}</span>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold text-ink-muted uppercase">Medical Flags</span>
-                    <span className="text-sm font-medium text-ink">{viewingCustomer.medical_flags || 'None'}</span>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[11px] font-semibold text-ink-muted uppercase">Dietary</span>
-                    <span className="text-sm font-medium text-ink">{viewingCustomer.dietary_restrictions || 'None'}</span>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-bold">Medical Flags</span>
+                    <span className="font-semibold text-slate-800">{viewingCustomer.medical_flags || 'None reported'}</span>
                   </div>
                 </div>
               </div>
 
             </div>
-            
-            <div className="p-6 border-t border-border bg-surface-alt">
+
+            {/* Bottom edit trigger */}
+            <div className="p-4 border-t border-slate-100 bg-slate-50/80">
               <button 
                 onClick={() => {
                   const c = viewingCustomer;
                   setViewingCustomer(null);
                   openEditModal(c);
                 }}
-                className="btn-primary w-full justify-center shadow-btn"
+                className="w-full py-2.5 rounded-full bg-obsidian hover:bg-black text-white text-xs font-bold transition-all shadow-sm"
               >
-                Edit Profile
+                Edit Traveler Profile
               </button>
             </div>
           </div>
@@ -1882,31 +1701,31 @@ export default function Customer360() {
         document.body
       )}
 
-      {/* ─── Bulk Action Floating Bar ──────────────────────── */}
+      {/* ── Bulk Action Floating Pill Bar ────────────────────────── */}
       {selectedCustomers.length > 0 && createPortal(
-        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 floating-dock">
-          <div className="bg-ink/95 text-white rounded-full px-5 py-2.5 flex items-center gap-5 border border-white/15 backdrop-blur-xl shadow-floating">
-            <div className="flex items-center gap-2.5 border-r border-white/15 pr-5">
-              <span className="w-5 h-5 rounded-full bg-accent text-white flex items-center justify-center text-[11px] font-bold shadow-sm">
+        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 animate-fadeIn">
+          <div className="bg-obsidian/95 text-white rounded-full px-5 py-2.5 flex items-center gap-5 border border-white/15 backdrop-blur-xl shadow-2xl">
+            <div className="flex items-center gap-2 border-r border-white/15 pr-4">
+              <span className="w-5 h-5 rounded-full bg-coral text-white flex items-center justify-center text-[10px] font-bold">
                 {selectedCustomers.length}
               </span>
-              <span className="text-xs font-semibold tracking-wide uppercase text-white/90">Selected</span>
+              <span className="text-xs font-bold">Selected</span>
             </div>
             
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-white/50 uppercase tracking-widest mr-1 font-bold">Status:</span>
-              <button onClick={() => handleBulkUpdateStatus('Lead')} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition-all">Lead</button>
-              <button onClick={() => handleBulkUpdateStatus('In Talks')} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition-all">In Talks</button>
-              <button onClick={() => handleBulkUpdateStatus('Confirmed')} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition-all">Confirmed</button>
-              <button onClick={() => handleBulkUpdateStatus('Past Traveler')} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 transition-all">Past</button>
+              <span className="text-[10px] text-white/50 uppercase tracking-wider mr-1">Status:</span>
+              <button onClick={() => handleBulkUpdateStatus('Lead')} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-all">Lead</button>
+              <button onClick={() => handleBulkUpdateStatus('In Talks')} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-all">In Talks</button>
+              <button onClick={() => handleBulkUpdateStatus('Confirmed')} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-all">Confirmed</button>
+              <button onClick={() => handleBulkUpdateStatus('Past Traveler')} className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-all">Past</button>
             </div>
 
             <div className="border-l border-white/15 pl-4 flex items-center gap-2">
-              <button onClick={handleBulkDelete} className="text-xs font-semibold px-3 py-1 rounded-full bg-red-500/20 text-red-300 hover:bg-red-500/30 hover:text-white active:scale-95 transition-all flex items-center gap-1.5">
-                <Trash2 size={13} /> Delete
+              <button onClick={handleBulkDelete} className="text-xs font-semibold px-3 py-1 rounded-full bg-red-500/20 text-red-300 hover:bg-red-500/30 transition-all flex items-center gap-1">
+                <Trash2 size={12} /> Delete
               </button>
-              <button onClick={() => setSelectedCustomers([])} className="p-1 rounded-full text-white/60 hover:text-white hover:bg-white/10 active:scale-90 transition-all" title="Deselect all">
-                <X size={15} />
+              <button onClick={() => setSelectedCustomers([])} className="p-1 rounded-full hover:bg-white/10 text-white/70" title="Deselect all">
+                <X size={14} />
               </button>
             </div>
           </div>

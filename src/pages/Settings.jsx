@@ -1,8 +1,44 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import JSZip from 'jszip';
-import { User, Shield, Key, Download, Mail, Edit3, Camera, Plus, CheckCircle, Smartphone, X, ArrowRight, Calendar, Monitor, Building, UploadCloud } from 'lucide-react';
-import { updateUserProfile, updateUserPassword, checkTeamMembership, getWorkspaceExportData, upsertSocialMoments, syncYearlyMoments, getCurrentUser, signOutUser, uploadAvatar, getTeamMembers, addTeamMember, removeTeamMember, updateCompanySettings, uploadCompanyAsset } from '../services/api';
+import { 
+  User, 
+  Shield, 
+  Key, 
+  Download, 
+  Mail, 
+  Edit3, 
+  Camera, 
+  Plus, 
+  CheckCircle, 
+  Smartphone, 
+  X, 
+  ArrowRight, 
+  Calendar, 
+  Monitor, 
+  Building, 
+  UploadCloud,
+  LogOut,
+  Sparkles,
+  Lock,
+  Globe
+} from 'lucide-react';
+import { 
+  updateUserProfile, 
+  updateUserPassword, 
+  checkTeamMembership, 
+  getWorkspaceExportData, 
+  upsertSocialMoments, 
+  syncYearlyMoments, 
+  getCurrentUser, 
+  signOutUser, 
+  uploadAvatar, 
+  getTeamMembers, 
+  addTeamMember, 
+  removeTeamMember, 
+  updateCompanySettings, 
+  uploadCompanyAsset 
+} from '../services/api';
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
 
@@ -92,8 +128,8 @@ export default function Settings() {
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [passwordForm, setPasswordForm] = useState({ new: '', confirm: '' });
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+
   useEffect(() => {
-    // Detect device info
     const ua = navigator.userAgent;
     let browser = "Browser";
     let os = "Device";
@@ -127,7 +163,7 @@ export default function Settings() {
         });
 
         getTeamMembers()
-          .then(members => setTeamMembers(members))
+          .then(members => setTeamMembers(members || []))
           .catch(err => console.error("Failed to load team:", err));
       }
     });
@@ -136,7 +172,6 @@ export default function Settings() {
   const handleSignOut = async () => {
     try {
       await signOutUser();
-      // App.jsx will automatically handle redirect via onAuthStateChange
     } catch (err) {
       showAlert('Sign Out Failed', err.message, 'error');
     }
@@ -162,7 +197,6 @@ export default function Settings() {
   };
 
   const [teamMembers, setTeamMembers] = useState([]);
-
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
   const [newInvite, setNewInvite] = useState({ email: '', role: 'Operations', firstName: '', lastName: '' });
 
@@ -175,33 +209,24 @@ export default function Settings() {
     try {
       setIsExporting(true);
       const data = await getWorkspaceExportData();
-      
       const zip = new JSZip();
 
-      // Helper function to generate clean CSV string
       const generateCSV = (dataArray) => {
         if (!dataArray || dataArray.length === 0) return "";
         const headers = Object.keys(dataArray[0]).join(",");
         const rows = dataArray.map(row => 
           Object.values(row).map(v => {
             if (v === null || v === undefined) return '""';
-            const str = String(v).replace(/"/g, '""'); // escape quotes
+            const str = String(v).replace(/"/g, '""');
             return `"${str}"`; 
           }).join(",")
         ).join("\n");
         return `${headers}\n${rows}`;
       };
 
-      // Add files to zip
-      if (data.customers) {
-        zip.file("customers_backup.csv", generateCSV(data.customers));
-      }
-      
-      if (data.trips) {
-        zip.file("trips_backup.csv", generateCSV(data.trips));
-      }
+      if (data.customers) zip.file("customers_backup.csv", generateCSV(data.customers));
+      if (data.trips) zip.file("trips_backup.csv", generateCSV(data.trips));
 
-      // Generate the zip blob and trigger download
       const content = await zip.generateAsync({ type: "blob" });
       const url = window.URL.createObjectURL(content);
       const link = document.createElement("a");
@@ -240,7 +265,6 @@ export default function Settings() {
       await updateUserProfile(profile.firstName, profile.lastName);
       localStorage.setItem('olixora_profile', JSON.stringify(profile));
       
-      // Update team_members state if the user exists in it
       setTeamMembers(prev => prev.map(m => 
         m.email === profile.email ? { ...m, first_name: profile.firstName, last_name: profile.lastName } : m
       ));
@@ -304,384 +328,372 @@ export default function Settings() {
     }
   };
 
+  const navTabs = [
+    { id: 'profile', label: 'Personal Profile', icon: User },
+    { id: 'team', label: 'Team Access', icon: Shield },
+    { id: 'brand', label: 'Brand & Invoice', icon: Building },
+    { id: 'marketing', label: 'Marketing Data', icon: Calendar },
+    { id: 'security', label: 'Data & Security', icon: Key },
+  ];
+
   return (
-    <div className="flex flex-col gap-10 animate-stagger-enter delay-50 pb-20 relative">
+    <div className="flex flex-col gap-8 pb-20 animate-fadeIn relative">
       
-      {/* Header Section */}
-      <div className="flex justify-between items-end pb-8 border-b border-border">
+      {/* ── Top Header Section (Vertix Aesthetic) ───────────────── */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span className="eyebrow">Workspace</span>
-          <h2 className="page-title">Configuration</h2>
-          <p className="text-ink-soft text-sm mt-2 font-medium">Manage your personal profile and workspace preferences.</p>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="w-2 h-2 rounded-full bg-coral animate-pulse" />
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Workspace Center</span>
+          </div>
+          <h1 className="text-2xl md:text-3xl font-extrabold text-obsidian tracking-tight">Configuration & Preferences</h1>
+          <p className="text-xs md:text-sm text-slate-500 mt-1 font-medium">
+            Manage your credentials, team authorizations, and company brand settings.
+          </p>
         </div>
+
+        {/* Sign Out Pill */}
+        <button
+          onClick={handleSignOut}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 text-xs font-bold transition-all border border-slate-200"
+        >
+          <LogOut size={13} />
+          <span>Sign Out</span>
+        </button>
       </div>
 
-      
-      <div className="flex flex-col lg:flex-row gap-10 items-start">
-        {/* Sidebar Nav */}
-        <div className="w-full lg:w-64 flex flex-col gap-1.5 shrink-0 sticky top-8">
-          <button 
-            onClick={() => setActiveTab('profile')}
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-btn text-xs font-semibold uppercase tracking-wider select-none active:scale-[0.98] transition-all duration-fast ${activeTab === 'profile' ? 'bg-white text-ink shadow-sm border border-border font-bold' : 'text-ink-soft hover:bg-surface-alt/70 hover:text-ink'}`}
-          >
-            <User size={16} /> Personal Profile
-          </button>
-          <button 
-            onClick={() => setActiveTab('team')}
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-btn text-xs font-semibold uppercase tracking-wider select-none active:scale-[0.98] transition-all duration-fast ${activeTab === 'team' ? 'bg-white text-ink shadow-sm border border-border font-bold' : 'text-ink-soft hover:bg-surface-alt/70 hover:text-ink'}`}
-          >
-            <Shield size={16} /> Team Access
-          </button>
-          <button 
-            onClick={() => setActiveTab('brand')}
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-btn text-xs font-semibold uppercase tracking-wider select-none active:scale-[0.98] transition-all duration-fast ${activeTab === 'brand' ? 'bg-white text-ink shadow-sm border border-border font-bold' : 'text-ink-soft hover:bg-surface-alt/70 hover:text-ink'}`}
-          >
-            <Building size={16} /> Brand & Invoice
-          </button>
-          <button 
-            onClick={() => setActiveTab('marketing')}
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-btn text-xs font-semibold uppercase tracking-wider select-none active:scale-[0.98] transition-all duration-fast ${activeTab === 'marketing' ? 'bg-white text-ink shadow-sm border border-border font-bold' : 'text-ink-soft hover:bg-surface-alt/70 hover:text-ink'}`}
-          >
-            <Calendar size={16} /> Marketing Data
-          </button>
-          <button 
-            onClick={() => setActiveTab('security')}
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-btn text-xs font-semibold uppercase tracking-wider select-none active:scale-[0.98] transition-all duration-fast ${activeTab === 'security' ? 'bg-white text-ink shadow-sm border border-border font-bold' : 'text-ink-soft hover:bg-surface-alt/70 hover:text-ink'}`}
-          >
-            <Key size={16} /> Data & Security
-          </button>
-        </div>
+      {/* ── Continuous Segmented Navigation Capsule ─────────────── */}
+      <div className="inline-flex items-center p-1 bg-white rounded-full border border-slate-200/80 shadow-xs overflow-x-auto w-full sm:w-fit">
+        {navTabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
 
-        {/* Main Content Area */}
-        <div className="flex-1 w-full max-w-4xl flex flex-col gap-8">
-          {activeTab === 'profile' && (
-            <div className="animate-stagger-enter w-full">
-              {/* Admin Profile - Premium ID Card Style */}
-      <div className="card-shell animate-stagger-enter delay-100">
-        <div className="card-core p-8 md:p-12 relative overflow-hidden">
-          {/* Decorative background element */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-accent/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4"></div>
-          
-          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-8">
-            <div className="relative group cursor-pointer" onClick={() => document.getElementById('avatar-upload-main').click()}>
-              <div className="w-24 h-24 rounded-full bg-surface-alt border-2 border-border overflow-hidden flex items-center justify-center shadow-inner">
-                {profile.avatarUrl ? (
-                  <img src={profile.avatarUrl} alt="Profile" className="w-full h-full object-cover" />
-                ) : (
-                  <User size={40} className="text-ink-muted" />
-                )}
-              </div>
-              <div className="absolute inset-0 bg-ink/20 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-fast">
-                {isUploadingAvatar ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Camera size={20} className="text-white" />}
-              </div>
-              <input type="file" id="avatar-upload-main" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={isUploadingAvatar} />
-            </div>
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-4 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap ${
+                isActive 
+                  ? 'bg-obsidian text-white shadow-xs' 
+                  : 'text-slate-500 hover:text-slate-900'
+              }`}
+            >
+              <Icon size={13} />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
 
-            <div className="flex-1">
-              <div className="flex items-center gap-3 mb-1">
-                <h3 className="text-2xl font-semibold text-ink">{profile.firstName} {profile.lastName}</h3>
-                <span className="badge-booked bg-accent text-white border-transparent px-2.5 py-0.5 text-[10px] shadow-sm">{profile.role}</span>
+      {/* ── Tab Content Areas ───────────────────────────────────── */}
+      <div className="w-full">
+        
+        {/* Personal Profile Tab */}
+        {activeTab === 'profile' && (
+          <div className="vertix-card rounded-squircle p-8 md:p-10 relative overflow-hidden">
+            <div className="flex flex-col md:flex-row items-start md:items-center gap-8">
+              <div 
+                className="relative group cursor-pointer" 
+                onClick={() => document.getElementById('avatar-upload-main').click()}
+              >
+                <div className="w-24 h-24 rounded-full bg-slate-100 border-2 border-slate-200 overflow-hidden flex items-center justify-center shadow-inner">
+                  {profile.avatarUrl ? (
+                    <img src={profile.avatarUrl} alt="Profile" className="w-full h-full object-cover" />
+                  ) : (
+                    <User size={38} className="text-slate-400" />
+                  )}
+                </div>
+                <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  {isUploadingAvatar ? (
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Camera size={20} className="text-white" />
+                  )}
+                </div>
+                <input type="file" id="avatar-upload-main" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={isUploadingAvatar} />
               </div>
-              <p className="text-ink-soft flex items-center gap-2 text-sm font-medium">
-                <Mail size={14} /> {profile.email}
-              </p>
-            </div>
 
-            <div className="flex gap-2.5">
-              <button onClick={() => setIsProfileDrawerOpen(true)} className="btn-secondary !px-4 !py-2 text-xs">
-                <Edit3 size={15} /> Edit Profile
-              </button>
-              <button onClick={handleSignOut} className="btn-secondary !bg-amber-500/10 !text-amber-700 !border-amber-500/30 hover:!bg-amber-500/20 !px-4 !py-2 text-xs transition-colors">
-                Sign Out
-              </button>
+              <div className="flex-1">
+                <div className="flex items-center gap-3 mb-1">
+                  <h3 className="text-2xl font-black text-obsidian tracking-tight">
+                    {profile.firstName} {profile.lastName}
+                  </h3>
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider bg-coral text-white px-2.5 py-0.5 rounded-full shadow-xs">
+                    {profile.role}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-500 font-semibold flex items-center gap-1.5">
+                  <Mail size={13} className="text-slate-400" /> {profile.email}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <button 
+                  onClick={() => setIsProfileDrawerOpen(true)} 
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-obsidian hover:bg-black text-white text-xs font-bold transition-all shadow-sm"
+                >
+                  <Edit3 size={13} />
+                  <span>Edit Profile</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-            </div>
-          )}
-          {activeTab === 'team' && (
-            <div className="animate-stagger-enter w-full">
-              {/* Team & Access */}
-        <div className="card-shell w-full">
-          <div className="card-core p-8">
-            <h3 className="section-title mb-6 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
-                <Shield size={20} strokeWidth={2.5}/>
-              </div>
-              Team Access
-            </h3>
+        )}
 
-            <div className="flex flex-col gap-4">
-              <div className="p-4 border border-border rounded-btn flex items-center justify-between group hover:border-border-hover transition-colors duration-fast">
+        {/* Team Access Tab */}
+        {activeTab === 'team' && (
+          <div className="vertix-card rounded-squircle p-8">
+            <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-lg font-black text-obsidian">Team Members & Access Levels</h3>
+                <p className="text-xs text-slate-400">Authenticated personnel who can access this CRM instance</p>
+              </div>
+
+              {(profile.role === 'Admin' || profile.role === 'Super Admin') && (
+                <button
+                  onClick={() => setIsInviteModalOpen(true)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-coral hover:bg-coral-dark text-white text-xs font-bold transition-all shadow-xs"
+                >
+                  <Plus size={13} />
+                  <span>Invite Member</span>
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-3">
+              {/* Primary User Row */}
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-accent-soft text-accent flex items-center justify-center font-bold text-sm uppercase">
+                  <div className="w-10 h-10 rounded-full bg-orange-50 border border-orange-200 text-coral flex items-center justify-center font-bold text-xs">
                     {profile.firstName[0]}{profile.lastName[0]}
                   </div>
                   <div>
-                    <h4 className="font-semibold text-ink text-sm">{profile.firstName} {profile.lastName}</h4>
-                    <p className="text-xs text-ink-soft font-medium">{profile.email}</p>
+                    <h4 className="text-xs font-bold text-obsidian">{profile.firstName} {profile.lastName}</h4>
+                    <p className="text-[11px] text-slate-400 font-medium">{profile.email}</p>
                   </div>
                 </div>
-                <span className="badge-past bg-surface-alt text-ink border-transparent">{profile.role}</span>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider bg-coral/10 text-coral border border-coral/20 px-2.5 py-0.5 rounded-full">
+                  {profile.role} (You)
+                </span>
               </div>
 
+              {/* Other Members */}
               {teamMembers.map(member => (
-                <div key={member.id} className="p-4 border border-border rounded-btn flex items-center justify-between group hover:border-border-hover transition-colors duration-fast">
+                <div key={member.id} className="p-4 rounded-2xl bg-white border border-slate-100 flex items-center justify-between hover:border-slate-200 transition-colors">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-surface-alt text-ink-soft flex items-center justify-center font-bold text-sm">
+                    <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs">
                       {(member.first_name?.[0] || '')}{(member.last_name?.[0] || '')}
                     </div>
                     <div>
-                      <h4 className="font-semibold text-ink text-sm">{member.first_name} {member.last_name}</h4>
-                      <p className="text-xs text-ink-soft font-medium">{member.email}</p>
+                      <h4 className="text-xs font-bold text-obsidian">{member.first_name} {member.last_name}</h4>
+                      <p className="text-[11px] text-slate-400 font-medium">{member.email}</p>
                     </div>
                   </div>
+
                   <div className="flex items-center gap-3">
-                    <span className="badge-past bg-surface-alt text-ink border-transparent">{member.role}</span>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">
+                      {member.role}
+                    </span>
                     {(profile.role === 'Admin' || profile.role === 'Super Admin') && (
-                      <button onClick={() => handleRemoveMember(member.id)} className="text-danger/60 hover:text-danger p-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button 
+                        onClick={() => handleRemoveMember(member.id)} 
+                        className="text-slate-400 hover:text-red-600 p-1 rounded-full transition-colors"
+                        title="Remove member"
+                      >
                         <X size={14} />
                       </button>
                     )}
                   </div>
                 </div>
               ))}
-
-              {(profile.role === 'Admin' || profile.role === 'Super Admin') && (
-                <button onClick={() => setIsInviteModalOpen(true)} className="btn-ghost mt-2 w-full justify-center border border-dashed border-border text-ink-soft hover:text-ink">
-                  <Plus size={16} /> Invite Team Member
-                </button>
-              )}
             </div>
           </div>
-        </div>
-            </div>
-          )}
-          {activeTab === 'brand' && (
-            <div className="animate-stagger-enter w-full">
-              {/* Brand & Invoice Settings */}
-        <div className="card-shell w-full">
-          <div className="card-core p-8">
-            <h3 className="section-title mb-6 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
-                <Building size={20} strokeWidth={2.5}/>
-              </div>
-              Brand & Invoice Settings
-            </h3>
+        )}
 
-            <div className="flex flex-col gap-5">
-              <div className="group">
-                <h4 className="font-semibold text-ink text-sm mb-1 group-hover:text-accent transition-colors">Global Company Profile</h4>
-                <p className="text-xs text-ink-soft font-medium mb-3">Manage your logo, address, and default invoice terms.</p>
-                <button 
-                  onClick={() => setIsCompanySettingsOpen(true)}
-                  className="btn-secondary w-full justify-center text-ink-soft hover:text-ink"
-                >
-                  <Edit3 size={16} /> Edit Brand Settings
-                </button>
+        {/* Brand & Invoice Tab */}
+        {activeTab === 'brand' && (
+          <div className="vertix-card rounded-squircle p-8">
+            <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-lg font-black text-obsidian">Global Brand & Invoice Configuration</h3>
+                <p className="text-xs text-slate-400">Settings applied across all PDF expedition invoices</p>
               </div>
-            </div>
-          </div>
-        </div>
-            </div>
-          )}
-          {activeTab === 'marketing' && (
-            <div className="animate-stagger-enter w-full">
-              {/* Marketing Data */}
-        <div className="card-shell w-full">
-          <div className="card-core p-8">
-            <h3 className="section-title mb-6 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
-                <Calendar size={20} strokeWidth={2.5}/>
-              </div>
-              Marketing Data
-            </h3>
 
-            <div className="flex flex-col gap-5">
-              <div className="group">
-                <h4 className="font-semibold text-ink text-sm mb-1 group-hover:text-accent transition-colors">Sync Social Moments</h4>
-                <p className="text-xs text-ink-soft font-medium mb-3">Auto-fetch this year's major Indian festivals (Diwali, Dussehra, Holi) and national holidays.</p>
-                <button 
-                  onClick={handleSyncMoments}
-                  disabled={isSyncingMoments}
-                  className="btn-secondary w-full justify-center text-ink-soft hover:text-ink disabled:opacity-50"
-                >
-                  <Calendar size={16} className={isSyncingMoments ? "animate-pulse" : ""} /> 
-                  {isSyncingMoments ? "Syncing..." : "Sync Yearly Moments"}
-                </button>
+              <button
+                onClick={() => setIsCompanySettingsOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian text-white text-xs font-bold transition-all shadow-xs"
+              >
+                <Edit3 size={13} />
+                <span>Edit Brand</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Company Legal Name</span>
+                <span className="text-sm font-bold text-obsidian">{companyForm.company_name || 'Olixora Travels Private Limited'}</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Official Website</span>
+                <span className="text-sm font-bold text-coral">{companyForm.company_website || 'https://olixoratravels.com'}</span>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 md:col-span-2">
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Operating Headquarters</span>
+                <span className="text-xs font-semibold text-slate-700 leading-relaxed">{companyForm.company_address || 'Srinagar, Jammu & Kashmir, India'}</span>
               </div>
             </div>
           </div>
-        </div>
+        )}
+
+        {/* Marketing Data Tab */}
+        {activeTab === 'marketing' && (
+          <div className="vertix-card rounded-squircle p-8">
+            <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-lg font-black text-obsidian">Annual Cultural Calendar Sync</h3>
+                <p className="text-xs text-slate-400">Auto-populates social moments for Indian holidays & international summits</p>
+              </div>
+
+              <button
+                onClick={handleSyncMoments}
+                disabled={isSyncingMoments}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-coral hover:bg-coral-dark text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50"
+              >
+                <Calendar size={13} className={isSyncingMoments ? "animate-spin" : ""} />
+                <span>{isSyncingMoments ? "Syncing..." : "Sync Yearly Moments"}</span>
+              </button>
             </div>
-          )}
-          {activeTab === 'security' && (
-            <div className="animate-stagger-enter w-full">
-              {/* Data & Security */}
-        <div className="card-shell w-full">
-          <div className="card-core p-8">
-            <h3 className="section-title mb-6 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-surface-alt border border-border flex items-center justify-center text-ink">
-                <Key size={20} strokeWidth={2.5}/>
-              </div>
-              Data & Security
-            </h3>
 
-            <div className="flex flex-col gap-5">
-              <div className="group">
-                <h4 className="font-semibold text-ink text-sm mb-1 group-hover:text-accent transition-colors">Export Workspace Data</h4>
-                <p className="text-xs text-ink-soft font-medium mb-3">Download a complete CSV of all customers, trips, and marketing calendars.</p>
-                <button 
-                  onClick={handleExport}
-                  disabled={isExporting}
-                  className="btn-secondary w-full justify-center text-ink-soft hover:text-ink disabled:opacity-50"
-                >
-                  <Download size={16} className={isExporting ? "animate-pulse" : ""} /> 
-                  {isExporting ? "Compiling Data..." : "Generate Export"}
-                </button>
-              </div>
-              
-              <hr className="border-border" />
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Updates your CRM database with accurate dates for Dussehra, Diwali, Independence Day, Earth Day, and Mountain Day, recalculating editorial lead time countdowns.
+            </p>
+          </div>
+        )}
 
-              <div className="group cursor-pointer">
-                <h4 className="font-semibold text-ink text-sm mb-1 group-hover:text-accent transition-colors">Active Sessions</h4>
-                <p className="text-xs text-ink-soft font-medium mb-3">You are currently logged in on 1 device.</p>
-                <div className="p-3 bg-surface-alt rounded-btn flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {currentDevice.includes('iOS') || currentDevice.includes('Android') ? (
-                      <Smartphone size={16} className="text-ink-soft" />
-                    ) : (
-                      <Monitor size={16} className="text-ink-soft" />
-                    )}
-                    <span className="text-sm font-semibold text-ink">{currentDevice}</span>
-                  </div>
-                  <span className="text-[10px] uppercase tracking-wider font-bold text-success flex items-center gap-1">
-                    <CheckCircle size={12} /> Current
-                  </span>
+        {/* Data & Security Tab */}
+        {activeTab === 'security' && (
+          <div className="vertix-card rounded-squircle p-8 space-y-6">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div>
+                <h3 className="text-lg font-black text-obsidian">Data Export & Backup</h3>
+                <p className="text-xs text-slate-400">Export complete CRM state into a compressed ZIP file</p>
+              </div>
+
+              <button
+                onClick={handleExport}
+                disabled={isExporting}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-obsidian hover:bg-black text-white text-xs font-bold transition-all shadow-xs disabled:opacity-50"
+              >
+                <Download size={13} className={isExporting ? "animate-pulse" : ""} />
+                <span>{isExporting ? "Compiling..." : "Generate ZIP Backup"}</span>
+              </button>
+            </div>
+
+            <div>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Active Session</span>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-2.5 text-xs font-bold text-obsidian">
+                  {currentDevice.includes('iOS') || currentDevice.includes('Android') ? <Smartphone size={16} /> : <Monitor size={16} />}
+                  <span>{currentDevice}</span>
                 </div>
-                <button onClick={() => showToast('All other sessions have been logged out.')} className="text-xs font-semibold text-danger/80 hover:text-danger mt-4 flex items-center gap-1">
-                  Log out of all other devices
-                </button>
+                <span className="text-[10px] font-extrabold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full">
+                  Current Session
+                </span>
               </div>
             </div>
           </div>
-        </div>
-            </div>
-          )}
-        </div>
+        )}
+
       </div>
-{/* Toast Notification */}
+
+      {/* ── Toast Notification ──────────────────────────────────── */}
       {toastMessage && createPortal(
-        <div className="fixed bottom-6 right-6 z-[200] bg-ink text-white px-6 py-3 rounded-btn shadow-xl flex items-center gap-3 animate-stagger-enter">
-          <CheckCircle size={18} className="text-success" />
-          <span className="text-sm font-medium">{toastMessage}</span>
+        <div className="fixed bottom-6 right-6 z-[200] bg-obsidian text-white px-5 py-3 rounded-full shadow-2xl flex items-center gap-2.5 text-xs font-bold animate-fadeIn border border-white/10">
+          <CheckCircle size={15} className="text-coral" />
+          <span>{toastMessage}</span>
         </div>,
         document.body
       )}
 
-      {/* Edit Profile Drawer */}
+      {/* ── Edit Profile Drawer ─────────────────────────────────── */}
       {isProfileDrawerOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex justify-end">
+        <div className="fixed inset-0 z-[100] flex justify-end animate-fadeIn">
           <div className="modal-backdrop" onClick={() => setIsProfileDrawerOpen(false)} />
-          <div className="drawer-panel w-full max-w-md h-full flex flex-col border-l border-border">
+          <div className="drawer-panel w-full max-w-md h-full flex flex-col bg-white shadow-2xl overflow-hidden">
             
-            <div className="p-6 md:p-8 flex items-center justify-between border-b border-border bg-surface-alt">
-              <h2 className="section-title">Edit Profile</h2>
-              <button onClick={() => setIsProfileDrawerOpen(false)} className="btn-ghost !p-2 !rounded-full">
-                <X size={20} />
+            <div className="p-6 md:p-8 flex items-center justify-between border-b border-slate-100 bg-slate-50/70">
+              <h2 className="text-lg font-black text-obsidian">Edit Profile Credentials</h2>
+              <button onClick={() => setIsProfileDrawerOpen(false)} className="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+                <X size={18} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6 md:p-8">
-              <form id="profile-form" onSubmit={handleProfileSave} className="flex flex-col gap-6">
+            <div className="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar">
+              <form id="profile-form" onSubmit={handleProfileSave} className="flex flex-col gap-5">
                 
-                <div className="flex flex-col items-center gap-4 mb-2">
-                   <div className="relative group cursor-pointer" onClick={() => document.getElementById('avatar-upload-drawer').click()}>
-                    <div className="w-24 h-24 rounded-full bg-surface border-2 border-border overflow-hidden flex items-center justify-center">
-                      {profile.avatarUrl ? (
-                        <img src={profile.avatarUrl} alt="Profile" className="w-full h-full object-cover" />
-                      ) : (
-                        <User size={40} className="text-ink-muted" />
-                      )}
-                    </div>
-                    <div className="absolute inset-0 bg-ink/40 rounded-full flex items-center justify-center transition-opacity duration-fast opacity-0 group-hover:opacity-100">
-                      {isUploadingAvatar ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Camera size={20} className="text-white" />}
-                    </div>
-                  </div>
-                  <button type="button" onClick={() => document.getElementById('avatar-upload-drawer').click()} disabled={isUploadingAvatar} className="text-sm font-semibold text-accent hover:text-accent-hover disabled:opacity-50">
-                    {isUploadingAvatar ? 'Uploading...' : 'Upload new photo'}
-                  </button>
-                  <input type="file" id="avatar-upload-drawer" accept="image/*" className="hidden" onChange={handleAvatarUpload} disabled={isUploadingAvatar} />
-                </div>
-
-                <div className="flex flex-col gap-2">
-                  <label className="input-label">First Name</label>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-bold text-slate-700">First Name</label>
                   <input 
                     type="text" 
                     required 
                     value={profile.firstName}
                     onChange={(e) => setProfile({...profile, firstName: e.target.value})}
-                    className="input-field"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
                   />
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <label className="input-label">Last Name</label>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-bold text-slate-700">Last Name</label>
                   <input 
                     type="text" 
                     required 
                     value={profile.lastName}
                     onChange={(e) => setProfile({...profile, lastName: e.target.value})}
-                    className="input-field"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
                   />
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <label className="input-label">Email Address</label>
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-bold text-slate-700">Email Address</label>
                   <input 
                     type="email" 
                     required
                     value={profile.email}
                     onChange={(e) => setProfile({...profile, email: e.target.value})}
-                    className="input-field"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
                   />
-                  <span className="text-xs text-ink-muted mt-1">Updates your primary workspace sign-in email.</span>
                 </div>
 
-                <div className="pt-6 border-t border-border mt-4">
-                  <h4 className="font-semibold text-ink text-sm mb-4">Security</h4>
+                {/* Password Change */}
+                <div className="pt-4 border-t border-slate-100">
+                  <span className="text-xs font-bold text-obsidian block mb-2">Password Update</span>
                   {!isChangingPassword ? (
-                    <button type="button" onClick={() => setIsChangingPassword(true)} className="btn-secondary w-full justify-center">
+                    <button 
+                      type="button" 
+                      onClick={() => setIsChangingPassword(true)} 
+                      className="px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 w-full"
+                    >
                       Change Password
                     </button>
                   ) : (
-                    <div className="flex flex-col gap-4 animate-stagger-enter">
-                      <div className="flex flex-col gap-2">
-                        <label className="input-label">New Password</label>
-                        <input 
-                          type="password" 
-                          value={passwordForm.new}
-                          onChange={e => setPasswordForm({...passwordForm, new: e.target.value})}
-                          className="input-field" 
-                          placeholder="At least 6 characters"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <label className="input-label">Confirm New Password</label>
-                        <input 
-                          type="password" 
-                          value={passwordForm.confirm}
-                          onChange={e => setPasswordForm({...passwordForm, confirm: e.target.value})}
-                          className="input-field" 
-                          placeholder="Retype password"
-                        />
-                      </div>
+                    <div className="space-y-3">
+                      <input 
+                        type="password" 
+                        value={passwordForm.new}
+                        onChange={e => setPasswordForm({...passwordForm, new: e.target.value})}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" 
+                        placeholder="New password (min 6 chars)"
+                      />
+                      <input 
+                        type="password" 
+                        value={passwordForm.confirm}
+                        onChange={e => setPasswordForm({...passwordForm, confirm: e.target.value})}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" 
+                        placeholder="Confirm password"
+                      />
                       <div className="flex gap-2">
-                        <button type="button" onClick={() => setIsChangingPassword(false)} className="btn-secondary flex-1 justify-center" disabled={isUpdatingPassword}>Cancel</button>
-                        <button type="button" onClick={handlePasswordUpdate} className="btn-primary flex-1 justify-center" disabled={isUpdatingPassword}>
-                          {isUpdatingPassword ? 'Updating...' : 'Save Password'}
-                        </button>
+                        <button type="button" onClick={() => setIsChangingPassword(false)} className="flex-1 py-1.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600">Cancel</button>
+                        <button type="button" onClick={handlePasswordUpdate} className="flex-1 py-1.5 rounded-full bg-coral text-white text-xs font-bold">Update</button>
                       </div>
                     </div>
                   )}
@@ -690,110 +702,97 @@ export default function Settings() {
               </form>
             </div>
 
-            <div className="p-6 md:p-8 border-t border-border bg-surface-alt">
-              <button type="submit" form="profile-form" className="btn-primary w-full justify-center">
-                Save Changes <ArrowRight size={16} />
+            <div className="p-4 border-t border-slate-100 bg-slate-50/80">
+              <button type="submit" form="profile-form" className="w-full py-2.5 rounded-full bg-obsidian text-white text-xs font-bold shadow-sm">
+                Save Credentials
               </button>
             </div>
-            
           </div>
         </div>,
         document.body
       )}
 
-      {/* Invite Team Member Modal */}
+      {/* ── Invite Team Member Modal ────────────────────────────── */}
       {isInviteModalOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 animate-fadeIn">
           <div className="modal-backdrop" onClick={() => setIsInviteModalOpen(false)} />
-          <div className="modal-panel w-full max-w-md relative p-6 md:p-8">
-            <button onClick={() => setIsInviteModalOpen(false)} className="absolute top-4 right-4 btn-ghost !p-2 !rounded-full z-10">
+          <div className="modal-panel w-full max-w-md p-6 bg-white rounded-squircle shadow-2xl relative">
+            <button onClick={() => setIsInviteModalOpen(false)} className="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-700">
               <X size={18} />
             </button>
-            <h2 className="section-title mb-6">Invite Team Member</h2>
-            <form onSubmit={handleInviteSubmit} className="flex flex-col gap-5">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="flex flex-col gap-2">
-                  <label className="input-label">First Name</label>
-                  <input type="text" required value={newInvite.firstName} onChange={e => setNewInvite({...newInvite, firstName: e.target.value})} className="input-field" />
-                </div>
-                <div className="flex flex-col gap-2">
-                  <label className="input-label">Last Name</label>
-                  <input type="text" required value={newInvite.lastName} onChange={e => setNewInvite({...newInvite, lastName: e.target.value})} className="input-field" />
-                </div>
+            <h2 className="text-lg font-black text-obsidian mb-4">Invite Team Member</h2>
+            <form onSubmit={handleInviteSubmit} className="flex flex-col gap-3">
+              <div className="grid grid-cols-2 gap-2">
+                <input type="text" placeholder="First Name" required value={newInvite.firstName} onChange={e => setNewInvite({...newInvite, firstName: e.target.value})} className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" />
+                <input type="text" placeholder="Last Name" required value={newInvite.lastName} onChange={e => setNewInvite({...newInvite, lastName: e.target.value})} className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" />
               </div>
-              <div className="flex flex-col gap-2">
-                <label className="input-label">Email Address</label>
-                <input type="email" required value={newInvite.email} onChange={e => setNewInvite({...newInvite, email: e.target.value})} className="input-field" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <label className="input-label">Role</label>
-                <select value={newInvite.role} onChange={e => setNewInvite({...newInvite, role: e.target.value})} className="input-field bg-white">
-                  <option value="Operations">Operations</option>
-                  <option value="Marketing">Marketing</option>
-                  <option value="Admin">Admin</option>
-                  <option value="Super Admin">Super Admin</option>
-                </select>
-              </div>
-              <button type="submit" className="btn-primary w-full justify-center mt-2">Send Invite</button>
+              <input type="email" placeholder="Email Address" required value={newInvite.email} onChange={e => setNewInvite({...newInvite, email: e.target.value})} className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" />
+              <select value={newInvite.role} onChange={e => setNewInvite({...newInvite, role: e.target.value})} className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold">
+                <option value="Operations">Operations</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Admin">Admin</option>
+                <option value="Super Admin">Super Admin</option>
+              </select>
+              <button type="submit" className="w-full py-2.5 rounded-full bg-obsidian text-white text-xs font-bold mt-2">Grant Access</button>
             </form>
           </div>
         </div>,
         document.body
       )}
 
-      {/* Company Settings Drawer */}
+      {/* ── Brand Settings Drawer ───────────────────────────────── */}
       {isCompanySettingsOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex justify-end">
+        <div className="fixed inset-0 z-[100] flex justify-end animate-fadeIn">
           <div className="modal-backdrop" onClick={() => setIsCompanySettingsOpen(false)} />
-          <div className="drawer-panel w-full max-w-lg h-full flex flex-col border-l border-border">
+          <div className="drawer-panel w-full max-w-lg h-full flex flex-col bg-white shadow-2xl overflow-hidden">
             
-            <div className="p-6 md:p-8 flex items-center justify-between border-b border-border bg-surface-alt shrink-0">
-              <h2 className="section-title">Brand Settings</h2>
-              <button onClick={() => setIsCompanySettingsOpen(false)} className="btn-ghost !p-2 !rounded-full">
-                <X size={20} />
+            <div className="p-6 md:p-8 flex items-center justify-between border-b border-slate-100 bg-slate-50/70">
+              <h2 className="text-lg font-black text-obsidian">Brand & Invoicing Configuration</h2>
+              <button onClick={() => setIsCompanySettingsOpen(false)} className="p-2 rounded-full text-slate-400 hover:text-slate-700">
+                <X size={18} />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6 md:p-8">
-              <form id="company-form" onSubmit={handleCompanySave} className="flex flex-col gap-6">
+            <div className="flex-1 overflow-y-auto p-6 md:p-8 custom-scrollbar">
+              <form id="company-form" onSubmit={handleCompanySave} className="flex flex-col gap-4">
                 
-                <div className="flex flex-col gap-2">
-                  <label className="input-label">Company Name</label>
-                  <input type="text" value={companyForm.company_name} onChange={e => setCompanyForm({...companyForm, company_name: e.target.value})} className="input-field" required />
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-bold text-slate-700">Company Legal Name</label>
+                  <input type="text" value={companyForm.company_name} onChange={e => setCompanyForm({...companyForm, company_name: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" required />
                 </div>
                 
-                <div className="flex flex-col gap-2">
-                  <label className="input-label">Website</label>
-                  <input type="text" value={companyForm.company_website} onChange={e => setCompanyForm({...companyForm, company_website: e.target.value})} className="input-field" />
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-bold text-slate-700">Website URL</label>
+                  <input type="text" value={companyForm.company_website} onChange={e => setCompanyForm({...companyForm, company_website: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold" />
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <label className="input-label">Address</label>
-                  <textarea value={companyForm.company_address} onChange={e => setCompanyForm({...companyForm, company_address: e.target.value})} className="input-field min-h-[80px]" />
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-bold text-slate-700">Official Postal Address</label>
+                  <textarea rows="2" value={companyForm.company_address} onChange={e => setCompanyForm({...companyForm, company_address: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold resize-none" />
                 </div>
 
-                <div className="flex flex-col gap-2">
-                  <label className="input-label">Default Invoice Terms & Conditions</label>
-                  <textarea value={companyForm.terms_text} onChange={e => setCompanyForm({...companyForm, terms_text: e.target.value})} className="input-field min-h-[100px]" />
+                <div className="flex flex-col gap-1">
+                  <label className="text-xs font-bold text-slate-700">Default Terms & Conditions</label>
+                  <textarea rows="3" value={companyForm.terms_text} onChange={e => setCompanyForm({...companyForm, terms_text: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold resize-none" />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex flex-col gap-2">
-                    <label className="input-label">Company Logo URL</label>
-                    <div className="flex gap-2">
-                      <input type="text" value={companyForm.logo_url} onChange={e => setCompanyForm({...companyForm, logo_url: e.target.value})} className="input-field flex-1" placeholder="https://..." />
-                      <button type="button" onClick={() => document.getElementById('logo-upload').click()} className="btn-secondary !px-3" disabled={isUploadingLogo}>
-                        <UploadCloud size={16} className={isUploadingLogo ? "animate-pulse" : ""} />
+                <div className="grid grid-cols-2 gap-3 pt-2">
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-slate-700">Logo Upload</label>
+                    <div className="flex gap-1.5">
+                      <input type="text" value={companyForm.logo_url} onChange={e => setCompanyForm({...companyForm, logo_url: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold" placeholder="https://..." />
+                      <button type="button" onClick={() => document.getElementById('logo-upload').click()} className="px-3 rounded-xl bg-slate-100 hover:bg-slate-200" disabled={isUploadingLogo}>
+                        <UploadCloud size={14} />
                       </button>
                       <input type="file" id="logo-upload" accept="image/*" className="hidden" onChange={e => handleAssetUpload(e, 'logo')} />
                     </div>
                   </div>
-                  <div className="flex flex-col gap-2">
-                    <label className="input-label">Signature URL</label>
-                    <div className="flex gap-2">
-                      <input type="text" value={companyForm.signature_url} onChange={e => setCompanyForm({...companyForm, signature_url: e.target.value})} className="input-field flex-1" placeholder="https://..." />
-                      <button type="button" onClick={() => document.getElementById('signature-upload').click()} className="btn-secondary !px-3" disabled={isUploadingSignature}>
-                        <UploadCloud size={16} className={isUploadingSignature ? "animate-pulse" : ""} />
+                  <div className="flex flex-col gap-1">
+                    <label className="text-xs font-bold text-slate-700">Signature Upload</label>
+                    <div className="flex gap-1.5">
+                      <input type="text" value={companyForm.signature_url} onChange={e => setCompanyForm({...companyForm, signature_url: e.target.value})} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold" placeholder="https://..." />
+                      <button type="button" onClick={() => document.getElementById('signature-upload').click()} className="px-3 rounded-xl bg-slate-100 hover:bg-slate-200" disabled={isUploadingSignature}>
+                        <UploadCloud size={14} />
                       </button>
                       <input type="file" id="signature-upload" accept="image/*" className="hidden" onChange={e => handleAssetUpload(e, 'signature')} />
                     </div>
@@ -803,16 +802,16 @@ export default function Settings() {
               </form>
             </div>
 
-            <div className="p-6 md:p-8 border-t border-border bg-surface-alt shrink-0">
-              <button type="submit" form="company-form" className="btn-primary w-full justify-center" disabled={isUpdatingCompany}>
-                {isUpdatingCompany ? 'Saving...' : 'Save Brand Settings'} <ArrowRight size={16} />
+            <div className="p-4 border-t border-slate-100 bg-slate-50/80">
+              <button type="submit" form="company-form" className="w-full py-2.5 rounded-full bg-obsidian text-white text-xs font-bold shadow-sm" disabled={isUpdatingCompany}>
+                {isUpdatingCompany ? 'Saving...' : 'Save Brand Settings'}
               </button>
             </div>
-            
           </div>
         </div>,
         document.body
       )}
+
     </div>
   );
 }
