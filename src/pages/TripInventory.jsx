@@ -849,6 +849,26 @@ export default function TripInventory() {
               <div className="p-6 flex-1 overflow-y-auto space-y-6 custom-scrollbar">
                 {editingTrip ? (
                   <form id="update-trip-form" onSubmit={handleUpdateTrip} className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-1.5">
+                      <label className="text-xs font-bold text-slate-700">Product Category</label>
+                      <div className="grid grid-cols-3 gap-2">
+                        {['Trek', 'Ski Course', 'Tour'].map(cat => (
+                          <button
+                            type="button"
+                            key={cat}
+                            onClick={() => setViewingTrip({...viewingTrip, product_category: cat})}
+                            className={`py-2 rounded-xl text-xs font-bold transition-all border ${
+                              viewingTrip.product_category === cat 
+                                ? 'bg-obsidian text-white border-obsidian' 
+                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                            }`}
+                          >
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
                     <div className="flex flex-col gap-1">
                       <label className="text-xs font-bold text-slate-700">Expedition Name</label>
                       <input 
@@ -856,18 +876,20 @@ export default function TripInventory() {
                         required 
                         value={viewingTrip.name} 
                         onChange={e => setViewingTrip({...viewingTrip, name: e.target.value})} 
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral"
                       />
                     </div>
+
                     <div className="grid grid-cols-2 gap-3">
                       <div className="flex flex-col gap-1">
                         <label className="text-xs font-bold text-slate-700">Days</label>
                         <input 
                           type="number" 
                           required 
+                          min="1"
                           value={viewingTrip.days} 
                           onChange={e => setViewingTrip({...viewingTrip, days: parseInt(e.target.value) || 1})} 
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral"
                         />
                       </div>
                       <div className="flex flex-col gap-1">
@@ -875,15 +897,88 @@ export default function TripInventory() {
                         <input 
                           type="number" 
                           required 
+                          min="0"
                           value={viewingTrip.nights} 
                           onChange={e => setViewingTrip({...viewingTrip, nights: parseInt(e.target.value) || 0})} 
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral"
                         />
                       </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between">
+                        <label className="text-xs font-bold text-slate-700">Departure Window</label>
+                        <label className="flex items-center gap-1.5 cursor-pointer text-xs text-slate-500">
+                          <input 
+                            type="checkbox" 
+                            checked={editNoCampaign} 
+                            onChange={(e) => setEditNoCampaign(e.target.checked)}
+                            className="rounded border-slate-300 text-coral focus:ring-coral w-3.5 h-3.5"
+                          />
+                          <span>Unscheduled</span>
+                        </label>
+                      </div>
+                      
+                      {!editNoCampaign && (
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Start Date</label>
+                            <input 
+                              type="date" 
+                              required={!editNoCampaign}
+                              value={viewingTrip.campaign_start_date ? viewingTrip.campaign_start_date.split('T')[0] : ''} 
+                              onChange={e => setViewingTrip({...viewingTrip, campaign_start_date: e.target.value})} 
+                              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
+                            />
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">End Date</label>
+                            <input 
+                              type="date" 
+                              required={!editNoCampaign}
+                              value={viewingTrip.campaign_end_date ? viewingTrip.campaign_end_date.split('T')[0] : ''} 
+                              onChange={e => setViewingTrip({...viewingTrip, campaign_end_date: e.target.value})} 
+                              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Notes / Logistics</label>
+                      <textarea 
+                        rows="2"
+                        value={viewingTrip.notes || ''} 
+                        onChange={e => setViewingTrip({...viewingTrip, notes: e.target.value})} 
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold resize-none focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral"
+                        placeholder="e.g. Crampons required, altitude sickness protocols apply"
+                      />
                     </div>
                   </form>
                 ) : (
                   <>
+                    {/* Expedition Timing & Logistics */}
+                    <div className="space-y-2">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Expedition Schedule & Notes</span>
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] text-slate-400 font-bold uppercase">Departure Window</span>
+                          <span className="font-bold text-obsidian">
+                            {viewingTrip.campaign_start_date 
+                              ? `${formatSafeDate(viewingTrip.campaign_start_date)} - ${formatSafeDate(viewingTrip.campaign_end_date)}`
+                              : 'Unscheduled / Open Window'}
+                          </span>
+                        </div>
+                        {viewingTrip.notes && (
+                          <div className="pt-2 border-t border-slate-200/60">
+                            <span className="text-[10px] text-slate-400 font-bold uppercase block mb-1">Logistics / Season Notes</span>
+                            <p className="text-slate-700 leading-relaxed font-medium">{viewingTrip.notes}</p>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
                     <div className="space-y-2">
                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assigned Adventurers</span>
                       <div className="space-y-2">

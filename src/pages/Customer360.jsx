@@ -149,6 +149,7 @@ export default function Customer360() {
 
   const [newCustomerForm, setNewCustomerForm] = useState(defaultCustomerForm);
   const fileInputRef = useRef(null);
+  const invoiceFileInputRef = useRef(null);
   const [invoiceFile, setInvoiceFile] = useState(null);
 
   // Bulk Selection State
@@ -1463,9 +1464,15 @@ export default function Customer360() {
                 <X size={18} />
               </button>
 
-              <form onSubmit={handleCreateCustomer} className="flex flex-col gap-4">
+              <form onSubmit={handleCreateCustomer} className="flex flex-col gap-5">
                 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {/* ── Section 1: Basic Info ── */}
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                    <User size={14} className="text-coral" />
+                    <span>Basic Info</span>
+                  </div>
+
                   <div className="flex flex-col gap-1">
                     <label className="text-xs font-bold text-slate-700">Full Name *</label>
                     <input 
@@ -1473,114 +1480,300 @@ export default function Customer360() {
                       required 
                       value={newCustomerForm.name} 
                       onChange={e => setNewCustomerForm({...newCustomerForm, name: e.target.value})} 
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
-                      placeholder="e.g. Ayesha Khan" 
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
+                      placeholder="Enter Full Name" 
                     />
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-slate-700">Email Address</label>
-                    <input 
-                      type="email" 
-                      value={newCustomerForm.email} 
-                      onChange={e => setNewCustomerForm({...newCustomerForm, email: e.target.value})} 
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
-                      placeholder="ayesha@example.com" 
-                    />
-                  </div>
-                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-slate-700">Phone / WhatsApp</label>
-                    <input 
-                      type="text" 
-                      value={newCustomerForm.phone} 
-                      onChange={e => setNewCustomerForm({...newCustomerForm, phone: e.target.value})} 
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
-                      placeholder="+91 98765 43210" 
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Email Address *</label>
+                      <input 
+                        type="email" 
+                        required 
+                        value={newCustomerForm.email} 
+                        onChange={e => setNewCustomerForm({...newCustomerForm, email: e.target.value})} 
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
+                        placeholder="Enter Email Address" 
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Phone Number / WhatsApp</label>
+                      <input 
+                        type="tel" 
+                        value={newCustomerForm.phone} 
+                        onChange={e => setNewCustomerForm({...newCustomerForm, phone: e.target.value})} 
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
+                        placeholder="+91 98765 43210" 
+                      />
+                    </div>
                   </div>
-                  <div className="flex flex-col gap-1">
+
+                  {/* 4-Pill Interactive Status Selector */}
+                  <div className="flex flex-col gap-1.5 mt-1">
                     <label className="text-xs font-bold text-slate-700">Pipeline Status</label>
-                    <select 
-                      value={newCustomerForm.status} 
-                      onChange={e => setNewCustomerForm({...newCustomerForm, status: e.target.value})} 
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
-                    >
-                      <option value="Lead">Lead</option>
-                      <option value="In Talks">In Talks</option>
-                      <option value="Confirmed">Confirmed</option>
-                      <option value="Past Traveler">Past Traveler</option>
-                    </select>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                      {['Lead', 'In Talks', 'Confirmed', 'Past Traveler'].map(statusOption => (
+                        <button 
+                          type="button"
+                          key={statusOption}
+                          onClick={() => setNewCustomerForm({...newCustomerForm, status: statusOption})}
+                          className={`px-2.5 py-2.5 rounded-xl flex flex-col items-center justify-center gap-1.5 text-xs font-bold transition-all border ${
+                            newCustomerForm.status === statusOption 
+                              ? 'bg-obsidian text-white border-obsidian shadow-sm' 
+                              : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
+                          }`}
+                        >
+                          {statusOption === 'Lead' && <User size={14} className={newCustomerForm.status === 'Lead' ? 'text-coral' : 'text-slate-400'} />}
+                          {statusOption === 'In Talks' && <Mail size={14} className={newCustomerForm.status === 'In Talks' ? 'text-coral' : 'text-slate-400'} />}
+                          {statusOption === 'Confirmed' && <CheckCircle2 size={14} className={newCustomerForm.status === 'Confirmed' ? 'text-coral' : 'text-slate-400'} />}
+                          {statusOption === 'Past Traveler' && <Check size={14} className={newCustomerForm.status === 'Past Traveler' ? 'text-coral' : 'text-slate-400'} />}
+                          <span>{statusOption}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-bold text-slate-700">Interested Expedition</label>
-                  <select 
-                    value={newCustomerForm.interested_trip_id || ''} 
-                    onChange={e => setNewCustomerForm({...newCustomerForm, interested_trip_id: e.target.value})} 
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
-                  >
-                    <option value="">No trip selected</option>
-                    {trips.map(t => (
-                      <option key={t.id} value={t.id}>{t.name}</option>
-                    ))}
-                  </select>
+                <hr className="border-slate-100" />
+
+                {/* ── Section 2: Travel Requirements ── */}
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                    <Map size={14} className="text-coral" />
+                    <span>Travel Requirements</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="sm:col-span-2 flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Trip Interest / Booking</label>
+                      <select 
+                        value={newCustomerForm.interested_trip_id || ''} 
+                        onChange={e => setNewCustomerForm({...newCustomerForm, interested_trip_id: e.target.value})} 
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral cursor-pointer"
+                      >
+                        <option value="">None / Undecided</option>
+                        {trips.map(t => (
+                          <option key={t.id} value={t.id}>{t.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Group Size (Pax)</label>
+                      <div className="relative">
+                        <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                        <input 
+                          type="number"
+                          min="1"
+                          value={newCustomerForm.group_size || 1}
+                          onChange={e => setNewCustomerForm({...newCustomerForm, group_size: parseInt(e.target.value) || 1})}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral"
+                          placeholder="1"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Financial Fields */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Total Trip Rate (₹)</label>
+                      <div className="relative">
+                        <IndianRupee size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                        <input 
+                          type="number" 
+                          placeholder="0.00" 
+                          value={newCustomerForm.total_amount ?? ''} 
+                          onChange={e => setNewCustomerForm({...newCustomerForm, total_amount: e.target.value})} 
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
+                        />
+                      </div>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Revenue Collected (Amount Paid ₹)</label>
+                      <div className="relative">
+                        <IndianRupee size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-coral pointer-events-none" />
+                        <input 
+                          type="number" 
+                          placeholder="0.00" 
+                          value={newCustomerForm.amount_paid ?? ''} 
+                          onChange={e => setNewCustomerForm({...newCustomerForm, amount_paid: e.target.value})} 
+                          className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Travel Dates */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Travel Start Date</label>
+                      <input 
+                        type="date" 
+                        value={newCustomerForm.travel_start_date || ''} 
+                        onChange={e => setNewCustomerForm({...newCustomerForm, travel_start_date: e.target.value})} 
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Travel End Date</label>
+                      <input 
+                        type="date" 
+                        value={newCustomerForm.travel_end_date || ''} 
+                        onChange={e => setNewCustomerForm({...newCustomerForm, travel_end_date: e.target.value})} 
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
+                      />
+                    </div>
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-slate-700">Total Rate (₹)</label>
-                    <input 
-                      type="number" 
-                      value={newCustomerForm.total_amount} 
-                      onChange={e => setNewCustomerForm({...newCustomerForm, total_amount: e.target.value})} 
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
-                      placeholder="e.g. 35000" 
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-slate-700">Amount Paid (₹)</label>
-                    <input 
-                      type="number" 
-                      value={newCustomerForm.amount_paid} 
-                      onChange={e => setNewCustomerForm({...newCustomerForm, amount_paid: e.target.value})} 
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
-                      placeholder="e.g. 15000" 
-                    />
-                  </div>
-                </div>
+                {/* ── Section 3: Invoice Details (Triggered on Confirmed / Past Traveler) ── */}
+                {(newCustomerForm.status === 'Confirmed' || newCustomerForm.status === 'booked' || newCustomerForm.status === 'Past Traveler' || newCustomerForm.status === 'past_customer') && (
+                  <>
+                    <hr className="border-slate-100" />
+                    <div className="flex flex-col gap-3">
+                      <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                        <FileText size={14} className="text-coral" />
+                        <span>Invoice Details</span>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="flex flex-col gap-1">
+                          <label className="text-xs font-bold text-slate-700">Invoice Number</label>
+                          <input 
+                            type="text" 
+                            value={newCustomerForm.invoice_number || ''}
+                            onChange={e => setNewCustomerForm({...newCustomerForm, invoice_number: e.target.value})}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral"
+                            placeholder="e.g. INV-2026-001"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label className="text-xs font-bold text-slate-700">Invoice Date</label>
+                          <input 
+                            type="date" 
+                            value={newCustomerForm.invoice_date || ''}
+                            onChange={e => setNewCustomerForm({...newCustomerForm, invoice_date: e.target.value})}
+                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral"
+                          />
+                        </div>
+                      </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                      <div className="flex flex-col gap-1.5">
+                        <label className="text-xs font-bold text-slate-700">Attach Invoice Document (PDF / Image)</label>
+                        <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                          <input 
+                            type="file" 
+                            accept=".pdf,.png,.jpg,.jpeg"
+                            ref={invoiceFileInputRef}
+                            onChange={(e) => setInvoiceFile(e.target.files[0])}
+                            className="hidden"
+                          />
+                          <button 
+                            type="button"
+                            onClick={() => invoiceFileInputRef.current?.click()}
+                            className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 flex items-center gap-1.5 shadow-xs shrink-0 transition-colors cursor-pointer"
+                          >
+                            <Upload size={13} className="text-coral" /> {invoiceFile ? 'Change File' : 'Choose File'}
+                          </button>
+                          <span className="text-xs text-slate-500 font-medium truncate">
+                            {invoiceFile ? invoiceFile.name : (newCustomerForm.invoice_file_url ? 'Existing invoice linked' : 'No file chosen')}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                <hr className="border-slate-100" />
+
+                {/* ── Section 4: Adventure Profile ── */}
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                    <Activity size={14} className="text-coral" />
+                    <span>Adventure Profile</span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Lead Source</label>
+                      <select 
+                        value={newCustomerForm.lead_source || 'WhatsApp'}
+                        onChange={e => setNewCustomerForm({...newCustomerForm, lead_source: e.target.value})}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral cursor-pointer"
+                      >
+                        <option value="WhatsApp">WhatsApp</option>
+                        <option value="Organic Search">Organic Search</option>
+                        <option value="Instagram">Instagram</option>
+                        <option value="Word of Mouth">Word of Mouth</option>
+                        <option value="Paid Ad">Paid Ad</option>
+                        <option value="Direct Inquiry">Direct Inquiry</option>
+                      </select>
+                    </div>
+                    
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Budget Range</label>
+                      <input 
+                        type="text" 
+                        value={newCustomerForm.budget || ''}
+                        onChange={e => setNewCustomerForm({...newCustomerForm, budget: e.target.value})}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral"
+                        placeholder="e.g. ₹50k - ₹1L"
+                      />
+                    </div>
+                  </div>
+
                   <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-slate-700">Max Altitude Reached</label>
+                    <label className="text-xs font-bold text-slate-700">Highest Altitude Reached</label>
                     <input 
                       type="text" 
-                      value={newCustomerForm.highest_altitude_reached} 
-                      onChange={e => setNewCustomerForm({...newCustomerForm, highest_altitude_reached: e.target.value})} 
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
+                      value={newCustomerForm.highest_altitude_reached || ''}
+                      onChange={e => setNewCustomerForm({...newCustomerForm, highest_altitude_reached: e.target.value})}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
                       placeholder="e.g. 14,000 ft (Kedarkantha)" 
                     />
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-slate-700">Medical Flags</label>
-                    <input 
-                      type="text" 
-                      value={newCustomerForm.medical_flags} 
-                      onChange={e => setNewCustomerForm({...newCustomerForm, medical_flags: e.target.value})} 
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none" 
-                      placeholder="e.g. Asthma, Knee pain" 
-                    />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Medical Flags</label>
+                      <input 
+                        type="text" 
+                        value={newCustomerForm.medical_flags || ''}
+                        onChange={e => setNewCustomerForm({...newCustomerForm, medical_flags: e.target.value})}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
+                        placeholder="e.g. Asthma, Knee pain" 
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <label className="text-xs font-bold text-slate-700">Dietary Restrictions</label>
+                      <input 
+                        type="text" 
+                        value={newCustomerForm.dietary_restrictions || ''}
+                        onChange={e => setNewCustomerForm({...newCustomerForm, dietary_restrictions: e.target.value})}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
+                        placeholder="e.g. Veg, Jain, No Onion/Garlic" 
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div className="mt-4 flex justify-end gap-2.5">
-                  <button type="button" onClick={closeCustomerModal} className="px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
+                {/* ── Form Actions ── */}
+                <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
+                  <button 
+                    type="button" 
+                    onClick={closeCustomerModal} 
+                    className="px-5 py-2.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
+                  >
                     Cancel
                   </button>
-                  <button type="submit" className="px-6 py-2 rounded-full bg-obsidian hover:bg-black text-white text-xs font-bold shadow-sm">
-                    {editingCustomer ? 'Update Traveler' : 'Save Traveler'}
+                  <button 
+                    type="submit" 
+                    className="px-7 py-2.5 rounded-full bg-obsidian hover:bg-black text-white text-xs font-bold shadow-md active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <span>{editingCustomer ? 'Update Traveler' : 'Save Traveler'}</span>
+                    <ArrowRight size={14} />
                   </button>
                 </div>
               </form>
@@ -1660,23 +1853,75 @@ export default function Customer360() {
                     <span className="font-extrabold text-obsidian">₹{viewingCustomer.total_amount || 0}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block font-bold">Amount Paid</span>
+                    <span className="text-[10px] text-slate-400 block font-bold">Rate Per Person</span>
+                    <span className="font-extrabold text-obsidian">
+                      {viewingCustomer.amount_paid || viewingCustomer.total_amount
+                        ? `₹${Math.round((viewingCustomer.amount_paid || viewingCustomer.total_amount) / (viewingCustomer.group_size || 1))}`
+                        : '-'}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-bold">Revenue Collected</span>
                     <span className="font-extrabold text-coral">₹{viewingCustomer.amount_paid || 0}</span>
                   </div>
+                  {viewingCustomer.budget && (
+                    <div>
+                      <span className="text-[10px] text-slate-400 block font-bold">Budget Range</span>
+                      <span className="font-semibold text-slate-800">{viewingCustomer.budget}</span>
+                    </div>
+                  )}
+
+                  {(viewingCustomer.travel_start_date || viewingCustomer.travel_end_date) && (
+                    <div className="col-span-2 pt-2 border-t border-slate-200/60 flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] text-slate-400 block font-bold">Start Date</span>
+                        <span className="font-semibold text-slate-800">{viewingCustomer.travel_start_date ? new Date(viewingCustomer.travel_start_date).toLocaleDateString() : 'N/A'}</span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[10px] text-slate-400 block font-bold">End Date</span>
+                        <span className="font-semibold text-slate-800">{viewingCustomer.travel_end_date ? new Date(viewingCustomer.travel_end_date).toLocaleDateString() : 'N/A'}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {(viewingCustomer.invoice_number || viewingCustomer.invoice_date || viewingCustomer.invoice_file_url) && (
+                    <div className="col-span-2 pt-2 border-t border-slate-200/60 flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] text-slate-400 block font-bold">Invoice</span>
+                        <span className="font-semibold text-slate-800">
+                          {viewingCustomer.invoice_number || '-'} {viewingCustomer.invoice_date ? `(${new Date(viewingCustomer.invoice_date).toLocaleDateString()})` : ''}
+                        </span>
+                      </div>
+                      {viewingCustomer.invoice_file_url && (
+                        <a 
+                          href={viewingCustomer.invoice_file_url} 
+                          target="_blank" 
+                          rel="noreferrer" 
+                          className="text-xs font-bold text-coral hover:underline flex items-center gap-1"
+                        >
+                          <FileText size={13} /> Download
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 
               {/* Health & Safety */}
               <div className="space-y-2">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Health & Mountain Readiness</span>
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
-                  <div>
+                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 grid grid-cols-2 gap-3 text-xs">
+                  <div className="col-span-2">
                     <span className="text-[10px] text-slate-400 block font-bold">Highest Altitude</span>
                     <span className="font-semibold text-slate-800">{viewingCustomer.highest_altitude_reached || 'Not recorded'}</span>
                   </div>
                   <div>
                     <span className="text-[10px] text-slate-400 block font-bold">Medical Flags</span>
                     <span className="font-semibold text-slate-800">{viewingCustomer.medical_flags || 'None reported'}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-slate-400 block font-bold">Dietary Restrictions</span>
+                    <span className="font-semibold text-slate-800">{viewingCustomer.dietary_restrictions || 'None'}</span>
                   </div>
                 </div>
               </div>
