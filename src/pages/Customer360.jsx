@@ -90,8 +90,10 @@ export default function Customer360({ defaultView = 'confirmed' }) {
     interested_trip_id: '',
     travel_start_date: '',
     travel_end_date: '',
+    dates_unconfirmed: false,
     lead_source: 'WhatsApp',
     budget: '',
+    discount: '',
     highest_altitude_reached: '',
     medical_flags: '',
     dietary_restrictions: '',
@@ -148,15 +150,21 @@ export default function Customer360({ defaultView = 'confirmed' }) {
     return s.includes('past') || s.includes('completed');
   });
 
-  // Calculate Real Metrics from live records
+  // Calculate Real Metrics from live records (accounting for discounts in budget field)
   const activeEnquiriesCount = enquiriesList.length;
-  const pipelineValue = enquiriesList.reduce((sum, c) => sum + (parseFloat(c.budget || c.total_amount || 0) || 0), 0);
+  const pipelineValue = enquiriesList.reduce((sum, c) => {
+    const total = parseFloat(c.total_amount || 0);
+    const disc = parseFloat(c.budget || 0);
+    return sum + Math.max(0, total - disc);
+  }, 0);
   
   const confirmedCount = confirmedList.length;
   const outstandingBalance = confirmedList.reduce((sum, c) => {
     const total = parseFloat(c.total_amount || 0);
+    const disc = parseFloat(c.budget || 0);
+    const netTotal = Math.max(0, total - disc);
     const paid = parseFloat(c.amount_paid || 0);
-    return sum + Math.max(0, total - paid);
+    return sum + Math.max(0, netTotal - paid);
   }, 0);
   
   const pastCount = pastList.length;
@@ -171,9 +179,12 @@ export default function Customer360({ defaultView = 'confirmed' }) {
   const handleOpenCreateModal = (presetStatus) => {
     setEditingCustomer(null);
     setInvoiceFile(null);
+    const initialStatus = presetStatus || (activeTab === 'confirmed' ? 'Confirmed' : (activeTab === 'past' ? 'Past Traveler' : 'Lead'));
     setFormData({
       ...defaultCustomerForm,
-      status: presetStatus || (activeTab === 'confirmed' ? 'Confirmed' : (activeTab === 'past' ? 'Past Traveler' : 'Lead'))
+      status: initialStatus,
+      dates_unconfirmed: false,
+      discount: ''
     });
     setIsModalOpen(true);
   };
@@ -181,6 +192,8 @@ export default function Customer360({ defaultView = 'confirmed' }) {
   const handleOpenEditModal = (customer) => {
     setEditingCustomer(customer);
     setInvoiceFile(null);
+    const isDatesUnconfirmed = !customer.travel_start_date || customer.travel_start_date === 'TBD';
+    const discountVal = customer.budget || '';
     setFormData({
       name: customer.name || '',
       email: customer.email || '',
@@ -189,8 +202,10 @@ export default function Customer360({ defaultView = 'confirmed' }) {
       interested_trip_id: customer.interested_trip_id || '',
       travel_start_date: customer.travel_start_date || '',
       travel_end_date: customer.travel_end_date || '',
+      dates_unconfirmed: isDatesUnconfirmed,
       lead_source: customer.lead_source || 'WhatsApp',
-      budget: customer.budget || '',
+      budget: discountVal,
+      discount: discountVal,
       highest_altitude_reached: customer.highest_altitude_reached || '',
       medical_flags: customer.medical_flags || '',
       dietary_restrictions: customer.dietary_restrictions || '',
@@ -217,9 +232,37 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         uploadedUrl = await uploadInvoice(invoiceFile, editingCustomer?.id);
       }
 
+      const totalVal = parseFloat(formData.total_amount) || 0;
+      const discountVal = parseFloat(formData.discount) || 0;
+      const netVal = Math.max(0, totalVal - discountVal);
+      
+      // Auto-settle full revenue if marked as Past Traveler
+      let finalAmountPaid = formData.amount_paid;
+      if (formData.status === 'Past Traveler') {
+        if (!finalAmountPaid || parseFloat(finalAmountPaid) === 0 || parseFloat(finalAmountPaid) < netVal) {
+          finalAmountPaid = netVal;
+        }
+      }
+
       const payload = {
-        ...formData,
-        invoice_file_url: uploadedUrl
+        name: formData.name.trim(),
+        email: formData.email ? formData.email.trim() : null,
+        phone: formData.phone ? formData.phone.trim() : null,
+        status: formData.status,
+        interested_trip_id: formData.interested_trip_id || null,
+        travel_start_date: formData.dates_unconfirmed ? null : (formData.travel_start_date || null),
+        travel_end_date: formData.dates_unconfirmed ? null : (formData.travel_end_date || null),
+        lead_source: formData.lead_source || 'WhatsApp',
+        budget: formData.discount ? String(formData.discount) : '',
+        highest_altitude_reached: formData.highest_altitude_reached || '',
+        medical_flags: formData.medical_flags || '',
+        dietary_restrictions: formData.dietary_restrictions || '',
+        total_amount: formData.total_amount ? parseFloat(formData.total_amount) : 0,
+        amount_paid: finalAmountPaid ? parseFloat(finalAmountPaid) : 0,
+        group_size: formData.group_size ? parseInt(formData.group_size) : 1,
+        invoice_number: formData.invoice_number || '',
+        invoice_date: formData.invoice_date || (formData.dates_unconfirmed ? '' : (formData.travel_start_date || '')),
+        invoice_file_url: uploadedUrl || null
       };
 
       if (editingCustomer) {
@@ -282,6 +325,51 @@ export default function Customer360({ defaultView = 'confirmed' }) {
       loadData();
     } catch (err) {
       showAlert('Conversion Error', err.message, 'error');
+    }
+  };
+
+  // Settle Traveler to Past Traveler with discount applied automatically
+  const handleSettleCustomer = async (customer) => {
+    const total = parseFloat(customer.total_amount || 0);
+    const discount = parseFloat(customer.budget || 0);
+    const netRevenue = Math.max(0, total - discount);
+    
+    const confirmed = await showConfirm(
+      'Complete & Settle Transaction',
+      `Move ${customer.name} to Past Travelers and finalize collected revenue at ₹${netRevenue.toLocaleString('en-IN')}${discount > 0 ? ` (Total ₹${total.toLocaleString('en-IN')} - ₹${discount.toLocaleString('en-IN')} discount)` : ''}?`,
+      'Settle as Past Traveler'
+    );
+    if (!confirmed) return;
+
+    try {
+      await updateCustomer(customer.id, {
+        status: 'Past Traveler',
+        amount_paid: netRevenue
+      });
+      showAlert('Settlement Complete', `${customer.name} marked as Past Traveler with settled revenue ₹${netRevenue.toLocaleString('en-IN')}.`, 'success');
+      loadData();
+      if (selectedEnquiry?.id === customer.id) {
+        setSelectedEnquiry(prev => ({ ...prev, status: 'Past Traveler', amount_paid: netRevenue }));
+      }
+    } catch (err) {
+      showAlert('Settlement Error', err.message, 'error');
+    }
+  };
+
+  // Quick Status change directly from the Customer List
+  const handleQuickStatusChange = async (customer, newStatus) => {
+    if (newStatus === 'Past Traveler') {
+      return handleSettleCustomer(customer);
+    }
+    try {
+      await updateCustomer(customer.id, { status: newStatus });
+      showAlert('Status Updated', `${customer.name} moved to ${newStatus}.`, 'success');
+      loadData();
+      if (selectedEnquiry?.id === customer.id) {
+        setSelectedEnquiry(prev => ({ ...prev, status: newStatus }));
+      }
+    } catch (err) {
+      showAlert('Update Error', err.message, 'error');
     }
   };
 
@@ -574,20 +662,50 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                           </span>
                         </td>
 
-                        <td className="py-3.5 px-4">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
-                            String(item.status || '').toLowerCase().includes('confirm') 
-                              ? 'bg-[#EAF3ED] text-[#1E5338]' 
-                              : (String(item.status || '').toLowerCase().includes('past') 
-                                  ? 'bg-[#F2F4F2] text-[#4B5563]' 
-                                  : 'bg-[#EFF6FF] text-[#2563EB]')
-                          }`}>
-                            {item.status || 'Active'}
-                          </span>
+                        <td className="py-3.5 px-4" onClick={e => e.stopPropagation()}>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <select
+                              value={item.status || 'Lead'}
+                              onChange={e => handleQuickStatusChange(item, e.target.value)}
+                              className={`text-[11px] font-semibold rounded-full px-2.5 py-1 border transition-all cursor-pointer outline-none ${
+                                String(item.status || '').toLowerCase().includes('confirm') 
+                                  ? 'bg-[#EAF3ED] text-[#1E5338] border-[#1E5338]/20 hover:border-[#1E5338]' 
+                                  : (String(item.status || '').toLowerCase().includes('past') 
+                                      ? 'bg-[#F2F4F2] text-[#4B5563] border-[#E5E7EB]' 
+                                      : 'bg-[#EFF6FF] text-[#2563EB] border-blue-200')
+                              }`}
+                            >
+                              <option value="Lead">Lead</option>
+                              <option value="In Talks">In Talks</option>
+                              <option value="Confirmed">Confirmed</option>
+                              <option value="Past Traveler">Past Traveler (Settle)</option>
+                            </select>
+
+                            {String(item.status || '').toLowerCase().includes('confirm') && (
+                              <button
+                                type="button"
+                                onClick={e => {
+                                  e.stopPropagation();
+                                  handleSettleCustomer(item);
+                                }}
+                                className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#1E5338] text-white hover:bg-[#163E2B] transition-colors shadow-2xs whitespace-nowrap cursor-pointer"
+                                title="Settle transaction with discount applied and move to Past Travelers"
+                              >
+                                Settle
+                              </button>
+                            )}
+                          </div>
                         </td>
 
                         <td className="py-3.5 px-4 font-semibold text-[#111827]">
-                          ₹{parseFloat(amount).toLocaleString('en-IN')}
+                          <div>
+                            <span>₹{parseFloat(amount).toLocaleString('en-IN')}</span>
+                            {parseFloat(item.budget || 0) > 0 && (
+                              <span className="text-[10px] text-emerald-700 font-medium block">
+                                Incl. ₹{parseFloat(item.budget).toLocaleString('en-IN')} disc.
+                              </span>
+                            )}
+                          </div>
                         </td>
 
                         <td className="py-3.5 px-4 text-[#6B7280]">
@@ -595,7 +713,13 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                             {item.invoice_number || `INV-${String(item.id).slice(0, 5)}`}
                           </span>
                           <span className="text-[11px]">
-                            {item.travel_start_date ? `${item.travel_start_date}` : (item.created_at ? new Date(item.created_at).toLocaleDateString() : 'Active')}
+                            {item.travel_start_date ? (
+                              `${item.travel_start_date}${item.travel_end_date ? ` to ${item.travel_end_date}` : ''}`
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/80">
+                                <Clock size={10} /> Dates to be confirmed
+                              </span>
+                            )}
                           </span>
                         </td>
 
@@ -667,28 +791,59 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                 <span className="text-xs text-[#4B5563]">{selectedEnquiry.phone || 'No phone registered'}</span>
               </div>
 
-              {/* Interested Experience */}
+              {/* Interested Experience & Dates */}
               <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">EXPEDITION</span>
+                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">EXPEDITION & DATES</span>
                 <span className="text-xs font-semibold text-[#111827]">
                   {getTripName(selectedEnquiry.interested_trip_id)}
                 </span>
-                <span className="text-[11px] text-[#6B7280]">
-                  {selectedEnquiry.group_size || 1} Pax · Source: {selectedEnquiry.lead_source || 'Direct'}
-                </span>
-                <div className="flex items-center justify-between text-xs mt-1">
-                  <span className="text-[#6B7280]">Amount Collected</span>
-                  <span className="font-semibold text-[#111827]">
-                    ₹{parseFloat(selectedEnquiry.amount_paid || selectedEnquiry.total_amount || 0).toLocaleString('en-IN')}
-                  </span>
+                <div className="flex items-center justify-between text-[11px] text-[#6B7280]">
+                  <span>{selectedEnquiry.group_size || 1} Pax · Source: {selectedEnquiry.lead_source || 'Direct'}</span>
+                  {selectedEnquiry.travel_start_date ? (
+                    <span>{selectedEnquiry.travel_start_date}</span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                      <Clock size={10} /> Dates to be confirmed
+                    </span>
+                  )}
+                </div>
+
+                {/* Financial Summary with Discount */}
+                <div className="flex flex-col gap-1 pt-2 border-t border-dashed border-[#EBECEB]">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[#6B7280]">Total Fee:</span>
+                    <span className="font-semibold text-[#111827]">
+                      ₹{parseFloat(selectedEnquiry.total_amount || 0).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                  {parseFloat(selectedEnquiry.budget || 0) > 0 && (
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-emerald-700 font-medium">Discount Applied:</span>
+                      <span className="font-semibold text-emerald-700">
+                        -₹{parseFloat(selectedEnquiry.budget).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-[#6B7280]">Amount Collected:</span>
+                    <span className="font-semibold text-[#111827]">
+                      ₹{parseFloat(selectedEnquiry.amount_paid || selectedEnquiry.total_amount || 0).toLocaleString('en-IN')}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs font-semibold pt-1 border-t border-[#EBECEB]">
+                    <span className="text-[#4B5563]">Balance Due:</span>
+                    <span className="text-[#1E5338]">
+                      ₹{Math.max(0, (parseFloat(selectedEnquiry.total_amount || 0) - parseFloat(selectedEnquiry.budget || 0) - parseFloat(selectedEnquiry.amount_paid || 0))).toLocaleString('en-IN')}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* Notes / Medical */}
+              {/* Notes / Remarks */}
               <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">EXPEDITION NOTES</span>
+                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">EXPEDITION REMARKS</span>
                 <div className="p-3 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] text-xs text-[#4B5563] leading-relaxed italic">
-                  "{selectedEnquiry.medical_flags || selectedEnquiry.dietary_restrictions || 'Standard expedition itinerary. No medical alerts flagged.'}"
+                  "{selectedEnquiry.medical_flags || selectedEnquiry.dietary_restrictions || 'Standard expedition itinerary. All logistics clear.'}"
                 </div>
               </div>
 
@@ -696,23 +851,45 @@ export default function Customer360({ defaultView = 'confirmed' }) {
 
             {/* Quick Action */}
             <div className="flex flex-col gap-2 pt-4 border-t border-[#EBECEB]">
-              {selectedEnquiry.status !== 'Confirmed' ? (
+              {selectedEnquiry.status === 'Lead' || selectedEnquiry.status === 'In Talks' ? (
                 <button
                   type="button"
                   onClick={() => handleConvertToConfirmed(selectedEnquiry)}
-                  className="w-full py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs"
+                  className="w-full py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                 >
                   <span>Confirm Booking</span>
                   <ArrowRight size={13} />
                 </button>
+              ) : selectedEnquiry.status === 'Confirmed' ? (
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSettleCustomer(selectedEnquiry)}
+                    className="w-full py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                  >
+                    <CheckCircle2 size={13} />
+                    <span>
+                      Settle as Past Traveler (Final ₹{Math.max(0, (parseFloat(selectedEnquiry.total_amount || 0) - (parseFloat(selectedEnquiry.budget || 0)))).toLocaleString('en-IN')})
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEditModal(selectedEnquiry)}
+                    className="w-full py-2 rounded-xl border border-[#EBECEB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <FileText size={13} />
+                    <span>Update Invoice & Logistics</span>
+                  </button>
+                </div>
               ) : (
                 <button
                   type="button"
                   onClick={() => handleOpenEditModal(selectedEnquiry)}
-                  className="w-full py-2 rounded-xl border border-[#EBECEB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5"
+                  className="w-full py-2 rounded-xl border border-[#EBECEB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <FileText size={13} />
-                  <span>Update Invoice & Logistics</span>
+                  <span>View / Edit Traveler Dossier</span>
                 </button>
               )}
             </div>
@@ -741,12 +918,12 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                   {editingCustomer ? 'Edit Traveler Dossier' : 'New Traveler Dossier'}
                 </h3>
                 <p className="text-xs text-[#6B7280] mt-1 font-normal">
-                  Manage traveler identity, expedition assignment, and payment records in Indian Rupees (₹).
+                  Manage traveler identity, schedule confirmation, discounts, and payment records in Indian Rupees (₹).
                 </p>
               </div>
               <button 
                 onClick={() => setIsModalOpen(false)} 
-                className="p-2 rounded-xl text-[#9CA3AF] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors"
+                className="p-2 rounded-xl text-[#9CA3AF] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
                 title="Close modal"
               >
                 <X size={18} />
@@ -795,7 +972,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                     />
                   </div>
 
-                  <div>
+                  <div className="sm:col-span-2">
                     <label className="block text-xs font-semibold text-[#374151] mb-1.5">
                       Phone / WhatsApp
                     </label>
@@ -808,20 +985,50 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                  {/* Interactive Selectable Icon Cards for Pipeline Status */}
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-[#374151] mb-2">
                       Pipeline Status
                     </label>
-                    <select
-                      value={formData.status}
-                      onChange={e => setFormData({ ...formData, status: e.target.value })}
-                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none cursor-pointer"
-                    >
-                      <option value="Lead">Lead</option>
-                      <option value="In Talks">In Talks</option>
-                      <option value="Confirmed">Confirmed</option>
-                      <option value="Past Traveler">Past Traveler</option>
-                    </select>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      {[
+                        { value: 'Lead', label: 'Lead', icon: User },
+                        { value: 'In Talks', label: 'In Talks', icon: Mail },
+                        { value: 'Confirmed', label: 'Confirmed', icon: CheckCircle2 },
+                        { value: 'Past Traveler', label: 'Past Traveler', icon: RotateCcw },
+                      ].map((st) => {
+                        const isSelected = formData.status === st.value;
+                        const Icon = st.icon;
+                        return (
+                          <button
+                            type="button"
+                            key={st.value}
+                            onClick={() => {
+                              const nextStatus = st.value;
+                              let updated = { ...formData, status: nextStatus };
+                              // If selecting Past Traveler, auto-calculate settled revenue
+                              if (nextStatus === 'Past Traveler') {
+                                const tot = parseFloat(formData.total_amount) || 0;
+                                const disc = parseFloat(formData.discount) || 0;
+                                const net = Math.max(0, tot - disc);
+                                if (tot > 0 && (!formData.amount_paid || parseFloat(formData.amount_paid) < net)) {
+                                  updated.amount_paid = net;
+                                }
+                              }
+                              setFormData(updated);
+                            }}
+                            className={`px-3 py-2.5 rounded-xl border flex items-center justify-center gap-2 text-xs transition-all cursor-pointer ${
+                              isSelected
+                                ? 'bg-[#1E5338] text-white border-[#1E5338] shadow-xs font-semibold'
+                                : 'bg-[#F9FAFB]/70 text-[#4B5563] border-[#E5E7EB] hover:bg-[#F3F4F6] hover:border-[#D1D5DB] font-medium'
+                            }`}
+                          >
+                            <Icon size={14} className={isSelected ? 'text-white' : 'text-[#6B7280]'} />
+                            <span>{st.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -867,28 +1074,64 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                     />
                   </div>
 
+                  {/* Dates Header with Checkbox for Unconfirmed/Tentative Dates */}
+                  <div className="sm:col-span-3 flex items-center justify-between pt-1">
+                    <span className="text-xs font-semibold text-[#374151]">Travel Dates</span>
+                    <label className="flex items-center gap-2 text-xs text-[#4B5563] cursor-pointer hover:text-[#111827]">
+                      <input 
+                        type="checkbox"
+                        checked={formData.dates_unconfirmed}
+                        onChange={e => {
+                          const isChecked = e.target.checked;
+                          setFormData({
+                            ...formData,
+                            dates_unconfirmed: isChecked,
+                            travel_start_date: isChecked ? '' : formData.travel_start_date,
+                            travel_end_date: isChecked ? '' : formData.travel_end_date
+                          });
+                        }}
+                        className="w-4 h-4 rounded text-[#1E5338] border-[#D1D5DB] focus:ring-[#1E5338] cursor-pointer accent-[#1E5338]"
+                      />
+                      <span className="font-medium">Dates not yet confirmed (TBD / Tentative)</span>
+                    </label>
+                  </div>
+
                   <div>
                     <label className="block text-xs font-semibold text-[#374151] mb-1.5">
                       Departure Date
                     </label>
-                    <input 
-                      type="date"
-                      value={formData.travel_start_date}
-                      onChange={e => setFormData({ ...formData, travel_start_date: e.target.value })}
-                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
-                    />
+                    {formData.dates_unconfirmed ? (
+                      <div className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-dashed border-amber-300 bg-amber-50/60 text-xs font-medium text-amber-800 flex items-center gap-1.5">
+                        <Clock size={13} className="text-amber-600" />
+                        <span>Pending confirmation (TBD)</span>
+                      </div>
+                    ) : (
+                      <input 
+                        type="date"
+                        value={formData.travel_start_date}
+                        onChange={e => setFormData({ ...formData, travel_start_date: e.target.value })}
+                        className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
+                      />
+                    )}
                   </div>
 
                   <div>
                     <label className="block text-xs font-semibold text-[#374151] mb-1.5">
                       Return Date
                     </label>
-                    <input 
-                      type="date"
-                      value={formData.travel_end_date}
-                      onChange={e => setFormData({ ...formData, travel_end_date: e.target.value })}
-                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
-                    />
+                    {formData.dates_unconfirmed ? (
+                      <div className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-dashed border-amber-300 bg-amber-50/60 text-xs font-medium text-amber-800 flex items-center gap-1.5">
+                        <Clock size={13} className="text-amber-600" />
+                        <span>Pending confirmation (TBD)</span>
+                      </div>
+                    ) : (
+                      <input 
+                        type="date"
+                        value={formData.travel_end_date}
+                        onChange={e => setFormData({ ...formData, travel_end_date: e.target.value })}
+                        className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
+                      />
+                    )}
                   </div>
 
                   <div>
@@ -910,88 +1153,156 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                 </div>
               </div>
 
-              {/* SECTION 3: Payment & Invoicing */}
-              <div className="space-y-4 pt-2">
-                <div className="flex items-center gap-2 pb-1 border-b border-[#F0F2F0]">
-                  <span className="w-5 h-5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-[11px] font-bold flex items-center justify-center">
-                    3
-                  </span>
-                  <span className="text-xs font-semibold text-[#111827] uppercase tracking-wider">
-                    Invoicing & Payment (₹ INR)
-                  </span>
-                </div>
+              {/* SECTION 3: Payment & Invoicing with Discount & Settlement Logic */}
+              {(() => {
+                const totalVal = parseFloat(formData.total_amount) || 0;
+                const discountVal = parseFloat(formData.discount) || 0;
+                const netPayable = Math.max(0, totalVal - discountVal);
+                const collectedVal = parseFloat(formData.amount_paid) || 0;
+                const balanceDue = Math.max(0, netPayable - collectedVal);
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
-                      Total Fee (₹ INR)
-                    </label>
-                    <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#6B7280]">₹</span>
-                      <input 
-                        type="number"
-                        value={formData.total_amount}
-                        onChange={e => setFormData({ ...formData, total_amount: e.target.value })}
-                        placeholder="25,000"
-                        className="w-full pl-9 pr-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
-                      />
+                return (
+                  <div className="space-y-4 pt-2">
+                    <div className="flex items-center gap-2 pb-1 border-b border-[#F0F2F0]">
+                      <span className="w-5 h-5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-[11px] font-bold flex items-center justify-center">
+                        3
+                      </span>
+                      <span className="text-xs font-semibold text-[#111827] uppercase tracking-wider">
+                        Invoicing & Payment (₹ INR)
+                      </span>
                     </div>
-                  </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
-                      Amount Collected (₹ INR)
-                    </label>
-                    <div className="relative">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#6B7280]">₹</span>
-                      <input 
-                        type="number"
-                        value={formData.amount_paid}
-                        onChange={e => setFormData({ ...formData, amount_paid: e.target.value })}
-                        placeholder="10,000"
-                        className="w-full pl-9 pr-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
-                      />
-                    </div>
-                  </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
+                      {/* Total Fee */}
+                      <div>
+                        <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                          Total Fee (₹ INR)
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#6B7280]">₹</span>
+                          <input 
+                            type="number"
+                            value={formData.total_amount}
+                            onChange={e => setFormData({ ...formData, total_amount: e.target.value })}
+                            placeholder="e.g. 12,000"
+                            className="w-full pl-9 pr-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
+                          />
+                        </div>
+                      </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
-                      Invoice Reference
-                    </label>
-                    <input 
-                      type="text"
-                      value={formData.invoice_number}
-                      onChange={e => setFormData({ ...formData, invoice_number: e.target.value })}
-                      placeholder="e.g. INV-2026-001"
-                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm font-mono text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
-                    />
-                  </div>
+                      {/* Discount Added Between Total Fee and Amount Collected */}
+                      <div>
+                        <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                          Discount Applied (₹ INR)
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-emerald-700">-₹</span>
+                          <input 
+                            type="number"
+                            value={formData.discount}
+                            onChange={e => setFormData({ ...formData, discount: e.target.value })}
+                            placeholder="e.g. 2,000"
+                            className="w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
+                          />
+                        </div>
+                      </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
-                      Invoice Attachment
-                    </label>
-                    <div className="flex items-center gap-3">
-                      <input 
-                        type="file"
-                        ref={invoiceFileInputRef}
-                        onChange={e => setInvoiceFile(e.target.files[0])}
-                        className="hidden"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => invoiceFileInputRef.current?.click()}
-                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 hover:bg-[#F3F4F6] hover:border-[#D1D5DB] text-xs font-medium text-[#374151] transition-all cursor-pointer truncate"
-                      >
-                        <Upload size={14} className="text-[#6B7280] shrink-0" />
-                        <span className="truncate">
-                          {invoiceFile ? invoiceFile.name : (formData.invoice_file_url ? 'Replace Document' : 'Upload invoice file')}
+                      {/* Dynamic Settlement Summary Strip */}
+                      <div className="sm:col-span-2 p-3.5 rounded-xl bg-[#F4F8F5] border border-[#D1E6D9] flex flex-wrap items-center justify-between gap-3 text-xs">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[#4B5563]">Total:</span>
+                          <span className="font-semibold text-[#111827]">₹{totalVal.toLocaleString('en-IN')}</span>
+                          {discountVal > 0 && (
+                            <>
+                              <span className="text-[#9CA3AF]">-</span>
+                              <span className="text-emerald-700 font-semibold">Discount: ₹{discountVal.toLocaleString('en-IN')}</span>
+                              <span className="text-[#9CA3AF]">=</span>
+                            </>
+                          )}
+                          <span className="text-[#1E5338] font-bold">Net Final: ₹{netPayable.toLocaleString('en-IN')}</span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <span className="text-[#6B7280]">Balance Due:</span>
+                          <span className={`font-semibold ${balanceDue > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
+                            ₹{balanceDue.toLocaleString('en-IN')}
+                          </span>
+                          {balanceDue > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setFormData({ ...formData, amount_paid: netPayable })}
+                              className="ml-2 text-[11px] font-semibold text-[#1E5338] hover:underline cursor-pointer"
+                            >
+                              Set Paid Full
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Amount Collected */}
+                      <div>
+                        <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                          Amount Collected / Paid (₹ INR)
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#6B7280]">₹</span>
+                          <input 
+                            type="number"
+                            value={formData.amount_paid}
+                            onChange={e => setFormData({ ...formData, amount_paid: e.target.value })}
+                            placeholder="e.g. 1,000 (Advance) or full"
+                            className="w-full pl-9 pr-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
+                          />
+                        </div>
+                        <span className="text-[11px] text-[#6B7280] mt-1 block">
+                          {formData.status === 'Past Traveler' 
+                            ? `Settled at net revenue ₹${netPayable.toLocaleString('en-IN')}`
+                            : 'Advance deposit or partial payment received.'}
                         </span>
-                      </button>
+                      </div>
+
+                      {/* Invoice Reference */}
+                      <div>
+                        <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                          Invoice Reference
+                        </label>
+                        <input 
+                          type="text"
+                          value={formData.invoice_number}
+                          onChange={e => setFormData({ ...formData, invoice_number: e.target.value })}
+                          placeholder="e.g. INV-2026-001"
+                          className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm font-mono text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
+                        />
+                      </div>
+
+                      {/* Invoice Attachment */}
+                      <div className="sm:col-span-2">
+                        <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                          Invoice Attachment
+                        </label>
+                        <div className="flex items-center gap-3">
+                          <input 
+                            type="file"
+                            ref={invoiceFileInputRef}
+                            onChange={e => setInvoiceFile(e.target.files[0])}
+                            className="hidden"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => invoiceFileInputRef.current?.click()}
+                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 hover:bg-[#F3F4F6] hover:border-[#D1D5DB] text-xs font-medium text-[#374151] transition-all cursor-pointer truncate"
+                          >
+                            <Upload size={14} className="text-[#6B7280] shrink-0" />
+                            <span className="truncate">
+                              {invoiceFile ? invoiceFile.name : (formData.invoice_file_url ? 'Replace Document' : 'Upload invoice file')}
+                            </span>
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
+                );
+              })()}
 
               {/* Form Buttons */}
               <div className="pt-5 border-t border-[#EBECEB] flex items-center justify-between">
@@ -999,7 +1310,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                   <button
                     type="button"
                     onClick={() => handleDeleteCustomer(editingCustomer.id, editingCustomer.name)}
-                    className="text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5"
+                    className="text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
                   >
                     <Trash2 size={14} />
                     <span>Delete Traveler</span>
