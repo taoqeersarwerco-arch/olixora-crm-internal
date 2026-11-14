@@ -8,15 +8,8 @@ import {
   UploadCloud, 
   X, 
   LayoutTemplate, 
-  MoreHorizontal, 
   Trash2,
   Sparkles,
-  TrendingUp,
-  Sliders,
-  Send,
-  Eye,
-  Check,
-  Compass,
   Layers,
   ArrowRight
 } from 'lucide-react';
@@ -24,11 +17,9 @@ import * as XLSX from 'xlsx';
 import { 
   getContentCalendar, 
   getActiveCampaigns, 
-  getTrips, 
   updateContentStatus, 
   upsertContentCalendar, 
   getSocialMoments, 
-  upsertSocialMoments, 
   deleteContentPost, 
   syncYearlyMoments 
 } from '../services/api';
@@ -45,11 +36,10 @@ export default function ContentCommandCentre() {
   const [isSyncingMoments, setIsSyncingMoments] = useState(false);
   
   const [viewingPost, setViewingPost] = useState(null);
-  const [openDropdownId, setOpenDropdownId] = useState(null);
   const [selectedPosts, setSelectedPosts] = useState([]);
   const fileInputRef = useRef(null);
 
-  // Vertix Reference 4 Automation Channel Switches State
+  // Automation Channel Switches State
   const [channelToggles, setChannelToggles] = useState({
     instagramDispatch: true,
     whatsappNewsletter: true,
@@ -171,7 +161,6 @@ export default function ContentCommandCentre() {
       try {
         await deleteContentPost(id);
         setContent(content.filter(c => c.id !== id));
-        setOpenDropdownId(null);
         setSelectedPosts(selectedPosts.filter(p => p !== id));
         showAlert('Deleted', 'Post removed from schedule.', 'success');
       } catch (error) {
@@ -230,23 +219,21 @@ export default function ContentCommandCentre() {
   const draftCount = content.filter(c => c.status === 'Idea' || c.status === 'Drafted').length;
 
   return (
-    <div className="flex flex-col gap-8 pb-20 animate-fadeIn">
+    <div className="flex flex-col gap-8 max-w-[1400px] mx-auto pb-16 font-sans animate-fadeIn">
       
-      {/* ── Top Header Section (Vertix Aesthetic) ───────────────── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* ── 1. PAGE HEADER ROW ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="w-2 h-2 rounded-full bg-coral animate-pulse" />
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Marketing Studio</span>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-obsidian tracking-tight">Content Command Centre</h1>
-          <p className="text-xs md:text-sm text-slate-500 mt-1 font-medium">
-            Coordinate editorial pillars, sync annual moments, and dispatch campaign assets.
+          <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
+            Content Command Centre
+          </h1>
+          <p className="text-xs text-[#6B7280] mt-1 font-normal">
+            Coordinate editorial pillars, sync annual cultural moments, and dispatch campaign assets.
           </p>
         </div>
 
-        {/* Top Action Pills */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        {/* Top Actions */}
+        <div className="flex items-center gap-3">
           <input 
             type="file" 
             accept=".xlsx" 
@@ -254,42 +241,44 @@ export default function ContentCommandCentre() {
             ref={fileInputRef} 
             onChange={handleFileUpload} 
           />
-          
+
           <button
+            type="button"
+            onClick={handleSyncMoments}
+            disabled={isSyncingMoments}
+            className="px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <Calendar size={13} className={isSyncingMoments ? "animate-spin text-[#1E5338]" : "text-[#1E5338]"} />
+            <span>{isSyncingMoments ? "Syncing..." : "Sync Moments"}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={loading}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-obsidian hover:bg-black text-white text-xs font-bold transition-all shadow-sm active:scale-95 disabled:opacity-50"
+            className="px-4 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-medium flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
           >
             <UploadCloud size={14} />
             <span>Import Master .XLSX</span>
           </button>
-
-          <button
-            onClick={handleSyncMoments}
-            disabled={isSyncingMoments}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-slate-700 border border-slate-200/80 text-xs font-semibold hover:bg-slate-50 transition-all shadow-xs"
-          >
-            <Calendar size={13} className={isSyncingMoments ? "animate-spin text-coral" : "text-coral"} />
-            <span>{isSyncingMoments ? "Syncing..." : "Sync Moments"}</span>
-          </button>
         </div>
       </div>
 
-      {/* ── Active Campaigns Notice (If Any) ────────────────────── */}
+      {/* ── 2. ACTIVE CAMPAIGNS NOTICE (IF ANY) ── */}
       {activeCampaigns.length > 0 && (
-        <div className="p-4 bg-orange-50/70 border border-orange-200/80 rounded-2xl flex items-center justify-between gap-4">
+        <div className="p-4 bg-[#EAF3ED]/60 border border-[#1E5338]/20 rounded-2xl flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-coral text-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-[#1E5338] text-white flex items-center justify-center shrink-0">
               <Sparkles size={16} />
             </div>
             <div>
-              <span className="text-xs font-extrabold text-obsidian block">Active Season Campaigns Detected</span>
-              <p className="text-[11px] text-slate-600">Syncing with live departures in the inventory.</p>
+              <span className="text-xs font-semibold text-[#111827] block">Active Season Campaigns Detected</span>
+              <p className="text-[11px] text-[#6B7280]">Synchronizing with live expedition departures.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {activeCampaigns.map(t => (
-              <span key={t.id} className="text-[10px] font-extrabold bg-white text-coral border border-coral/30 px-2.5 py-1 rounded-full uppercase tracking-wider">
+              <span key={t.id} className="text-[10px] font-semibold bg-white text-[#1E5338] border border-[#1E5338]/30 px-2.5 py-1 rounded-full uppercase tracking-wider">
                 {t.name}
               </span>
             ))}
@@ -297,67 +286,67 @@ export default function ContentCommandCentre() {
         </div>
       )}
 
-      {/* ── Vertix Reference 4: 2-Column Top Section ─────────────── */}
+      {/* ── 3. HERO 2-COLUMN SECTION (EDITORIAL METRICS & CHANNEL CONTROLS) ── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        {/* Left Column (7 cols): Deep Obsidian Matte Card (Cloning Reference 4 Card) */}
-        <div className="lg:col-span-7 bg-[#111318] text-white rounded-squircle p-7 flex flex-col justify-between relative overflow-hidden shadow-xl min-h-[310px]">
-          {/* Subtle Ambient Radial Glow */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-coral/10 rounded-full blur-3xl pointer-events-none" />
-          
-          {/* Card Top Row */}
-          <div className="relative z-10 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-coral animate-ping" />
-              <span className="text-xs font-bold text-white/90 uppercase tracking-wider">Master Content Pipeline</span>
-            </div>
-            <span className="text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white/10 text-white border border-white/15">
-              Live Production
-            </span>
-          </div>
-
-          {/* Card Middle: Key Counts */}
-          <div className="relative z-10 my-6">
-            <span className="text-xs font-bold text-white/50 uppercase tracking-widest block mb-1">Total Scheduled Content</span>
-            <div className="text-4xl md:text-5xl font-black text-white tracking-tight">
-              {content.length} Assets
+        {/* Left Column (7 cols): Editorial Summary Card */}
+        <div className="lg:col-span-7 p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[300px]">
+          <div>
+            <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
+              <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#1E5338]" />
+                EDITORIAL & CAMPAIGN PIPELINE
+              </span>
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338]">
+                Live Production
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 mt-4">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/10 px-3 py-1 rounded-full border border-white/10 text-emerald-400">
-                <CheckCircle size={12} /> {publishedCount} Published
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/10 px-3 py-1 rounded-full border border-white/10 text-coral">
-                <Clock size={12} /> {scheduledCount} Scheduled
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-white/10 px-3 py-1 rounded-full border border-white/10 text-white/80">
-                <Layers size={12} /> {draftCount} Drafts
-              </span>
+            <div className="my-5">
+              <span className="text-xs text-[#6B7280] block">Total Scheduled Content</span>
+              <h2 className="text-4xl sm:text-5xl font-serif text-[#111827] tracking-tight mt-1">
+                {content.length} Assets
+              </h2>
+
+              <div className="flex flex-wrap items-center gap-2 mt-4">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/20">
+                  <CheckCircle size={12} /> {publishedCount} Published
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200/60">
+                  <Clock size={12} /> {scheduledCount} Scheduled
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#F2F4F2] text-[#4B5563] border border-[#E5E7EB]">
+                  <Layers size={12} /> {draftCount} Drafts
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* Card Bottom: 4 Action Pills (Cloning Ref 4 action row) */}
-          <div className="relative z-10 pt-4 border-t border-white/10 flex flex-wrap items-center gap-2">
+          {/* Bottom Toolbar */}
+          <div className="pt-4 border-t border-[#EBECEB] flex flex-wrap items-center gap-2">
             <button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-obsidian text-xs font-bold hover:bg-slate-100 transition-all shadow-xs active:scale-95"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer"
             >
-              <UploadCloud size={13} className="text-coral" />
+              <UploadCloud size={13} className="text-[#1E5338]" />
               <span>Import XLSX</span>
             </button>
 
             <button
+              type="button"
               onClick={handleSyncMoments}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all border border-white/15"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer"
             >
-              <Calendar size={13} />
+              <Calendar size={13} className="text-[#1E5338]" />
               <span>Sync Moments</span>
             </button>
 
             {selectedPosts.length > 0 && (
               <button
+                type="button"
                 onClick={handleBulkDelete}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-red-500/20 text-red-300 hover:bg-red-500/30 text-xs font-bold transition-all border border-red-500/30"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-medium transition-colors cursor-pointer"
               >
                 <Trash2 size={13} />
                 <span>Delete {selectedPosts.length} Selected</span>
@@ -365,103 +354,71 @@ export default function ContentCommandCentre() {
             )}
 
             <button
+              type="button"
               onClick={toggleSelectAll}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all border border-white/15"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#4B5563] shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer sm:ml-auto"
             >
               <span>{selectedPosts.length === content.length && content.length > 0 ? 'Deselect All' : 'Select All'}</span>
             </button>
           </div>
         </div>
 
-        {/* Right Column (5 cols): Vertix Channel Controls & Distribution Switches (Cloning Ref 4 Controls) */}
-        <div className="lg:col-span-5 vertix-card rounded-squircle p-7 flex flex-col justify-between">
+        {/* Right Column (5 cols): Distribution & Channel Controls Card */}
+        <div className="lg:col-span-5 p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Channel Controls</span>
-              <span className="text-xs font-bold text-coral bg-coral/10 px-2.5 py-0.5 rounded-full">
+            <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
+              <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
+                CHANNEL CONTROLS
+              </span>
+              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338]">
                 Auto-Dispatch
               </span>
             </div>
-            <h3 className="text-xl font-black text-obsidian tracking-tight mb-1">
-              Distribution & Triggers
-            </h3>
-            <p className="text-xs text-slate-500 font-medium mb-5">
-              Automated multi-channel broadcast limits and social triggers.
-            </p>
 
-            {/* Coral Switch Toggles */}
-            <div className="space-y-4">
-              
-              {/* Switch 1 */}
-              <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors">
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-obsidian">Instagram Dispatch Engine</span>
-                  <span className="text-[11px] text-slate-400">High-res 4:5 vertical framing for alpine reels</span>
-                </div>
-                <div 
-                  onClick={() => toggleChannel('instagramDispatch')}
-                  className={`vertix-switch shrink-0 ${channelToggles.instagramDispatch ? 'vertix-switch-active' : ''}`}
-                >
-                  <div className={`vertix-switch-thumb ${channelToggles.instagramDispatch ? 'vertix-switch-thumb-active' : ''}`} />
-                </div>
-              </div>
+            <div className="mt-3 mb-4">
+              <h3 className="text-xl font-serif text-[#111827]">Distribution & Triggers</h3>
+              <p className="text-xs text-[#6B7280] mt-0.5">Automated multi-channel broadcast limits and social triggers.</p>
+            </div>
 
-              {/* Switch 2 */}
-              <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors">
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-obsidian">Weekly WhatsApp Newsletter</span>
-                  <span className="text-[11px] text-slate-400">Spotlight featured treks every Friday at 11am</span>
+            {/* Alpine Green Switches */}
+            <div className="space-y-3">
+              {[
+                { key: 'instagramDispatch', label: 'Instagram Dispatch Engine', desc: 'High-res 4:5 vertical framing for alpine reels' },
+                { key: 'whatsappNewsletter', label: 'Weekly WhatsApp Newsletter', desc: 'Spotlight featured treks every Friday at 11am' },
+                { key: 'seoBlogSync', label: 'SEO Blog Engine Sync', desc: 'Cross-posts destination guides to olixoratravels.com' },
+                { key: 'briefingAlerts', label: 'Pre-departure Briefings', desc: 'Automated safety checklists to booked travelers' },
+              ].map(sw => (
+                <div key={sw.key} className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-[#F8F9FA] transition-colors">
+                  <div className="flex flex-col">
+                    <span className="text-xs font-semibold text-[#111827]">{sw.label}</span>
+                    <span className="text-[11px] text-[#6B7280]">{sw.desc}</span>
+                  </div>
+                  <div 
+                    onClick={() => toggleChannel(sw.key)}
+                    className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer shrink-0 ${
+                      channelToggles[sw.key] ? 'bg-[#1E5338]' : 'bg-[#E5E7EB]'
+                    }`}
+                  >
+                    <div className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform shadow-2xs ${
+                      channelToggles[sw.key] ? 'translate-x-4' : 'translate-x-0'
+                    }`} />
+                  </div>
                 </div>
-                <div 
-                  onClick={() => toggleChannel('whatsappNewsletter')}
-                  className={`vertix-switch shrink-0 ${channelToggles.whatsappNewsletter ? 'vertix-switch-active' : ''}`}
-                >
-                  <div className={`vertix-switch-thumb ${channelToggles.whatsappNewsletter ? 'vertix-switch-thumb-active' : ''}`} />
-                </div>
-              </div>
-
-              {/* Switch 3 */}
-              <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors">
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-obsidian">SEO Blog Engine Sync</span>
-                  <span className="text-[11px] text-slate-400">Cross-posts destination guides to olixoratravels.com</span>
-                </div>
-                <div 
-                  onClick={() => toggleChannel('seoBlogSync')}
-                  className={`vertix-switch shrink-0 ${channelToggles.seoBlogSync ? 'vertix-switch-active' : ''}`}
-                >
-                  <div className={`vertix-switch-thumb ${channelToggles.seoBlogSync ? 'vertix-switch-thumb-active' : ''}`} />
-                </div>
-              </div>
-
-              {/* Switch 4 */}
-              <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors">
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-obsidian">Pre-departure Briefings</span>
-                  <span className="text-[11px] text-slate-400">Automated safety checklists to booked travelers</span>
-                </div>
-                <div 
-                  onClick={() => toggleChannel('briefingAlerts')}
-                  className={`vertix-switch shrink-0 ${channelToggles.briefingAlerts ? 'vertix-switch-active' : ''}`}
-                >
-                  <div className={`vertix-switch-thumb ${channelToggles.briefingAlerts ? 'vertix-switch-thumb-active' : ''}`} />
-                </div>
-              </div>
-
+              ))}
             </div>
           </div>
 
-          {/* Monthly Target Progress Slider */}
-          <div className="mt-6 pt-4 border-t border-slate-100">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-700 mb-2">
+          {/* Monthly Publishing Target */}
+          <div className="mt-4 pt-4 border-t border-[#EBECEB]">
+            <div className="flex items-center justify-between text-xs text-[#6B7280] mb-1.5">
               <span>Monthly Publishing Target</span>
-              <span className="text-coral">
+              <span className="font-semibold text-[#1E5338]">
                 {publishedCount + scheduledCount} / 30 Posts
               </span>
             </div>
-            <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-[#EAF3ED] rounded-full overflow-hidden">
               <div 
-                className="h-full bg-gradient-to-r from-coral to-orange-400 rounded-full transition-all duration-700" 
+                className="h-full bg-[#1E5338] rounded-full transition-all duration-500" 
                 style={{ width: `${Math.min(100, Math.round(((publishedCount + scheduledCount) / 30) * 100))}%` }}
               />
             </div>
@@ -470,116 +427,134 @@ export default function ContentCommandCentre() {
 
       </div>
 
-      {/* ── Segmented Continuous Pill Tabs ───────────────────────── */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="inline-flex items-center p-1 bg-white rounded-full border border-slate-200/80 shadow-xs">
+      {/* ── 4. SUB-TABS ROW ── */}
+      <div className="flex items-center justify-between gap-4 border-b border-[#EBECEB] pb-2">
+        <div className="flex items-center gap-6 text-xs">
           <button
+            type="button"
             onClick={() => setActiveTab('calendar')}
-            className={`px-5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 ${
-              activeTab === 'calendar' ? 'bg-obsidian text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
+            className={`font-semibold pb-1 transition-all cursor-pointer flex items-center gap-2 ${
+              activeTab === 'calendar'
+                ? 'border-b-2 border-[#1E5338] text-[#1E5338]'
+                : 'text-[#6B7280] hover:text-[#111827]'
             }`}
           >
-            <Calendar size={13} />
+            <Calendar size={14} />
             <span>Content Calendar</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === 'calendar' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
+            <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+              activeTab === 'calendar' ? 'bg-[#EAF3ED] text-[#1E5338]' : 'bg-[#F2F4F2] text-[#4B5563]'
+            }`}>
               {content.length}
             </span>
           </button>
 
           <button
+            type="button"
             onClick={() => setActiveTab('moments')}
-            className={`px-5 py-2 rounded-full text-xs font-bold transition-all flex items-center gap-2 ${
-              activeTab === 'moments' ? 'bg-obsidian text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
+            className={`font-semibold pb-1 transition-all cursor-pointer flex items-center gap-2 ${
+              activeTab === 'moments'
+                ? 'border-b-2 border-[#1E5338] text-[#1E5338]'
+                : 'text-[#6B7280] hover:text-[#111827]'
             }`}
           >
-            <Sparkles size={13} />
+            <Sparkles size={14} />
             <span>Social Moments</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${activeTab === 'moments' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
+            <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+              activeTab === 'moments' ? 'bg-[#EAF3ED] text-[#1E5338]' : 'bg-[#F2F4F2] text-[#4B5563]'
+            }`}>
               {moments.length}
             </span>
           </button>
         </div>
 
-        <span className="text-xs font-bold text-slate-400">
+        <span className="text-xs text-[#6B7280]">
           {activeTab === 'calendar' ? 'Excel Master Sync' : 'Annual Travel Milestones'}
         </span>
       </div>
 
-      {/* ── Tab Content Area ─────────────────────────────────────── */}
+      {/* ── 5. TAB CONTENT AREA ── */}
       {activeTab === 'calendar' ? (
-        <div className="vertix-card rounded-squircle overflow-hidden">
+        <div className="bg-white border border-[#EBECEB] rounded-2xl shadow-2xs overflow-hidden">
           {loading ? (
-            <div className="p-16 text-center text-slate-400 text-xs font-bold flex flex-col items-center gap-3">
-              <div className="w-8 h-8 rounded-full border-2 border-coral border-t-transparent animate-spin" />
-              <span>Syncing content calendar...</span>
+            <div className="p-16 text-center text-[#6B7280] text-xs font-medium flex flex-col items-center gap-3">
+              <div className="w-8 h-8 rounded-full border-2 border-[#1E5338]/20 border-t-[#1E5338] animate-spin" />
+              <span>Connecting to content database...</span>
             </div>
           ) : content.length === 0 ? (
-            <div className="p-16 text-center text-slate-500 text-sm">
+            <div className="p-16 text-center text-[#6B7280] text-xs">
               No content scheduled yet. Click <strong>Import Master .XLSX</strong> above to populate the calendar.
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-max text-left border-collapse">
-                <thead className="bg-slate-50/80 border-b border-slate-200/80">
-                  <tr className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    <th className="w-12 text-center pl-5 py-3.5">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider bg-[#F8F9FA]">
+                    <th className="w-10 text-center pl-4 py-3">
                       <input 
                         type="checkbox" 
                         checked={content.length > 0 && selectedPosts.length === content.length}
                         onChange={toggleSelectAll}
-                        className="rounded border-slate-300 text-coral focus:ring-coral cursor-pointer"
+                        className="rounded border-[#D1D5DB] text-[#1E5338] focus:ring-[#1E5338] cursor-pointer"
                       />
                     </th>
-                    <th className="py-3.5 px-4">Post ID / Date</th>
-                    <th className="py-3.5 px-4">Product & Pillar</th>
-                    <th className="py-3.5 px-4">Format & Creative Hook</th>
-                    <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 pr-6 text-right">Actions</th>
+                    <th className="py-3 px-4 font-semibold">POST ID / DATE</th>
+                    <th className="py-3 px-4 font-semibold">PRODUCT & PILLAR</th>
+                    <th className="py-3 px-4 font-semibold">FORMAT & CREATIVE HOOK</th>
+                    <th className="py-3 px-4 font-semibold">STATUS</th>
+                    <th className="py-3 px-4 text-right"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#EBECEB]">
                   {content.map((item) => (
                     <tr 
                       key={item.post_id || item.id} 
                       onClick={() => setViewingPost(item)}
-                      className="hover:bg-slate-50/60 transition-colors cursor-pointer group"
+                      className="hover:bg-[#F8F9FA] transition-colors cursor-pointer group"
                     >
-                      <td className="w-12 text-center pl-5 py-4" onClick={e => e.stopPropagation()}>
+                      <td className="w-10 text-center pl-4 py-3.5" onClick={e => e.stopPropagation()}>
                         <input 
-                          type="checkbox"
+                          type="checkbox" 
                           checked={selectedPosts.includes(item.id)}
                           onChange={(e) => toggleSelectPost(e, item.id)}
-                          className="rounded border-slate-300 text-coral focus:ring-coral cursor-pointer"
+                          className="rounded border-[#D1D5DB] text-[#1E5338] focus:ring-[#1E5338] cursor-pointer"
                         />
                       </td>
-                      <td className="py-4 px-4">
-                        <div className="font-extrabold text-obsidian text-sm">{item.post_id}</div>
-                        <div className="text-xs text-slate-400 font-medium">
-                          {item.date ? new Date(item.date).toLocaleDateString() : 'Unscheduled'}
-                        </div>
+
+                      <td className="py-3.5 px-4">
+                        <span className="font-semibold text-[#111827] block text-xs group-hover:text-[#1E5338] transition-colors">
+                          {item.post_id}
+                        </span>
+                        <span className="text-[11px] text-[#6B7280]">
+                          {item.date ? new Date(item.date).toLocaleDateString('en-IN') : 'Unscheduled'}
+                        </span>
                       </td>
-                      <td className="py-4 px-4">
-                        <div className="font-bold text-slate-800 text-xs mb-1">{item.product || 'General'}</div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-coral bg-coral/10 px-2 py-0.5 rounded-full">
+
+                      <td className="py-3.5 px-4">
+                        <span className="font-medium text-[#111827] text-xs block mb-0.5">
+                          {item.product || 'General'}
+                        </span>
+                        <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338]">
                           {item.content_pillar}
                         </span>
                       </td>
-                      <td className="py-4 px-4 max-w-sm">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+
+                      <td className="py-3.5 px-4 max-w-sm">
+                        <span className="text-[10px] font-semibold uppercase text-[#8B98A5] block">
                           {item.post_type}
                         </span>
-                        <div className="text-xs font-semibold text-slate-800 line-clamp-1">
+                        <span className="text-xs text-[#4B5563] line-clamp-1">
                           {item.content_theme || 'No theme provided'}
-                        </div>
+                        </span>
                       </td>
-                      <td className="py-4 px-4" onClick={e => e.stopPropagation()}>
+
+                      <td className="py-3.5 px-4" onClick={e => e.stopPropagation()}>
                         <select
-                          className={`text-[10px] font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-full border outline-none cursor-pointer transition-colors appearance-none ${
+                          className={`text-[11px] font-semibold rounded-full px-2.5 py-1 border transition-all cursor-pointer outline-none ${
                             item.status === 'Posted' || item.status === 'Published'
-                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              ? 'bg-[#EAF3ED] text-[#1E5338] border-[#1E5338]/20 hover:border-[#1E5338]'
                               : item.status === 'Scheduled'
-                              ? 'bg-coral/10 text-coral border-coral/30'
-                              : 'bg-slate-100 text-slate-600 border-slate-200'
+                              ? 'bg-blue-50 text-blue-700 border-blue-200/60'
+                              : 'bg-[#F2F4F2] text-[#4B5563] border-[#E5E7EB]'
                           }`}
                           value={item.status}
                           onChange={async (e) => {
@@ -598,17 +573,20 @@ export default function ContentCommandCentre() {
                           <option value="Posted">Posted</option>
                         </select>
                       </td>
-                      <td className="py-4 pr-6 text-right" onClick={e => e.stopPropagation()}>
+
+                      <td className="py-3.5 px-4 text-right" onClick={e => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-2">
                           <button
+                            type="button"
                             onClick={() => setViewingPost(item)}
-                            className="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors"
+                            className="px-2.5 py-1 rounded-lg text-xs font-medium text-[#1E5338] hover:bg-[#EAF3ED] transition-colors"
                           >
                             Preview
                           </button>
                           <button
+                            type="button"
                             onClick={(e) => handleDeletePost(e, item.id)}
-                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-full transition-colors"
+                            className="p-1 text-[#9CA3AF] hover:text-rose-600 transition-colors"
                             title="Delete Post"
                           >
                             <Trash2 size={14} />
@@ -621,14 +599,19 @@ export default function ContentCommandCentre() {
               </table>
             </div>
           )}
+
+          {/* Table Footer */}
+          <div className="p-4 border-t border-[#EBECEB] flex items-center justify-between text-xs text-[#6B7280]">
+            <span>Showing {content.length} scheduled editorial assets</span>
+          </div>
         </div>
       ) : (
-        /* ── Social Moments Tab ───────────────────────────────── */
+        /* ── 6. SOCIAL MOMENTS TAB ── */
         <div className="space-y-8">
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <span className="w-2 h-2 rounded-full bg-coral" />
-              <h3 className="text-base font-extrabold text-obsidian">National & Cultural Observances</h3>
+              <span className="w-2 h-2 rounded-full bg-[#1E5338]" />
+              <h3 className="text-base font-serif text-[#111827]">National & Cultural Observances</h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {moments.filter(m => ['Republic Day', 'Holi', 'Independence Day', 'Gandhi Jayanti', 'Dussehra', 'Diwali'].includes(m.moment)).map(m => {
@@ -636,27 +619,27 @@ export default function ContentCommandCentre() {
                 const isPassed = daysAway < 0;
 
                 return (
-                  <div key={m.moment} className="vertix-card vertix-card-hover rounded-squircle p-5 flex flex-col justify-between">
+                  <div key={m.moment} className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between hover:border-[#D1D5DB] transition-all">
                     <div>
                       <div className="flex justify-between items-start mb-3">
                         <div>
-                          <h4 className="font-extrabold text-sm text-obsidian mb-0.5">{m.moment}</h4>
-                          <span className="text-xs text-slate-400 font-semibold">{m.date ? new Date(m.date).toLocaleDateString() : ''}</span>
+                          <h4 className="font-serif font-bold text-sm text-[#111827] mb-0.5">{m.moment}</h4>
+                          <span className="text-xs text-[#6B7280] font-normal">{m.date ? new Date(m.date).toLocaleDateString('en-IN') : ''}</span>
                         </div>
                         <div className="text-right">
-                          <span className={`text-base font-black ${isPassed ? 'text-slate-400' : 'text-coral'}`}>
-                            {isPassed ? 'Passed' : `${daysAway}d`}
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isPassed ? 'bg-[#F2F4F2] text-[#9CA3AF]' : 'bg-[#EAF3ED] text-[#1E5338]'}`}>
+                            {isPassed ? 'Passed' : `${daysAway}d away`}
                           </span>
                         </div>
                       </div>
 
-                      <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs text-slate-600 font-medium leading-relaxed mb-3">
-                        <strong className="text-obsidian">Creative Angle:</strong> {m.creative_angle}
+                      <div className="p-3 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] text-xs text-[#4B5563] leading-relaxed italic mb-3">
+                        <strong className="text-[#111827] font-semibold not-italic">Creative Angle:</strong> {m.creative_angle}
                       </div>
                     </div>
 
                     {m.lead_product && (
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full w-fit">
+                      <span className="text-[10px] font-medium text-[#1E5338] bg-[#EAF3ED] px-2.5 py-0.5 rounded-full w-fit">
                         {m.lead_product}
                       </span>
                     )}
@@ -668,8 +651,8 @@ export default function ContentCommandCentre() {
 
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <h3 className="text-base font-extrabold text-obsidian">Global Travel & Mountain Observances</h3>
+              <span className="w-2 h-2 rounded-full bg-[#1E5338]" />
+              <h3 className="text-base font-serif text-[#111827]">Global Travel & Mountain Observances</h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {moments.filter(m => ['World Heritage Day', 'Earth Day', 'World Environment Day', 'International Yoga Day', 'World Tourism Day', 'International Mountain Day'].includes(m.moment)).map(m => {
@@ -677,27 +660,27 @@ export default function ContentCommandCentre() {
                 const isPassed = daysAway < 0;
 
                 return (
-                  <div key={m.moment} className="vertix-card vertix-card-hover rounded-squircle p-5 flex flex-col justify-between">
+                  <div key={m.moment} className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between hover:border-[#D1D5DB] transition-all">
                     <div>
                       <div className="flex justify-between items-start mb-3">
                         <div>
-                          <h4 className="font-extrabold text-sm text-obsidian mb-0.5">{m.moment}</h4>
-                          <span className="text-xs text-slate-400 font-semibold">{m.date ? new Date(m.date).toLocaleDateString() : ''}</span>
+                          <h4 className="font-serif font-bold text-sm text-[#111827] mb-0.5">{m.moment}</h4>
+                          <span className="text-xs text-[#6B7280] font-normal">{m.date ? new Date(m.date).toLocaleDateString('en-IN') : ''}</span>
                         </div>
                         <div className="text-right">
-                          <span className={`text-base font-black ${isPassed ? 'text-slate-400' : 'text-emerald-600'}`}>
-                            {isPassed ? 'Passed' : `${daysAway}d`}
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isPassed ? 'bg-[#F2F4F2] text-[#9CA3AF]' : 'bg-[#EAF3ED] text-[#1E5338]'}`}>
+                            {isPassed ? 'Passed' : `${daysAway}d away`}
                           </span>
                         </div>
                       </div>
 
-                      <div className="bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs text-slate-600 font-medium leading-relaxed mb-3">
-                        <strong className="text-obsidian">Creative Angle:</strong> {m.creative_angle}
+                      <div className="p-3 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] text-xs text-[#4B5563] leading-relaxed italic mb-3">
+                        <strong className="text-[#111827] font-semibold not-italic">Creative Angle:</strong> {m.creative_angle}
                       </div>
                     </div>
 
                     {m.lead_product && (
-                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full w-fit">
+                      <span className="text-[10px] font-medium text-[#1E5338] bg-[#EAF3ED] px-2.5 py-0.5 rounded-full w-fit">
                         {m.lead_product}
                       </span>
                     )}
@@ -709,94 +692,97 @@ export default function ContentCommandCentre() {
         </div>
       )}
 
-      {/* ── View Post Drawer ───────────────────────────────────── */}
+      {/* ── 7. VIEW POST SLIDE-OVER DETAIL DRAWER ── */}
       {viewingPost && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-end animate-fadeIn">
-          <div className="modal-backdrop" onClick={() => setViewingPost(null)} />
-          <div className="drawer-panel w-full max-w-lg h-full flex flex-col bg-white shadow-2xl overflow-hidden">
+        <div className="fixed inset-0 z-50 flex justify-end animate-fadeIn">
+          <div className="fixed inset-0 bg-black/30 backdrop-blur-xs" onClick={() => setViewingPost(null)} />
+          <div className="relative w-full max-w-md bg-white h-full shadow-2xl p-6 flex flex-col justify-between overflow-y-auto animate-fadeIn z-10">
             
-            {/* Header */}
-            <div className="relative pt-10 pb-6 px-8 border-b border-slate-100 bg-slate-50/70">
-              <button 
-                onClick={() => setViewingPost(null)}
-                className="absolute top-4 right-4 p-2 rounded-full bg-white text-slate-400 hover:text-slate-700 shadow-xs"
-              >
-                <X size={18} />
-              </button>
-              
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-orange-50 border border-orange-200 text-coral flex items-center justify-center shadow-xs">
-                  <LayoutTemplate size={24} />
-                </div>
-                <div>
-                  <h3 className="text-xl font-black text-obsidian tracking-tight">
-                    {viewingPost.post_id}
-                  </h3>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-coral/10 text-coral uppercase tracking-wider">
-                      {viewingPost.status}
-                    </span>
-                    <span className="text-xs text-slate-400 font-semibold">
-                      {viewingPost.date ? new Date(viewingPost.date).toLocaleDateString() : 'No date'}
-                    </span>
-                  </div>
+            <div className="flex flex-col gap-5">
+              {/* Header */}
+              <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
+                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
+                  EDITORIAL ASSET DOSSIER
+                </span>
+                <button 
+                  onClick={() => setViewingPost(null)}
+                  className="p-1 rounded-lg text-[#9CA3AF] hover:text-[#111827]"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+
+              <div>
+                <h3 className="text-2xl font-serif text-[#111827] tracking-tight">{viewingPost.post_id}</h3>
+                <div className="flex items-center gap-2 mt-2">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#EAF3ED] text-[#1E5338]">
+                    {viewingPost.status}
+                  </span>
+                  <span className="text-xs text-[#6B7280]">
+                    {viewingPost.date ? new Date(viewingPost.date).toLocaleDateString('en-IN') : 'Unscheduled'}
+                  </span>
                 </div>
               </div>
-            </div>
 
-            {/* Scrollable Body */}
-            <div className="p-6 flex-1 overflow-y-auto space-y-6 custom-scrollbar">
-              
-              <div className="space-y-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Content Strategy</span>
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-3 text-xs">
+              {/* Content Strategy */}
+              <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
+                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">CONTENT STRATEGY</span>
+                <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] space-y-2.5 text-xs">
                   <div>
-                    <span className="text-[10px] text-slate-400 block font-bold">Featured Product</span>
-                    <span className="font-bold text-obsidian">{viewingPost.product || 'General'}</span>
+                    <span className="text-[10px] font-semibold text-[#8B98A5] uppercase tracking-wider block">Featured Product</span>
+                    <span className="font-semibold text-[#111827]">{viewingPost.product || 'General'}</span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block font-bold">Theme / Hook</span>
-                    <span className="font-semibold text-slate-800 leading-relaxed">{viewingPost.content_theme || 'N/A'}</span>
+                    <span className="text-[10px] font-semibold text-[#8B98A5] uppercase tracking-wider block">Theme / Hook</span>
+                    <span className="text-[#4B5563] leading-relaxed block">{viewingPost.content_theme || 'N/A'}</span>
                   </div>
                   {viewingPost.social_moment && viewingPost.social_moment !== '-' && (
                     <div>
-                      <span className="text-[10px] text-slate-400 block font-bold">Social Moment</span>
-                      <span className="font-bold text-coral">{viewingPost.social_moment}</span>
+                      <span className="text-[10px] font-semibold text-[#8B98A5] uppercase tracking-wider block">Social Moment</span>
+                      <span className="font-semibold text-[#1E5338]">{viewingPost.social_moment}</span>
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                  <ImageIcon size={13} className="text-coral" />
-                  <span>Visual Ideation Brief</span>
+              {/* Visual Ideation Brief */}
+              <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
+                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider flex items-center gap-1.5">
+                  <ImageIcon size={12} className="text-[#1E5338]" />
+                  <span>VISUAL IDEATION BRIEF</span>
                 </span>
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-700 font-medium leading-relaxed whitespace-pre-wrap">
+                <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] text-xs text-[#4B5563] leading-relaxed whitespace-pre-wrap">
                   {viewingPost.visual_brief || 'No visual brief provided in sheet.'}
                 </div>
               </div>
 
             </div>
 
-            {/* Drawer Footer */}
-            <div className="p-4 border-t border-slate-100 bg-slate-50/80">
+            {/* Drawer Footer Actions */}
+            <div className="pt-4 border-t border-[#EBECEB]">
               {viewingPost.status !== 'Posted' && viewingPost.status !== 'Published' ? (
                 <button 
+                  type="button"
                   onClick={() => {
                     handleMarkPublished(viewingPost.id || viewingPost.post_id);
                     setViewingPost(null);
                   }}
-                  className="w-full py-2.5 rounded-full bg-coral hover:bg-coral-dark text-white text-xs font-bold transition-all shadow-sm"
+                  className="w-full py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                 >
-                  Mark as Published
+                  <CheckCircle size={14} />
+                  <span>Mark as Published</span>
                 </button>
               ) : (
-                <button disabled className="w-full py-2.5 rounded-full bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed">
+                <button 
+                  type="button" 
+                  disabled 
+                  className="w-full py-2.5 rounded-xl bg-[#F2F4F2] text-[#9CA3AF] text-xs font-semibold cursor-not-allowed text-center"
+                >
                   Already Published
                 </button>
               )}
             </div>
+
           </div>
         </div>,
         document.body
