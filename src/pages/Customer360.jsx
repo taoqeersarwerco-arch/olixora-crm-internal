@@ -722,7 +722,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
 
       </div>
 
-      {/* ─── 7. UNIVERSAL 4-SECTION TRAVELER MODAL (100% PRESERVED) ─── */}
+      {/* ─── 7. UNIVERSAL TRAVELER MODAL (MODERN & SPACIOUS) ─── */}
       {isModalOpen && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
           {/* Backdrop */}
@@ -732,67 +732,90 @@ export default function Customer360({ defaultView = 'confirmed' }) {
           />
           
           {/* Modal Container */}
-          <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col max-h-[90vh] z-10 my-auto animate-fadeIn">
+          <div className="relative w-full max-w-3xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col max-h-[92vh] z-10 my-auto animate-fadeIn">
             
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#EBECEB]">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-7 sm:px-8 py-5 border-b border-[#EBECEB] bg-[#FAFBFA]">
               <div>
-                <h3 className="text-xl font-serif text-[#111827]">
+                <h3 className="text-2xl font-serif text-[#111827] tracking-tight">
                   {editingCustomer ? 'Edit Traveler Dossier' : 'New Traveler Dossier'}
                 </h3>
-                <p className="text-xs text-[#6B7280] mt-0.5">
-                  Complete profile, trip logistics, payments, and high-altitude safety notes.
+                <p className="text-xs text-[#6B7280] mt-1 font-normal">
+                  Manage traveler identity, expedition assignment, and payment records in Indian Rupees (₹).
                 </p>
               </div>
-              <button onClick={() => setIsModalOpen(false)} className="p-1 rounded-lg text-[#9CA3AF] hover:text-[#111827]">
+              <button 
+                onClick={() => setIsModalOpen(false)} 
+                className="p-2 rounded-xl text-[#9CA3AF] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors"
+                title="Close modal"
+              >
                 <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleSaveCustomer} className="p-6 overflow-y-auto space-y-6 text-xs">
+            {/* Modal Form */}
+            <form onSubmit={handleSaveCustomer} className="p-7 sm:p-8 overflow-y-auto space-y-7">
               
-              {/* SECTION 1: Personal Contact */}
-              <div>
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider block mb-3">
-                  1. Contact & Identity
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* SECTION 1: Personal Contact & Identity */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 pb-1 border-b border-[#F0F2F0]">
+                  <span className="w-5 h-5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-[11px] font-bold flex items-center justify-center">
+                    1
+                  </span>
+                  <span className="text-xs font-semibold text-[#111827] uppercase tracking-wider">
+                    Contact & Identity
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Full Name *</label>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Full Name <span className="text-emerald-700">*</span>
+                    </label>
                     <input 
                       type="text"
                       required
                       value={formData.name}
                       onChange={e => setFormData({ ...formData, name: e.target.value })}
                       placeholder="e.g. Rahul Sharma"
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
+                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
                     />
                   </div>
+
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Email Address</label>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Email Address
+                    </label>
                     <input 
                       type="email"
                       value={formData.email}
                       onChange={e => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="rahul@example.com"
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
+                      placeholder="rahul.sharma@example.com"
+                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
                     />
                   </div>
+
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Phone / WhatsApp</label>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Phone / WhatsApp
+                    </label>
                     <input 
                       type="tel"
                       value={formData.phone}
                       onChange={e => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="+91 98765 43210"
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
+                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
                     />
                   </div>
+
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Pipeline Status</label>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Pipeline Status
+                    </label>
                     <select
                       value={formData.status}
                       onChange={e => setFormData({ ...formData, status: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338] bg-white"
+                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none cursor-pointer"
                     >
                       <option value="Lead">Lead</option>
                       <option value="In Talks">In Talks</option>
@@ -804,58 +827,78 @@ export default function Customer360({ defaultView = 'confirmed' }) {
               </div>
 
               {/* SECTION 2: Expedition Logistics */}
-              <div className="pt-4 border-t border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider block mb-3">
-                  2. Expedition Assignment & Logistics
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="space-y-4 pt-2">
+                <div className="flex items-center gap-2 pb-1 border-b border-[#F0F2F0]">
+                  <span className="w-5 h-5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-[11px] font-bold flex items-center justify-center">
+                    2
+                  </span>
+                  <span className="text-xs font-semibold text-[#111827] uppercase tracking-wider">
+                    Expedition Assignment & Logistics
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-1">
                   <div className="sm:col-span-2">
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Expedition Route</label>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Expedition Route
+                    </label>
                     <select
                       value={formData.interested_trip_id || ''}
                       onChange={e => setFormData({ ...formData, interested_trip_id: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338] bg-white"
+                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none cursor-pointer"
                     >
-                      <option value="">Select destination...</option>
+                      <option value="">Select expedition destination...</option>
                       {trips.map(t => (
                         <option key={t.id} value={t.id}>{t.name}</option>
                       ))}
                     </select>
                   </div>
+
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Group Size (Pax)</label>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Group Size (Pax)
+                    </label>
                     <input 
                       type="number"
                       min="1"
                       value={formData.group_size}
                       onChange={e => setFormData({ ...formData, group_size: parseInt(e.target.value) || 1 })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
+                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
                     />
                   </div>
+
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Departure Date</label>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Departure Date
+                    </label>
                     <input 
                       type="date"
                       value={formData.travel_start_date}
                       onChange={e => setFormData({ ...formData, travel_start_date: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
+                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
                     />
                   </div>
+
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Return Date</label>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Return Date
+                    </label>
                     <input 
                       type="date"
                       value={formData.travel_end_date}
                       onChange={e => setFormData({ ...formData, travel_end_date: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
+                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
                     />
                   </div>
+
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Lead Source</label>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Lead Acquisition Source
+                    </label>
                     <select
                       value={formData.lead_source}
                       onChange={e => setFormData({ ...formData, lead_source: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338] bg-white"
+                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none cursor-pointer"
                     >
                       <option value="WhatsApp">WhatsApp</option>
                       <option value="Website">Website</option>
@@ -867,45 +910,68 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                 </div>
               </div>
 
-              {/* SECTION 3: Payment & Invoice */}
-              <div className="pt-4 border-t border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider block mb-3">
-                  3. Invoicing & Payment (₹ INR)
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* SECTION 3: Payment & Invoicing */}
+              <div className="space-y-4 pt-2">
+                <div className="flex items-center gap-2 pb-1 border-b border-[#F0F2F0]">
+                  <span className="w-5 h-5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-[11px] font-bold flex items-center justify-center">
+                    3
+                  </span>
+                  <span className="text-xs font-semibold text-[#111827] uppercase tracking-wider">
+                    Invoicing & Payment (₹ INR)
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Total Fee (₹)</label>
-                    <input 
-                      type="number"
-                      value={formData.total_amount}
-                      onChange={e => setFormData({ ...formData, total_amount: e.target.value })}
-                      placeholder="25000"
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
-                    />
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Total Fee (₹ INR)
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#6B7280]">₹</span>
+                      <input 
+                        type="number"
+                        value={formData.total_amount}
+                        onChange={e => setFormData({ ...formData, total_amount: e.target.value })}
+                        placeholder="25,000"
+                        className="w-full pl-9 pr-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
+                      />
+                    </div>
                   </div>
+
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Amount Collected (₹)</label>
-                    <input 
-                      type="number"
-                      value={formData.amount_paid}
-                      onChange={e => setFormData({ ...formData, amount_paid: e.target.value })}
-                      placeholder="10000"
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
-                    />
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Amount Collected (₹ INR)
+                    </label>
+                    <div className="relative">
+                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#6B7280]">₹</span>
+                      <input 
+                        type="number"
+                        value={formData.amount_paid}
+                        onChange={e => setFormData({ ...formData, amount_paid: e.target.value })}
+                        placeholder="10,000"
+                        className="w-full pl-9 pr-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
+                      />
+                    </div>
                   </div>
+
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Invoice Number</label>
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Invoice Reference
+                    </label>
                     <input 
                       type="text"
                       value={formData.invoice_number}
                       onChange={e => setFormData({ ...formData, invoice_number: e.target.value })}
-                      placeholder="INV-2026-001"
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
+                      placeholder="e.g. INV-2026-001"
+                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm font-mono text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
                     />
                   </div>
+
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Attach Invoice Document</label>
-                    <div className="flex items-center gap-2">
+                    <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                      Invoice Attachment
+                    </label>
+                    <div className="flex items-center gap-3">
                       <input 
                         type="file"
                         ref={invoiceFileInputRef}
@@ -915,78 +981,42 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                       <button
                         type="button"
                         onClick={() => invoiceFileInputRef.current?.click()}
-                        className="px-3 py-2 rounded-xl border border-[#EBECEB] bg-[#F8F9FA] hover:bg-[#F2F4F2] text-xs font-medium text-[#374151]"
+                        className="w-full flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 hover:bg-[#F3F4F6] hover:border-[#D1D5DB] text-xs font-medium text-[#374151] transition-all cursor-pointer truncate"
                       >
-                        {invoiceFile ? invoiceFile.name : (formData.invoice_file_url ? 'Replace Document' : 'Upload File')}
+                        <Upload size={14} className="text-[#6B7280] shrink-0" />
+                        <span className="truncate">
+                          {invoiceFile ? invoiceFile.name : (formData.invoice_file_url ? 'Replace Document' : 'Upload invoice file')}
+                        </span>
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* SECTION 4: High Altitude & Medical */}
-              <div className="pt-4 border-t border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider block mb-3">
-                  4. Safety, Acclimatization & Operator Notes
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Highest Altitude Reached (m)</label>
-                    <input 
-                      type="text"
-                      value={formData.highest_altitude_reached}
-                      onChange={e => setFormData({ ...formData, highest_altitude_reached: e.target.value })}
-                      placeholder="e.g. 3,800m (Kedarkantha Peak)"
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Dietary Restrictions</label>
-                    <input 
-                      type="text"
-                      value={formData.dietary_restrictions}
-                      onChange={e => setFormData({ ...formData, dietary_restrictions: e.target.value })}
-                      placeholder="Vegetarian, Jain, Vegan, etc."
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
-                    />
-                  </div>
-                  <div className="sm:col-span-2">
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Medical Flags & Operator Notes</label>
-                    <textarea 
-                      rows={2}
-                      value={formData.medical_flags}
-                      onChange={e => setFormData({ ...formData, medical_flags: e.target.value })}
-                      placeholder="Asthma, previous AMS history, allergy notes, or equipment rental requests..."
-                      className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
-                    />
-                  </div>
-                </div>
-              </div>
-
               {/* Form Buttons */}
-              <div className="pt-4 border-t border-[#EBECEB] flex items-center justify-between">
+              <div className="pt-5 border-t border-[#EBECEB] flex items-center justify-between">
                 {editingCustomer ? (
                   <button
                     type="button"
                     onClick={() => handleDeleteCustomer(editingCustomer.id, editingCustomer.name)}
-                    className="text-xs font-medium text-rose-600 hover:text-rose-700 flex items-center gap-1"
+                    className="text-xs font-medium text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5"
                   >
-                    <Trash2 size={13} />
+                    <Trash2 size={14} />
                     <span>Delete Traveler</span>
                   </button>
                 ) : <div />}
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2 rounded-xl border border-[#EBECEB] text-xs font-medium text-[#4B5563] hover:bg-[#F8F9FA]"
+                    className="px-5 py-2.5 rounded-xl border border-[#E5E7EB] hover:border-[#D1D5DB] hover:bg-[#F8F9FA] text-xs font-medium text-[#4B5563] transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold shadow-xs"
+                    className="px-6 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold shadow-xs hover:shadow transition-all cursor-pointer"
                   >
                     {editingCustomer ? 'Update Dossier' : 'Save Traveler'}
                   </button>
