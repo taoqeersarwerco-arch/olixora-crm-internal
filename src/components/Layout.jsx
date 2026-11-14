@@ -50,19 +50,18 @@ export default function Layout() {
     
     getCustomers().then(custs => {
       if (Array.isArray(custs)) {
-        // Enquiries: status is Lead or In Talks (or not Confirmed/Past)
         const leads = custs.filter(c => {
           const s = (c.status || '').toLowerCase();
-          return s === 'lead' || s === 'in talks' || s === 'new' || s === 'contacted' || s === 'proposal';
+          return s.includes('lead') || s.includes('talk') || s.includes('new');
         });
-        setEnquiryCount(leads.length || 24); // Fallback to 24 if fresh DB
+        setEnquiryCount(leads.length);
       }
-    }).catch(() => setEnquiryCount(24));
+    }).catch(() => setEnquiryCount(0));
   }, []);
 
   const navItems = [
     { to: '/', label: 'Overview', icon: LayoutGrid, end: true },
-    { to: '/enquiries', label: 'Enquiries', icon: Mail, badge: enquiryCount },
+    { to: '/enquiries', label: 'Enquiries', icon: Mail, badge: enquiryCount > 0 ? enquiryCount : undefined },
     { to: '/confirmed', label: 'Confirmed travelers', icon: UserCheck },
     { to: '/past-travelers', label: 'Past travelers', icon: RotateCcw },
     { to: '/experiences', label: 'Experiences', icon: Compass },
@@ -156,7 +155,7 @@ export default function Layout() {
     }
   };
 
-  const displayName = currentUser?.user_metadata?.full_name || currentUser?.email?.split('@')[0] || 'Sofia';
+  const displayName = currentUser?.user_metadata?.full_name || currentUser?.email?.split('@')[0] || 'Admin';
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-[#111827] flex flex-col font-sans antialiased">

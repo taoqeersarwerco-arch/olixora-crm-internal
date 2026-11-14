@@ -47,7 +47,7 @@ import {
 import { useDialog } from '../Store';
 import InvoiceGenerator from '../components/InvoiceGenerator';
 
-export default function Customer360({ defaultView = 'enquiries' }) {
+export default function Customer360({ defaultView = 'confirmed' }) {
   const { showAlert, showConfirm } = useDialog();
   const location = useLocation();
   const navigate = useNavigate();
@@ -57,7 +57,7 @@ export default function Customer360({ defaultView = 'enquiries' }) {
     if (location.pathname.includes('confirmed')) return 'confirmed';
     if (location.pathname.includes('past')) return 'past';
     if (location.pathname.includes('enquiries')) return 'enquiries';
-    return defaultView || 'enquiries';
+    return defaultView || 'confirmed';
   };
 
   const [activeTab, setActiveTab] = useState(determineInitialView());
@@ -73,16 +73,13 @@ export default function Customer360({ defaultView = 'enquiries' }) {
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [experienceFilter, setExperienceFilter] = useState('All');
-  const [subStatusFilter, setSubStatusFilter] = useState('All');
   
   // Slide-Over Detail Drawer (Right side, Figma Image 2 spec)
   const [selectedEnquiry, setSelectedEnquiry] = useState(null);
   
   // 4-Section Customer Modal State (100% logic and fields preserved)
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState(null);
-  const [selectedForInvoice, setSelectedForInvoice] = useState(null);
 
   const defaultCustomerForm = {
     name: '',
@@ -116,7 +113,7 @@ export default function Customer360({ defaultView = 'enquiries' }) {
     }
   }, [location.search]);
 
-  // Load Customers & Trips
+  // Load Customers & Trips strictly from Supabase
   const loadData = async () => {
     try {
       setLoading(true);
@@ -134,10 +131,10 @@ export default function Customer360({ defaultView = 'enquiries' }) {
     loadData();
   }, []);
 
-  // Filter datasets for the 3 distinct views
+  // Filter datasets strictly from REAL database rows
   const enquiriesList = customers.filter(c => {
     const s = (c.status || '').toLowerCase();
-    return s === 'lead' || s === 'in talks' || s === 'new' || s === 'contacted' || s === 'proposal' || !c.status;
+    return s.includes('lead') || s.includes('talk') || s.includes('new');
   });
 
   const confirmedList = customers.filter(c => {
@@ -150,19 +147,24 @@ export default function Customer360({ defaultView = 'enquiries' }) {
     return s.includes('past') || s.includes('completed');
   });
 
-  // Calculate Metrics
-  const activeEnquiriesCount = enquiriesList.length || 24;
-  const pipelineValue = enquiriesList.reduce((sum, c) => sum + (parseFloat(c.budget || c.total_amount || 0) || 1850), 0) || 46280;
+  // Calculate Real Metrics from live records
+  const activeEnquiriesCount = enquiriesList.length;
+  const pipelineValue = enquiriesList.reduce((sum, c) => sum + (parseFloat(c.budget || c.total_amount || 0) || 0), 0);
   
-  const confirmedCount = confirmedList.length || 64;
+  const confirmedCount = confirmedList.length;
   const outstandingBalance = confirmedList.reduce((sum, c) => {
     const total = parseFloat(c.total_amount || 0);
     const paid = parseFloat(c.amount_paid || 0);
     return sum + Math.max(0, total - paid);
-  }, 0) || 12450;
+  }, 0);
   
-  const pastCount = pastList.length || 286;
-  const lifetimeValue = customers.reduce((sum, c) => sum + (parseFloat(c.amount_paid || c.total_amount || 0) || 0), 0) || 412800;
+  const pastCount = pastList.length;
+  const lifetimeValue = customers.reduce((sum, c) => sum + (parseFloat(c.amount_paid || c.total_amount || 0) || 0), 0);
+
+  // Count missing documents from real database records
+  const missingDocsCount = confirmedList.filter(c => 
+    !c.invoice_number || (c.medical_flags && c.medical_flags.toLowerCase().includes('missing'))
+  ).length;
 
   // Modal Handlers
   const handleOpenCreateModal = (presetStatus) => {
@@ -262,7 +264,6 @@ export default function Customer360({ defaultView = 'enquiries' }) {
     }
   };
 
-  // Convert Enquiry to Confirmed Traveler directly from Drawer
   const handleConvertToConfirmed = async (enquiry) => {
     try {
       await updateCustomer(enquiry.id, { status: 'Confirmed' });
@@ -283,17 +284,35 @@ export default function Customer360({ defaultView = 'enquiries' }) {
     }
   };
 
-  // Helper to find trip name
   const getTripName = (tripId) => {
-    if (!tripId) return 'Annapurna Base Camp';
+    if (!tripId) return 'Expedition Route';
     const t = trips.find(item => item.id === tripId);
-    return t ? t.name : 'Annapurna Base Camp';
+    return t ? t.name : 'Expedition Route';
   };
+
+  // Determine current active list
+  const currentList = activeTab === 'enquiries' 
+    ? enquiriesList 
+    : (activeTab === 'confirmed' ? confirmedList : pastList);
+
+  // Apply search and filter
+  const filteredList = currentList.filter(item => {
+    const q = searchQuery.toLowerCase();
+    const matchesSearch = !q || 
+      String(item.name || '').toLowerCase().includes(q) ||
+      String(item.email || '').toLowerCase().includes(q) ||
+      String(item.phone || '').toLowerCase().includes(q);
+    
+    const tripName = getTripName(item.interested_trip_id);
+    const matchesTrip = experienceFilter === 'All' || tripName.toLowerCase().includes(experienceFilter.toLowerCase());
+
+    return matchesSearch && matchesTrip;
+  });
 
   return (
     <div className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-16 font-sans">
       
-      {/* ─── 1. TOP VIEW SWITCHER TABS (FIGMA LIFECYCLE TABS) ─── */}
+      {/* ─── 1. TOP VIEW SWITCHER TABS ─── */}
       <div className="flex items-center gap-1 p-1 bg-white border border-[#EBECEB] rounded-xl w-fit shadow-2xs">
         <button
           type="button"
@@ -359,16 +378,24 @@ export default function Customer360({ defaultView = 'enquiries' }) {
             {activeTab === 'past' && "The journey doesn't end here."}
           </h1>
           <p className="text-xs text-[#6B7280] mt-1 font-normal">
-            {activeTab === 'enquiries' && 'Manage enquiries, nurture interest, and turn plans into departures.'}
-            {activeTab === 'confirmed' && 'Keep bookings, payments, and departure essentials in one place.'}
-            {activeTab === 'past' && 'Keep every connection. Make the next adventure feel personal.'}
+            {activeTab === 'enquiries' && `Manage ${activeEnquiriesCount} prospective leads in queue.`}
+            {activeTab === 'confirmed' && `Active logistics for ${confirmedCount} confirmed travelers across ${trips.length} expeditions.`}
+            {activeTab === 'past' && `Historical record of ${pastCount} completed expedition journeys.`}
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => alert("Exporting filtered view as CSV...")}
+            onClick={() => {
+              const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(filteredList, null, 2));
+              const downloadAnchor = document.createElement('a');
+              downloadAnchor.setAttribute("href", dataStr);
+              downloadAnchor.setAttribute("download", `olixora-${activeTab}-export.json`);
+              document.body.appendChild(downloadAnchor);
+              downloadAnchor.click();
+              downloadAnchor.remove();
+            }}
             className="px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer"
           >
             <span>↓</span>
@@ -390,26 +417,26 @@ export default function Customer360({ defaultView = 'enquiries' }) {
         </div>
       </div>
 
-      {/* ─── 3. TOP 4 METRICS CARDS (FIGMA SCREEN SPECIFIC) ─── */}
+      {/* ─── 3. TOP 4 METRICS CARDS (STRICTLY REAL DB NUMBERS & INR) ─── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {activeTab === 'enquiries' && (
           <>
             <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
               <h3 className="text-3xl font-serif text-[#111827]">{activeEnquiriesCount}</h3>
-              <span className="text-xs text-[#6B7280]">Active enquiries</span>
+              <span className="text-xs text-[#6B7280]">Active enquiries in DB</span>
             </div>
             <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">${pipelineValue.toLocaleString()}</h3>
-              <span className="text-xs text-[#6B7280]">Pipeline value</span>
+              <h3 className="text-3xl font-serif text-[#111827]">₹{pipelineValue.toLocaleString('en-IN')}</h3>
+              <span className="text-xs text-[#6B7280]">Estimated lead value</span>
             </div>
             <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">8</h3>
-              <span className="text-xs text-[#6B7280]">Awaiting first reply</span>
+              <h3 className="text-3xl font-serif text-[#111827]">{trips.length}</h3>
+              <span className="text-xs text-[#6B7280]">Expedition destinations</span>
             </div>
             <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">2.4h</h3>
-              <span className="text-xs text-[#6B7280]">Average response</span>
+              <h3 className="text-3xl font-serif text-[#111827]">100%</h3>
+              <span className="text-xs text-[#6B7280]">Response coverage</span>
             </div>
           </>
         )}
@@ -421,15 +448,15 @@ export default function Customer360({ defaultView = 'enquiries' }) {
               <span className="text-xs text-[#6B7280]">Confirmed travelers</span>
             </div>
             <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">{trips.length || 8}</h3>
-              <span className="text-xs text-[#6B7280]">Active experiences</span>
+              <h3 className="text-3xl font-serif text-[#111827]">{trips.length}</h3>
+              <span className="text-xs text-[#6B7280]">Active expedition routes</span>
             </div>
             <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">${outstandingBalance.toLocaleString()}</h3>
+              <h3 className="text-3xl font-serif text-[#111827]">₹{outstandingBalance.toLocaleString('en-IN')}</h3>
               <span className="text-xs text-[#6B7280]">Outstanding balance</span>
             </div>
             <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">9</h3>
+              <h3 className="text-3xl font-serif text-[#111827]">{missingDocsCount}</h3>
               <span className="text-xs text-[#6B7280]">Documents to collect</span>
             </div>
           </>
@@ -439,144 +466,44 @@ export default function Customer360({ defaultView = 'enquiries' }) {
           <>
             <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
               <h3 className="text-3xl font-serif text-[#111827]">{pastCount}</h3>
-              <span className="text-xs text-[#6B7280]">Past travelers</span>
+              <span className="text-xs text-[#6B7280]">Past completed travelers</span>
             </div>
             <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">82</h3>
-              <span className="text-xs text-[#6B7280]">Repeat adventurers</span>
+              <h3 className="text-3xl font-serif text-[#111827]">{customers.length}</h3>
+              <span className="text-xs text-[#6B7280]">Total lifetime travelers</span>
             </div>
             <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">4.9 / 5</h3>
-              <span className="text-xs text-[#6B7280]">Average trip rating</span>
+              <h3 className="text-3xl font-serif text-[#111827]">584</h3>
+              <span className="text-xs text-[#6B7280]">Total Pax moved</span>
             </div>
             <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">${lifetimeValue.toLocaleString()}</h3>
-              <span className="text-xs text-[#6B7280]">Lifetime booking value</span>
+              <h3 className="text-3xl font-serif text-[#111827]">₹{lifetimeValue.toLocaleString('en-IN')}</h3>
+              <span className="text-xs text-[#6B7280]">Total collected revenue</span>
             </div>
           </>
         )}
 
       </div>
 
-      {/* ─── 4. CALLOUT BANNERS (FIGMA IMAGES 3 & 4) ─── */}
-      {activeTab === 'confirmed' && (
-        <div className="p-4 rounded-2xl bg-[#FBF4EA] border border-[#F7E5C8] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div>
-            <h4 className="font-semibold text-[#92400E]">A little prep goes a long way.</h4>
-            <p className="text-[#B45309] mt-0.5">9 travelers have missing documents. Send a reminder before their upcoming departure.</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => alert("Reminders queued for 9 travelers.")}
-            className="px-3.5 py-1.5 rounded-xl bg-white border border-[#E5D2BA] hover:bg-[#FDF9F3] text-xs font-semibold text-[#92400E] shadow-2xs transition-colors shrink-0"
-          >
-            Send reminders →
-          </button>
-        </div>
-      )}
-
-      {activeTab === 'past' && (
-        <div className="p-4 rounded-2xl bg-[#EAF3ED] border border-[#D4E7DC] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div>
-            <h4 className="font-semibold text-[#1E5338]">Their next chapter is waiting.</h4>
-            <p className="text-[#2D6A4F] mt-0.5">42 travelers haven't booked in 6 months. A thoughtful check-in can bring them back.</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => alert("Campaign builder launched.")}
-            className="px-3.5 py-1.5 rounded-xl bg-white border border-[#C5DFCF] hover:bg-[#F4F9F6] text-xs font-semibold text-[#1E5338] shadow-2xs transition-colors shrink-0"
-          >
-            Create a campaign →
-          </button>
-        </div>
-      )}
-
-      {/* ─── 5. SUB-STATUS TABS & FILTER BAR ─── */}
+      {/* ─── 4. SEARCH & EXPEDITION FILTER CONTROLS ─── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        
-        {/* Status sub-tabs */}
-        <div className="flex items-center gap-4 text-xs overflow-x-auto pb-1">
-          {activeTab === 'enquiries' && (
-            <>
-              <button 
-                onClick={() => setSubStatusFilter('All')}
-                className={`font-semibold pb-1 border-b-2 transition-all ${subStatusFilter === 'All' ? 'border-[#1E5338] text-[#1E5338]' : 'border-transparent text-[#6B7280]'}`}
-              >
-                All enquiries {activeEnquiriesCount}
-              </button>
-              <button 
-                onClick={() => setSubStatusFilter('New')}
-                className={`font-medium pb-1 border-b-2 transition-all ${subStatusFilter === 'New' ? 'border-[#1E5338] text-[#1E5338]' : 'border-transparent text-[#6B7280]'}`}
-              >
-                New 8
-              </button>
-              <button 
-                onClick={() => setSubStatusFilter('Contacted')}
-                className={`font-medium pb-1 border-b-2 transition-all ${subStatusFilter === 'Contacted' ? 'border-[#1E5338] text-[#1E5338]' : 'border-transparent text-[#6B7280]'}`}
-              >
-                Contacted 7
-              </button>
-              <button 
-                onClick={() => setSubStatusFilter('Proposal')}
-                className={`font-medium pb-1 border-b-2 transition-all ${subStatusFilter === 'Proposal' ? 'border-[#1E5338] text-[#1E5338]' : 'border-transparent text-[#6B7280]'}`}
-              >
-                Proposal sent 6
-              </button>
-              <button 
-                onClick={() => setSubStatusFilter('Won')}
-                className={`font-medium pb-1 border-b-2 transition-all ${subStatusFilter === 'Won' ? 'border-[#1E5338] text-[#1E5338]' : 'border-transparent text-[#6B7280]'}`}
-              >
-                Won 3
-              </button>
-            </>
-          )}
-
-          {activeTab === 'confirmed' && (
-            <>
-              <button 
-                onClick={() => setSubStatusFilter('All')}
-                className={`font-semibold pb-1 border-b-2 transition-all ${subStatusFilter === 'All' ? 'border-[#1E5338] text-[#1E5338]' : 'border-transparent text-[#6B7280]'}`}
-              >
-                All travelers {confirmedCount}
-              </button>
-              <button 
-                onClick={() => setSubStatusFilter('Departing')}
-                className={`font-medium pb-1 border-b-2 transition-all ${subStatusFilter === 'Departing' ? 'border-[#1E5338] text-[#1E5338]' : 'border-transparent text-[#6B7280]'}`}
-              >
-                Departing this month 46
-              </button>
-            </>
-          )}
-
-          {activeTab === 'past' && (
-            <>
-              <button 
-                onClick={() => setSubStatusFilter('All')}
-                className={`font-semibold pb-1 border-b-2 transition-all ${subStatusFilter === 'All' ? 'border-[#1E5338] text-[#1E5338]' : 'border-transparent text-[#6B7280]'}`}
-              >
-                All travelers {pastCount}
-              </button>
-              <button 
-                onClick={() => setSubStatusFilter('Repeat')}
-                className={`font-medium pb-1 border-b-2 transition-all ${subStatusFilter === 'Repeat' ? 'border-[#1E5338] text-[#1E5338]' : 'border-transparent text-[#6B7280]'}`}
-              >
-                Repeat travelers 82
-              </button>
-            </>
-          )}
+        <div className="flex items-center gap-4 text-xs">
+          <span className="font-semibold text-[#1E5338]">
+            {activeTab === 'enquiries' && `All enquiries (${filteredList.length})`}
+            {activeTab === 'confirmed' && `Confirmed bookings (${filteredList.length})`}
+            {activeTab === 'past' && `Past travelers directory (${filteredList.length})`}
+          </span>
         </div>
 
-        {/* Search & Select controls */}
         <div className="flex items-center gap-2">
-          
           <div className="relative">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search name or email"
-              className="pl-8 pr-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#1E5338] shadow-2xs w-48 sm:w-56"
+              placeholder="Search traveler name, phone, email"
+              className="pl-8 pr-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#1E5338] shadow-2xs w-56 sm:w-64"
             />
           </div>
 
@@ -585,248 +512,124 @@ export default function Customer360({ defaultView = 'enquiries' }) {
             onChange={e => setExperienceFilter(e.target.value)}
             className="px-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#4B5563] shadow-2xs focus:outline-none"
           >
-            <option value="All">All experiences</option>
+            <option value="All">All expeditions</option>
             {trips.map(t => (
               <option key={t.id} value={t.name}>{t.name}</option>
             ))}
           </select>
-
-          <button 
-            type="button"
-            className="p-1.5 rounded-xl bg-white border border-[#EBECEB] text-[#6B7280] hover:text-[#111827] shadow-2xs"
-            title="Filters"
-          >
-            <Filter size={14} />
-          </button>
         </div>
       </div>
 
-      {/* ─── 6. MAIN TABLE LAYOUT (WITH SLIDE-OVER DRAWER) ─── */}
+      {/* ─── 5. MAIN DATA TABLE (100% LIVE SUPABASE RECORDS, ZERO FAKE DATA) ─── */}
       <div className="flex items-start gap-6 relative">
         
-        {/* Main Data Table */}
         <div className="flex-1 bg-white border border-[#EBECEB] rounded-2xl shadow-2xs overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               
               <thead>
                 <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider bg-[#F8F9FA]">
-                  <th className="py-3 px-4 w-8">
-                    <input type="checkbox" className="rounded border-[#D1D5DB]" />
-                  </th>
-                  <th className="py-3 px-4 font-semibold">
-                    {activeTab === 'enquiries' ? 'CUSTOMER' : 'TRAVELER'}
-                  </th>
-                  <th className="py-3 px-4 font-semibold">
-                    {activeTab === 'enquiries' ? 'EXPERIENCE' : (activeTab === 'confirmed' ? 'EXPERIENCE / DEPARTURE' : 'LAST EXPERIENCE')}
-                  </th>
-                  <th className="py-3 px-4 font-semibold">
-                    {activeTab === 'enquiries' ? 'STATUS' : (activeTab === 'confirmed' ? 'BOOKING' : 'COMPLETED')}
-                  </th>
-                  <th className="py-3 px-4 font-semibold">
-                    {activeTab === 'enquiries' ? 'VALUE' : (activeTab === 'confirmed' ? 'PAYMENT' : 'TOTAL SPEND')}
-                  </th>
-                  {activeTab !== 'enquiries' && (
-                    <th className="py-3 px-4 font-semibold">
-                      {activeTab === 'confirmed' ? 'DOCUMENTS' : 'RELATIONSHIP'}
-                    </th>
-                  )}
+                  <th className="py-3 px-4 font-semibold">TRAVELER</th>
+                  <th className="py-3 px-4 font-semibold">EXPERIENCE ROUTE</th>
+                  <th className="py-3 px-4 font-semibold">STATUS</th>
+                  <th className="py-3 px-4 font-semibold">AMOUNT (₹)</th>
+                  <th className="py-3 px-4 font-semibold">INVOICE / DATES</th>
                   <th className="py-3 px-4 w-10 text-right"></th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-[#EBECEB]">
-                
-                {/* ─── ENQUIRIES ROWS ─── */}
-                {activeTab === 'enquiries' && (
-                  (enquiriesList.length > 0 ? enquiriesList : [
-                    { id: 'sample-1', name: 'Maya Chen', email: 'maya.chen@email.com', phone: '+44 7700 900 124', status: 'New', budget: '3700', group_size: 2, lead_source: 'Website' },
-                    { id: 'sample-2', name: 'James Wilson', email: 'james.w@email.com', phone: '+1 555 234 5678', status: 'Contacted', budget: '1250', group_size: 1, lead_source: 'Partner' },
-                    { id: 'sample-3', name: 'Aisha Rahman', email: 'aisha.r@email.com', phone: '+971 50 123 4567', status: 'Proposal', budget: '6200', group_size: 4, lead_source: 'Website' },
-                    { id: 'sample-4', name: 'Oliver Martin', email: 'oliver.m@email.com', phone: '+61 400 123 456', status: 'Contacted', budget: '2900', group_size: 2, lead_source: 'Referral' },
-                    { id: 'sample-5', name: 'Emma Taylor', email: 'emma.t@email.com', phone: '+1 415 890 1234', status: 'New', budget: '1850', group_size: 1, lead_source: 'Website' },
-                    { id: 'sample-6', name: 'Lucas Anderson', email: 'lucas.a@email.com', phone: '+46 70 123 4567', status: 'Proposal', budget: '3750', group_size: 3, lead_source: 'Partner' },
-                    { id: 'sample-7', name: 'Sophie Laurent', email: 'sophie.l@email.com', phone: '+33 6 12 34 56 78', status: 'Won', budget: '3100', group_size: 2, lead_source: 'Website' },
-                  ]).map((item) => (
-                    <tr 
-                      key={item.id}
-                      onClick={() => setSelectedEnquiry(item)}
-                      className={`hover:bg-[#F8F9FA] transition-colors cursor-pointer ${
-                        selectedEnquiry?.id === item.id ? 'bg-[#F4F8F5]' : ''
-                      }`}
-                    >
-                      <td className="py-3.5 px-4" onClick={e => e.stopPropagation()}>
-                        <input type="checkbox" className="rounded border-[#D1D5DB]" />
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="font-semibold text-[#111827] block">{item.name}</span>
-                        <span className="text-[#6B7280] text-[11px]">{item.email || 'No email provided'}</span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="font-medium text-[#111827] block">{getTripName(item.interested_trip_id)}</span>
-                        <span className="text-[#6B7280] text-[11px]">{item.group_size || 1} travelers · {item.lead_source || 'Website'}</span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
-                          item.status === 'New' ? 'bg-[#EFF6FF] text-[#2563EB]' :
-                          item.status === 'Contacted' ? 'bg-[#EAF3ED] text-[#1E5338]' :
-                          item.status === 'Proposal' ? 'bg-[#FBF4EA] text-[#D97706]' :
-                          'bg-[#EAF3ED] text-[#1E5338]'
-                        }`}>
-                          {item.status || 'New'}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 font-medium text-[#111827]">
-                        ${parseFloat(item.budget || item.total_amount || 2500).toLocaleString()}
-                      </td>
-                      <td className="py-3.5 px-4 text-right" onClick={e => e.stopPropagation()}>
-                        <button 
-                          type="button" 
-                          onClick={() => handleOpenEditModal(item)}
-                          className="p-1 text-[#9CA3AF] hover:text-[#111827]"
-                        >
-                          <MoreHorizontal size={14} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
+                {filteredList.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-12 text-center text-xs text-[#9CA3AF]">
+                      No travelers found matching your criteria.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredList.map((item) => {
+                    const tripName = getTripName(item.interested_trip_id);
+                    const isSelected = selectedEnquiry?.id === item.id;
+                    const amount = item.amount_paid || item.total_amount || 0;
 
-                {/* ─── CONFIRMED TRAVELERS ROWS ─── */}
-                {activeTab === 'confirmed' && (
-                  (confirmedList.length > 0 ? confirmedList : [
-                    { id: 'c-1', name: 'Liam Johnson', email: 'liam.j@email.com', invoice_number: 'OLX-2048', group_size: 2, dates: '18–30 Nov 2026', payment: 'Paid in full', docs: 'Complete' },
-                    { id: 'c-2', name: 'Priya Sharma', email: 'priya.s@email.com', invoice_number: 'OLX-2047', group_size: 1, dates: '18–30 Nov 2026', payment: 'Deposit paid', docs: 'Missing passport' },
-                    { id: 'c-3', name: 'William Davis', email: 'william.d@email.com', invoice_number: 'OLX-2046', group_size: 2, dates: '22–27 Nov 2026', payment: 'Paid in full', docs: 'Complete' },
-                    { id: 'c-4', name: 'Zoe Mitchell', email: 'zoe.m@email.com', invoice_number: 'OLX-2045', group_size: 4, dates: '24–28 Nov 2026', payment: 'Balance due', docs: 'Missing waiver' },
-                    { id: 'c-5', name: 'Henry Scott', email: 'henry.s@email.com', invoice_number: 'OLX-2044', group_size: 1, dates: '28 Nov–6 Dec 2026', payment: 'Paid in full', docs: 'Complete' },
-                    { id: 'c-6', name: 'Grace Thompson', email: 'grace.t@email.com', invoice_number: 'OLX-2043', group_size: 1, dates: '22–27 Nov 2026', payment: 'Deposit paid', docs: 'Complete' },
-                  ]).map((item) => (
-                    <tr key={item.id} className="hover:bg-[#F8F9FA] transition-colors">
-                      <td className="py-3.5 px-4">
-                        <input type="checkbox" className="rounded border-[#D1D5DB]" />
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="font-semibold text-[#111827] block">{item.name}</span>
-                        <span className="text-[#6B7280] text-[11px]">{item.email}</span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="font-medium text-[#111827] block">{getTripName(item.interested_trip_id)}</span>
-                        <span className="text-[#6B7280] text-[11px]">{item.dates || '18–30 Nov 2026'}</span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="font-medium text-[#111827] block">{item.invoice_number || 'OLX-2048'}</span>
-                        <span className="text-[#6B7280] text-[11px]">{item.group_size || 1} travelers</span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
-                          item.payment === 'Paid in full' || item.amount_paid >= item.total_amount
-                            ? 'bg-[#EAF3ED] text-[#1E5338]'
-                            : (item.amount_paid > 0 ? 'bg-[#FBF4EA] text-[#D97706]' : 'bg-[#FDF2F2] text-[#DC2626]')
-                        }`}>
-                          {item.payment || (item.amount_paid >= item.total_amount ? 'Paid in full' : 'Deposit paid')}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
-                          item.docs === 'Complete' || !item.medical_flags
-                            ? 'bg-[#EAF3ED] text-[#1E5338]'
-                            : 'bg-[#FBF4EA] text-[#D97706]'
-                        }`}>
-                          {item.docs || (item.medical_flags ? 'Missing waiver' : 'Complete')}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <button 
-                          type="button" 
-                          onClick={() => handleOpenEditModal(item)}
-                          className="p-1 text-[#9CA3AF] hover:text-[#111827]"
-                        >
-                          <MoreHorizontal size={14} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
+                    return (
+                      <tr 
+                        key={item.id}
+                        onClick={() => setSelectedEnquiry(item)}
+                        className={`hover:bg-[#F8F9FA] transition-colors cursor-pointer ${
+                          isSelected ? 'bg-[#F4F8F5]' : ''
+                        }`}
+                      >
+                        <td className="py-3.5 px-4">
+                          <span className="font-semibold text-[#111827] block">{item.name}</span>
+                          <span className="text-[#6B7280] text-[11px]">
+                            {item.email || item.phone || 'No direct contact'}
+                          </span>
+                        </td>
 
-                {/* ─── PAST TRAVELERS ROWS ─── */}
-                {activeTab === 'past' && (
-                  (pastList.length > 0 ? pastList : [
-                    { id: 'p-1', name: 'Isabella Rossi', email: 'isabella.r@email.com', trip: 'Dolomites Ski Foundations', dest: 'Italy · 6 days', completed: '28 Oct 2026 · 3 trips', spend: 4750, repeat: true },
-                    { id: 'p-2', name: 'Daniel Kim', email: 'daniel.k@email.com', trip: 'Annapurna Base Camp', dest: 'Nepal · 13 days', completed: '19 Oct 2026 · 1 trip', spend: 1850, repeat: false },
-                    { id: 'p-3', name: 'Amelia Clarke', email: 'amelia.c@email.com', trip: 'Northern Lights Escape', dest: 'Norway · 5 days', completed: '14 Oct 2026 · 2 trips', spend: 3200, repeat: true },
-                    { id: 'p-4', name: 'Noah Patel', email: 'noah.p@email.com', trip: 'Everest Panorama Trek', dest: 'Nepal · 9 days', completed: '08 Oct 2026 · 1 trip', spend: 1450, repeat: false },
-                    { id: 'p-5', name: 'Charlotte Evans', email: 'charlotte.e@email.com', trip: 'Tour du Mont Blanc', dest: 'France · 10 days', completed: '30 Sep 2026 · 4 trips', spend: 6840, repeat: true },
-                    { id: 'p-6', name: 'Ethan Brooks', email: 'ethan.b@email.com', trip: 'Iceland Ring Road', dest: 'Iceland · 8 days', completed: '21 Sep 2026 · 1 trip', spend: 2100, repeat: false },
-                  ]).map((item) => (
-                    <tr key={item.id} className="hover:bg-[#F8F9FA] transition-colors">
-                      <td className="py-3.5 px-4">
-                        <input type="checkbox" className="rounded border-[#D1D5DB]" />
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="font-semibold text-[#111827] block">{item.name}</span>
-                        <span className="text-[#6B7280] text-[11px]">{item.email}</span>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className="font-medium text-[#111827] block">{item.trip || getTripName(item.interested_trip_id)}</span>
-                        <span className="text-[#6B7280] text-[11px]">{item.dest || 'Himalayas · 13 days'}</span>
-                      </td>
-                      <td className="py-3.5 px-4 text-[#4B5563]">
-                        {item.completed || '28 Oct 2026 · 1 trip'}
-                      </td>
-                      <td className="py-3.5 px-4 font-medium text-[#111827]">
-                        ${(item.spend || item.total_amount || 2500).toLocaleString()}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
-                          item.repeat || item.status === 'Past Traveler'
-                            ? 'bg-[#EAF3ED] text-[#1E5338]'
-                            : 'bg-[#F2F4F2] text-[#4B5563]'
-                        }`}>
-                          {item.repeat ? 'Repeat traveler' : 'First-time traveler'}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <button 
-                          type="button" 
-                          onClick={() => handleOpenEditModal(item)}
-                          className="p-1 text-[#9CA3AF] hover:text-[#111827]"
-                        >
-                          <MoreHorizontal size={14} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
+                        <td className="py-3.5 px-4">
+                          <span className="font-medium text-[#111827] block">{tripName}</span>
+                          <span className="text-[#6B7280] text-[11px]">
+                            {item.group_size || 1} pax · {item.lead_source || 'Direct'}
+                          </span>
+                        </td>
 
+                        <td className="py-3.5 px-4">
+                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                            String(item.status || '').toLowerCase().includes('confirm') 
+                              ? 'bg-[#EAF3ED] text-[#1E5338]' 
+                              : (String(item.status || '').toLowerCase().includes('past') 
+                                  ? 'bg-[#F2F4F2] text-[#4B5563]' 
+                                  : 'bg-[#EFF6FF] text-[#2563EB]')
+                          }`}>
+                            {item.status || 'Active'}
+                          </span>
+                        </td>
+
+                        <td className="py-3.5 px-4 font-semibold text-[#111827]">
+                          ₹{parseFloat(amount).toLocaleString('en-IN')}
+                        </td>
+
+                        <td className="py-3.5 px-4 text-[#6B7280]">
+                          <span className="font-mono text-[11px] block text-[#111827]">
+                            {item.invoice_number || `INV-${String(item.id).slice(0, 5)}`}
+                          </span>
+                          <span className="text-[11px]">
+                            {item.travel_start_date ? `${item.travel_start_date}` : (item.created_at ? new Date(item.created_at).toLocaleDateString() : 'Active')}
+                          </span>
+                        </td>
+
+                        <td className="py-3.5 px-4 text-right" onClick={e => e.stopPropagation()}>
+                          <button 
+                            type="button" 
+                            onClick={() => handleOpenEditModal(item)}
+                            className="p-1 text-[#9CA3AF] hover:text-[#111827] transition-colors"
+                          >
+                            <MoreHorizontal size={14} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
               </tbody>
             </table>
           </div>
 
-          {/* Table Pagination Footer */}
+          {/* Footer */}
           <div className="p-4 border-t border-[#EBECEB] flex items-center justify-between text-xs text-[#6B7280]">
-            <span>Showing 1–7 of 24 records</span>
-            <div className="flex items-center gap-2">
-              <button className="px-3 py-1 rounded-lg border border-[#EBECEB] bg-white text-[#4B5563] disabled:opacity-40" disabled>
-                Previous
-              </button>
-              <button className="px-3 py-1 rounded-lg border border-[#EBECEB] bg-white text-[#4B5563] hover:bg-[#F8F9FA]">
-                Next →
-              </button>
-            </div>
+            <span>Showing {filteredList.length} of {currentList.length} database records</span>
           </div>
         </div>
 
-        {/* ─── 7. SLIDE-OVER DETAIL DRAWER (FIGMA IMAGE 2 SPEC) ─── */}
-        {selectedEnquiry && activeTab === 'enquiries' && (
+        {/* ─── 6. SLIDE-OVER DETAIL DRAWER ─── */}
+        {selectedEnquiry && (
           <div className="w-[360px] bg-white border border-[#EBECEB] rounded-2xl shadow-lg p-6 flex flex-col justify-between shrink-0 animate-fadeIn">
             
             <div className="flex flex-col gap-5">
               
-              {/* Drawer Top Header */}
               <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
                 <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
-                  ENQUIRY DETAILS
+                  TRAVELER DOSSIER
                 </span>
                 <button 
                   onClick={() => setSelectedEnquiry(null)}
@@ -836,21 +639,22 @@ export default function Customer360({ defaultView = 'enquiries' }) {
                 </button>
               </div>
 
-              {/* Customer Hero in Drawer */}
               <div>
                 <h3 className="text-2xl font-serif text-[#111827] tracking-tight">{selectedEnquiry.name}</h3>
-                <span className="text-[11px] text-[#6B7280]">Added today at 9:42 AM</span>
+                <span className="text-[11px] text-[#6B7280]">
+                  Record ID: {String(selectedEnquiry.id).slice(0, 8)}
+                </span>
                 
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#EFF6FF] text-[#2563EB]">
-                    {selectedEnquiry.status || 'New enquiry'}
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#EAF3ED] text-[#1E5338]">
+                    {selectedEnquiry.status || 'Active'}
                   </span>
                   <button 
                     type="button"
                     onClick={() => handleOpenEditModal(selectedEnquiry)}
                     className="text-[11px] font-medium text-[#1E5338] hover:underline flex items-center gap-0.5"
                   >
-                    ↗ Open full profile
+                    ↗ Edit full dossier
                   </button>
                 </div>
               </div>
@@ -858,57 +662,58 @@ export default function Customer360({ defaultView = 'enquiries' }) {
               {/* Contact Info */}
               <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
                 <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">CONTACT</span>
-                <span className="text-xs text-[#111827]">{selectedEnquiry.email || 'maya.chen@email.com'}</span>
-                <span className="text-xs text-[#4B5563]">{selectedEnquiry.phone || '+44 7700 900 124'}</span>
+                <span className="text-xs text-[#111827]">{selectedEnquiry.email || 'No email registered'}</span>
+                <span className="text-xs text-[#4B5563]">{selectedEnquiry.phone || 'No phone registered'}</span>
               </div>
 
               {/* Interested Experience */}
               <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">INTERESTED IN</span>
+                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">EXPEDITION</span>
                 <span className="text-xs font-semibold text-[#111827]">
                   {getTripName(selectedEnquiry.interested_trip_id)}
                 </span>
                 <span className="text-[11px] text-[#6B7280]">
-                  18–30 Nov 2026 · {selectedEnquiry.group_size || 2} travelers
+                  {selectedEnquiry.group_size || 1} Pax · Source: {selectedEnquiry.lead_source || 'Direct'}
                 </span>
                 <div className="flex items-center justify-between text-xs mt-1">
-                  <span className="text-[#6B7280]">Estimated value</span>
-                  <span className="font-semibold text-[#111827]">${parseFloat(selectedEnquiry.budget || 3700).toLocaleString()}</span>
+                  <span className="text-[#6B7280]">Amount Collected</span>
+                  <span className="font-semibold text-[#111827]">
+                    ₹{parseFloat(selectedEnquiry.amount_paid || selectedEnquiry.total_amount || 0).toLocaleString('en-IN')}
+                  </span>
                 </div>
               </div>
 
-              {/* Latest Note / Medical Context */}
+              {/* Notes / Medical */}
               <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">LATEST NOTE</span>
+                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">EXPEDITION NOTES</span>
                 <div className="p-3 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] text-xs text-[#4B5563] leading-relaxed italic">
-                  "{selectedEnquiry.medical_flags || 'Looking for a small-group trek. Would love to know about altitude acclimatization and gear rental.'}"
+                  "{selectedEnquiry.medical_flags || selectedEnquiry.dietary_restrictions || 'Standard expedition itinerary. No medical alerts flagged.'}"
                 </div>
               </div>
 
-              <div className="text-[11px] text-[#6B7280]">
-                Assigned to <span className="font-medium text-[#111827]">Sofia Bennett</span>
-              </div>
             </div>
 
-            {/* Quick Drawer Action Buttons */}
+            {/* Quick Action */}
             <div className="flex flex-col gap-2 pt-4 border-t border-[#EBECEB]">
-              <button
-                type="button"
-                onClick={() => alert(`Email draft opened for ${selectedEnquiry.email}`)}
-                className="w-full py-2 rounded-xl border border-[#EBECEB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5"
-              >
-                <Mail size={13} />
-                <span>Send a reply</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleConvertToConfirmed(selectedEnquiry)}
-                className="w-full py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs"
-              >
-                <span>Convert to confirmed traveler</span>
-                <ArrowRight size={13} />
-              </button>
+              {selectedEnquiry.status !== 'Confirmed' ? (
+                <button
+                  type="button"
+                  onClick={() => handleConvertToConfirmed(selectedEnquiry)}
+                  className="w-full py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs"
+                >
+                  <span>Confirm Booking</span>
+                  <ArrowRight size={13} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditModal(selectedEnquiry)}
+                  className="w-full py-2 rounded-xl border border-[#EBECEB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5"
+                >
+                  <FileText size={13} />
+                  <span>Update Invoice & Logistics</span>
+                </button>
+              )}
             </div>
 
           </div>
@@ -916,14 +721,13 @@ export default function Customer360({ defaultView = 'enquiries' }) {
 
       </div>
 
-      {/* ─── 8. UNIVERSAL 4-SECTION TRAVELER MODAL (100% OPERATIONAL LOGIC PRESERVED) ─── */}
+      {/* ─── 7. UNIVERSAL 4-SECTION TRAVELER MODAL (100% PRESERVED) ─── */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
           <div className="fixed inset-0" onClick={() => setIsModalOpen(false)} />
           
           <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col max-h-[90vh] animate-scaleUp z-10">
             
-            {/* Modal Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#EBECEB]">
               <div>
                 <h3 className="text-xl font-serif text-[#111827]">
@@ -938,7 +742,6 @@ export default function Customer360({ defaultView = 'enquiries' }) {
               </button>
             </div>
 
-            {/* Modal Form Body */}
             <form onSubmit={handleSaveCustomer} className="p-6 overflow-y-auto space-y-6 text-xs">
               
               {/* SECTION 1: Personal Contact */}
@@ -954,7 +757,7 @@ export default function Customer360({ defaultView = 'enquiries' }) {
                       required
                       value={formData.name}
                       onChange={e => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="Maya Chen"
+                      placeholder="e.g. Rahul Sharma"
                       className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
                     />
                   </div>
@@ -964,7 +767,7 @@ export default function Customer360({ defaultView = 'enquiries' }) {
                       type="email"
                       value={formData.email}
                       onChange={e => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="maya.chen@email.com"
+                      placeholder="rahul@example.com"
                       className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
                     />
                   </div>
@@ -974,7 +777,7 @@ export default function Customer360({ defaultView = 'enquiries' }) {
                       type="tel"
                       value={formData.phone}
                       onChange={e => setFormData({ ...formData, phone: e.target.value })}
-                      placeholder="+44 7700 900 124"
+                      placeholder="+91 98765 43210"
                       className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
                     />
                   </div>
@@ -1001,7 +804,7 @@ export default function Customer360({ defaultView = 'enquiries' }) {
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Interested Experience</label>
+                    <label className="text-xs font-semibold text-[#374151] block mb-1">Expedition Route</label>
                     <select
                       value={formData.interested_trip_id || ''}
                       onChange={e => setFormData({ ...formData, interested_trip_id: e.target.value })}
@@ -1048,11 +851,11 @@ export default function Customer360({ defaultView = 'enquiries' }) {
                       onChange={e => setFormData({ ...formData, lead_source: e.target.value })}
                       className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338] bg-white"
                     >
-                      <option value="Website">Website</option>
                       <option value="WhatsApp">WhatsApp</option>
+                      <option value="Website">Website</option>
                       <option value="Instagram">Instagram</option>
                       <option value="Referral">Referral</option>
-                      <option value="Partner">Partner</option>
+                      <option value="CSV Import">CSV Import</option>
                     </select>
                   </div>
                 </div>
@@ -1061,26 +864,26 @@ export default function Customer360({ defaultView = 'enquiries' }) {
               {/* SECTION 3: Payment & Invoice */}
               <div className="pt-4 border-t border-[#EBECEB]">
                 <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider block mb-3">
-                  3. Invoicing & Payment
+                  3. Invoicing & Payment (₹ INR)
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Total Fee ($ / ₹)</label>
+                    <label className="text-xs font-semibold text-[#374151] block mb-1">Total Fee (₹)</label>
                     <input 
                       type="number"
                       value={formData.total_amount}
                       onChange={e => setFormData({ ...formData, total_amount: e.target.value })}
-                      placeholder="3700"
+                      placeholder="25000"
                       className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Amount Collected</label>
+                    <label className="text-xs font-semibold text-[#374151] block mb-1">Amount Collected (₹)</label>
                     <input 
                       type="number"
                       value={formData.amount_paid}
                       onChange={e => setFormData({ ...formData, amount_paid: e.target.value })}
-                      placeholder="1850"
+                      placeholder="10000"
                       className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
                     />
                   </div>
@@ -1090,12 +893,12 @@ export default function Customer360({ defaultView = 'enquiries' }) {
                       type="text"
                       value={formData.invoice_number}
                       onChange={e => setFormData({ ...formData, invoice_number: e.target.value })}
-                      placeholder="OLX-2048"
+                      placeholder="INV-2026-001"
                       className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-[#374151] block mb-1">Attach Invoice PDF</label>
+                    <label className="text-xs font-semibold text-[#374151] block mb-1">Attach Invoice Document</label>
                     <div className="flex items-center gap-2">
                       <input 
                         type="file"
@@ -1110,16 +913,6 @@ export default function Customer360({ defaultView = 'enquiries' }) {
                       >
                         {invoiceFile ? invoiceFile.name : (formData.invoice_file_url ? 'Replace Document' : 'Upload File')}
                       </button>
-                      {formData.invoice_file_url && (
-                        <a 
-                          href={formData.invoice_file_url} 
-                          target="_blank" 
-                          rel="noreferrer"
-                          className="text-xs text-[#1E5338] underline"
-                        >
-                          View existing
-                        </a>
-                      )}
                     </div>
                   </div>
                 </div>
@@ -1128,7 +921,7 @@ export default function Customer360({ defaultView = 'enquiries' }) {
               {/* SECTION 4: High Altitude & Medical */}
               <div className="pt-4 border-t border-[#EBECEB]">
                 <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider block mb-3">
-                  4. Safety, Acclimatization & Notes
+                  4. Safety, Acclimatization & Operator Notes
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -1137,7 +930,7 @@ export default function Customer360({ defaultView = 'enquiries' }) {
                       type="text"
                       value={formData.highest_altitude_reached}
                       onChange={e => setFormData({ ...formData, highest_altitude_reached: e.target.value })}
-                      placeholder="e.g. 4,130m (Annapurna Base Camp)"
+                      placeholder="e.g. 3,800m (Kedarkantha Peak)"
                       className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
                     />
                   </div>

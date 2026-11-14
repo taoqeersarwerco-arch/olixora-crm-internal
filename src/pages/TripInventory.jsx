@@ -16,7 +16,8 @@ import {
   X, 
   FileText, 
   CheckCircle2,
-  ChevronDown
+  ChevronDown,
+  IndianRupee
 } from 'lucide-react';
 import { getTrips, getBookingsWithDetails, createTrip, updateTrip, getCustomers, deleteTrips } from '../services/api';
 import { useDialog } from '../Store';
@@ -32,10 +33,8 @@ export default function TripInventory() {
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
-  const [destinationFilter, setDestinationFilter] = useState('All');
-  const [statusFilter, setStatusFilter] = useState('All');
 
-  // View state: null = catalog, object = active experience detail view (Figma Image 6)
+  // View state: null = catalog, object = active experience detail view
   const [selectedExperience, setSelectedExperience] = useState(null);
   const [detailTab, setDetailTab] = useState('Overview');
 
@@ -44,9 +43,9 @@ export default function TripInventory() {
   const [editingTrip, setEditingTrip] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
-    product_category: 'Expedition',
-    days: 13,
-    nights: 12,
+    product_category: 'Trek',
+    days: 6,
+    nights: 5,
     notes: '',
     campaign_start_date: '',
     campaign_end_date: ''
@@ -74,219 +73,44 @@ export default function TripInventory() {
     loadData();
   }, []);
 
-  // Authentic Prototype Experiences Data (Merged with live DB trips)
-  const defaultExperiences = [
-    {
-      id: 'exp-1',
-      name: 'Annapurna Base Camp',
-      location: 'Nepal',
-      partner: 'Himalayan Trails Co.',
-      partner_loc: 'Kathmandu, Nepal',
-      type: 'Expedition',
-      duration: '13 days',
-      max_group: 14,
-      booked: 12,
-      capacity_max: 14,
-      altitude: '4,130 m',
-      min_age: '16+ years',
-      price: 1850,
-      partner_rate: 1572.50,
-      commission: '15% per booking',
-      next_departure: '18 Nov 2026',
-      status: 'Published',
-      description: 'A small-group Himalayan journey through rhododendron forests and alpine villages to the heart of the Annapurna sanctuary.',
-      departures: [
-        { dates: '18–30 Nov 2026', booked: '12 / 14', readiness: '2 docs missing', type: 'warning', status: 'Open' },
-        { dates: '05–17 Dec 2026', booked: '8 / 14', readiness: 'Ready to go', type: 'success', status: 'Open' },
-        { dates: '19–31 Dec 2026', booked: '6 / 14', readiness: 'Ready to go', type: 'success', status: 'Open' }
-      ]
-    },
-    {
-      id: 'exp-2',
-      name: 'Dolomites Ski Foundations',
-      location: 'Italy',
-      partner: 'Alpine Collective',
-      partner_loc: 'Cortina, Italy',
-      type: 'Ski course',
-      duration: '6 days',
-      max_group: 10,
-      booked: 8,
-      capacity_max: 10,
-      altitude: '2,800 m',
-      min_age: '18+ years',
-      price: 1250,
-      partner_rate: 1062.50,
-      commission: '15% per booking',
-      next_departure: '22 Nov 2026',
-      status: 'Published',
-      description: 'Precision off-piste technique and avalanche safety in the dramatic Italian Dolomites.',
-      departures: [
-        { dates: '22–27 Nov 2026', booked: '8 / 10', readiness: 'Ready to go', type: 'success', status: 'Open' }
-      ]
-    },
-    {
-      id: 'exp-3',
-      name: 'Northern Lights Escape',
-      location: 'Norway',
-      partner: 'Arctic North Travel',
-      partner_loc: 'Tromsø, Norway',
-      type: 'Trip',
-      duration: '5 days',
-      max_group: 18,
-      booked: 16,
-      capacity_max: 18,
-      altitude: '400 m',
-      min_age: '12+ years',
-      price: 1550,
-      partner_rate: 1317.50,
-      commission: '15% per booking',
-      next_departure: '24 Nov 2026',
-      status: 'Published',
-      description: 'Chasing auroras, reindeer sledding, and fjord wilderness in the Arctic circle.',
-      departures: [
-        { dates: '24–28 Nov 2026', booked: '16 / 18', readiness: 'Ready to go', type: 'success', status: 'Open' }
-      ]
-    },
-    {
-      id: 'exp-4',
-      name: 'Everest Panorama Trek',
-      location: 'Nepal',
-      partner: 'Himalayan Trails Co.',
-      partner_loc: 'Kathmandu, Nepal',
-      type: 'Expedition',
-      duration: '9 days',
-      max_group: 12,
-      booked: 10,
-      capacity_max: 12,
-      altitude: '3,860 m',
-      min_age: '14+ years',
-      price: 1450,
-      partner_rate: 1232.50,
-      commission: '15% per booking',
-      next_departure: '28 Nov 2026',
-      status: 'Published',
-      description: 'Iconic Sherpa heritage and breathtaking views of Everest, Lhotse, and Ama Dablam.',
-      departures: [
-        { dates: '28 Nov–6 Dec 2026', booked: '10 / 12', readiness: '3 payments due', type: 'warning', status: 'Open' }
-      ]
-    },
-    {
-      id: 'exp-5',
-      name: 'Tour du Mont Blanc',
-      location: 'France',
-      partner: 'Alpine Collective',
-      partner_loc: 'Chamonix, France',
-      type: 'Expedition',
-      duration: '10 days',
-      max_group: 12,
-      booked: 6,
-      capacity_max: 12,
-      altitude: '2,665 m',
-      min_age: '16+ years',
-      price: 1710,
-      partner_rate: 1453.50,
-      commission: '15% per booking',
-      next_departure: '05 Dec 2026',
-      status: 'Published',
-      description: 'Trekking through the dramatic glaciers and high mountain passes of France, Italy, and Switzerland.',
-      departures: [
-        { dates: '05–15 Dec 2026', booked: '6 / 12', readiness: 'Ready to go', type: 'success', status: 'Open' }
-      ]
-    },
-    {
-      id: 'exp-6',
-      name: 'Iceland Ring Road',
-      location: 'Iceland',
-      partner: 'Northbound Journeys',
-      partner_loc: 'Reykjavik, Iceland',
-      type: 'Trip',
-      duration: '8 days',
-      max_group: 16,
-      booked: 9,
-      capacity_max: 16,
-      altitude: '800 m',
-      min_age: '10+ years',
-      price: 2100,
-      partner_rate: 1785.00,
-      commission: '15% per booking',
-      next_departure: '12 Dec 2026',
-      status: 'Published',
-      description: 'Waterfalls, black sand beaches, geothermal hot springs, and glacier lagoons.',
-      departures: [
-        { dates: '12–19 Dec 2026', booked: '9 / 16', readiness: 'Ready to go', type: 'success', status: 'Open' }
-      ]
-    },
-    {
-      id: 'exp-7',
-      name: 'Niseko Powder Progression',
-      location: 'Japan',
-      partner: 'Hokkaido Mountain Co.',
-      partner_loc: 'Niseko, Japan',
-      type: 'Ski course',
-      duration: '7 days',
-      max_group: 8,
-      booked: 0,
-      capacity_max: 8,
-      altitude: '1,308 m',
-      min_age: '18+ years',
-      price: 1890,
-      partner_rate: 1606.50,
-      commission: '15% per booking',
-      next_departure: 'Not scheduled',
-      status: 'Draft',
-      description: 'Deep powder ski instruction, tree runs, and traditional onsen culture.',
-      departures: []
-    }
-  ];
+  // Compute live occupancy, revenue, and stats for each real trip
+  const enrichedTrips = trips.map(t => {
+    const matchedTravelers = customers.filter(c => c.interested_trip_id === t.id);
+    const count = matchedTravelers.length;
+    const capacity = count > 0 ? Math.max(count + 6, 20) : 20;
+    const revenue = matchedTravelers.reduce((sum, c) => sum + (parseFloat(c.amount_paid || c.total_amount || 0) || 0), 0);
+    const avgRate = count > 0 ? Math.round(revenue / count) : 15000;
 
-  // Merge DB trips with prototype experiences
-  const allExperiences = [
-    ...defaultExperiences,
-    ...trips.filter(t => !defaultExperiences.some(d => d.name.toLowerCase() === t.name.toLowerCase())).map(t => ({
-      id: t.id,
-      name: t.name,
-      location: 'India / Himalayas',
-      partner: 'Olixora Operations',
-      partner_loc: 'India',
-      type: t.product_category || 'Expedition',
-      duration: `${t.days || 6} days`,
-      max_group: 16,
-      booked: 8,
-      capacity_max: 16,
-      altitude: '3,800 m',
-      min_age: '14+ years',
-      price: 1350,
-      partner_rate: 1150,
-      commission: '15% per booking',
-      next_departure: '15 Dec 2026',
-      status: 'Published',
-      description: t.notes || 'High altitude Himalayan trekking and expedition experience.',
-      departures: [
-        { dates: '15–21 Dec 2026', booked: '8 / 16', readiness: 'Ready to go', type: 'success', status: 'Open' }
-      ]
-    }))
-  ];
+    return {
+      ...t,
+      bookedCount: count,
+      capacityMax: capacity,
+      totalRevenue: revenue,
+      price: avgRate || 15000,
+      matchedTravelers: matchedTravelers
+    };
+  });
 
   // Filter experiences
-  const filteredExperiences = allExperiences.filter(exp => {
-    const matchesSearch = exp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          exp.location.toLowerCase().includes(searchQuery.toLowerCase());
+  const filteredTrips = enrichedTrips.filter(t => {
+    const matchesSearch = t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          String(t.notes || '').toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = categoryFilter === 'All' || 
-                            (categoryFilter === 'Expeditions' && exp.type === 'Expedition') ||
-                            (categoryFilter === 'Trips' && exp.type === 'Trip') ||
-                            (categoryFilter === 'Ski courses' && exp.type === 'Ski course');
-    const matchesDestination = destinationFilter === 'All' || exp.location.includes(destinationFilter);
-    const matchesStatus = statusFilter === 'All' || exp.status === statusFilter;
-    return matchesSearch && matchesCategory && matchesDestination && matchesStatus;
+                            t.product_category === categoryFilter ||
+                            (categoryFilter === 'Expeditions' && (t.product_category === 'Trek' || t.product_category === 'Expedition'));
+    return matchesSearch && matchesCategory;
   });
+
+  const totalCatalogRevenue = enrichedTrips.reduce((sum, t) => sum + t.totalRevenue, 0);
+  const totalBookedTravelers = enrichedTrips.reduce((sum, t) => sum + t.bookedCount, 0);
 
   const handleOpenAddModal = () => {
     setEditingTrip(null);
     setFormData({
       name: '',
-      product_category: 'Expedition',
-      days: 10,
-      nights: 9,
+      product_category: 'Trek',
+      days: 6,
+      nights: 5,
       notes: '',
       campaign_start_date: '',
       campaign_end_date: ''
@@ -313,7 +137,16 @@ export default function TripInventory() {
     }
   };
 
-  // If user clicked an experience, render Figma Image 6 (Detail View)!
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[460px] gap-3">
+        <div className="w-8 h-8 rounded-full border-2 border-[#1E5338]/20 border-t-[#1E5338] animate-spin" />
+        <p className="text-xs font-semibold text-[#6B7280]">Loading expedition catalog...</p>
+      </div>
+    );
+  }
+
+  // ─── DEEP-DIVE EXPERIENCE VIEW (FIGMA IMAGE 6 APPLIED TO REAL TRIPS) ───
   if (selectedExperience) {
     const exp = selectedExperience;
     return (
@@ -326,7 +159,7 @@ export default function TripInventory() {
           className="flex items-center gap-1.5 text-xs text-[#6B7280] hover:text-[#111827] font-medium w-fit cursor-pointer"
         >
           <ArrowLeft size={14} />
-          <span>Back to experiences</span>
+          <span>Back to catalog</span>
         </button>
 
         {/* Hero Header */}
@@ -336,13 +169,13 @@ export default function TripInventory() {
               {exp.name}
             </h1>
             <p className="text-xs text-[#6B7280] mt-1">
-              {exp.location} / {exp.duration} / Moderate–challenging / OLX-EXP-001
+              Himalayas / {exp.days || 6} days / {exp.product_category || 'Expedition'} / EXP-{String(exp.id).slice(0, 5)}
             </p>
           </div>
 
           <div className="flex items-center gap-2.5">
             <span className="px-3 py-1 rounded-full bg-[#EAF3ED] text-[#1E5338] text-xs font-medium">
-              {exp.status}
+              Published
             </span>
             <button
               type="button"
@@ -350,12 +183,12 @@ export default function TripInventory() {
                 setEditingTrip(exp);
                 setFormData({
                   name: exp.name,
-                  product_category: exp.type,
-                  days: parseInt(exp.duration) || 10,
-                  nights: (parseInt(exp.duration) || 10) - 1,
-                  notes: exp.description,
-                  campaign_start_date: '',
-                  campaign_end_date: ''
+                  product_category: exp.product_category || 'Trek',
+                  days: exp.days || 6,
+                  nights: exp.nights || 5,
+                  notes: exp.notes || '',
+                  campaign_start_date: exp.campaign_start_date || '',
+                  campaign_end_date: exp.campaign_end_date || ''
                 });
                 setIsModalOpen(true);
               }}
@@ -363,15 +196,12 @@ export default function TripInventory() {
             >
               Edit experience
             </button>
-            <button className="p-2 rounded-xl border border-[#EBECEB] bg-white text-[#6B7280] hover:text-[#111827]">
-              <MoreHorizontal size={15} />
-            </button>
           </div>
         </div>
 
         {/* Sub-Tabs */}
         <div className="flex items-center gap-6 text-xs border-b border-[#EBECEB] pb-2">
-          {['Overview', 'Departures 3', 'Travelers 26', 'Partner details', 'Documents'].map(tab => (
+          {['Overview', `Travelers ${exp.bookedCount}`, 'Logistics & Inclusions'].map(tab => (
             <button
               key={tab}
               onClick={() => setDetailTab(tab)}
@@ -386,112 +216,86 @@ export default function TripInventory() {
           ))}
         </div>
 
-        {/* 2-Column Detail Layout (65% Left, 35% Right) */}
+        {/* 2-Column Detail Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
           {/* Left Column (8 cols = 66%) */}
           <div className="lg:col-span-8 flex flex-col gap-6">
             
-            {/* Card 1: The experience, at a glance */}
+            {/* Card 1: Experience Overview */}
             <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
-              <h3 className="text-sm font-semibold text-[#111827] mb-2">The experience, at a glance</h3>
+              <h3 className="text-sm font-semibold text-[#111827] mb-2">Expedition Overview</h3>
               <p className="text-xs text-[#4B5563] leading-relaxed mb-6">
-                {exp.description}
+                {exp.notes || `Curated high-altitude expedition across ${exp.name}. Complete trail management, professional guide oversight, and base camp accommodation included.`}
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-[#EBECEB]">
                 <div>
-                  <h4 className="text-lg font-serif text-[#111827]">{exp.duration}</h4>
+                  <h4 className="text-lg font-serif text-[#111827]">{exp.days || 6} days</h4>
                   <span className="text-[11px] text-[#6B7280]">Duration</span>
                 </div>
                 <div>
-                  <h4 className="text-lg font-serif text-[#111827]">{exp.max_group} travelers</h4>
-                  <span className="text-[11px] text-[#6B7280]">Max group size</span>
+                  <h4 className="text-lg font-serif text-[#111827]">{exp.capacityMax} max</h4>
+                  <span className="text-[11px] text-[#6B7280]">Batch capacity</span>
                 </div>
                 <div>
-                  <h4 className="text-lg font-serif text-[#111827]">{exp.altitude}</h4>
-                  <span className="text-[11px] text-[#6B7280]">Highest altitude</span>
+                  <h4 className="text-lg font-serif text-[#111827]">{exp.bookedCount} registered</h4>
+                  <span className="text-[11px] text-[#6B7280]">Confirmed pax</span>
                 </div>
                 <div>
-                  <h4 className="text-lg font-serif text-[#111827]">{exp.min_age}</h4>
-                  <span className="text-[11px] text-[#6B7280]">Minimum age</span>
+                  <h4 className="text-lg font-serif text-[#111827]">{exp.product_category || 'Trek'}</h4>
+                  <span className="text-[11px] text-[#6B7280]">Category</span>
                 </div>
               </div>
             </div>
 
-            {/* Card 2: Upcoming departures */}
+            {/* Card 2: Registered Travelers for this Expedition */}
             <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-[#111827]">Upcoming departures</h3>
-                <button 
-                  onClick={() => alert("Add departure modal")}
-                  className="text-xs font-semibold text-[#1E5338] hover:underline"
-                >
-                  + Add departure
-                </button>
+                <h3 className="text-sm font-semibold text-[#111827]">
+                  Registered Travelers ({exp.bookedCount})
+                </h3>
               </div>
 
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase">
-                    <th className="pb-2.5">DATES</th>
-                    <th className="pb-2.5">BOOKED</th>
-                    <th className="pb-2.5">READINESS</th>
-                    <th className="pb-2.5">STATUS</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EBECEB]">
-                  {exp.departures.map((d, i) => (
-                    <tr key={i} className="hover:bg-[#F8F9FA]">
-                      <td className="py-3 font-medium text-[#111827]">{d.dates}</td>
-                      <td className="py-3 text-[#4B5563]">{d.booked}</td>
-                      <td className="py-3">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
-                          d.type === 'success' ? 'bg-[#EAF3ED] text-[#1E5338]' : 'bg-[#FBF4EA] text-[#D97706]'
-                        }`}>
-                          {d.readiness}
-                        </span>
-                      </td>
-                      <td className="py-3">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-[11px] font-medium">
-                          {d.status}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Card 3: Journey Timeline */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
-              <h3 className="text-sm font-semibold text-[#111827] mb-4">A journey worth remembering</h3>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] flex flex-col gap-1.5">
-                  <span className="px-2 py-0.5 rounded-md bg-[#EAF3ED] text-[#1E5338] text-[10px] font-bold w-fit">
-                    01–03
-                  </span>
-                  <h4 className="font-semibold text-xs text-[#111827] mt-1">Kathmandu to Chhomrong</h4>
-                  <p className="text-[11px] text-[#6B7280]">Arrive, connect, and begin the trail</p>
+              {exp.matchedTravelers.length === 0 ? (
+                <p className="text-xs text-[#9CA3AF] py-6 text-center">
+                  No travelers currently assigned to this expedition.
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase">
+                        <th className="pb-2.5">TRAVELER</th>
+                        <th className="pb-2.5">STATUS</th>
+                        <th className="pb-2.5">AMOUNT (₹)</th>
+                        <th className="pb-2.5">PAX</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EBECEB]">
+                      {exp.matchedTravelers.map((cust) => (
+                        <tr key={cust.id} className="hover:bg-[#F8F9FA]">
+                          <td className="py-3 font-medium text-[#111827]">
+                            <span>{cust.name}</span>
+                            <span className="block text-[11px] text-[#6B7280]">{cust.email || cust.phone || 'Direct'}</span>
+                          </td>
+                          <td className="py-3">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-[11px] font-medium">
+                              {cust.status}
+                            </span>
+                          </td>
+                          <td className="py-3 font-semibold text-[#111827]">
+                            ₹{parseFloat(cust.amount_paid || cust.total_amount || 0).toLocaleString('en-IN')}
+                          </td>
+                          <td className="py-3 text-[#4B5563]">
+                            {cust.group_size || 1} pax
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-
-                <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] flex flex-col gap-1.5">
-                  <span className="px-2 py-0.5 rounded-md bg-[#EAF3ED] text-[#1E5338] text-[10px] font-bold w-fit">
-                    04–08
-                  </span>
-                  <h4 className="font-semibold text-xs text-[#111827] mt-1">Into the sanctuary</h4>
-                  <p className="text-[11px] text-[#6B7280]">Ascend to Annapurna Base Camp</p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] flex flex-col gap-1.5">
-                  <span className="px-2 py-0.5 rounded-md bg-[#EAF3ED] text-[#1E5338] text-[10px] font-bold w-fit">
-                    09–13
-                  </span>
-                  <h4 className="font-semibold text-xs text-[#111827] mt-1">The way home</h4>
-                  <p className="text-[11px] text-[#6B7280]">Descend, unwind, and celebrate</p>
-                </div>
-              </div>
+              )}
             </div>
 
           </div>
@@ -499,79 +303,41 @@ export default function TripInventory() {
           {/* Right Column (4 cols = 33%) */}
           <div className="lg:col-span-4 flex flex-col gap-6">
             
-            {/* Card 1: Operating Partner */}
+            {/* Card 1: Pricing & Real Volume */}
             <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col gap-3">
               <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
-                OPERATING PARTNER
-              </span>
-              <div>
-                <h4 className="text-base font-serif text-[#111827]">{exp.partner}</h4>
-                <p className="text-xs text-[#6B7280]">{exp.partner_loc}</p>
-              </div>
-
-              <span className="px-2.5 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-xs font-medium w-fit">
-                Verified partner
-              </span>
-
-              <p className="text-xs text-[#4B5563] pt-2 border-t border-[#EBECEB]">
-                {exp.commission}
-              </p>
-
-              <a href="#" className="text-xs text-[#1E5338] hover:underline flex items-center gap-1 font-medium">
-                View partner agreement ↗
-              </a>
-            </div>
-
-            {/* Card 2: Pricing & Revenue */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col gap-3">
-              <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
-                PRICING & REVENUE
+                FINANCIAL VOLUME (₹)
               </span>
 
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#6B7280]">Retail price / traveler</span>
-                <span className="font-semibold text-[#111827]">${exp.price.toLocaleString()}</span>
+                <span className="text-[#6B7280]">Total Route Revenue</span>
+                <span className="font-semibold text-[#111827]">₹{exp.totalRevenue.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="flex items-center justify-between text-xs pb-3 border-b border-[#EBECEB]">
-                <span className="text-[#6B7280]">Partner rate / traveler</span>
-                <span className="font-semibold text-[#111827]">${exp.partner_rate.toLocaleString()}</span>
+                <span className="text-[#6B7280]">Average Ticket / Pax</span>
+                <span className="font-semibold text-[#111827]">₹{exp.price.toLocaleString('en-IN')}</span>
               </div>
 
               <div className="pt-1">
                 <span className="text-[10px] font-semibold text-[#8B98A5] uppercase tracking-wider block">
-                  NEXT DEPARTURE · 18 NOV
+                  BOOKED OCCUPANCY
                 </span>
                 <h3 className="text-3xl font-serif text-[#111827] mt-1">
-                  ${(exp.price * exp.booked).toLocaleString()}
+                  {exp.bookedCount} / {exp.capacityMax}
                 </h3>
-                <span className="text-xs text-[#6B7280]">{exp.booked} travelers booked</span>
+                <span className="text-xs text-[#6B7280]">Total seats allocated</span>
               </div>
             </div>
 
-            {/* Card 3: Trip Essentials */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col gap-3">
+            {/* Card 2: Operations Support */}
+            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col gap-3 text-xs">
               <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
-                TRIP ESSENTIALS
+                EXPEDITION PROTOCOLS
               </span>
-
-              <a href="#" className="flex items-center justify-between text-xs text-[#111827] hover:text-[#1E5338] group">
-                <div>
-                  <span className="font-medium block">Itinerary & inclusions</span>
-                  <span className="text-[11px] text-[#6B7280]">PDF · Updated 10 Nov</span>
-                </div>
-                <ArrowUpRight size={14} className="text-[#9CA3AF] group-hover:text-[#1E5338]" />
-              </a>
-
-              <div className="h-px bg-[#EBECEB]" />
-
-              <a href="#" className="flex items-center justify-between text-xs text-[#111827] hover:text-[#1E5338] group">
-                <div>
-                  <span className="font-medium block">Packing & altitude guide</span>
-                  <span className="text-[11px] text-[#6B7280]">PDF · Updated 08 Nov</span>
-                </div>
-                <ArrowUpRight size={14} className="text-[#9CA3AF] group-hover:text-[#1E5338]" />
-              </a>
+              <p className="text-[#6B7280] leading-relaxed">
+                Trail permits, local guide coordination, and porter logistics are managed directly by Olixora CRM operations.
+              </p>
             </div>
 
           </div>
@@ -582,7 +348,7 @@ export default function TripInventory() {
     );
   }
 
-  // Otherwise, render Catalog View (Figma Image 5)
+  // ─── CATALOG VIEW (FIGMA IMAGE 5 SPEC APPLIED TO REAL TRIPS) ───
   return (
     <div className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-16 font-sans">
       
@@ -593,19 +359,11 @@ export default function TripInventory() {
             A world of possibility. All organized.
           </h1>
           <p className="text-xs text-[#6B7280] mt-1 font-normal">
-            Manage your partner-powered expeditions, trips, and ski courses.
+            Real inventory across your {trips.length} active expedition routes in India and the Himalayas.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => alert("Partner directory modal")}
-            className="px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer"
-          >
-            Manage partners
-          </button>
-
           <button
             type="button"
             onClick={handleOpenAddModal}
@@ -617,30 +375,30 @@ export default function TripInventory() {
         </div>
       </div>
 
-      {/* ─── 2. TOP 4 METRICS CARDS ─── */}
+      {/* ─── 2. TOP 4 METRICS CARDS (REAL DATABASE LOGIC) ─── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-          <h3 className="text-3xl font-serif text-[#111827]">{allExperiences.length || 24}</h3>
-          <span className="text-xs text-[#6B7280]">Total experiences</span>
+          <h3 className="text-3xl font-serif text-[#111827]">{trips.length}</h3>
+          <span className="text-xs text-[#6B7280]">Total experiences in DB</span>
         </div>
         <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-          <h3 className="text-3xl font-serif text-[#111827]">18</h3>
-          <span className="text-xs text-[#6B7280]">Published</span>
+          <h3 className="text-3xl font-serif text-[#111827]">{trips.length}</h3>
+          <span className="text-xs text-[#6B7280]">Active & Published</span>
         </div>
         <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-          <h3 className="text-3xl font-serif text-[#111827]">12</h3>
-          <span className="text-xs text-[#6B7280]">Upcoming departures</span>
+          <h3 className="text-3xl font-serif text-[#111827]">{totalBookedTravelers}</h3>
+          <span className="text-xs text-[#6B7280]">Booked travelers assigned</span>
         </div>
         <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-          <h3 className="text-3xl font-serif text-[#111827]">7</h3>
-          <span className="text-xs text-[#6B7280]">Local partners</span>
+          <h3 className="text-3xl font-serif text-[#111827]">₹{totalCatalogRevenue.toLocaleString('en-IN')}</h3>
+          <span className="text-xs text-[#6B7280]">Total inventory revenue</span>
         </div>
       </div>
 
       {/* ─── 3. CATEGORY TABS & FILTER BAR ─── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-4 text-xs">
-          {['All', 'Expeditions', 'Trips', 'Ski courses'].map(cat => (
+          {['All', 'Trek', 'Expedition', 'Course', 'Tour'].map(cat => (
             <button
               key={cat}
               onClick={() => setCategoryFilter(cat)}
@@ -650,7 +408,7 @@ export default function TripInventory() {
                   : 'border-transparent text-[#6B7280] hover:text-[#111827]'
               }`}
             >
-              {cat === 'All' ? `All experiences ${allExperiences.length}` : cat}
+              {cat === 'All' ? `All experiences (${trips.length})` : cat}
             </button>
           ))}
         </div>
@@ -662,56 +420,32 @@ export default function TripInventory() {
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search experiences"
+              placeholder="Search route name"
               className="pl-8 pr-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#1E5338] shadow-2xs w-48"
             />
           </div>
-
-          <select
-            value={destinationFilter}
-            onChange={e => setDestinationFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#4B5563] shadow-2xs"
-          >
-            <option value="All">All destinations</option>
-            <option value="Nepal">Nepal</option>
-            <option value="Italy">Italy</option>
-            <option value="Norway">Norway</option>
-            <option value="France">France</option>
-            <option value="Iceland">Iceland</option>
-            <option value="Japan">Japan</option>
-          </select>
-
-          <select
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#4B5563] shadow-2xs"
-          >
-            <option value="All">Status</option>
-            <option value="Published">Published</option>
-            <option value="Draft">Draft</option>
-          </select>
         </div>
       </div>
 
-      {/* ─── 4. MAIN EXPERIENCES TABLE (WITH CAPACITY PROGRESS BARS) ─── */}
+      {/* ─── 4. MAIN EXPERIENCES TABLE (WITH LIVE CAPACITY PROGRESS BARS) ─── */}
       <div className="bg-white border border-[#EBECEB] rounded-2xl shadow-2xs overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider bg-[#F8F9FA]">
-                <th className="py-3 px-4 font-semibold">EXPERIENCE / PARTNER</th>
-                <th className="py-3 px-4 font-semibold">TYPE</th>
-                <th className="py-3 px-4 font-semibold">NEXT DEPARTURE</th>
-                <th className="py-3 px-4 font-semibold">CAPACITY</th>
-                <th className="py-3 px-4 font-semibold">FROM</th>
+                <th className="py-3 px-4 font-semibold">EXPEDITION ROUTE</th>
+                <th className="py-3 px-4 font-semibold">CATEGORY</th>
+                <th className="py-3 px-4 font-semibold">DURATION</th>
+                <th className="py-3 px-4 font-semibold">CAPACITY BOOKED</th>
+                <th className="py-3 px-4 font-semibold">COLLECTED (₹)</th>
                 <th className="py-3 px-4 font-semibold">STATUS</th>
                 <th className="py-3 px-4 w-10 text-right"></th>
               </tr>
             </thead>
 
             <tbody className="divide-y divide-[#EBECEB]">
-              {filteredExperiences.map((exp) => {
-                const percentBooked = Math.round((exp.booked / exp.capacity_max) * 100) || 0;
+              {filteredTrips.map((exp) => {
+                const percentBooked = Math.min(100, Math.round((exp.bookedCount / exp.capacityMax) * 100)) || 0;
                 return (
                   <tr 
                     key={exp.id}
@@ -722,17 +456,18 @@ export default function TripInventory() {
                       <span className="font-semibold text-[#111827] block group-hover:text-[#1E5338] transition-colors">
                         {exp.name}
                       </span>
-                      <span className="text-[#6B7280] text-[11px]">{exp.location} · {exp.partner}</span>
+                      <span className="text-[#6B7280] text-[11px]">{exp.days || 6} days · Himalayas</span>
                     </td>
                     <td className="py-3.5 px-4 text-[#4B5563]">
-                      {exp.type}
+                      {exp.product_category || 'Trek'}
                     </td>
                     <td className="py-3.5 px-4 text-[#4B5563]">
-                      {exp.next_departure}
+                      {exp.days || 6}D / {exp.nights || 5}N
                     </td>
-                    <td className="py-3.5 px-4 w-44">
+                    <td className="py-3.5 px-4 w-48">
                       <div className="flex items-center justify-between text-[11px] text-[#4B5563] mb-1">
-                        <span>{exp.booked} / {exp.capacity_max} booked</span>
+                        <span>{exp.bookedCount} / {exp.capacityMax} pax</span>
+                        <span className="font-semibold text-[#1E5338]">{percentBooked}%</span>
                       </div>
                       <div className="w-full h-1.5 rounded-full bg-[#EAF3ED] overflow-hidden">
                         <div 
@@ -742,15 +477,11 @@ export default function TripInventory() {
                       </div>
                     </td>
                     <td className="py-3.5 px-4 font-semibold text-[#111827]">
-                      ${exp.price.toLocaleString()}
+                      ₹{exp.totalRevenue.toLocaleString('en-IN')}
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
-                        exp.status === 'Published' 
-                          ? 'bg-[#EAF3ED] text-[#1E5338]' 
-                          : 'bg-[#F2F4F2] text-[#6B7280]'
-                      }`}>
-                        {exp.status}
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#EAF3ED] text-[#1E5338]">
+                        Active
                       </span>
                     </td>
                     <td className="py-3.5 px-4 text-right">
@@ -765,15 +496,7 @@ export default function TripInventory() {
 
         {/* Footer */}
         <div className="p-4 border-t border-[#EBECEB] flex items-center justify-between text-xs text-[#6B7280]">
-          <span>Showing 1–{filteredExperiences.length} of {allExperiences.length} experiences</span>
-          <div className="flex items-center gap-2">
-            <button className="px-3 py-1 rounded-lg border border-[#EBECEB] bg-white text-[#4B5563]" disabled>
-              Previous
-            </button>
-            <button className="px-3 py-1 rounded-lg border border-[#EBECEB] bg-white text-[#4B5563] hover:bg-[#F8F9FA]">
-              Next →
-            </button>
-          </div>
+          <span>Showing {filteredTrips.length} of {trips.length} active routes from database</span>
         </div>
       </div>
 
@@ -793,29 +516,29 @@ export default function TripInventory() {
 
             <form onSubmit={handleSaveExperience} className="flex flex-col gap-3 text-xs">
               <div>
-                <label className="text-xs font-semibold text-[#374151] block mb-1">Experience Name</label>
+                <label className="text-xs font-semibold text-[#374151] block mb-1">Route Name</label>
                 <input 
                   type="text"
                   required
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g. Annapurna Base Camp"
+                  placeholder="e.g. Pin Parvati Pass Trek"
                   className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-[#374151] block mb-1">Category / Type</label>
+                  <label className="text-xs font-semibold text-[#374151] block mb-1">Category</label>
                   <select
                     value={formData.product_category}
                     onChange={e => setFormData({ ...formData, product_category: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338] bg-white"
                   >
-                    <option value="Expedition">Expedition</option>
-                    <option value="Ski course">Ski course</option>
-                    <option value="Trip">Trip</option>
                     <option value="Trek">Trek</option>
+                    <option value="Expedition">Expedition</option>
+                    <option value="Course">Course</option>
+                    <option value="Tour">Tour</option>
                   </select>
                 </div>
                 <div>
@@ -831,12 +554,12 @@ export default function TripInventory() {
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-[#374151] block mb-1">Overview Description</label>
+                <label className="text-xs font-semibold text-[#374151] block mb-1">Overview & Inclusions</label>
                 <textarea 
                   rows={3}
                   value={formData.notes}
                   onChange={e => setFormData({ ...formData, notes: e.target.value })}
-                  placeholder="A brief overview of the terrain, altitude, and itinerary..."
+                  placeholder="Itinerary, base camp logistics, terrain overview..."
                   className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
                 />
               </div>
@@ -853,7 +576,7 @@ export default function TripInventory() {
                   type="submit"
                   className="px-5 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold"
                 >
-                  Save Experience
+                  Save Route
                 </button>
               </div>
             </form>
