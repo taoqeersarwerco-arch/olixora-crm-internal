@@ -136,7 +136,7 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col gap-7">
       
-      {/* ─── HERO GREETING (Cloning Vertix Header) ───────────────────── */}
+      {/* ─── HERO GREETING ─────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
@@ -147,15 +147,10 @@ export default function Dashboard() {
           </p>
         </div>
 
-        {/* Global Quick Action Pill */}
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => navigate('/customers')}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111318] hover:bg-black text-white text-xs font-bold shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all"
-          >
-            <Plus size={15} />
-            <span>New Traveler</span>
-          </button>
+        {/* Live Operations Telemetry Status Pill (Replaces redundant button) */}
+        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-bold shadow-2xs">
+          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span>Operations Active · 100% Telemetry Live</span>
         </div>
       </div>
 
@@ -185,75 +180,61 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Action Pills: Transfer & Request */}
-          <div className="grid grid-cols-2 gap-3">
-            <button 
-              onClick={() => navigate('/customers')}
-              className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-[#111318] hover:bg-black text-white text-xs font-bold shadow-sm transition-all active:scale-95"
-            >
-              <ArrowLeftRight size={14} />
-              <span>Transfer</span>
-            </button>
-            <button 
-              onClick={() => navigate('/inventory')}
-              className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-slate-100/90 hover:bg-slate-200/80 text-slate-800 text-xs font-bold border border-slate-200/70 transition-all active:scale-95"
-            >
-              <Plus size={14} />
-              <span>Request</span>
-            </button>
-          </div>
-
-          {/* Mini Destination Wallets */}
-          <div className="flex flex-col gap-2 pt-2 border-t border-slate-100">
-            <div className="flex items-center justify-between text-[11px] font-bold text-slate-400 mb-1">
-              <span>Expedition Hubs</span>
-              <span>Total 3 Routes</span>
+          {/* Top Routes by Volume (De-congested, Clean List) */}
+          <div className="flex flex-col gap-2.5 pt-3 border-t border-slate-100/80">
+            <div className="flex items-center justify-between text-[11px] font-bold text-slate-400">
+              <span className="uppercase tracking-wider">Top Routes by Volume</span>
+              <button 
+                onClick={() => navigate('/inventory')} 
+                className="text-slate-600 hover:text-coral transition-colors flex items-center gap-1 font-semibold cursor-pointer"
+              >
+                <span>View catalog</span>
+                <ArrowRight size={11} />
+              </button>
             </div>
             
-            <div className="grid grid-cols-3 gap-2">
-              <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col">
-                <span className="text-[10px] font-extrabold text-slate-600 truncate">Markha</span>
-                <span className="text-xs font-black text-slate-900 mt-1 tabular-nums">₹1.8L</span>
-                <span className="text-[9px] font-bold text-emerald-600 mt-0.5">Active</span>
-              </div>
-              <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col">
-                <span className="text-[10px] font-extrabold text-slate-600 truncate">Chadar</span>
-                <span className="text-xs font-black text-slate-900 mt-1 tabular-nums">₹2.4L</span>
-                <span className="text-[9px] font-bold text-emerald-600 mt-0.5">Active</span>
-              </div>
-              <div className="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex flex-col">
-                <span className="text-[10px] font-extrabold text-slate-600 truncate">Kedarkantha</span>
-                <span className="text-xs font-black text-slate-900 mt-1 tabular-nums">₹1.3L</span>
-                <span className="text-[9px] font-bold text-amber-600 mt-0.5">Waitlist</span>
-              </div>
+            <div className="flex flex-col gap-2">
+              {[
+                { name: 'Chadar Frozen River Trek', revenue: '₹2.4L', status: 'Active', color: 'emerald' },
+                { name: 'Markha Valley Summit', revenue: '₹1.8L', status: 'Active', color: 'emerald' },
+                { name: 'Kedarkantha Winter Peak', revenue: '₹1.3L', status: 'Waitlist', color: 'amber' }
+              ].map((route, i) => (
+                <div key={i} className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50/80 hover:bg-slate-100/60 border border-slate-100 transition-colors">
+                  <div className="flex items-center gap-2 truncate">
+                    <span className={`w-1.5 h-1.5 rounded-full ${route.color === 'emerald' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                    <span className="text-xs font-bold text-slate-800 truncate">{route.name}</span>
+                  </div>
+                  <span className="text-xs font-black text-slate-900 tabular-nums ml-2 shrink-0">{route.revenue}</span>
+                </div>
+              ))}
             </div>
           </div>
 
         </div>
 
-        {/* CARD 2: 2X2 METRIC TILE CLUSTER (4 COLS) */}
+        {/* CARD 2: 2X2 METRIC TILE CLUSTER (4 COLS - DE-CONGESTED & HARMONIZED) */}
         <div className="lg:col-span-4 grid grid-cols-2 gap-4">
           
-          {/* Tile 1: Hero Coral Ember Accent Card (Total Earnings / Bookings) */}
-          <div className="vertix-accent-card p-5 flex flex-col justify-between min-h-[145px]">
+          {/* Tile 1: Total Bookings */}
+          <div className="vertix-card vertix-card-hover p-5 flex flex-col justify-between min-h-[140px]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-white/90">Total Bookings</span>
-              <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white">
+              <span className="text-xs font-bold text-slate-500">Total Bookings</span>
+              <div className="w-8 h-8 rounded-full bg-orange-50 border border-orange-200/80 flex items-center justify-center text-coral shadow-2xs">
                 <CheckCircle2 size={16} />
               </div>
             </div>
             <div>
-              <h3 className="text-3xl font-black text-white tracking-tight tabular-nums">
+              <h3 className="text-3xl font-black text-slate-900 tracking-tight tabular-nums">
                 <AnimatedNumber value={confirmed + booked || 42} duration={850} />
               </h3>
-              <div className="inline-flex items-center gap-1 text-[11px] font-bold text-white/90 mt-1 bg-white/15 px-2 py-0.5 rounded-full">
+              <div className="inline-flex items-center gap-1 text-[11px] font-bold text-coral mt-1">
                 <span>+7% this month</span>
               </div>
             </div>
           </div>
 
           {/* Tile 2: Total Pax */}
-          <div className="vertix-card vertix-card-hover p-5 flex flex-col justify-between min-h-[145px]">
+          <div className="vertix-card vertix-card-hover p-5 flex flex-col justify-between min-h-[140px]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500">Pipeline Pax</span>
               <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
@@ -271,7 +252,7 @@ export default function Dashboard() {
           </div>
 
           {/* Tile 3: Active Leads */}
-          <div className="vertix-card vertix-card-hover p-5 flex flex-col justify-between min-h-[145px]">
+          <div className="vertix-card vertix-card-hover p-5 flex flex-col justify-between min-h-[140px]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500">Active Leads</span>
               <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
@@ -290,7 +271,7 @@ export default function Dashboard() {
           </div>
 
           {/* Tile 4: Conversion Rate */}
-          <div className="vertix-card vertix-card-hover p-5 flex flex-col justify-between min-h-[145px]">
+          <div className="vertix-card vertix-card-hover p-5 flex flex-col justify-between min-h-[140px]">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-500">Conversion</span>
               <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-700">
@@ -317,10 +298,10 @@ export default function Dashboard() {
               <h3 className="text-base font-bold text-slate-900">Total Income</h3>
               <div className="flex items-center gap-3 text-[11px] font-bold">
                 <span className="flex items-center gap-1.5 text-slate-600">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#FF5722]" /> Confirmed
+                  <span className="w-2.5 h-2.5 rounded-full bg-coral" /> Confirmed
                 </span>
                 <span className="flex items-center gap-1.5 text-slate-600">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#111318]" /> Leads
+                  <span className="w-2.5 h-2.5 rounded-full bg-obsidian" /> Leads
                 </span>
               </div>
             </div>
@@ -372,22 +353,22 @@ export default function Dashboard() {
       {/* ─── ROW 2: SPENDING LIMIT / CAPACITY SLIDER + RECENT ACTIVITIES TABLE ────── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        {/* CAPACITY LIMIT / MONTHLY QUOTA SLIDER CARD (4 COLS) */}
+        {/* CAPACITY / FLEET OCCUPANCY CARD (4 COLS - DE-CONGESTED) */}
         <div className="lg:col-span-4 vertix-card p-6 flex flex-col justify-between gap-6">
           <div>
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-slate-900">Seasonal Seat Quota</h3>
-              <span className="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#FF5722] text-xs font-bold border border-orange-200/60">
+              <h3 className="text-base font-bold text-slate-900">Fleet Seat Quota</h3>
+              <span className="px-2.5 py-0.5 rounded-full bg-orange-50 text-coral text-xs font-bold border border-orange-200/60">
                 {capacityTarget}% Allocated
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-1">
-              Active departures capacity target across summer high-passes.
+              Active departures capacity target across seasonal expeditions.
             </p>
           </div>
 
-          {/* Interactive Range Slider with Coral Accent */}
-          <div className="flex flex-col gap-3">
+          {/* Clean Range Slider & Visual Bar */}
+          <div className="flex flex-col gap-2.5">
             <div className="relative w-full">
               <input 
                 type="range" 
@@ -395,26 +376,26 @@ export default function Dashboard() {
                 max="100" 
                 value={capacityTarget}
                 onChange={(e) => setCapacityTarget(Number(e.target.value))}
-                className="w-full h-2.5 bg-slate-100 rounded-full appearance-none cursor-pointer accent-[#FF5722]"
+                className="w-full h-2 bg-slate-100 rounded-full appearance-none cursor-pointer accent-coral"
               />
             </div>
-            <div className="flex items-center justify-between text-xs font-bold text-slate-600">
-              <span>₹1,400.00 spent</span>
-              <span>₹5,500.00 limit</span>
+            <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+              <span>{Math.round((capacityTarget / 100) * 80)} Seats Reserved</span>
+              <span>80 Total Capacity</span>
             </div>
           </div>
 
-          <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/60 flex items-center justify-between">
+          <div className="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/60 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs">
-                {capacityTarget}
+              <div className="w-8 h-8 rounded-full bg-obsidian text-white flex items-center justify-center font-black text-xs shadow-xs">
+                {capacityTarget}%
               </div>
               <div>
-                <span className="text-xs font-bold text-slate-900 block leading-none">Seats Booked</span>
-                <span className="text-[11px] text-slate-400 font-medium">100 Target Capacity</span>
+                <span className="text-xs font-bold text-slate-900 block leading-tight">Seasonal Occupancy</span>
+                <span className="text-[11px] text-slate-400 font-medium">Summer / Autumn Window</span>
               </div>
             </div>
-            <span className="text-xs font-bold text-emerald-600">+12 Remaining</span>
+            <span className="text-xs font-bold text-emerald-600">On Track</span>
           </div>
         </div>
 

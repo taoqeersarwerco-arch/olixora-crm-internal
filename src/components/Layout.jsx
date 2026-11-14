@@ -133,43 +133,43 @@ export default function Layout() {
   };
 
   return (
-    <div className="vertix-canvas min-h-screen text-slate-800 antialiased flex flex-col md:flex-row p-0 md:p-6 gap-6 relative overflow-x-hidden">
+    <div className="vertix-canvas min-h-screen text-slate-800 antialiased flex flex-col p-4 md:py-6 md:pr-8 md:pl-28 relative overflow-x-hidden">
       
-      {/* ─── DESKTOP LEFT FLOATING CAPSULE DOCK ─────────────────────── */}
+      {/* ─── DESKTOP LEFT FLOATING CAPSULE DOCK (VERTICALLY CENTERED & NON-SCROLLABLE) ─── */}
       <aside 
-        className="hidden md:flex flex-col items-center justify-between py-6 px-3.5 vertix-dock w-20 shrink-0 sticky top-6 h-[calc(100vh-48px)] z-30"
+        className="hidden md:flex flex-col items-center justify-between py-4 px-2 vertix-dock w-16 fixed left-5 top-1/2 -translate-y-1/2 z-40 overflow-hidden shadow-2xl"
         aria-label="Sidebar Dock"
       >
-        {/* Top: Sun / Moon Theme Capsule Toggle */}
-        <div className="w-10 bg-slate-100/90 border border-slate-200/70 rounded-full p-1 flex flex-col items-center gap-1 shadow-inner">
+        {/* Top: Compact Sun / Moon Toggle */}
+        <div className="w-9 bg-slate-100/90 border border-slate-200/70 rounded-full p-0.5 flex flex-col items-center gap-0.5 shadow-inner">
           <button 
             type="button"
             onClick={() => setThemeMode('light')}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+            className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${
               themeMode === 'light' 
-                ? 'bg-white text-amber-500 shadow-sm' 
+                ? 'bg-white text-amber-500 shadow-xs' 
                 : 'text-slate-400 hover:text-slate-600'
             }`}
             title="Light Mode"
           >
-            <Sun size={15} strokeWidth={2.2} />
+            <Sun size={13} strokeWidth={2.2} />
           </button>
           <button 
             type="button"
             onClick={() => setThemeMode('dark')}
-            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+            className={`w-7 h-7 rounded-full flex items-center justify-center transition-all ${
               themeMode === 'dark' 
-                ? 'bg-slate-900 text-slate-100 shadow-sm' 
+                ? 'bg-slate-900 text-slate-100 shadow-xs' 
                 : 'text-slate-400 hover:text-slate-600'
             }`}
             title="Dark Mode (Preview)"
           >
-            <Moon size={15} strokeWidth={2.2} />
+            <Moon size={13} strokeWidth={2.2} />
           </button>
         </div>
 
         {/* Center: Main Floating Navigation Pill Icons */}
-        <nav className="flex flex-col items-center gap-3.5 w-full">
+        <nav className="flex flex-col items-center gap-2.5 w-full my-2">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -178,7 +178,7 @@ export default function Layout() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) => `
-                  group relative w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200
+                  group relative w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200
                   ${isActive 
                     ? 'bg-[#111318] text-white shadow-md shadow-slate-900/20 scale-105' 
                     : 'text-slate-400 hover:text-slate-900 hover:bg-slate-100/80 active:scale-95'
@@ -188,7 +188,7 @@ export default function Layout() {
               >
                 {({ isActive }) => (
                   <>
-                    <Icon size={20} strokeWidth={isActive ? 2.3 : 1.9} />
+                    <Icon size={18} strokeWidth={isActive ? 2.3 : 1.9} />
                     
                     {/* Tooltip on Hover */}
                     <div className="pointer-events-none absolute left-full ml-3 px-3 py-1.5 bg-[#111318] text-white text-xs font-bold rounded-xl whitespace-nowrap shadow-xl opacity-0 group-hover:opacity-100 transition-opacity z-50">
@@ -202,14 +202,14 @@ export default function Layout() {
         </nav>
 
         {/* Bottom Utility Controls */}
-        <div className="flex flex-col items-center gap-3">
+        <div className="pt-1.5 border-t border-slate-100 w-full flex justify-center">
           <button
             type="button"
             onClick={handleLogout}
-            className="group relative w-11 h-11 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all"
+            className="group relative w-10 h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all cursor-pointer"
             title="Sign Out"
           >
-            <LogOut size={18} strokeWidth={2} />
+            <LogOut size={16} strokeWidth={2} />
             <div className="pointer-events-none absolute left-full ml-3 px-3 py-1.5 bg-[#111318] text-white text-xs font-bold rounded-xl whitespace-nowrap shadow-xl opacity-0 group-hover:opacity-100 transition-opacity z-50">
               Sign Out
             </div>
@@ -218,13 +218,13 @@ export default function Layout() {
       </aside>
 
       {/* ─── MAIN CONTENT AREA & REPURPOSED TOP COMMAND HEADER ─────── */}
-      <div className="flex-1 flex flex-col min-w-0 max-w-[1560px] gap-6 w-full">
+      <div className="flex-1 flex flex-col min-w-0 max-w-[1560px] gap-8 w-full">
         
-        {/* Modern Command & Context Header (Option A) */}
-        <header className="vertix-header w-full px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between sticky top-0 md:top-6 z-20">
+        {/* Modern Command & Context Header */}
+        <header className="vertix-header w-full px-5 py-2.5 flex items-center justify-between sticky top-0 md:top-6 z-20">
           
           {/* Left: Brand Identity + Dynamic Page Context */}
-          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-3 shrink-0">
             <div className="flex items-center gap-2.5">
               {settings?.logo_url ? (
                 <img src={settings.logo_url} alt="Logo" className="w-8 h-8 object-contain rounded-full shadow-xs" />
@@ -247,12 +247,12 @@ export default function Layout() {
             </div>
           </div>
 
-          {/* Center: Global Interactive Search & Command Bar (Replaces redundant tabs) */}
-          <div className="flex-1 max-w-md mx-2 sm:mx-6">
+          {/* Center: Global Interactive Search & Command Bar */}
+          <div className="flex-1 max-w-lg mx-3 sm:mx-6">
             <button
               type="button"
               onClick={() => setIsCommandOpen(true)}
-              className="w-full flex items-center justify-between gap-3 px-3.5 py-1.5 rounded-full bg-slate-100/80 hover:bg-slate-100 border border-slate-200/70 hover:border-slate-300 text-left transition-all group shadow-inner cursor-pointer"
+              className="w-full flex items-center justify-between gap-3 px-4 py-1.5 rounded-full bg-slate-100/80 hover:bg-slate-100 border border-slate-200/70 hover:border-slate-300 text-left transition-all group shadow-inner cursor-pointer"
             >
               <div className="flex items-center gap-2 text-slate-400 group-hover:text-slate-600 truncate">
                 <Search size={14} strokeWidth={2.2} className="shrink-0 text-slate-400 group-hover:text-slate-700 transition-colors" />
@@ -260,32 +260,19 @@ export default function Layout() {
                   Search travelers, expeditions, bookings...
                 </span>
               </div>
-              <div className="flex items-center gap-1 shrink-0">
-                <kbd className="hidden sm:inline-flex items-center text-[10px] font-mono font-bold text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded shadow-2xs">
-                  ⌘K
-                </kbd>
-              </div>
+              <kbd className="hidden sm:inline-flex items-center text-[10px] font-mono font-bold text-slate-500 bg-white border border-slate-200 px-1.5 py-0.5 rounded shadow-2xs">
+                ⌘K
+              </kbd>
             </button>
           </div>
 
-          {/* Right: Quick Action, Notifications, and User Capsule */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Direct Quick Action Pill */}
-            <button
-              type="button"
-              onClick={() => navigate('/customers')}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-obsidian hover:bg-black text-white text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer"
-              title="Add New Traveler"
-            >
-              <Plus size={13} strokeWidth={2.4} />
-              <span>New Traveler</span>
-            </button>
-
+          {/* Right: Notifications & User Capsule */}
+          <div className="flex items-center gap-2.5 shrink-0">
             {/* Notification Bell */}
             <div className="relative">
               <button 
                 type="button" 
-                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
                 title="Notifications"
               >
                 <Bell size={15} strokeWidth={2.2} />
@@ -296,7 +283,7 @@ export default function Layout() {
             {/* User Profile Capsule */}
             <div 
               onClick={() => navigate('/settings')}
-              className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-slate-100/70 hover:bg-slate-100 border border-slate-200/50 cursor-pointer transition-all shadow-2xs"
+              className="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full bg-slate-100/70 hover:bg-slate-100 border border-slate-200/50 cursor-pointer transition-all shadow-2xs"
             >
               <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-slate-800 to-slate-950 flex items-center justify-center text-[10px] font-black text-white shadow-2xs ring-1 ring-white">
                 OX
@@ -309,7 +296,7 @@ export default function Layout() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-1.5 rounded-full text-slate-600 hover:bg-slate-100"
+              className="lg:hidden p-1.5 rounded-full text-slate-600 hover:bg-slate-100 cursor-pointer"
               aria-label="Toggle navigation menu"
             >
               {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
