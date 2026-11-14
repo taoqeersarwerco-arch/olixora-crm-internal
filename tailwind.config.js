@@ -8,17 +8,36 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Outfit', 'sans-serif'],
+        serif: ['Fraunces', 'Georgia', 'serif'],
       },
       colors: {
-        ink:          { DEFAULT: '#0F1419', soft: '#536471', muted: '#8B98A5' },
-        surface:      { DEFAULT: '#FDFCFA', alt: '#F5F3EF' },
-        canvas:       '#F3F4F7',
+        ink:          { DEFAULT: '#111827', soft: '#4B5563', muted: '#9CA3AF' },
+        surface:      { DEFAULT: '#FFFFFF', alt: '#F8F9FA' },
+        canvas:       '#F8F9FA',
+        forest: {
+          DEFAULT: '#1E5338',
+          hover: '#163E2B',
+          dark: '#123826',
+          soft: '#EAF3ED',
+          muted: '#D4E7DC',
+          border: '#DCE7E1'
+        },
+        sage: {
+          50: '#F4F8F5',
+          100: '#EAF3ED',
+          200: '#D4E7DC',
+          300: '#B0D3BF',
+          600: '#2A7A52',
+          700: '#1E5338',
+          800: '#163E2B',
+          900: '#123826'
+        },
         coral:        { DEFAULT: '#FF5722', hover: '#F4511E', light: '#FFF2EE', soft: '#FFEBE5' },
         obsidian:     { DEFAULT: '#111318', light: '#1F242F', border: '#2B313F' },
-        border:       { DEFAULT: '#E8E4DD', hover: '#D1CCC3' },
-        accent:       { DEFAULT: '#FF5722', soft: '#FFF2EE', hover: '#F4511E' },
+        border:       { DEFAULT: '#EBECEB', hover: '#D1D5DB' },
+        accent:       { DEFAULT: '#1E5338', soft: '#EAF3ED', hover: '#163E2B' },
         success:      { DEFAULT: '#16A34A' },
-        warning:      { DEFAULT: '#F59E0B' },
+        warning:      { DEFAULT: '#D97706', soft: '#FBF4EA', border: '#F7E5C8' },
         danger:       { DEFAULT: '#DC2626' },
       },
       boxShadow: {

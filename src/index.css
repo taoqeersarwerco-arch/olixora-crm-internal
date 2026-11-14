@@ -9,19 +9,19 @@
    ═══════════════════════════════════════════════════ */
 
 :root {
-  /* Primitive colour tokens */
-  --ink:            #0F1419;
-  --ink-soft:       #536471;
-  --ink-muted:      #8B98A5;
-  --surface:        #FDFCFA;
-  --surface-alt:    #F5F3EF;
-  --border:         #E8E4DD;
-  --border-hover:   #D1CCC3;
-  --accent:         #2563EB;
-  --accent-soft:    #EFF6FF;
-  --accent-hover:   #1D4ED8;
+  /* Primitive colour tokens — Olixora Expedition Editorial */
+  --ink:            #111827;
+  --ink-soft:       #4B5563;
+  --ink-muted:      #9CA3AF;
+  --surface:        #F8F9FA;
+  --surface-alt:    #FFFFFF;
+  --border:         #EBECEB;
+  --border-hover:   #D1D5DB;
+  --accent:         #1E5338;
+  --accent-soft:    #EAF3ED;
+  --accent-hover:   #163E2B;
   --success:        #16A34A;
-  --warning:        #F59E0B;
+  --warning:        #D97706;
   --danger:         #DC2626;
 
   /* Motion tokens (Emil Kowalski / Apple-grade physics) */
@@ -35,16 +35,16 @@
   --duration-normal: 220ms;
   --duration-slow:   350ms;
 
-  /* Shadow tokens (warm-tinted, diffuse depth) */
-  --shadow-sm:   0 1px 3px rgba(120,84,40,0.04);
-  --shadow-md:   0 4px 14px rgba(120,84,40,0.07);
-  --shadow-lg:   0 10px 28px rgba(120,84,40,0.09);
-  --shadow-xl:   0 18px 48px rgba(120,84,40,0.13);
+  /* Shadow tokens (clean, subtle diffuse depth) */
+  --shadow-sm:   0 1px 2px rgba(0,0,0,0.03);
+  --shadow-md:   0 4px 12px rgba(0,0,0,0.04);
+  --shadow-lg:   0 10px 24px rgba(0,0,0,0.06);
+  --shadow-xl:   0 20px 40px rgba(0,0,0,0.08);
 }
 
 @layer base {
   body {
-    @apply bg-surface text-ink font-sans antialiased;
+    @apply bg-canvas text-ink font-sans antialiased;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -55,7 +55,7 @@
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-sans text-ink font-semibold leading-tight tracking-tight;
+    @apply font-serif text-ink tracking-tight;
   }
 
   /* Smooth scrolling */

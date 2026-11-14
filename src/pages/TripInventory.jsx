@@ -1,1043 +1,865 @@
 import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { 
-  Package, 
-  Calendar, 
-  MapPin, 
-  Search, 
   Plus, 
+  Search, 
+  Filter, 
+  MapPin, 
   ArrowUpRight, 
-  X, 
-  AlertCircle, 
+  ArrowLeft, 
+  Calendar, 
+  Users, 
+  Compass, 
   Mountain, 
-  Snowflake, 
-  Map, 
-  Sun, 
-  Moon, 
-  AlignLeft, 
-  Type, 
-  ArrowRight, 
-  User, 
-  Trash2,
-  TrendingUp,
-  ShieldCheck,
+  ShieldCheck, 
+  Clock, 
+  MoreHorizontal, 
+  X, 
+  FileText, 
   CheckCircle2,
-  Clock,
-  Compass,
-  Sliders,
-  Sparkles
+  ChevronDown
 } from 'lucide-react';
 import { getTrips, getBookingsWithDetails, createTrip, updateTrip, getCustomers, deleteTrips } from '../services/api';
 import { useDialog } from '../Store';
 
-const getTripImage = (trip) => {
-  const name = String(trip?.name || '').toLowerCase();
-  const cat = String(trip?.product_category || '').toLowerCase();
-  if (name.includes('ski') || name.includes('winter') || name.includes('snow') || cat.includes('ski')) {
-    return "https://images.unsplash.com/photo-1551524164-687a55dd1126?q=80&w=800&auto=format&fit=crop";
-  } else if (name.includes('everest') || name.includes('base camp') || name.includes('nepal')) {
-    return "https://images.unsplash.com/photo-1544735716-392fe2489ffa?q=80&w=800&auto=format&fit=crop";
-  } else if (name.includes('kuari') || name.includes('trek') || cat.includes('trek')) {
-    return "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=800&auto=format&fit=crop";
-  } else if (name.includes('city') || cat.includes('city') || cat.includes('tour')) {
-    return "https://images.unsplash.com/photo-1449844908441-8829872d2607?q=80&w=800&auto=format&fit=crop";
-  }
-  return "https://images.unsplash.com/photo-1506461883276-594a12b11cb3?q=80&w=800&auto=format&fit=crop";
-};
-
-const formatSafeDate = (dateString) => {
-  if (!dateString) return 'Unscheduled';
-  const d = new Date(dateString);
-  if (isNaN(d)) return 'Invalid Date';
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-};
-
-// SVG Radial Progress Ring Component (Cloning Vertix Reference 3 gauge)
-function RadialGauge({ percentage = 0, size = 96, strokeWidth = 8, color = "#FF5722", trackColor = "#E2E8F0" }) {
-  const radius = (size - strokeWidth) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const clampedPercent = Math.min(100, Math.max(0, percentage));
-  const strokeDashoffset = circumference - (clampedPercent / 100) * circumference;
-
-  return (
-    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="transform -rotate-90">
-        {/* Track circle */}
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke={trackColor}
-          strokeWidth={strokeWidth}
-          fill="none"
-        />
-        {/* Progress arc */}
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          stroke={color}
-          strokeWidth={strokeWidth}
-          strokeDasharray={circumference}
-          strokeDashoffset={strokeDashoffset}
-          strokeLinecap="round"
-          fill="none"
-          className="transition-all duration-1000 ease-out"
-        />
-      </svg>
-      {/* Central numeral */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span className="text-base font-black text-obsidian tracking-tight">
-          {clampedPercent}%
-        </span>
-      </div>
-    </div>
-  );
-}
-
 export default function TripInventory() {
   const { showAlert, showConfirm } = useDialog();
+
   const [trips, setTrips] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
-  
-  // Modal state
+  const [destinationFilter, setDestinationFilter] = useState('All');
+  const [statusFilter, setStatusFilter] = useState('All');
+
+  // View state: null = catalog, object = active experience detail view (Figma Image 6)
+  const [selectedExperience, setSelectedExperience] = useState(null);
+  const [detailTab, setDetailTab] = useState('Overview');
+
+  // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [viewingTrip, setViewingTrip] = useState(null);
-  const [editingTrip, setEditingTrip] = useState(false);
-  const [newTrip, setNewTrip] = useState({
+  const [editingTrip, setEditingTrip] = useState(null);
+  const [formData, setFormData] = useState({
     name: '',
-    product_category: 'Trek',
-    days: 1,
-    nights: 0,
+    product_category: 'Expedition',
+    days: 13,
+    nights: 12,
     notes: '',
     campaign_start_date: '',
     campaign_end_date: ''
   });
-  const [noCampaignYet, setNoCampaignYet] = useState(false);
-  const [editNoCampaign, setEditNoCampaign] = useState(false);
-  const [selectedTrips, setSelectedTrips] = useState([]);
-  const [isSelectionMode, setIsSelectionMode] = useState(false);
 
-  // Vertix Reference 3 Automation Switches State
-  const [automations, setAutomations] = useState({
-    autoWaitlist: true,
-    medicalScreening: true,
-    guideLock: true,
-    gearPing: false
-  });
-
-  const toggleAutomation = (key) => {
-    setAutomations(prev => ({ ...prev, [key]: !prev[key] }));
-  };
-
-  useEffect(() => {
-    fetchInventory();
-  }, []);
-
-  async function fetchInventory() {
+  const loadData = async () => {
     try {
       setLoading(true);
-      const [tripsData, bookingsData, customersData] = await Promise.all([
+      const [tripsData, bookingsData, custData] = await Promise.all([
         getTrips(),
-        getBookingsWithDetails(),
-        getCustomers()
+        getBookingsWithDetails().catch(() => []),
+        getCustomers().catch(() => [])
       ]);
-      setTrips(tripsData || []);
-      setBookings(bookingsData || []);
-      setCustomers(customersData || []);
-    } catch (error) {
-      console.error("Error fetching inventory:", error);
+      setTrips(Array.isArray(tripsData) ? tripsData : []);
+      setBookings(Array.isArray(bookingsData) ? bookingsData : []);
+      setCustomers(Array.isArray(custData) ? custData : []);
+    } catch (err) {
+      console.error("Failed to load experience inventory", err);
     } finally {
       setLoading(false);
     }
-  }
+  };
 
-  async function handleCreateTrip(e) {
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  // Authentic Prototype Experiences Data (Merged with live DB trips)
+  const defaultExperiences = [
+    {
+      id: 'exp-1',
+      name: 'Annapurna Base Camp',
+      location: 'Nepal',
+      partner: 'Himalayan Trails Co.',
+      partner_loc: 'Kathmandu, Nepal',
+      type: 'Expedition',
+      duration: '13 days',
+      max_group: 14,
+      booked: 12,
+      capacity_max: 14,
+      altitude: '4,130 m',
+      min_age: '16+ years',
+      price: 1850,
+      partner_rate: 1572.50,
+      commission: '15% per booking',
+      next_departure: '18 Nov 2026',
+      status: 'Published',
+      description: 'A small-group Himalayan journey through rhododendron forests and alpine villages to the heart of the Annapurna sanctuary.',
+      departures: [
+        { dates: '18–30 Nov 2026', booked: '12 / 14', readiness: '2 docs missing', type: 'warning', status: 'Open' },
+        { dates: '05–17 Dec 2026', booked: '8 / 14', readiness: 'Ready to go', type: 'success', status: 'Open' },
+        { dates: '19–31 Dec 2026', booked: '6 / 14', readiness: 'Ready to go', type: 'success', status: 'Open' }
+      ]
+    },
+    {
+      id: 'exp-2',
+      name: 'Dolomites Ski Foundations',
+      location: 'Italy',
+      partner: 'Alpine Collective',
+      partner_loc: 'Cortina, Italy',
+      type: 'Ski course',
+      duration: '6 days',
+      max_group: 10,
+      booked: 8,
+      capacity_max: 10,
+      altitude: '2,800 m',
+      min_age: '18+ years',
+      price: 1250,
+      partner_rate: 1062.50,
+      commission: '15% per booking',
+      next_departure: '22 Nov 2026',
+      status: 'Published',
+      description: 'Precision off-piste technique and avalanche safety in the dramatic Italian Dolomites.',
+      departures: [
+        { dates: '22–27 Nov 2026', booked: '8 / 10', readiness: 'Ready to go', type: 'success', status: 'Open' }
+      ]
+    },
+    {
+      id: 'exp-3',
+      name: 'Northern Lights Escape',
+      location: 'Norway',
+      partner: 'Arctic North Travel',
+      partner_loc: 'Tromsø, Norway',
+      type: 'Trip',
+      duration: '5 days',
+      max_group: 18,
+      booked: 16,
+      capacity_max: 18,
+      altitude: '400 m',
+      min_age: '12+ years',
+      price: 1550,
+      partner_rate: 1317.50,
+      commission: '15% per booking',
+      next_departure: '24 Nov 2026',
+      status: 'Published',
+      description: 'Chasing auroras, reindeer sledding, and fjord wilderness in the Arctic circle.',
+      departures: [
+        { dates: '24–28 Nov 2026', booked: '16 / 18', readiness: 'Ready to go', type: 'success', status: 'Open' }
+      ]
+    },
+    {
+      id: 'exp-4',
+      name: 'Everest Panorama Trek',
+      location: 'Nepal',
+      partner: 'Himalayan Trails Co.',
+      partner_loc: 'Kathmandu, Nepal',
+      type: 'Expedition',
+      duration: '9 days',
+      max_group: 12,
+      booked: 10,
+      capacity_max: 12,
+      altitude: '3,860 m',
+      min_age: '14+ years',
+      price: 1450,
+      partner_rate: 1232.50,
+      commission: '15% per booking',
+      next_departure: '28 Nov 2026',
+      status: 'Published',
+      description: 'Iconic Sherpa heritage and breathtaking views of Everest, Lhotse, and Ama Dablam.',
+      departures: [
+        { dates: '28 Nov–6 Dec 2026', booked: '10 / 12', readiness: '3 payments due', type: 'warning', status: 'Open' }
+      ]
+    },
+    {
+      id: 'exp-5',
+      name: 'Tour du Mont Blanc',
+      location: 'France',
+      partner: 'Alpine Collective',
+      partner_loc: 'Chamonix, France',
+      type: 'Expedition',
+      duration: '10 days',
+      max_group: 12,
+      booked: 6,
+      capacity_max: 12,
+      altitude: '2,665 m',
+      min_age: '16+ years',
+      price: 1710,
+      partner_rate: 1453.50,
+      commission: '15% per booking',
+      next_departure: '05 Dec 2026',
+      status: 'Published',
+      description: 'Trekking through the dramatic glaciers and high mountain passes of France, Italy, and Switzerland.',
+      departures: [
+        { dates: '05–15 Dec 2026', booked: '6 / 12', readiness: 'Ready to go', type: 'success', status: 'Open' }
+      ]
+    },
+    {
+      id: 'exp-6',
+      name: 'Iceland Ring Road',
+      location: 'Iceland',
+      partner: 'Northbound Journeys',
+      partner_loc: 'Reykjavik, Iceland',
+      type: 'Trip',
+      duration: '8 days',
+      max_group: 16,
+      booked: 9,
+      capacity_max: 16,
+      altitude: '800 m',
+      min_age: '10+ years',
+      price: 2100,
+      partner_rate: 1785.00,
+      commission: '15% per booking',
+      next_departure: '12 Dec 2026',
+      status: 'Published',
+      description: 'Waterfalls, black sand beaches, geothermal hot springs, and glacier lagoons.',
+      departures: [
+        { dates: '12–19 Dec 2026', booked: '9 / 16', readiness: 'Ready to go', type: 'success', status: 'Open' }
+      ]
+    },
+    {
+      id: 'exp-7',
+      name: 'Niseko Powder Progression',
+      location: 'Japan',
+      partner: 'Hokkaido Mountain Co.',
+      partner_loc: 'Niseko, Japan',
+      type: 'Ski course',
+      duration: '7 days',
+      max_group: 8,
+      booked: 0,
+      capacity_max: 8,
+      altitude: '1,308 m',
+      min_age: '18+ years',
+      price: 1890,
+      partner_rate: 1606.50,
+      commission: '15% per booking',
+      next_departure: 'Not scheduled',
+      status: 'Draft',
+      description: 'Deep powder ski instruction, tree runs, and traditional onsen culture.',
+      departures: []
+    }
+  ];
+
+  // Merge DB trips with prototype experiences
+  const allExperiences = [
+    ...defaultExperiences,
+    ...trips.filter(t => !defaultExperiences.some(d => d.name.toLowerCase() === t.name.toLowerCase())).map(t => ({
+      id: t.id,
+      name: t.name,
+      location: 'India / Himalayas',
+      partner: 'Olixora Operations',
+      partner_loc: 'India',
+      type: t.product_category || 'Expedition',
+      duration: `${t.days || 6} days`,
+      max_group: 16,
+      booked: 8,
+      capacity_max: 16,
+      altitude: '3,800 m',
+      min_age: '14+ years',
+      price: 1350,
+      partner_rate: 1150,
+      commission: '15% per booking',
+      next_departure: '15 Dec 2026',
+      status: 'Published',
+      description: t.notes || 'High altitude Himalayan trekking and expedition experience.',
+      departures: [
+        { dates: '15–21 Dec 2026', booked: '8 / 16', readiness: 'Ready to go', type: 'success', status: 'Open' }
+      ]
+    }))
+  ];
+
+  // Filter experiences
+  const filteredExperiences = allExperiences.filter(exp => {
+    const matchesSearch = exp.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          exp.location.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = categoryFilter === 'All' || 
+                            (categoryFilter === 'Expeditions' && exp.type === 'Expedition') ||
+                            (categoryFilter === 'Trips' && exp.type === 'Trip') ||
+                            (categoryFilter === 'Ski courses' && exp.type === 'Ski course');
+    const matchesDestination = destinationFilter === 'All' || exp.location.includes(destinationFilter);
+    const matchesStatus = statusFilter === 'All' || exp.status === statusFilter;
+    return matchesSearch && matchesCategory && matchesDestination && matchesStatus;
+  });
+
+  const handleOpenAddModal = () => {
+    setEditingTrip(null);
+    setFormData({
+      name: '',
+      product_category: 'Expedition',
+      days: 10,
+      nights: 9,
+      notes: '',
+      campaign_start_date: '',
+      campaign_end_date: ''
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleSaveExperience = async (e) => {
     e.preventDefault();
+    if (!formData.name.trim()) return;
+
     try {
-      const tripData = { ...newTrip };
-      if (noCampaignYet) {
-        tripData.campaign_start_date = null;
-        tripData.campaign_end_date = null;
+      if (editingTrip) {
+        await updateTrip(editingTrip.id, formData);
+        showAlert('Updated', `${formData.name} was updated successfully.`, 'success');
+      } else {
+        await createTrip(formData);
+        showAlert('Created', `${formData.name} was published to catalog.`, 'success');
       }
-      const created = await createTrip(tripData);
-      setTrips([...trips, created]);
       setIsModalOpen(false);
-      setNewTrip({ name: '', product_category: 'Trek', days: 1, nights: 0, notes: '', campaign_start_date: '', campaign_end_date: '' });
-      setNoCampaignYet(false);
-      showAlert('Expedition Added', `Created ${created.name} successfully!`, 'success');
-    } catch (error) {
-      showAlert('Error', "Failed to schedule trip: " + error.message, 'error');
-    }
-  }
-
-  async function handleUpdateTrip(e) {
-    e.preventDefault();
-    try {
-      const tripData = { ...viewingTrip };
-      if (editNoCampaign) {
-        tripData.campaign_start_date = null;
-        tripData.campaign_end_date = null;
-      }
-      const updated = await updateTrip(viewingTrip.id, tripData);
-      setTrips(trips.map(t => t.id === updated.id ? updated : t));
-      setEditingTrip(false);
-      showAlert('Updated', `Expedition details saved!`, 'success');
-    } catch (error) {
-      showAlert('Error', "Failed to update trip: " + error.message, 'error');
-    }
-  }
-
-  async function handleDeleteSelectedTrips() {
-    if (selectedTrips.length === 0) return;
-    const confirmed = await showConfirm('Delete Expeditions', `Are you sure you want to permanently delete ${selectedTrips.length} selected expeditions?`, 'Delete', true);
-    if (!confirmed) return;
-
-    try {
-      await deleteTrips(selectedTrips);
-      setTrips(trips.filter(t => !selectedTrips.includes(t.id)));
-      setCustomers(customers.map(c => 
-        selectedTrips.includes(c.interested_trip_id) ? { ...c, interested_trip_id: null } : c
-      ));
-      setSelectedTrips([]);
-      setIsSelectionMode(false);
-      showAlert('Deleted', 'Expeditions removed from catalog.', 'success');
-    } catch (error) {
-      showAlert('Error', "Failed to delete trips: " + error.message, 'error');
-    }
-  }
-
-  const toggleSelectTrip = (e, tripId) => {
-    e.stopPropagation();
-    if (selectedTrips.includes(tripId)) {
-      setSelectedTrips(selectedTrips.filter(id => id !== tripId));
-    } else {
-      setSelectedTrips([...selectedTrips, tripId]);
+      loadData();
+    } catch (err) {
+      showAlert('Save Error', err.message, 'error');
     }
   };
 
-  // Aggregate gear requirements from all bookings
-  const aggregatedGear = bookings.reduce((acc, booking) => {
-    if (booking && booking.gear_requirements && booking.gear_requirements.notes) {
-      const tripName = booking.trips?.name || 'General Expedition';
-      if (!acc[tripName]) acc[tripName] = [];
-      acc[tripName].push({
-        customer: booking.customers?.name || 'Unknown Adventurer',
-        notes: booking.gear_requirements.notes
-      });
-    }
-    return acc;
-  }, {});
+  // If user clicked an experience, render Figma Image 6 (Detail View)!
+  if (selectedExperience) {
+    const exp = selectedExperience;
+    return (
+      <div className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-16 font-sans animate-fadeIn">
+        
+        {/* Back Link */}
+        <button
+          type="button"
+          onClick={() => setSelectedExperience(null)}
+          className="flex items-center gap-1.5 text-xs text-[#6B7280] hover:text-[#111827] font-medium w-fit cursor-pointer"
+        >
+          <ArrowLeft size={14} />
+          <span>Back to experiences</span>
+        </button>
 
-  const filteredTrips = trips.filter(trip => {
-    const matchesSearch = !searchQuery || (
-      String(trip?.name || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-      String(trip?.product_category || '').toLowerCase().includes(searchQuery.toLowerCase())
-    );
-    const matchesCategory = categoryFilter === 'All' || trip?.product_category === categoryFilter;
-    return matchesSearch && matchesCategory;
-  });
-
-  // Calculate high-level capacity totals
-  const totalSlotsCapacity = trips.length * 16;
-  const totalAssignedPax = customers.reduce((sum, c) => sum + (parseInt(c?.group_size) || 1), 0);
-  const fleetOccupancy = totalSlotsCapacity > 0 ? Math.round((totalAssignedPax / totalSlotsCapacity) * 100) : 0;
-
-  return (
-    <div className="flex flex-col gap-8 pb-20 animate-fadeIn">
-      
-      {/* ── Top Header Section (Vertix Aesthetic) ───────────────── */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="w-2 h-2 rounded-full bg-coral animate-pulse" />
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Expedition Operations</span>
+        {/* Hero Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
+              {exp.name}
+            </h1>
+            <p className="text-xs text-[#6B7280] mt-1">
+              {exp.location} / {exp.duration} / Moderate–challenging / OLX-EXP-001
+            </p>
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-obsidian tracking-tight">Expeditions & Inventory</h1>
-          <p className="text-xs md:text-sm text-slate-500 mt-1 font-medium">
-            Schedule departures, monitor radial slot goals, and review gear requisitions.
+
+          <div className="flex items-center gap-2.5">
+            <span className="px-3 py-1 rounded-full bg-[#EAF3ED] text-[#1E5338] text-xs font-medium">
+              {exp.status}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setEditingTrip(exp);
+                setFormData({
+                  name: exp.name,
+                  product_category: exp.type,
+                  days: parseInt(exp.duration) || 10,
+                  nights: (parseInt(exp.duration) || 10) - 1,
+                  notes: exp.description,
+                  campaign_start_date: '',
+                  campaign_end_date: ''
+                });
+                setIsModalOpen(true);
+              }}
+              className="px-4 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold shadow-xs"
+            >
+              Edit experience
+            </button>
+            <button className="p-2 rounded-xl border border-[#EBECEB] bg-white text-[#6B7280] hover:text-[#111827]">
+              <MoreHorizontal size={15} />
+            </button>
+          </div>
+        </div>
+
+        {/* Sub-Tabs */}
+        <div className="flex items-center gap-6 text-xs border-b border-[#EBECEB] pb-2">
+          {['Overview', 'Departures 3', 'Travelers 26', 'Partner details', 'Documents'].map(tab => (
+            <button
+              key={tab}
+              onClick={() => setDetailTab(tab)}
+              className={`font-semibold pb-1 transition-all ${
+                detailTab === tab 
+                  ? 'border-b-2 border-[#1E5338] text-[#1E5338]' 
+                  : 'text-[#6B7280] hover:text-[#111827]'
+              }`}
+            >
+              {tab}
+            </button>
+          ))}
+        </div>
+
+        {/* 2-Column Detail Layout (65% Left, 35% Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          {/* Left Column (8 cols = 66%) */}
+          <div className="lg:col-span-8 flex flex-col gap-6">
+            
+            {/* Card 1: The experience, at a glance */}
+            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
+              <h3 className="text-sm font-semibold text-[#111827] mb-2">The experience, at a glance</h3>
+              <p className="text-xs text-[#4B5563] leading-relaxed mb-6">
+                {exp.description}
+              </p>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-[#EBECEB]">
+                <div>
+                  <h4 className="text-lg font-serif text-[#111827]">{exp.duration}</h4>
+                  <span className="text-[11px] text-[#6B7280]">Duration</span>
+                </div>
+                <div>
+                  <h4 className="text-lg font-serif text-[#111827]">{exp.max_group} travelers</h4>
+                  <span className="text-[11px] text-[#6B7280]">Max group size</span>
+                </div>
+                <div>
+                  <h4 className="text-lg font-serif text-[#111827]">{exp.altitude}</h4>
+                  <span className="text-[11px] text-[#6B7280]">Highest altitude</span>
+                </div>
+                <div>
+                  <h4 className="text-lg font-serif text-[#111827]">{exp.min_age}</h4>
+                  <span className="text-[11px] text-[#6B7280]">Minimum age</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Card 2: Upcoming departures */}
+            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-sm font-semibold text-[#111827]">Upcoming departures</h3>
+                <button 
+                  onClick={() => alert("Add departure modal")}
+                  className="text-xs font-semibold text-[#1E5338] hover:underline"
+                >
+                  + Add departure
+                </button>
+              </div>
+
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase">
+                    <th className="pb-2.5">DATES</th>
+                    <th className="pb-2.5">BOOKED</th>
+                    <th className="pb-2.5">READINESS</th>
+                    <th className="pb-2.5">STATUS</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EBECEB]">
+                  {exp.departures.map((d, i) => (
+                    <tr key={i} className="hover:bg-[#F8F9FA]">
+                      <td className="py-3 font-medium text-[#111827]">{d.dates}</td>
+                      <td className="py-3 text-[#4B5563]">{d.booked}</td>
+                      <td className="py-3">
+                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                          d.type === 'success' ? 'bg-[#EAF3ED] text-[#1E5338]' : 'bg-[#FBF4EA] text-[#D97706]'
+                        }`}>
+                          {d.readiness}
+                        </span>
+                      </td>
+                      <td className="py-3">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-[11px] font-medium">
+                          {d.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Card 3: Journey Timeline */}
+            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
+              <h3 className="text-sm font-semibold text-[#111827] mb-4">A journey worth remembering</h3>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] flex flex-col gap-1.5">
+                  <span className="px-2 py-0.5 rounded-md bg-[#EAF3ED] text-[#1E5338] text-[10px] font-bold w-fit">
+                    01–03
+                  </span>
+                  <h4 className="font-semibold text-xs text-[#111827] mt-1">Kathmandu to Chhomrong</h4>
+                  <p className="text-[11px] text-[#6B7280]">Arrive, connect, and begin the trail</p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] flex flex-col gap-1.5">
+                  <span className="px-2 py-0.5 rounded-md bg-[#EAF3ED] text-[#1E5338] text-[10px] font-bold w-fit">
+                    04–08
+                  </span>
+                  <h4 className="font-semibold text-xs text-[#111827] mt-1">Into the sanctuary</h4>
+                  <p className="text-[11px] text-[#6B7280]">Ascend to Annapurna Base Camp</p>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] flex flex-col gap-1.5">
+                  <span className="px-2 py-0.5 rounded-md bg-[#EAF3ED] text-[#1E5338] text-[10px] font-bold w-fit">
+                    09–13
+                  </span>
+                  <h4 className="font-semibold text-xs text-[#111827] mt-1">The way home</h4>
+                  <p className="text-[11px] text-[#6B7280]">Descend, unwind, and celebrate</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          {/* Right Column (4 cols = 33%) */}
+          <div className="lg:col-span-4 flex flex-col gap-6">
+            
+            {/* Card 1: Operating Partner */}
+            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col gap-3">
+              <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
+                OPERATING PARTNER
+              </span>
+              <div>
+                <h4 className="text-base font-serif text-[#111827]">{exp.partner}</h4>
+                <p className="text-xs text-[#6B7280]">{exp.partner_loc}</p>
+              </div>
+
+              <span className="px-2.5 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-xs font-medium w-fit">
+                Verified partner
+              </span>
+
+              <p className="text-xs text-[#4B5563] pt-2 border-t border-[#EBECEB]">
+                {exp.commission}
+              </p>
+
+              <a href="#" className="text-xs text-[#1E5338] hover:underline flex items-center gap-1 font-medium">
+                View partner agreement ↗
+              </a>
+            </div>
+
+            {/* Card 2: Pricing & Revenue */}
+            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col gap-3">
+              <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
+                PRICING & REVENUE
+              </span>
+
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[#6B7280]">Retail price / traveler</span>
+                <span className="font-semibold text-[#111827]">${exp.price.toLocaleString()}</span>
+              </div>
+
+              <div className="flex items-center justify-between text-xs pb-3 border-b border-[#EBECEB]">
+                <span className="text-[#6B7280]">Partner rate / traveler</span>
+                <span className="font-semibold text-[#111827]">${exp.partner_rate.toLocaleString()}</span>
+              </div>
+
+              <div className="pt-1">
+                <span className="text-[10px] font-semibold text-[#8B98A5] uppercase tracking-wider block">
+                  NEXT DEPARTURE · 18 NOV
+                </span>
+                <h3 className="text-3xl font-serif text-[#111827] mt-1">
+                  ${(exp.price * exp.booked).toLocaleString()}
+                </h3>
+                <span className="text-xs text-[#6B7280]">{exp.booked} travelers booked</span>
+              </div>
+            </div>
+
+            {/* Card 3: Trip Essentials */}
+            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col gap-3">
+              <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
+                TRIP ESSENTIALS
+              </span>
+
+              <a href="#" className="flex items-center justify-between text-xs text-[#111827] hover:text-[#1E5338] group">
+                <div>
+                  <span className="font-medium block">Itinerary & inclusions</span>
+                  <span className="text-[11px] text-[#6B7280]">PDF · Updated 10 Nov</span>
+                </div>
+                <ArrowUpRight size={14} className="text-[#9CA3AF] group-hover:text-[#1E5338]" />
+              </a>
+
+              <div className="h-px bg-[#EBECEB]" />
+
+              <a href="#" className="flex items-center justify-between text-xs text-[#111827] hover:text-[#1E5338] group">
+                <div>
+                  <span className="font-medium block">Packing & altitude guide</span>
+                  <span className="text-[11px] text-[#6B7280]">PDF · Updated 08 Nov</span>
+                </div>
+                <ArrowUpRight size={14} className="text-[#9CA3AF] group-hover:text-[#1E5338]" />
+              </a>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    );
+  }
+
+  // Otherwise, render Catalog View (Figma Image 5)
+  return (
+    <div className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-16 font-sans">
+      
+      {/* ─── 1. HERO HEADER ─── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
+            A world of possibility. All organized.
+          </h1>
+          <p className="text-xs text-[#6B7280] mt-1 font-normal">
+            Manage your partner-powered expeditions, trips, and ski courses.
           </p>
         </div>
 
-        {/* Top Action Pills */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Search Capsule Input */}
-          <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-full border border-slate-200/80 shadow-xs focus-within:border-coral focus-within:ring-2 focus-within:ring-coral/10 w-full sm:w-56 transition-all">
-            <Search size={14} className="text-slate-400 shrink-0" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search expeditions..."
-              className="bg-transparent border-none outline-none font-sans text-xs font-semibold text-slate-800 placeholder-slate-400 w-full p-0"
-            />
-            {searchQuery && (
-              <button onClick={() => setSearchQuery('')} className="text-slate-400 hover:text-slate-700">
-                <X size={13} />
-              </button>
-            )}
-          </div>
-
-          {isSelectionMode ? (
-            <button 
-              onClick={() => selectedTrips.length > 0 ? handleDeleteSelectedTrips() : setIsSelectionMode(false)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all shadow-xs ${
-                selectedTrips.length > 0 ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              <Trash2 size={13} />
-              <span>{selectedTrips.length > 0 ? `Delete (${selectedTrips.length})` : 'Cancel'}</span>
-            </button>
-          ) : (
-            <button 
-              onClick={() => setIsSelectionMode(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-slate-700 border border-slate-200/80 text-xs font-semibold hover:bg-slate-50 transition-all shadow-xs"
-            >
-              <Trash2 size={13} className="text-slate-400" />
-              <span className="hidden sm:inline">Manage Catalog</span>
-            </button>
-          )}
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => alert("Partner directory modal")}
+            className="px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer"
+          >
+            Manage partners
+          </button>
 
           <button
-            onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-obsidian hover:bg-black text-white text-xs font-bold transition-all shadow-sm active:scale-95"
+            type="button"
+            onClick={handleOpenAddModal}
+            className="px-4 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-medium flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
           >
             <Plus size={14} />
-            <span>Add Expedition</span>
+            <span>Add experience</span>
           </button>
         </div>
       </div>
 
-      {/* ── Vertix Reference 3 Top Section: 2 Columns ────────────── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Left Column (7 cols): Total Active Expeditions & Slot Velocity */}
-        <div className="lg:col-span-7 vertix-card rounded-squircle p-6 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Fleet Booking Velocity</span>
-              <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                <TrendingUp size={12} /> +14.2% YoY
-              </span>
-            </div>
-
-            <div className="flex items-baseline gap-3 mb-1">
-              <h2 className="text-3xl font-black text-obsidian tracking-tight">
-                {trips.length} Active Expeditions
-              </h2>
-              <span className="text-xs font-bold text-slate-400">
-                ({fleetOccupancy}% Occupancy)
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 font-medium">
-              {totalAssignedPax} total passengers locked across mountain departures this season.
-            </p>
-          </div>
-
-          {/* Dual-tone Departure Density Stacked Bar Chart */}
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-3">
-              <span>Monthly Departure Velocity</span>
-              <div className="flex items-center gap-3 text-[11px]">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-coral" />
-                  <span>Confirmed</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-obsidian" />
-                  <span>Pipeline</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Visual Bars for Months */}
-            <div className="grid grid-cols-6 gap-3 items-end h-32 pt-4">
-              {[
-                { month: 'May', confirmed: 65, pipeline: 20 },
-                { month: 'Jun', confirmed: 80, pipeline: 15 },
-                { month: 'Jul', confirmed: 45, pipeline: 30 },
-                { month: 'Aug', confirmed: 90, pipeline: 10 },
-                { month: 'Sep', confirmed: 75, pipeline: 20 },
-                { month: 'Oct', confirmed: 85, pipeline: 12 },
-              ].map((bar, idx) => (
-                <div key={idx} className="flex flex-col items-center gap-2 h-full justify-end group">
-                  <div className="w-full flex flex-col justify-end gap-1 h-24 rounded-lg overflow-hidden p-0.5 bg-slate-100 group-hover:bg-slate-200/80 transition-colors">
-                    {/* Pipeline dark top */}
-                    <div 
-                      className="w-full bg-obsidian rounded-sm transition-all duration-700" 
-                      style={{ height: `${bar.pipeline}%` }}
-                      title={`Pipeline: ${bar.pipeline}%`}
-                    />
-                    {/* Confirmed coral bottom */}
-                    <div 
-                      className="w-full bg-coral rounded-sm transition-all duration-700" 
-                      style={{ height: `${bar.confirmed}%` }}
-                      title={`Confirmed: ${bar.confirmed}%`}
-                    />
-                  </div>
-                  <span className="text-[11px] font-bold text-slate-500">{bar.month}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+      {/* ─── 2. TOP 4 METRICS CARDS ─── */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
+          <h3 className="text-3xl font-serif text-[#111827]">{allExperiences.length || 24}</h3>
+          <span className="text-xs text-[#6B7280]">Total experiences</span>
         </div>
-
-        {/* Right Column (5 cols): Vertix Reference 3 Automation & Guardrail Switches */}
-        <div className="lg:col-span-5 vertix-card rounded-squircle p-6 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Automations</span>
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            </div>
-            <h3 className="text-xl font-black text-obsidian tracking-tight mb-1">
-              Safety & Seat Guardrails
-            </h3>
-            <p className="text-xs text-slate-500 font-medium mb-5">
-              Active system triggers protecting mountain departure capacity.
-            </p>
-
-            {/* List of 4 Coral Switch Controls */}
-            <div className="space-y-4">
-              
-              {/* Switch 1 */}
-              <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors">
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-obsidian">Auto-fill Waitlist from Leads</span>
-                  <span className="text-[11px] text-slate-400">Pings oldest lead when a booked slot opens</span>
-                </div>
-                <div 
-                  onClick={() => toggleAutomation('autoWaitlist')}
-                  className={`vertix-switch shrink-0 ${automations.autoWaitlist ? 'vertix-switch-active' : ''}`}
-                >
-                  <div className={`vertix-switch-thumb ${automations.autoWaitlist ? 'vertix-switch-thumb-active' : ''}`} />
-                </div>
-              </div>
-
-              {/* Switch 2 */}
-              <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors">
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-obsidian">Altitude Medical Pre-screening</span>
-                  <span className="text-[11px] text-slate-400">Mandate doctor certificate for above 12,000 ft</span>
-                </div>
-                <div 
-                  onClick={() => toggleAutomation('medicalScreening')}
-                  className={`vertix-switch shrink-0 ${automations.medicalScreening ? 'vertix-switch-active' : ''}`}
-                >
-                  <div className={`vertix-switch-thumb ${automations.medicalScreening ? 'vertix-switch-thumb-active' : ''}`} />
-                </div>
-              </div>
-
-              {/* Switch 3 */}
-              <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors">
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-obsidian">Expedition Guide Auto-lock</span>
-                  <span className="text-[11px] text-slate-400">Lock lead Sherpa once departure reaches 75%</span>
-                </div>
-                <div 
-                  onClick={() => toggleAutomation('guideLock')}
-                  className={`vertix-switch shrink-0 ${automations.guideLock ? 'vertix-switch-active' : ''}`}
-                >
-                  <div className={`vertix-switch-thumb ${automations.guideLock ? 'vertix-switch-thumb-active' : ''}`} />
-                </div>
-              </div>
-
-              {/* Switch 4 */}
-              <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors">
-                <div className="flex flex-col">
-                  <span className="text-xs font-bold text-obsidian">Automated WhatsApp Gear Ping</span>
-                  <span className="text-[11px] text-slate-400">Sends gear list 14 days before start date</span>
-                </div>
-                <div 
-                  onClick={() => toggleAutomation('gearPing')}
-                  className={`vertix-switch shrink-0 ${automations.gearPing ? 'vertix-switch-active' : ''}`}
-                >
-                  <div className={`vertix-switch-thumb ${automations.gearPing ? 'vertix-switch-thumb-active' : ''}`} />
-                </div>
-              </div>
-
-            </div>
-          </div>
+        <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
+          <h3 className="text-3xl font-serif text-[#111827]">18</h3>
+          <span className="text-xs text-[#6B7280]">Published</span>
         </div>
-
+        <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
+          <h3 className="text-3xl font-serif text-[#111827]">12</h3>
+          <span className="text-xs text-[#6B7280]">Upcoming departures</span>
+        </div>
+        <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
+          <h3 className="text-3xl font-serif text-[#111827]">7</h3>
+          <span className="text-xs text-[#6B7280]">Local partners</span>
+        </div>
       </div>
 
-      {/* ── Category Filter Continuous Capsule Bar ───────────────── */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="inline-flex items-center p-1 bg-white rounded-full border border-slate-200/80 shadow-xs">
-          {['All', 'Trek', 'Ski Course', 'Tour'].map((cat) => {
-            const count = cat === 'All' 
-              ? trips.length 
-              : trips.filter(t => t.product_category === cat).length;
-            const isActive = categoryFilter === cat;
-
-            return (
-              <button
-                key={cat}
-                onClick={() => setCategoryFilter(cat)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
-                  isActive ? 'bg-obsidian text-white shadow-xs' : 'text-slate-500 hover:text-slate-900'
-                }`}
-              >
-                <span>{cat}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
-                  {count}
-                </span>
-              </button>
-            );
-          })}
+      {/* ─── 3. CATEGORY TABS & FILTER BAR ─── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-4 text-xs">
+          {['All', 'Expeditions', 'Trips', 'Ski courses'].map(cat => (
+            <button
+              key={cat}
+              onClick={() => setCategoryFilter(cat)}
+              className={`font-semibold pb-1 border-b-2 transition-all ${
+                categoryFilter === cat 
+                  ? 'border-[#1E5338] text-[#1E5338]' 
+                  : 'border-transparent text-[#6B7280] hover:text-[#111827]'
+              }`}
+            >
+              {cat === 'All' ? `All experiences ${allExperiences.length}` : cat}
+            </button>
+          ))}
         </div>
 
-        <span className="text-xs font-bold text-slate-400">
-          Showing {filteredTrips.length} active goals
-        </span>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              placeholder="Search experiences"
+              className="pl-8 pr-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#1E5338] shadow-2xs w-48"
+            />
+          </div>
+
+          <select
+            value={destinationFilter}
+            onChange={e => setDestinationFilter(e.target.value)}
+            className="px-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#4B5563] shadow-2xs"
+          >
+            <option value="All">All destinations</option>
+            <option value="Nepal">Nepal</option>
+            <option value="Italy">Italy</option>
+            <option value="Norway">Norway</option>
+            <option value="France">France</option>
+            <option value="Iceland">Iceland</option>
+            <option value="Japan">Japan</option>
+          </select>
+
+          <select
+            value={statusFilter}
+            onChange={e => setStatusFilter(e.target.value)}
+            className="px-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#4B5563] shadow-2xs"
+          >
+            <option value="All">Status</option>
+            <option value="Published">Published</option>
+            <option value="Draft">Draft</option>
+          </select>
+        </div>
       </div>
 
-      {/* ── Bottom Section: 5 Radial Progress Gauge Cards (Vertix Ref 3) ──── */}
-      {loading ? (
-        <div className="vertix-card rounded-squircle p-16 text-center text-slate-400 text-xs font-bold flex flex-col items-center gap-3">
-          <div className="w-8 h-8 rounded-full border-2 border-coral border-t-transparent animate-spin" />
-          <span>Loading expedition inventory...</span>
-        </div>
-      ) : filteredTrips.length === 0 ? (
-        <div className="vertix-card rounded-squircle p-16 text-center text-slate-500 text-sm">
-          No expeditions match your current search or category filter.
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-          {filteredTrips.map((trip, idx) => {
-            const assignedCustomers = customers.filter(c => c && c.interested_trip_id === trip.id);
-            const totalPax = assignedCustomers.reduce((sum, c) => sum + (parseInt(c?.group_size) || 1), 0);
-            const totalRevenue = assignedCustomers.reduce((sum, c) => sum + (Number(c?.amount_paid) || 0), 0);
-            
-            // Capacity target (default 16 seats for expeditions)
-            const targetCapacity = 16;
-            const percentage = Math.min(100, Math.round((totalPax / targetCapacity) * 100));
-            const isSelected = selectedTrips.includes(trip.id);
+      {/* ─── 4. MAIN EXPERIENCES TABLE (WITH CAPACITY PROGRESS BARS) ─── */}
+      <div className="bg-white border border-[#EBECEB] rounded-2xl shadow-2xs overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead>
+              <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider bg-[#F8F9FA]">
+                <th className="py-3 px-4 font-semibold">EXPERIENCE / PARTNER</th>
+                <th className="py-3 px-4 font-semibold">TYPE</th>
+                <th className="py-3 px-4 font-semibold">NEXT DEPARTURE</th>
+                <th className="py-3 px-4 font-semibold">CAPACITY</th>
+                <th className="py-3 px-4 font-semibold">FROM</th>
+                <th className="py-3 px-4 font-semibold">STATUS</th>
+                <th className="py-3 px-4 w-10 text-right"></th>
+              </tr>
+            </thead>
 
-            return (
-              <div
-                key={trip.id}
-                onClick={() => {
-                  if (isSelectionMode) {
-                    toggleSelectTrip({ stopPropagation: () => {} }, trip.id);
-                  } else {
-                    setViewingTrip(trip);
-                    setEditingTrip(false);
-                    setEditNoCampaign(!trip.campaign_start_date);
-                  }
-                }}
-                className={`vertix-card vertix-card-hover rounded-squircle p-6 flex flex-col justify-between cursor-pointer relative group ${
-                  isSelected ? 'ring-2 ring-coral' : ''
-                }`}
-              >
-                {/* Top Row: Category pill + Days */}
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                      {trip.product_category || 'Trek'}
-                    </span>
-
-                    {isSelectionMode ? (
-                      <input 
-                        type="checkbox" 
-                        checked={isSelected}
-                        onChange={(e) => toggleSelectTrip(e, trip.id)}
-                        className="rounded border-slate-300 text-coral focus:ring-coral w-4 h-4 cursor-pointer"
-                      />
-                    ) : (
-                      <span className="text-xs font-bold text-slate-400">
-                        {trip.days}D / {trip.nights}N
+            <tbody className="divide-y divide-[#EBECEB]">
+              {filteredExperiences.map((exp) => {
+                const percentBooked = Math.round((exp.booked / exp.capacity_max) * 100) || 0;
+                return (
+                  <tr 
+                    key={exp.id}
+                    onClick={() => setSelectedExperience(exp)}
+                    className="hover:bg-[#F8F9FA] transition-colors cursor-pointer group"
+                  >
+                    <td className="py-3.5 px-4">
+                      <span className="font-semibold text-[#111827] block group-hover:text-[#1E5338] transition-colors">
+                        {exp.name}
                       </span>
-                    )}
-                  </div>
-
-                  {/* Radial Progress Ring Centerpiece (Vertix Ref 3) */}
-                  <div className="flex flex-col items-center justify-center my-3">
-                    <RadialGauge 
-                      percentage={percentage} 
-                      size={100} 
-                      strokeWidth={8} 
-                      color="#FF5722" 
-                      trackColor="#F1F5F9"
-                    />
-                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mt-2">
-                      Slot Goal
-                    </span>
-                  </div>
-
-                  {/* Trip Title & Departure Date */}
-                  <div className="text-center mt-2 mb-4">
-                    <h3 className="text-base font-extrabold text-obsidian tracking-tight line-clamp-1 group-hover:text-coral transition-colors">
-                      {trip.name}
-                    </h3>
-                    <p className="text-xs text-slate-400 font-semibold mt-0.5">
-                      {formatSafeDate(trip.campaign_start_date)} - {formatSafeDate(trip.campaign_end_date)}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Bottom Row: Seat count & Revenue badge */}
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Occupancy</span>
-                    <span className="text-xs font-black text-obsidian">
-                      {totalPax} of {targetCapacity} Seats
-                    </span>
-                  </div>
-
-                  <div className="text-right">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Revenue</span>
-                    <span className="text-xs font-extrabold text-coral">
-                      ₹{totalRevenue.toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                </div>
-
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* ── Active Gear Requests Section ─────────────────────────── */}
-      <div className="vertix-card rounded-squircle p-6 mt-4">
-        <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-orange-50 border border-orange-200 text-coral flex items-center justify-center">
-              <Package size={16} />
-            </div>
-            <div>
-              <h3 className="text-sm font-black text-obsidian">Active Mountain Gear Requests</h3>
-              <p className="text-[11px] text-slate-400">Aggregated equipment requirements logged across booked travelers</p>
-            </div>
-          </div>
-          <span className="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
-            {Object.keys(aggregatedGear).length} Expeditions
-          </span>
+                      <span className="text-[#6B7280] text-[11px]">{exp.location} · {exp.partner}</span>
+                    </td>
+                    <td className="py-3.5 px-4 text-[#4B5563]">
+                      {exp.type}
+                    </td>
+                    <td className="py-3.5 px-4 text-[#4B5563]">
+                      {exp.next_departure}
+                    </td>
+                    <td className="py-3.5 px-4 w-44">
+                      <div className="flex items-center justify-between text-[11px] text-[#4B5563] mb-1">
+                        <span>{exp.booked} / {exp.capacity_max} booked</span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-[#EAF3ED] overflow-hidden">
+                        <div 
+                          style={{ width: `${percentBooked}%` }}
+                          className="h-full bg-[#1E5338] rounded-full transition-all"
+                        />
+                      </div>
+                    </td>
+                    <td className="py-3.5 px-4 font-semibold text-[#111827]">
+                      ${exp.price.toLocaleString()}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                        exp.status === 'Published' 
+                          ? 'bg-[#EAF3ED] text-[#1E5338]' 
+                          : 'bg-[#F2F4F2] text-[#6B7280]'
+                      }`}>
+                        {exp.status}
+                      </span>
+                    </td>
+                    <td className="py-3.5 px-4 text-right">
+                      <ArrowUpRight size={14} className="text-[#9CA3AF] group-hover:text-[#1E5338] inline-block" />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
 
-        {Object.keys(aggregatedGear).length === 0 ? (
-          <div className="text-center py-6 text-xs text-slate-400 font-semibold">
-            No custom gear requests currently logged for upcoming expeditions.
+        {/* Footer */}
+        <div className="p-4 border-t border-[#EBECEB] flex items-center justify-between text-xs text-[#6B7280]">
+          <span>Showing 1–{filteredExperiences.length} of {allExperiences.length} experiences</span>
+          <div className="flex items-center gap-2">
+            <button className="px-3 py-1 rounded-lg border border-[#EBECEB] bg-white text-[#4B5563]" disabled>
+              Previous
+            </button>
+            <button className="px-3 py-1 rounded-lg border border-[#EBECEB] bg-white text-[#4B5563] hover:bg-[#F8F9FA]">
+              Next →
+            </button>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Object.entries(aggregatedGear).map(([tripName, reqs]) => (
-              <div key={tripName} className="p-4 rounded-2xl bg-slate-50/70 border border-slate-200/70">
-                <span className="text-xs font-black text-obsidian block mb-2 truncate">{tripName}</span>
-                <div className="space-y-2">
-                  {reqs.map((req, i) => (
-                    <div key={i} className="text-xs bg-white p-2.5 rounded-xl border border-slate-100">
-                      <div className="font-bold text-slate-700">{req.customer}</div>
-                      <div className="text-slate-500 text-[11px] mt-0.5 leading-relaxed">{req.notes}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        </div>
       </div>
 
-      {/* ── Add Expedition Modal ─────────────────────────────────── */}
-      {isModalOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 animate-fadeIn">
-          <div className="modal-backdrop" onClick={() => setIsModalOpen(false)} />
-          
-          <div className="modal-panel w-full max-w-4xl max-h-[90vh] flex flex-col md:flex-row overflow-hidden rounded-squircle bg-white shadow-2xl">
-            {/* Left Column Image */}
-            <div className="w-full md:w-5/12 relative overflow-hidden flex flex-col justify-between p-8 shrink-0 border-b md:border-b-0 md:border-r border-slate-100 min-h-[260px]">
-              <img src="/expedition_cover.jpg" alt="Expedition" className="absolute inset-0 w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/20" />
-              
-              <div className="relative z-10">
-                <span className="text-[10px] font-bold tracking-widest uppercase text-coral mb-2 block">Catalog Master</span>
-                <h2 className="text-2xl md:text-3xl font-extrabold text-white leading-tight mb-2">
-                  Add Expedition
-                </h2>
-                <p className="text-white/80 text-xs leading-relaxed">
-                  Schedule a new mountain trek, ski clinic, or wilderness tour in the Olixora inventory.
-                </p>
-              </div>
-
-              <div className="relative z-10 hidden md:flex flex-col gap-3 mt-6">
-                <div className="flex items-center gap-2.5 text-white/90 text-xs font-semibold">
-                  <Mountain size={14} className="text-coral" />
-                  <span>Category & Itinerary</span>
-                </div>
-                <div className="flex items-center gap-2.5 text-white/90 text-xs font-semibold">
-                  <Calendar size={14} className="text-coral" />
-                  <span>Departure Window</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Column Form */}
-            <div className="w-full md:w-7/12 p-6 md:p-8 bg-white relative overflow-y-auto custom-scrollbar">
-              <button 
-                onClick={() => setIsModalOpen(false)}
-                className="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 z-10"
-              >
-                <X size={18} />
+      {/* ─── ADD / EDIT EXPERIENCE MODAL ─── */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
+          <div className="fixed inset-0" onClick={() => setIsModalOpen(false)} />
+          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-[#EBECEB] p-6 flex flex-col gap-4 z-10 animate-scaleUp">
+            <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
+              <h3 className="text-xl font-serif text-[#111827]">
+                {editingTrip ? 'Edit Experience' : 'Add New Experience'}
+              </h3>
+              <button onClick={() => setIsModalOpen(false)} className="p-1 text-[#9CA3AF] hover:text-[#111827]">
+                <X size={16} />
               </button>
+            </div>
 
-              <form id="create-trip-form" onSubmit={handleCreateTrip} className="flex flex-col gap-4">
-                
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-bold text-slate-700">Product Category</label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {['Trek', 'Ski Course', 'Tour'].map(cat => (
-                      <button
-                        type="button"
-                        key={cat}
-                        onClick={() => setNewTrip({...newTrip, product_category: cat})}
-                        className={`py-2 rounded-xl text-xs font-bold transition-all border ${
-                          newTrip.product_category === cat 
-                            ? 'bg-obsidian text-white border-obsidian' 
-                            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    ))}
-                  </div>
+            <form onSubmit={handleSaveExperience} className="flex flex-col gap-3 text-xs">
+              <div>
+                <label className="text-xs font-semibold text-[#374151] block mb-1">Experience Name</label>
+                <input 
+                  type="text"
+                  required
+                  value={formData.name}
+                  onChange={e => setFormData({ ...formData, name: e.target.value })}
+                  placeholder="e.g. Annapurna Base Camp"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-[#374151] block mb-1">Category / Type</label>
+                  <select
+                    value={formData.product_category}
+                    onChange={e => setFormData({ ...formData, product_category: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338] bg-white"
+                  >
+                    <option value="Expedition">Expedition</option>
+                    <option value="Ski course">Ski course</option>
+                    <option value="Trip">Trip</option>
+                    <option value="Trek">Trek</option>
+                  </select>
                 </div>
-
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-bold text-slate-700">Expedition Name *</label>
+                <div>
+                  <label className="text-xs font-semibold text-[#374151] block mb-1">Duration (Days)</label>
                   <input 
-                    type="text" 
-                    required 
-                    value={newTrip.name}
-                    onChange={e => setNewTrip({...newTrip, name: e.target.value})}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
-                    placeholder="e.g. Kedarkantha Winter Summit"
+                    type="number"
+                    min="1"
+                    value={formData.days}
+                    onChange={e => setFormData({ ...formData, days: parseInt(e.target.value) || 1 })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
                   />
                 </div>
+              </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-slate-700">Days</label>
-                    <input 
-                      type="number" 
-                      required 
-                      min="1"
-                      value={newTrip.days}
-                      onChange={e => setNewTrip({...newTrip, days: parseInt(e.target.value) || 1})}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-xs font-bold text-slate-700">Nights</label>
-                    <input 
-                      type="number" 
-                      required 
-                      min="0"
-                      value={newTrip.nights}
-                      onChange={e => setNewTrip({...newTrip, nights: parseInt(e.target.value) || 0})}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
-                    />
-                  </div>
-                </div>
+              <div>
+                <label className="text-xs font-semibold text-[#374151] block mb-1">Overview Description</label>
+                <textarea 
+                  rows={3}
+                  value={formData.notes}
+                  onChange={e => setFormData({ ...formData, notes: e.target.value })}
+                  placeholder="A brief overview of the terrain, altitude, and itinerary..."
+                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs outline-none focus:border-[#1E5338]"
+                />
+              </div>
 
-                <div className="flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <label className="text-xs font-bold text-slate-700">Departure Window</label>
-                    <label className="flex items-center gap-1.5 cursor-pointer text-xs text-slate-500">
-                      <input 
-                        type="checkbox" 
-                        checked={noCampaignYet} 
-                        onChange={(e) => setNoCampaignYet(e.target.checked)}
-                        className="rounded border-slate-300 text-coral focus:ring-coral w-3.5 h-3.5"
-                      />
-                      <span>Unscheduled</span>
-                    </label>
-                  </div>
-                  
-                  {!noCampaignYet && (
-                    <div className="grid grid-cols-2 gap-3">
-                      <input 
-                        type="date" 
-                        value={newTrip.campaign_start_date}
-                        onChange={e => setNewTrip({...newTrip, campaign_start_date: e.target.value})}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
-                        required={!noCampaignYet}
-                      />
-                      <input 
-                        type="date" 
-                        value={newTrip.campaign_end_date}
-                        onChange={e => setNewTrip({...newTrip, campaign_end_date: e.target.value})}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none"
-                        required={!noCampaignYet}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-1">
-                  <label className="text-xs font-bold text-slate-700">Notes / Logistics</label>
-                  <textarea 
-                    rows="2"
-                    value={newTrip.notes}
-                    onChange={e => setNewTrip({...newTrip, notes: e.target.value})}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 resize-none focus:outline-none"
-                    placeholder="e.g. Crampons required, altitude sickness protocols apply"
-                  />
-                </div>
-
-                <div className="mt-4 flex justify-end gap-2.5">
-                  <button type="button" onClick={() => setIsModalOpen(false)} className="px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50">
-                    Cancel
-                  </button>
-                  <button type="submit" className="px-6 py-2 rounded-full bg-obsidian hover:bg-black text-white text-xs font-bold shadow-sm">
-                    Save Expedition
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-
-      {/* ── Trip Details & Edit Drawer ───────────────────────────── */}
-      {viewingTrip && (() => {
-        const tripCustomers = customers.filter(c => c.interested_trip_id === viewingTrip.id);
-        const statusCounts = tripCustomers.reduce((acc, c) => {
-          const s = c.status || 'Lead';
-          acc[s] = (acc[s] || 0) + 1;
-          return acc;
-        }, {});
-
-        return createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-end animate-fadeIn">
-            <div className="modal-backdrop" onClick={() => setViewingTrip(null)} />
-            <div className="drawer-panel w-full max-w-md h-full flex flex-col bg-white shadow-2xl overflow-hidden">
-              
-              {/* Header */}
-              <div className="relative pt-10 pb-6 px-8 border-b border-slate-100 bg-slate-50/70">
-                <button 
-                  onClick={() => setViewingTrip(null)}
-                  className="absolute top-4 right-4 p-2 rounded-full bg-white text-slate-400 hover:text-slate-700 shadow-xs"
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#EBECEB]">
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-[#EBECEB] text-xs font-medium text-[#4B5563]"
                 >
-                  <X size={18} />
+                  Cancel
                 </button>
-                
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-coral block mb-1">
-                  {viewingTrip.product_category || 'Trek'}
-                </span>
-                <h3 className="text-xl font-black text-obsidian tracking-tight">
-                  {viewingTrip.name}
-                </h3>
-                
-                <div className="flex flex-wrap gap-1.5 mt-2">
-                  {Object.entries(statusCounts).map(([status, count]) => (
-                    <span key={status} className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white border border-slate-200 text-slate-700">
-                      {status}: {count}
-                    </span>
-                  ))}
-                </div>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold"
+                >
+                  Save Experience
+                </button>
               </div>
-
-              {/* Scrollable Body */}
-              <div className="p-6 flex-1 overflow-y-auto space-y-6 custom-scrollbar">
-                {editingTrip ? (
-                  <form id="update-trip-form" onSubmit={handleUpdateTrip} className="flex flex-col gap-4">
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-xs font-bold text-slate-700">Product Category</label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {['Trek', 'Ski Course', 'Tour'].map(cat => (
-                          <button
-                            type="button"
-                            key={cat}
-                            onClick={() => setViewingTrip({...viewingTrip, product_category: cat})}
-                            className={`py-2 rounded-xl text-xs font-bold transition-all border ${
-                              viewingTrip.product_category === cat 
-                                ? 'bg-obsidian text-white border-obsidian' 
-                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                            }`}
-                          >
-                            {cat}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col gap-1">
-                      <label className="text-xs font-bold text-slate-700">Expedition Name</label>
-                      <input 
-                        type="text" 
-                        required 
-                        value={viewingTrip.name} 
-                        onChange={e => setViewingTrip({...viewingTrip, name: e.target.value})} 
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-slate-700">Days</label>
-                        <input 
-                          type="number" 
-                          required 
-                          min="1"
-                          value={viewingTrip.days} 
-                          onChange={e => setViewingTrip({...viewingTrip, days: parseInt(e.target.value) || 1})} 
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral"
-                        />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <label className="text-xs font-bold text-slate-700">Nights</label>
-                        <input 
-                          type="number" 
-                          required 
-                          min="0"
-                          value={viewingTrip.nights} 
-                          onChange={e => setViewingTrip({...viewingTrip, nights: parseInt(e.target.value) || 0})} 
-                          className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-center justify-between">
-                        <label className="text-xs font-bold text-slate-700">Departure Window</label>
-                        <label className="flex items-center gap-1.5 cursor-pointer text-xs text-slate-500">
-                          <input 
-                            type="checkbox" 
-                            checked={editNoCampaign} 
-                            onChange={(e) => setEditNoCampaign(e.target.checked)}
-                            className="rounded border-slate-300 text-coral focus:ring-coral w-3.5 h-3.5"
-                          />
-                          <span>Unscheduled</span>
-                        </label>
-                      </div>
-                      
-                      {!editNoCampaign && (
-                        <div className="grid grid-cols-2 gap-3">
-                          <div className="flex flex-col gap-1">
-                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Start Date</label>
-                            <input 
-                              type="date" 
-                              required={!editNoCampaign}
-                              value={viewingTrip.campaign_start_date ? viewingTrip.campaign_start_date.split('T')[0] : ''} 
-                              onChange={e => setViewingTrip({...viewingTrip, campaign_start_date: e.target.value})} 
-                              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
-                            />
-                          </div>
-                          <div className="flex flex-col gap-1">
-                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">End Date</label>
-                            <input 
-                              type="date" 
-                              required={!editNoCampaign}
-                              value={viewingTrip.campaign_end_date ? viewingTrip.campaign_end_date.split('T')[0] : ''} 
-                              onChange={e => setViewingTrip({...viewingTrip, campaign_end_date: e.target.value})} 
-                              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral" 
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-col gap-1">
-                      <label className="text-xs font-bold text-slate-700">Notes / Logistics</label>
-                      <textarea 
-                        rows="2"
-                        value={viewingTrip.notes || ''} 
-                        onChange={e => setViewingTrip({...viewingTrip, notes: e.target.value})} 
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold resize-none focus:outline-none focus:ring-1 focus:ring-coral/40 focus:border-coral"
-                        placeholder="e.g. Crampons required, altitude sickness protocols apply"
-                      />
-                    </div>
-                  </form>
-                ) : (
-                  <>
-                    {/* Expedition Timing & Logistics */}
-                    <div className="space-y-2">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Expedition Schedule & Notes</span>
-                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-2 text-xs">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] text-slate-400 font-bold uppercase">Departure Window</span>
-                          <span className="font-bold text-obsidian">
-                            {viewingTrip.campaign_start_date 
-                              ? `${formatSafeDate(viewingTrip.campaign_start_date)} - ${formatSafeDate(viewingTrip.campaign_end_date)}`
-                              : 'Unscheduled / Open Window'}
-                          </span>
-                        </div>
-                        {viewingTrip.notes && (
-                          <div className="pt-2 border-t border-slate-200/60">
-                            <span className="text-[10px] text-slate-400 font-bold uppercase block mb-1">Logistics / Season Notes</span>
-                            <p className="text-slate-700 leading-relaxed font-medium">{viewingTrip.notes}</p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assigned Adventurers</span>
-                      <div className="space-y-2">
-                        {tripCustomers.length === 0 ? (
-                          <div className="text-center py-4 text-xs text-slate-400 font-semibold bg-slate-50 rounded-2xl border border-slate-100">
-                            No adventurers assigned to this expedition yet.
-                          </div>
-                        ) : (
-                          tripCustomers.map(c => (
-                            <div key={c.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-                              <span className="text-xs font-bold text-obsidian">{c.name}</span>
-                              <span className="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full border border-slate-200">
-                                {c.status}
-                              </span>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Confirmed Bookings</span>
-                      <div className="space-y-2">
-                        {bookings.filter(b => b.trip_id === viewingTrip.id).length === 0 ? (
-                          <div className="text-center py-4 text-xs text-slate-400 font-semibold bg-slate-50 rounded-2xl border border-slate-100">
-                            No paid bookings logged yet.
-                          </div>
-                        ) : (
-                          bookings.filter(b => b.trip_id === viewingTrip.id).map(b => (
-                            <div key={b.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-                              <span className="text-xs font-bold text-obsidian">{b.customers?.name}</span>
-                              <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                                Confirmed
-                              </span>
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-
-              {/* Drawer Footer */}
-              <div className="p-4 border-t border-slate-100 bg-slate-50/80 flex gap-2">
-                {editingTrip ? (
-                  <>
-                    <button onClick={() => setEditingTrip(false)} className="flex-1 py-2 rounded-full border border-slate-200 text-xs font-bold text-slate-600">Cancel</button>
-                    <button type="submit" form="update-trip-form" className="flex-1 py-2 rounded-full bg-coral text-white text-xs font-bold">Save Changes</button>
-                  </>
-                ) : (
-                  <button onClick={() => setEditingTrip(true)} className="w-full py-2.5 rounded-full bg-obsidian text-white text-xs font-bold shadow-sm">Edit Expedition</button>
-                )}
-              </div>
-            </div>
-          </div>,
-          document.body
-        );
-      })()}
+            </form>
+          </div>
+        </div>
+      )}
 
     </div>
   );
