@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useSearchParams } from 'react-router-dom';
 import { 
   Plus, 
   Search, 
@@ -25,6 +26,8 @@ import { useDialog } from '../Store';
 
 export default function TripInventory() {
   const { showAlert, showConfirm } = useDialog();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tripIdParam = searchParams.get('id');
 
   const [trips, setTrips] = useState([]);
   const [bookings, setBookings] = useState([]);
@@ -105,6 +108,25 @@ export default function TripInventory() {
   const totalCatalogRevenue = enrichedTrips.reduce((sum, t) => sum + t.totalRevenue, 0);
   const totalBookedTravelers = enrichedTrips.reduce((sum, t) => sum + t.bookedCount, 0);
 
+  // Auto-select trip if deep-linked via URL parameter ?id=...
+  useEffect(() => {
+    if (tripIdParam && enrichedTrips.length > 0) {
+      const match = enrichedTrips.find(t => String(t.id) === String(tripIdParam));
+      if (match) {
+        setSelectedExperience(match);
+      }
+    }
+  }, [tripIdParam, trips, customers]);
+
+  const handleBackToCatalog = () => {
+    setSelectedExperience(null);
+    if (searchParams.get('id')) {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete('id');
+      setSearchParams(newParams);
+    }
+  };
+
   const handleOpenAddModal = () => {
     setEditingTrip(null);
     setFormData({
@@ -156,7 +178,7 @@ export default function TripInventory() {
         {/* Back Link */}
         <button
           type="button"
-          onClick={() => setSelectedExperience(null)}
+          onClick={handleBackToCatalog}
           className="flex items-center gap-1.5 text-xs text-[#6B7280] hover:text-[#111827] font-medium w-fit cursor-pointer"
         >
           <ArrowLeft size={14} />
@@ -450,7 +472,10 @@ export default function TripInventory() {
                 return (
                   <tr 
                     key={exp.id}
-                    onClick={() => setSelectedExperience(exp)}
+                    onClick={() => {
+                      setSelectedExperience(exp);
+                      setSearchParams({ id: exp.id });
+                    }}
                     className="hover:bg-[#F8F9FA] transition-colors cursor-pointer group"
                   >
                     <td className="py-3.5 px-4">

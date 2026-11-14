@@ -502,9 +502,19 @@ export default function Dashboard() {
               </thead>
               <tbody className="divide-y divide-[#EBECEB]">
                 {displayDepartures.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F8F9FA] transition-colors">
+                  <tr 
+                    key={item.id} 
+                    onClick={() => navigate(item.id ? `/experiences?id=${item.id}` : '/experiences')}
+                    className="hover:bg-[#F4F8F5] transition-colors cursor-pointer group"
+                    title={`View ${item.name} details & registered travelers`}
+                  >
                     <td className="py-3.5 pr-4">
-                      <span className="font-semibold text-[#111827] block">{item.name}</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors block">
+                          {item.name}
+                        </span>
+                        <ArrowUpRight size={13} className="text-[#9CA3AF] opacity-0 group-hover:opacity-100 group-hover:text-[#1E5338] transition-all shrink-0" />
+                      </div>
                     </td>
                     <td className="py-3.5 pr-4 text-[#6B7280] whitespace-nowrap">
                       {item.departure}
@@ -513,7 +523,11 @@ export default function Dashboard() {
                       {item.travelers}
                     </td>
                     <td className="py-3.5 whitespace-nowrap">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[#EAF3ED] text-[#1E5338] text-[11px] font-medium">
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium ${
+                        item.type === 'warning'
+                          ? 'bg-amber-50 text-amber-700 border border-amber-200/60'
+                          : 'bg-[#EAF3ED] text-[#1E5338]'
+                      }`}>
                         {item.readiness}
                       </span>
                     </td>

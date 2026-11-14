@@ -20,7 +20,8 @@ import {
   ChevronDown, 
   HelpCircle,
   ArrowUpRight,
-  UserCheck
+  UserCheck,
+  Calendar
 } from 'lucide-react';
 import { useCompanySettings } from '../CompanyContext';
 import { signOutUser, getCustomers, getTrips, getCurrentUser } from '../services/api';
@@ -65,6 +66,7 @@ export default function Layout() {
     { to: '/confirmed', label: 'Confirmed travelers', icon: UserCheck },
     { to: '/past-travelers', label: 'Past travelers', icon: RotateCcw },
     { to: '/experiences', label: 'Experiences', icon: Compass },
+    { to: '/content', label: 'Marketing & Content', icon: Calendar },
     { to: '/organization', label: 'Organization', icon: ShieldCheck },
   ];
 
@@ -78,7 +80,7 @@ export default function Layout() {
     if (path.startsWith('/customers')) return 'Enquiries';
     if (path.startsWith('/experiences') || path.startsWith('/inventory')) return 'Experiences';
     if (path.startsWith('/organization') || path.startsWith('/settings')) return 'Organization';
-    if (path.startsWith('/content')) return 'Marketing Command';
+    if (path.startsWith('/content')) return 'Marketing & Content';
     if (path.startsWith('/manual')) return 'Help Center';
     return 'Workspace';
   };
