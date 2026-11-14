@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { 
   Search, 
@@ -722,11 +723,16 @@ export default function Customer360({ defaultView = 'confirmed' }) {
       </div>
 
       {/* ─── 7. UNIVERSAL 4-SECTION TRAVELER MODAL (100% PRESERVED) ─── */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
-          <div className="fixed inset-0" onClick={() => setIsModalOpen(false)} />
+      {isModalOpen && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+          {/* Backdrop */}
+          <div 
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" 
+            onClick={() => setIsModalOpen(false)} 
+          />
           
-          <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col max-h-[90vh] animate-scaleUp z-10">
+          {/* Modal Container */}
+          <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col max-h-[90vh] z-10 my-auto animate-fadeIn">
             
             <div className="flex items-center justify-between px-6 py-4 border-b border-[#EBECEB]">
               <div>
@@ -990,7 +996,8 @@ export default function Customer360({ defaultView = 'confirmed' }) {
             </form>
 
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>

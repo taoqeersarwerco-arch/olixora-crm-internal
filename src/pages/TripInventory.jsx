@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   Plus, 
   Search, 
@@ -501,10 +502,10 @@ export default function TripInventory() {
       </div>
 
       {/* ─── ADD / EDIT EXPERIENCE MODAL ─── */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
-          <div className="fixed inset-0" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-[#EBECEB] p-6 flex flex-col gap-4 z-10 animate-scaleUp">
+      {isModalOpen && createPortal(
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onClick={() => setIsModalOpen(false)} />
+          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-[#EBECEB] p-6 flex flex-col gap-4 z-10 animate-fadeIn my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
               <h3 className="text-xl font-serif text-[#111827]">
                 {editingTrip ? 'Edit Experience' : 'Add New Experience'}
@@ -581,7 +582,8 @@ export default function TripInventory() {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
     </div>
