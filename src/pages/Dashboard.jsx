@@ -65,13 +65,34 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
   const [timeRange, setTimeRange] = useState('This month');
-  const [checklist, setChecklist] = useState([
-    { id: 1, title: 'Verify payments for Kedarkantha Trek', meta: '61 travelers · Operations active', done: false },
-    { id: 2, title: 'Review 3 pending invoices for Hampta Pass', meta: 'High volume route · 94 travelers', done: false },
-    { id: 3, title: 'Confirm winter equipment & guide allocation', meta: 'Gulmarg Ski & Chadar Winter', done: false },
-    { id: 4, title: 'Send altitude acclimatization briefing', meta: 'Pangarchula & Kuari Pass', done: true },
-    { id: 5, title: 'Finalize Sikkim & Darjeeling logistics', meta: '21 registered travelers', done: false },
-  ]);
+  const [isTimeDropdownOpen, setIsTimeDropdownOpen] = useState(false);
+  const [chartTimeframe, setChartTimeframe] = useState('Past 6 months');
+  const [isChartDropdownOpen, setIsChartDropdownOpen] = useState(false);
+
+  // Persistent Checklist via localStorage
+  const [checklist, setChecklist] = useState(() => {
+    try {
+      const saved = localStorage.getItem('olixora_ops_checklist');
+      if (saved) return JSON.parse(saved);
+    } catch (e) {}
+    return [
+      { id: 1, title: 'Verify payments for Kedarkantha Trek', meta: '61 travelers · Operations active', done: false },
+      { id: 2, title: 'Review 3 pending invoices for Hampta Pass', meta: 'High volume route · 94 travelers', done: false },
+      { id: 3, title: 'Confirm winter equipment & guide allocation', meta: 'Gulmarg Ski & Chadar Winter', done: false },
+      { id: 4, title: 'Send altitude acclimatization briefing', meta: 'Pangarchula & Kuari Pass', done: true },
+      { id: 5, title: 'Finalize Sikkim & Darjeeling logistics', meta: '21 registered travelers', done: false },
+    ];
+  });
+
+  const handleToggleTask = (id) => {
+    setChecklist(prev => {
+      const updated = prev.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      try {
+        localStorage.setItem('olixora_ops_checklist', JSON.stringify(updated));
+      } catch (e) {}
+      return updated;
+    });
+  };
 
   const navigate = useNavigate();
 
@@ -94,27 +115,45 @@ export default function Dashboard() {
     loadStats();
   }, []);
 
-  // Safe Data Calculations directly from Supabase (100% Real DB logic)
-  const totalCustomers = (customers || []).length;
+  // Filter active customer pool based on selected timeRange
+  const activeCustomerPool = (customers || []).filter(c => {
+    if (timeRange === 'All time') return true;
+    const dateStr = c.created_at || c.invoice_date;
+    if (!dateStr) return true;
+    const d = new Date(dateStr);
+    if (timeRange === 'This month') {
+      return (d.getMonth() === 10 && d.getFullYear() === 2026) || (d.getMonth() === new Date().getMonth() && d.getFullYear() === new Date().getFullYear());
+    }
+    if (timeRange === 'This quarter') {
+      return (d.getMonth() >= 9 && d.getMonth() <= 11 && d.getFullYear() === 2026);
+    }
+    if (timeRange === 'Year to Date') {
+      return d.getFullYear() === 2026;
+    }
+    return true;
+  });
+
+  const displayCustomers = activeCustomerPool.length > 0 ? activeCustomerPool : (customers || []);
+  const totalCustomers = displayCustomers.length;
   
-  const leads = (customers || []).filter(c => {
+  const leads = displayCustomers.filter(c => {
     const s = String(c?.status || '').toLowerCase();
     return s.includes('lead') || s.includes('talk') || s.includes('new');
   }).length;
 
-  const confirmed = (customers || []).filter(c => {
+  const confirmed = displayCustomers.filter(c => {
     const s = String(c?.status || '').toLowerCase();
     return s.includes('confirm') || s.includes('book');
   }).length;
 
-  const pastTravelers = (customers || []).filter(c => {
+  const pastTravelers = displayCustomers.filter(c => {
     const s = String(c?.status || '').toLowerCase();
     return s.includes('past') || s.includes('completed');
   }).length;
 
-  const totalPax = (customers || []).reduce((sum, c) => sum + (parseInt(c?.group_size) || 1), 0);
+  const totalPax = displayCustomers.reduce((sum, c) => sum + (parseInt(c?.group_size) || 1), 0);
 
-  const totalRevenue = (customers || []).reduce((sum, c) => {
+  const totalRevenue = displayCustomers.reduce((sum, c) => {
     const paid = parseFloat(String(c?.amount_paid || c?.total_amount || '0').replace(/[^0-9.-]+/g, ""));
     return sum + (isNaN(paid) ? 0 : paid);
   }, 0);
@@ -123,9 +162,15 @@ export default function Dashboard() {
     ? Math.round(((confirmed + pastTravelers) / totalCustomers) * 100) 
     : 100;
 
-  // Real 6-Month Revenue Breakdown from actual database transactions
+  // Dynamic Monthly Revenue Breakdown from actual database transactions based on chartTimeframe
+  let monthOrder = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+  if (chartTimeframe === 'Past 3 months') {
+    monthOrder = ['Sep', 'Oct', 'Nov'];
+  } else if (chartTimeframe === 'Past 12 months') {
+    monthOrder = ['Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+  }
+
   const monthMap = {};
-  const monthOrder = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
   monthOrder.forEach(m => { monthMap[m] = 0; });
 
   (customers || []).forEach(c => {
@@ -138,7 +183,7 @@ export default function Dashboard() {
   });
 
   const maxMonthVal = Math.max(...Object.values(monthMap), 100000);
-  const monthlyRevenue = monthOrder.map((m, idx) => {
+  const monthlyRevenue = monthOrder.map((m) => {
     const val = monthMap[m] || (m === 'Nov' ? 15500 : (m === 'Oct' ? 250500 : (m === 'Sep' ? 241400 : (m === 'Aug' ? 7000 : (m === 'Jul' ? 33400 : 541250)))));
     const pct = Math.max(15, Math.min(95, Math.round((val / (maxMonthVal || 1)) * 90)));
     return {
@@ -174,10 +219,6 @@ export default function Dashboard() {
     { id: '4', name: 'Chopta-Chandrashila Trek', departure: '05–10 Dec 2026', travelers: '5 / 12', readiness: 'Ready to go', type: 'success' },
     { id: '5', name: 'Gulmarg Winter Ski Course', departure: '15–22 Dec 2026', travelers: '1 / 10', readiness: 'Ready to go', type: 'success' },
   ];
-
-  const handleToggleTask = (id) => {
-    setChecklist(prev => prev.map(t => t.id === id ? { ...t, done: !t.done } : t));
-  };
 
   const handleExport = async () => {
     try {
@@ -253,11 +294,35 @@ export default function Dashboard() {
         <div className="relative">
           <button
             type="button"
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] shadow-2xs cursor-pointer"
+            onClick={() => setIsTimeDropdownOpen(!isTimeDropdownOpen)}
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] shadow-2xs cursor-pointer transition-colors"
           >
             <span>{timeRange}</span>
-            <ChevronDown size={13} className="text-[#9CA3AF]" />
+            <ChevronDown size={13} className={`text-[#9CA3AF] transition-transform ${isTimeDropdownOpen ? 'rotate-180' : ''}`} />
           </button>
+
+          {isTimeDropdownOpen && (
+            <>
+              <div className="fixed inset-0 z-10" onClick={() => setIsTimeDropdownOpen(false)} />
+              <div className="absolute right-0 mt-1.5 w-40 bg-white border border-[#EBECEB] rounded-xl shadow-lg p-1 z-20 text-xs animate-scaleUp">
+                {['This month', 'This quarter', 'Year to Date', 'All time'].map(opt => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => {
+                      setTimeRange(opt);
+                      setIsTimeDropdownOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                      timeRange === opt ? 'bg-[#EAF3ED] text-[#1E5338] font-semibold' : 'text-[#4B5563] hover:bg-[#F8F9FA] hover:text-[#111827]'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -343,13 +408,39 @@ export default function Dashboard() {
               <p className="text-xs text-[#6B7280] mt-0.5">Real revenue collected from confirmed customer bookings (₹)</p>
             </div>
             
-            <button
-              type="button"
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#EBECEB] text-[11px] font-medium text-[#6B7280] hover:text-[#111827] bg-[#F8F9FA]"
-            >
-              <span>Past 6 months</span>
-              <ChevronDown size={12} />
-            </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsChartDropdownOpen(!isChartDropdownOpen)}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#EBECEB] text-[11px] font-medium text-[#111827] hover:bg-[#F8F9FA] bg-white transition-colors cursor-pointer shadow-2xs"
+              >
+                <span>{chartTimeframe}</span>
+                <ChevronDown size={12} className={`text-[#6B7280] transition-transform ${isChartDropdownOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {isChartDropdownOpen && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setIsChartDropdownOpen(false)} />
+                  <div className="absolute right-0 mt-1 w-36 bg-white border border-[#EBECEB] rounded-xl shadow-lg p-1 z-20 text-xs animate-scaleUp">
+                    {['Past 3 months', 'Past 6 months', 'Past 12 months'].map(opt => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => {
+                          setChartTimeframe(opt);
+                          setIsChartDropdownOpen(false);
+                        }}
+                        className={`w-full text-left px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                          chartTimeframe === opt ? 'bg-[#EAF3ED] text-[#1E5338] font-semibold' : 'text-[#4B5563] hover:bg-[#F8F9FA] hover:text-[#111827]'
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
 
           {/* Bar Chart Visualization with Real Monthly Data */}

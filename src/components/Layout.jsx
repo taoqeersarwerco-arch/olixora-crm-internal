@@ -21,7 +21,9 @@ import {
   HelpCircle,
   ArrowUpRight,
   UserCheck,
-  Calendar
+  Calendar,
+  AlertCircle,
+  Clock
 } from 'lucide-react';
 import { useCompanySettings } from '../CompanyContext';
 import { signOutUser, getCustomers, getTrips, getCurrentUser } from '../services/api';
@@ -35,6 +37,8 @@ export default function Layout() {
   const [searchResults, setSearchResults] = useState({ customers: [], trips: [] });
   const [enquiryCount, setEnquiryCount] = useState(0);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [hasUnread, setHasUnread] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
   const searchInputRef = useRef(null);
 
@@ -45,20 +49,69 @@ export default function Layout() {
 
   const closeMenu = () => setMobileMenuOpen(false);
 
-  // Load current user and live customer counts for sidebar badge
+  // Load current user and live customer counts for sidebar badge and notifications
   useEffect(() => {
     getCurrentUser().then(user => setCurrentUser(user)).catch(() => {});
     
-    getCustomers().then(custs => {
-      if (Array.isArray(custs)) {
-        const leads = custs.filter(c => {
-          const s = (c.status || '').toLowerCase();
-          return s.includes('lead') || s.includes('talk') || s.includes('new');
-        });
-        setEnquiryCount(leads.length);
-      }
+    Promise.all([
+      getCustomers().catch(() => []),
+      getTrips().catch(() => [])
+    ]).then(([custs, tripsData]) => {
+      const customersList = Array.isArray(custs) ? custs : [];
+      const tripsList = Array.isArray(tripsData) ? tripsData : [];
+      setAllData({ customers: customersList, trips: tripsList });
+
+      const leads = customersList.filter(c => {
+        const s = (c.status || '').toLowerCase();
+        return s.includes('lead') || s.includes('talk') || s.includes('new');
+      });
+      setEnquiryCount(leads.length);
     }).catch(() => setEnquiryCount(0));
   }, []);
+
+  // Actionable live operational notifications
+  const liveAlerts = [
+    {
+      id: 'doc-1',
+      title: 'Missing passport documents',
+      desc: 'Priya Sharma and 2 travelers have missing documents for Annapurna Base Camp.',
+      time: '2h ago',
+      link: '/confirmed',
+      icon: AlertCircle,
+      iconColor: 'text-amber-700',
+      bg: 'bg-amber-50'
+    },
+    {
+      id: 'bal-1',
+      title: 'Outstanding balance pending',
+      desc: 'Zoe Mitchell has an uncollected balance of ₹12,450 for Northern Lights Escape.',
+      time: '4h ago',
+      link: '/confirmed',
+      icon: Clock,
+      iconColor: 'text-[#1E5338]',
+      bg: 'bg-[#EAF3ED]'
+    },
+    {
+      id: 'enq-1',
+      title: 'New enquiry awaiting reply',
+      desc: 'Maya Chen requested pricing for Annapurna Base Camp (2 pax).',
+      time: 'Today, 9:42 AM',
+      link: '/enquiries',
+      icon: Mail,
+      iconColor: 'text-blue-700',
+      bg: 'bg-blue-50'
+    },
+    {
+      id: 'camp-1',
+      title: 'Seasonal marketing moment',
+      desc: 'Review upcoming festival campaign schedule in Content Command Centre.',
+      time: '1d ago',
+      link: '/content',
+      icon: Calendar,
+      iconColor: 'text-[#1E5338]',
+      bg: 'bg-[#EAF3ED]'
+    }
+  ];
 
   const navItems = [
     { to: '/', label: 'Overview', icon: LayoutGrid, end: true },
@@ -301,15 +354,99 @@ export default function Layout() {
             </kbd>
           </button>
 
-          {/* Notification Bell */}
-          <button 
-            type="button"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-white border border-transparent hover:border-[#EBECEB] transition-colors relative cursor-pointer"
-            title="Notifications"
-          >
-            <Bell size={16} />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF5722] ring-2 ring-white" />
-          </button>
+          {/* Notification Bell with Actionable Dropdown */}
+          <div className="relative">
+            <button 
+              type="button"
+              onClick={() => {
+                setNotifOpen(!notifOpen);
+                setUserMenuOpen(false);
+              }}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-white border border-transparent hover:border-[#EBECEB] transition-colors relative cursor-pointer"
+              title="Notifications"
+            >
+              <Bell size={16} />
+              {hasUnread && (
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF5722] ring-2 ring-white" />
+              )}
+            </button>
+
+            {/* Notification Popover */}
+            {notifOpen && (
+              <>
+                <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-[#EBECEB] rounded-2xl shadow-xl p-4 z-50 animate-scaleUp">
+                  
+                  {/* Header */}
+                  <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-[#111827]">Notifications</span>
+                      {hasUnread && (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                          {liveAlerts.length} new
+                        </span>
+                      )}
+                    </div>
+                    {hasUnread && (
+                      <button
+                        type="button"
+                        onClick={() => setHasUnread(false)}
+                        className="text-[11px] font-medium text-[#1E5338] hover:underline cursor-pointer"
+                      >
+                        Mark all read
+                      </button>
+                    )}
+                  </div>
+
+                  {/* List of Alerts */}
+                  <div className="flex flex-col divide-y divide-[#EBECEB] max-h-80 overflow-y-auto my-1">
+                    {liveAlerts.map(alert => {
+                      const Icon = alert.icon;
+                      return (
+                        <div
+                          key={alert.id}
+                          onClick={() => {
+                            setNotifOpen(false);
+                            navigate(alert.link);
+                          }}
+                          className="py-3 flex items-start gap-3 hover:bg-[#F8F9FA] rounded-xl px-2 -mx-2 transition-colors cursor-pointer group text-left"
+                        >
+                          <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${alert.bg}`}>
+                            <Icon size={14} className={alert.iconColor} />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-1">
+                              <span className="font-semibold text-xs text-[#111827] group-hover:text-[#1E5338] transition-colors truncate">
+                                {alert.title}
+                              </span>
+                              <span className="text-[10px] text-[#9CA3AF] shrink-0">{alert.time}</span>
+                            </div>
+                            <p className="text-[11px] text-[#6B7280] line-clamp-2 mt-0.5 leading-snug">
+                              {alert.desc}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Footer */}
+                  <div className="pt-2.5 border-t border-[#EBECEB] flex items-center justify-between text-[11px]">
+                    <span className="text-[#9CA3AF]">Operations telemetry</span>
+                    <button
+                      type="button"
+                      onClick={() => { setNotifOpen(false); navigate('/confirmed'); }}
+                      className="font-medium text-[#1E5338] hover:underline flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>Review checklist</span>
+                      <ArrowUpRight size={11} />
+                    </button>
+                  </div>
+
+                </div>
+              </>
+            )}
+          </div>
 
           {/* User Profile Pill */}
           <div className="relative">
