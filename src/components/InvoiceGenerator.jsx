@@ -25,6 +25,13 @@ import {
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
 import { CANVA_LOGO_B64, CANVA_SIGNATURE_B64 } from '../assets/embedded_assets.js';
+import { updateCustomer } from '../services/api';
+import { 
+  getNextInvoiceId, 
+  recordGeneratedInvoiceId, 
+  saveTravelerInvoiceSettings, 
+  getTravelerInvoiceSettings 
+} from '../services/invoiceService';
 
 // Predefined Tiers for Ski Courses & Expeditions with calibrated luxury colors
 export const TIER_OPTIONS = [
@@ -1124,12 +1131,13 @@ class InvoiceErrorBoundary extends React.Component {
   }
 }
 
-function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips = [] }) {
+function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips = [], onInvoiceSaved = null }) {
   const { showAlert } = useDialog();
   const { settings } = useCompanySettings();
 
-  // Mode: 'test' (Sandbox - default) vs 'live' (Production)
-  const [activeMode, setActiveMode] = useState('test');
+  // Mode: 'test' (Sandbox) vs 'live' (Production CRM Save).
+  // If opened directly for a registered traveler, default to 'live' mode; otherwise 'test'
+  const [activeMode, setActiveMode] = useState(customer ? 'live' : 'test');
   
   // Script readiness & Zoom scale
   const [isPdfReady, setIsPdfReady] = useState(false);
@@ -1150,8 +1158,15 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       const advancePaid = parseFloat(customer.amount_paid) || 0;
       const rDate = customer.travel_start_date ? formatToCanvaDate(customer.travel_start_date) : 'to be confirmed.';
       const rTbc = !customer.travel_start_date || customer.dates_unconfirmed;
+      const savedSettings = getTravelerInvoiceSettings(customer.id) || {};
 
-      const opNote = getSmartOperationalNote(trip?.name || customer.trip || 'Kedarkantha Trek', 'CUSTOMIZED', 'None');
+      const bookingType = savedSettings.bookingType || 'CUSTOMIZED';
+      const selectedTier = savedSettings.selectedTier || 'None';
+      const opNote = savedSettings.operationalSchedule || getSmartOperationalNote(trip?.name || customer.trip || 'Kedarkantha Trek', bookingType, selectedTier);
+
+      const realId = customer.invoice_number || getNextInvoiceId(customers);
+      const initialInvId = customer ? realId : (customer?.invoice_number ? `INV-TEST-${customer.invoice_number.replace(/^INV-/, '')}` : 'INV-TEST-250410');
+
       return {
         customerName: customer.name || 'Traveler Name',
         customerEmail: customer.email || 'traveler@example.com',
@@ -1159,22 +1174,22 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         partySizeText: pax === 1 ? '1 PERSON (SOLO)' : `${pax} PERSONS (GROUP)`,
         pax: pax,
         expeditionName: trip?.name || customer.trip || 'Kedarkantha Trek',
-        packageDesc: trip ? `${trip.name} Expedition` : (customer.trip || 'Kedarkantha Winter Trek'),
+        packageDesc: savedSettings.packageDesc || (trip ? `${trip.name} Expedition` : (customer.trip || 'Kedarkantha Winter Trek')),
         expeditionBadge: trip?.category ? trip.category.toUpperCase() : (trip?.name?.toLowerCase().includes('ski') ? 'ALPINE SKI PROGRAM' : 'WINTER SUMMIT TREKKING'),
-        bookingType: 'CUSTOMIZED',
-        selectedTier: 'None',
-        autoSyncDesc: true,
-        autoSyncNote: true,
+        bookingType: bookingType,
+        selectedTier: selectedTier,
+        autoSyncDesc: !savedSettings.packageDesc,
+        autoSyncNote: !savedSettings.operationalSchedule,
         operationalSchedule: opNote,
-        termsConditions: DEFAULT_TERMS_TEXT,
+        termsConditions: savedSettings.termsConditions || DEFAULT_TERMS_TEXT,
         durationBadge: trip?.duration ? (trip.duration.includes('|') ? trip.duration : `${trip.duration}D|${Math.max(1, trip.duration - 1)}N`) : '5D|4N',
-        pickupLocation: trip?.location ? `${trip.location.toUpperCase()} / ${trip.location.toUpperCase()}` : 'DEHRADUN / DEHRADUN',
+        pickupLocation: savedSettings.pickupLocation || (trip?.location ? `${trip.location.toUpperCase()} / ${trip.location.toUpperCase()}` : 'DEHRADUN / DEHRADUN'),
         pricePerPax: pricePerPax,
         discount: discount,
         advancePaid: advancePaid,
         rendezvousDate: rDate,
         rendezvousTbc: rTbc,
-        invoiceId: customer.invoice_number ? `INV-TEST-${customer.invoice_number.replace(/^INV-/, '')}` : 'INV-TEST-250410',
+        invoiceId: initialInvId,
         invoiceDate: new Date().toLocaleDateString('en-GB')
       };
     }
@@ -1215,7 +1230,15 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     const advancePaid = parseFloat(c.amount_paid) || 0;
     const rDate = c.travel_start_date ? formatToCanvaDate(c.travel_start_date) : 'to be confirmed.';
     const rTbc = !c.travel_start_date || c.dates_unconfirmed;
-    const opNote = getSmartOperationalNote(trip?.name || c.trip || 'Kedarkantha Trek', 'CUSTOMIZED', 'None');
+    const savedSettings = getTravelerInvoiceSettings(c.id) || {};
+
+    const bookingType = savedSettings.bookingType || 'CUSTOMIZED';
+    const selectedTier = savedSettings.selectedTier || 'None';
+    const opNote = savedSettings.operationalSchedule || getSmartOperationalNote(trip?.name || c.trip || 'Kedarkantha Trek', bookingType, selectedTier);
+
+    const invId = activeMode === 'live'
+      ? (c.invoice_number || getNextInvoiceId(customers))
+      : (c.invoice_number ? `INV-TEST-${c.invoice_number.replace(/^INV-/, '')}` : 'INV-TEST-250410');
 
     setFormData({
       customerName: c.name || 'Traveler Name',
@@ -1224,22 +1247,22 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       partySizeText: pax === 1 ? '1 PERSON (SOLO)' : `${pax} PERSONS (GROUP)`,
       pax: pax,
       expeditionName: trip?.name || c.trip || 'Kedarkantha Trek',
-      packageDesc: trip ? `${trip.name} Expedition` : (c.trip || 'Kedarkantha Winter Trek'),
+      packageDesc: savedSettings.packageDesc || (trip ? `${trip.name} Expedition` : (c.trip || 'Kedarkantha Winter Trek')),
       expeditionBadge: trip?.category ? trip.category.toUpperCase() : (trip?.name?.toLowerCase().includes('ski') ? 'ALPINE SKI PROGRAM' : 'WINTER SUMMIT TREKKING'),
-      bookingType: 'CUSTOMIZED',
-      selectedTier: 'None',
-      autoSyncDesc: true,
-      autoSyncNote: true,
+      bookingType: bookingType,
+      selectedTier: selectedTier,
+      autoSyncDesc: !savedSettings.packageDesc,
+      autoSyncNote: !savedSettings.operationalSchedule,
       operationalSchedule: opNote,
-      termsConditions: DEFAULT_TERMS_TEXT,
+      termsConditions: savedSettings.termsConditions || DEFAULT_TERMS_TEXT,
       durationBadge: trip?.duration ? (trip.duration.includes('|') ? trip.duration : `${trip.duration}D|${Math.max(1, trip.duration - 1)}N`) : '5D|4N',
-      pickupLocation: trip?.location ? `${trip.location.toUpperCase()} / ${trip.location.toUpperCase()}` : 'DEHRADUN / DEHRADUN',
+      pickupLocation: savedSettings.pickupLocation || (trip?.location ? `${trip.location.toUpperCase()} / ${trip.location.toUpperCase()}` : 'DEHRADUN / DEHRADUN'),
       pricePerPax: pricePerPax,
       discount: discount,
       advancePaid: advancePaid,
       rendezvousDate: rDate,
       rendezvousTbc: rTbc,
-      invoiceId: c.invoice_number ? `INV-TEST-${c.invoice_number.replace(/^INV-/, '')}` : `INV-TEST-${Math.floor(100000 + Math.random() * 900000)}`,
+      invoiceId: invId,
       invoiceDate: new Date().toLocaleDateString('en-GB')
     });
   };
@@ -1275,8 +1298,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   // Generate HTML for iframe
   const invoiceHtml = buildCanvaHtml(templatePayload, settings);
 
-  // Trigger PDF Download via html2pdf (strictly local client-side download)
-  const handleDownloadTestPdf = async () => {
+  // Generate & Download Invoice (In Live Mode: saves to traveler in Supabase & advances ID sequence)
+  const handleGenerateInvoice = async () => {
     if (!iframeRef.current) return;
     const doc = iframeRef.current.contentDocument;
     const element = doc ? doc.getElementById('invoice') : null;
@@ -1288,7 +1311,42 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
     try {
       setIsGeneratingPdf(true);
-      const filename = `Olixora_Invoice_${formData.invoiceId}_(${formData.customerName.replace(/[^a-zA-Z0-9]/g, '_')}).pdf`;
+      const isLive = activeMode === 'live' && selectedCustomerId !== 'sample_canva';
+      const cleanInvoiceId = formData.invoiceId.trim();
+
+      // 1. If in Live Mode and an actual traveler is selected, save to Supabase
+      if (isLive) {
+        const targetCustomer = customers.find(c => c.id === selectedCustomerId) || customer;
+        if (targetCustomer) {
+          const updatePayload = {
+            invoice_number: cleanInvoiceId,
+            invoice_date: new Date().toISOString().split('T')[0]
+          };
+
+          await updateCustomer(targetCustomer.id, updatePayload);
+
+          // Persist traveler-specific invoice settings
+          saveTravelerInvoiceSettings(targetCustomer.id, {
+            bookingType: formData.bookingType,
+            selectedTier: formData.selectedTier,
+            pickupLocation: formData.pickupLocation,
+            packageDesc: formData.packageDesc,
+            operationalSchedule: formData.operationalSchedule,
+            termsConditions: formData.termsConditions
+          });
+
+          // Notify parent Customer360 to refresh table
+          if (onInvoiceSaved) {
+            onInvoiceSaved({ ...targetCustomer, ...updatePayload });
+          }
+        }
+      }
+
+      // 2. Always record the invoice ID in sequence tracker so future ones progress (+1)
+      recordGeneratedInvoiceId(cleanInvoiceId);
+
+      // 3. Generate & Download PDF
+      const filename = `Olixora_Invoice_${cleanInvoiceId}_(${formData.customerName.replace(/[^a-zA-Z0-9]/g, '_')}).pdf`;
 
       if (window.html2pdf) {
         const opt = {
@@ -1297,17 +1355,30 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           image: { type: 'jpeg', quality: 0.98 },
           html2canvas: { 
             scale: 2, 
-            useCORS: true,
-            logging: false,
-            letterRendering: true,
-            scrollY: 0
+            useCORS: true, 
+            logging: false, 
+            letterRendering: true, 
+            scrollY: 0 
           },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
         await window.html2pdf().set(opt).from(element).save();
-        showAlert('Test PDF Downloaded', `Successfully saved "${filename}" locally to your computer. Zero records written to database.`, 'success');
       } else {
         iframeRef.current.contentWindow?.print();
+      }
+
+      if (isLive) {
+        showAlert(
+          'Invoice Generated & Associated',
+          `Invoice ${cleanInvoiceId} successfully associated with ${formData.customerName} in the database and downloaded.`,
+          'success'
+        );
+      } else {
+        showAlert(
+          'Test PDF Downloaded',
+          `Test invoice ${cleanInvoiceId} downloaded locally to your computer. (Test sandbox mode — zero records written to database).`,
+          'success'
+        );
       }
     } catch (err) {
       console.error('PDF Generation error:', err);
@@ -1317,6 +1388,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       setIsGeneratingPdf(false);
     }
   };
+
+  const handleDownloadTestPdf = handleGenerateInvoice;
 
   // Trigger native browser vector print (High fidelity)
   const handleNativePrint = () => {
@@ -1356,11 +1429,19 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             </div>
           </div>
 
-          {/* Center Mode Switcher (Test Sandbox vs Live) */}
+          {/* Center Mode Switcher (Test Sandbox vs Live Production) */}
           <div className="hidden sm:flex items-center bg-[#E5E7EB]/60 p-1 rounded-xl text-xs font-semibold">
             <button
               type="button"
-              onClick={() => setActiveMode('test')}
+              onClick={() => {
+                setActiveMode('test');
+                setFormData(prev => ({
+                  ...prev,
+                  invoiceId: prev.invoiceId.startsWith('INV-TEST-') 
+                    ? prev.invoiceId 
+                    : `INV-TEST-${prev.invoiceId.replace(/^INV-/, '')}`
+                }));
+              }}
               className={`px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeMode === 'test'
                   ? 'bg-white text-[#1E5338] shadow-xs font-bold'
@@ -1368,19 +1449,27 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               }`}
             >
               <span>🧪</span>
-              <span>Test Mode (Sandbox)</span>
+              <span>Test Sandbox</span>
             </button>
             <button
               type="button"
-              onClick={() => setActiveMode('live')}
+              onClick={() => {
+                setActiveMode('live');
+                setFormData(prev => ({
+                  ...prev,
+                  invoiceId: prev.invoiceId.startsWith('INV-TEST-')
+                    ? (customer?.invoice_number || getNextInvoiceId(customers))
+                    : prev.invoiceId
+                }));
+              }}
               className={`px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeMode === 'live'
-                  ? 'bg-white text-[#111827] shadow-xs font-bold'
+                  ? 'bg-white text-[#1E5338] shadow-xs font-bold'
                   : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
-              <span>🔒</span>
-              <span>Live Mode</span>
+              <span>⚡</span>
+              <span>Live Mode (Save to DB)</span>
             </button>
           </div>
 
@@ -1393,28 +1482,31 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           </button>
         </div>
 
-        {/* ─── 2. SANDBOX ALERT BANNER ─── */}
+        {/* ─── 2. SANDBOX / LIVE ALERT BANNER ─── */}
         {activeMode === 'test' ? (
           <div className="px-6 py-2 bg-amber-50/80 border-b border-amber-200/80 text-[11.5px] text-amber-900 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
               <span className="font-semibold">Test Sandbox Active:</span>
               <span>
-                All downloads and edits are local to your browser. <strong>Zero database changes</strong> will be saved to Supabase.
+                Downloads are local. <strong>Zero database records</strong> will be modified in Supabase.
               </span>
             </div>
             <div className="text-[11px] font-mono text-amber-800 hidden md:block">
-              ID: {formData.invoiceId}
+              TEST ID: {formData.invoiceId}
             </div>
           </div>
         ) : (
           <div className="px-6 py-2 bg-emerald-50/80 border-b border-emerald-200/80 text-[11.5px] text-emerald-900 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-600" />
-              <span className="font-semibold">Live Mode Safe Lock:</span>
+              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+              <span className="font-semibold">Live CRM Mode:</span>
               <span>
-                Backend writes are locked while testing is underway. All outputs download locally.
+                Generating invoice will associate and save <strong>{formData.invoiceId}</strong> directly with <strong>{formData.customerName}</strong> in Supabase.
               </span>
+            </div>
+            <div className="text-[11px] font-mono text-emerald-800 font-semibold hidden md:block">
+              ACTIVE ID: {formData.invoiceId}
             </div>
           </div>
         )}
@@ -2004,11 +2096,17 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             <button
               type="button"
               disabled={isGeneratingPdf}
-              onClick={handleDownloadTestPdf}
+              onClick={handleGenerateInvoice}
               className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs hover:shadow transition-all cursor-pointer"
             >
               <Download size={15} className={isGeneratingPdf ? 'animate-bounce' : ''} />
-              <span>{isGeneratingPdf ? 'Generating PDF...' : 'Download Test PDF'}</span>
+              <span>
+                {isGeneratingPdf
+                  ? 'Generating PDF...'
+                  : (activeMode === 'live' && selectedCustomerId !== 'sample_canva'
+                      ? 'Generate & Associate Invoice (PDF)'
+                      : 'Download Test PDF')}
+              </span>
             </button>
           </div>
         </div>
@@ -2019,7 +2117,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   );
 }
 
-export default function InvoiceGenerator({ isOpen, onClose, customer = null, customers = [], trips = [] }) {
+export default function InvoiceGenerator({ isOpen, onClose, customer = null, customers = [], trips = [], onInvoiceSaved = null }) {
   if (!isOpen) return null;
   return (
     <InvoiceErrorBoundary onClose={onClose}>
@@ -2028,6 +2126,7 @@ export default function InvoiceGenerator({ isOpen, onClose, customer = null, cus
         customer={customer} 
         customers={customers} 
         trips={trips} 
+        onInvoiceSaved={onInvoiceSaved}
       />
     </InvoiceErrorBoundary>
   );

@@ -46,7 +46,13 @@ import {
   deleteInvoiceByUrl 
 } from '../services/api';
 import { useDialog } from '../Store';
-import InvoiceGenerator from '../components/InvoiceGenerator';
+import InvoiceGenerator, { BOOKING_TYPES, TIER_OPTIONS } from '../components/InvoiceGenerator';
+import { 
+  getNextInvoiceId, 
+  recordGeneratedInvoiceId, 
+  saveTravelerInvoiceSettings, 
+  getTravelerInvoiceSettings 
+} from '../services/invoiceService';
 
 export default function Customer360({ defaultView = 'confirmed' }) {
   const { showAlert, showConfirm } = useDialog();
@@ -90,8 +96,12 @@ export default function Customer360({ defaultView = 'confirmed' }) {
     name: '',
     email: '',
     phone: '',
-    status: 'Lead',
+    status: 'Confirmed',
     interested_trip_id: '',
+    booking_type: 'CUSTOMIZED',
+    course_tier: 'None',
+    pickup_location: '',
+    package_desc: '',
     travel_start_date: '',
     travel_end_date: '',
     dates_unconfirmed: false,
@@ -184,9 +194,14 @@ export default function Customer360({ defaultView = 'confirmed' }) {
     setEditingCustomer(null);
     setInvoiceFile(null);
     const initialStatus = presetStatus || (activeTab === 'confirmed' ? 'Confirmed' : (activeTab === 'past' ? 'Past Traveler' : 'Lead'));
+    const nextAutoInvoiceId = getNextInvoiceId(customers);
+    
     setFormData({
       ...defaultCustomerForm,
       status: initialStatus,
+      invoice_number: nextAutoInvoiceId,
+      booking_type: 'CUSTOMIZED',
+      course_tier: 'None',
       dates_unconfirmed: false,
       discount: ''
     });
@@ -198,12 +213,19 @@ export default function Customer360({ defaultView = 'confirmed' }) {
     setInvoiceFile(null);
     const isDatesUnconfirmed = !customer.travel_start_date || customer.travel_start_date === 'TBD';
     const discountVal = customer.budget || '';
+    const savedSettings = getTravelerInvoiceSettings(customer.id) || {};
+    const trip = trips.find(t => t.id === customer.interested_trip_id);
+
     setFormData({
       name: customer.name || '',
       email: customer.email || '',
       phone: customer.phone || '',
       status: customer.status || 'Lead',
       interested_trip_id: customer.interested_trip_id || '',
+      booking_type: savedSettings.bookingType || 'CUSTOMIZED',
+      course_tier: savedSettings.selectedTier || 'None',
+      pickup_location: savedSettings.pickupLocation || (trip?.location ? `${trip.location.toUpperCase()} / ${trip.location.toUpperCase()}` : 'DEHRADUN / DEHRADUN'),
+      package_desc: savedSettings.packageDesc || (trip ? `${trip.name} Expedition` : (customer.trip || '')),
       travel_start_date: customer.travel_start_date || '',
       travel_end_date: customer.travel_end_date || '',
       dates_unconfirmed: isDatesUnconfirmed,
@@ -216,15 +238,15 @@ export default function Customer360({ defaultView = 'confirmed' }) {
       total_amount: customer.total_amount || '',
       amount_paid: customer.amount_paid || '',
       group_size: customer.group_size || 1,
-      invoice_number: customer.invoice_number || '',
+      invoice_number: customer.invoice_number || getNextInvoiceId(customers),
       invoice_date: customer.invoice_date || '',
       invoice_file_url: customer.invoice_file_url || ''
     });
     setIsModalOpen(true);
   };
 
-  const handleSaveCustomer = async (e) => {
-    e.preventDefault();
+  const handleSaveCustomer = async (e, openInvoiceAfter = false) => {
+    if (e && e.preventDefault) e.preventDefault();
     if (!formData.name.trim()) {
       showAlert('Required Field', 'Please provide a traveler name.', 'warning');
       return;
@@ -248,6 +270,8 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         }
       }
 
+      const cleanInvoiceId = (formData.invoice_number || '').trim() || getNextInvoiceId(customers);
+
       const payload = {
         name: formData.name.trim(),
         email: formData.email ? formData.email.trim() : null,
@@ -264,19 +288,20 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         total_amount: formData.total_amount ? parseFloat(formData.total_amount) : 0,
         amount_paid: finalAmountPaid ? parseFloat(finalAmountPaid) : 0,
         group_size: formData.group_size ? parseInt(formData.group_size) : 1,
-        invoice_number: formData.invoice_number || '',
-        invoice_date: formData.invoice_date || (formData.dates_unconfirmed ? '' : (formData.travel_start_date || '')),
+        invoice_number: cleanInvoiceId,
+        invoice_date: formData.invoice_date || (formData.dates_unconfirmed ? '' : (formData.travel_start_date || new Date().toISOString().split('T')[0])),
         invoice_file_url: uploadedUrl || null
       };
 
+      let savedCustomer = null;
       if (editingCustomer) {
-        await updateCustomer(editingCustomer.id, payload);
+        savedCustomer = await updateCustomer(editingCustomer.id, payload);
         showAlert('Updated', `${payload.name}'s dossier was updated successfully.`, 'success');
       } else {
-        const created = await createCustomer(payload);
+        savedCustomer = await createCustomer(payload);
         if (payload.interested_trip_id && (payload.status === 'Confirmed' || payload.status === 'Past Traveler')) {
           await createBooking({
-            customer_id: created.id,
+            customer_id: savedCustomer.id,
             trip_id: payload.interested_trip_id,
             total_amount: payload.total_amount || 0,
             amount_paid: payload.amount_paid || 0,
@@ -286,8 +311,24 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         showAlert('Created', `${payload.name} was added to the workspace.`, 'success');
       }
 
+      // Persist traveler-specific invoice settings & advance sequence
+      if (savedCustomer && savedCustomer.id) {
+        saveTravelerInvoiceSettings(savedCustomer.id, {
+          bookingType: formData.booking_type || 'CUSTOMIZED',
+          selectedTier: formData.course_tier || 'None',
+          pickupLocation: formData.pickup_location || '',
+          packageDesc: formData.package_desc || ''
+        });
+        recordGeneratedInvoiceId(cleanInvoiceId);
+      }
+
       setIsModalOpen(false);
-      loadData();
+      await loadData();
+
+      if (openInvoiceAfter && savedCustomer) {
+        setInvoiceStudioCustomer(savedCustomer);
+        setIsInvoiceStudioOpen(true);
+      }
     } catch (err) {
       showAlert('Save Error', err.message, 'error');
     }
@@ -742,13 +783,29 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                         </td>
 
                         <td className="py-3.5 px-4 text-right" onClick={e => e.stopPropagation()}>
-                          <button 
-                            type="button" 
-                            onClick={() => handleOpenEditModal(item)}
-                            className="p-1 text-[#9CA3AF] hover:text-[#111827] transition-colors"
-                          >
-                            <MoreHorizontal size={14} />
-                          </button>
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInvoiceStudioCustomer(item);
+                                setIsInvoiceStudioOpen(true);
+                              }}
+                              className="px-2.5 py-1 rounded-lg bg-[#EAF3ED] hover:bg-[#1E5338] text-[#1E5338] hover:text-white text-[11px] font-semibold flex items-center gap-1 transition-all shadow-2xs whitespace-nowrap cursor-pointer group"
+                              title="Open Invoice Studio for this traveler"
+                            >
+                              <FileText size={12} className="text-[#1E5338] group-hover:text-white transition-colors" />
+                              <span>Invoice</span>
+                            </button>
+
+                            <button 
+                              type="button" 
+                              onClick={() => handleOpenEditModal(item)}
+                              className="p-1 text-[#9CA3AF] hover:text-[#111827] hover:bg-[#F3F4F6] rounded-md transition-colors cursor-pointer"
+                              title="Edit traveler dossier"
+                            >
+                              <MoreHorizontal size={14} />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -913,14 +970,27 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                   </button>
                 </div>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => handleOpenEditModal(selectedEnquiry)}
-                  className="w-full py-2 rounded-xl border border-[#EBECEB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <FileText size={13} />
-                  <span>View / Edit Traveler Dossier</span>
-                </button>
+                <div className="flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInvoiceStudioCustomer(selectedEnquiry);
+                      setIsInvoiceStudioOpen(true);
+                    }}
+                    className="w-full py-2 rounded-xl bg-[#EAF3ED] hover:bg-[#D8EADB] text-xs font-semibold text-[#1E5338] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <FileText size={13} />
+                    <span>Generate Invoice</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEditModal(selectedEnquiry)}
+                    className="w-full py-2 rounded-xl border border-[#EBECEB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <FileText size={13} />
+                    <span>View / Edit Traveler Dossier</span>
+                  </button>
+                </div>
               )}
             </div>
 
@@ -1081,7 +1151,17 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                     </label>
                     <select
                       value={formData.interested_trip_id || ''}
-                      onChange={e => setFormData({ ...formData, interested_trip_id: e.target.value })}
+                      onChange={e => {
+                        const tripId = e.target.value;
+                        const trip = trips.find(t => t.id === tripId);
+                        setFormData(prev => ({
+                          ...prev,
+                          interested_trip_id: tripId,
+                          package_desc: trip ? `${trip.name} Expedition` : prev.package_desc,
+                          pickup_location: trip?.location ? `${trip.location.toUpperCase()} / ${trip.location.toUpperCase()}` : prev.pickup_location,
+                          total_amount: trip?.price ? String(parseFloat(trip.price) * (prev.group_size || 1)) : prev.total_amount
+                        }));
+                      }}
                       className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none cursor-pointer"
                     >
                       <option value="">Select expedition destination...</option>
@@ -1180,6 +1260,75 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                       <option value="CSV Import">CSV Import</option>
                     </select>
                   </div>
+
+                  {/* ─── INVOICE & EXPERIENCE VARIATIONS ─── */}
+                  <div className="sm:col-span-3 pt-2 border-t border-[#F0F2F0]">
+                    <span className="text-[11px] font-bold text-[#1E5338] uppercase tracking-wider block mb-3">
+                      Invoice Customization &amp; Course Tier
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      {/* Booking Type */}
+                      <div>
+                        <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                          Booking Type (Invoice Pill)
+                        </label>
+                        <select
+                          value={formData.booking_type}
+                          onChange={e => setFormData({ ...formData, booking_type: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-xs font-semibold text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] outline-none cursor-pointer"
+                        >
+                          {BOOKING_TYPES.map(bt => (
+                            <option key={bt.value} value={bt.value}>{bt.label}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Course Tier */}
+                      <div>
+                        <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                          Course Tier (Color Capsule)
+                        </label>
+                        <select
+                          value={formData.course_tier}
+                          onChange={e => setFormData({ ...formData, course_tier: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-xs font-semibold text-[#111827] hover:border-[#D1D5DB] focus:border-[#1E5338] outline-none cursor-pointer"
+                        >
+                          {TIER_OPTIONS.map(to => (
+                            <option key={to.value} value={to.value}>{to.label}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Transit Hub */}
+                      <div>
+                        <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                          Pickup / Transit Hub
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.pickup_location}
+                          onChange={e => setFormData({ ...formData, pickup_location: e.target.value })}
+                          placeholder="e.g. DEHRADUN / DEHRADUN"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-xs text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] outline-none"
+                        />
+                      </div>
+
+                      {/* Invoice Table Line Description */}
+                      <div className="sm:col-span-3">
+                        <label className="block text-xs font-semibold text-[#374151] mb-1.5">
+                          Printed Line Item Description (Invoice Table)
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.package_desc}
+                          onChange={e => setFormData({ ...formData, package_desc: e.target.value })}
+                          placeholder="e.g. Basic Ski Course – Gulmarg or Kedarkantha Winter Trek"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-xs text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] outline-none"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
                 </div>
               </div>
 
@@ -1291,18 +1440,31 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                         </span>
                       </div>
 
-                      {/* Invoice Reference */}
+                      {/* Invoice Reference & Auto Sequence */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#374151] mb-1.5">
-                          Invoice Reference
-                        </label>
+                        <div className="flex items-center justify-between mb-1.5">
+                          <label className="block text-xs font-semibold text-[#374151]">
+                            Invoice Reference / ID
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => setFormData({ ...formData, invoice_number: getNextInvoiceId(customers) })}
+                            className="text-[10.5px] font-mono text-[#1E5338] bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 transition-colors flex items-center gap-1 cursor-pointer"
+                            title="Auto-detect next sequential invoice ID from database records"
+                          >
+                            <span>⚡ Next: {getNextInvoiceId(customers)}</span>
+                          </button>
+                        </div>
                         <input 
                           type="text"
                           value={formData.invoice_number}
                           onChange={e => setFormData({ ...formData, invoice_number: e.target.value })}
-                          placeholder="e.g. INV-2026-001"
+                          placeholder="e.g. INV-250411"
                           className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 focus:bg-white text-sm font-mono text-[#111827] placeholder:text-[#9CA3AF] hover:border-[#D1D5DB] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none"
                         />
+                        <span className="text-[10.5px] text-[#6B7280] mt-1 block">
+                          Auto-sequences +1 from last invoice. Or enter a customized 3rd-party ID (e.g. from Canva) which CRM will track.
+                        </span>
                       </div>
 
                       {/* Invoice Attachment */}
@@ -1347,19 +1509,28 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                   </button>
                 ) : <div />}
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5 flex-wrap">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-5 py-2.5 rounded-xl border border-[#E5E7EB] hover:border-[#D1D5DB] hover:bg-[#F8F9FA] text-xs font-medium text-[#4B5563] transition-colors cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl border border-[#E5E7EB] hover:border-[#D1D5DB] hover:bg-[#F8F9FA] text-xs font-medium text-[#4B5563] transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold shadow-xs hover:shadow transition-all cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl border border-[#1E5338] text-[#1E5338] hover:bg-[#EAF3ED] text-xs font-semibold transition-all cursor-pointer"
                   >
                     {editingCustomer ? 'Update Dossier' : 'Save Traveler'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => handleSaveCustomer(e, true)}
+                    className="px-5 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold shadow-xs hover:shadow transition-all cursor-pointer flex items-center gap-1.5"
+                    title="Save traveler dossier and immediately open Invoice Studio with pre-filled details"
+                  >
+                    <FileText size={14} />
+                    <span>Save &amp; Generate Invoice ⚡</span>
                   </button>
                 </div>
               </div>
@@ -1371,13 +1542,14 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         document.body
       )}
 
-      {/* ─── 8. AUTOMATED INVOICE STUDIO (TEST MODE SANDBOX) ─── */}
+      {/* ─── 8. AUTOMATED INVOICE STUDIO ─── */}
       <InvoiceGenerator
         isOpen={isInvoiceStudioOpen}
         onClose={() => setIsInvoiceStudioOpen(false)}
         customer={invoiceStudioCustomer}
         customers={customers}
         trips={trips}
+        onInvoiceSaved={() => loadData()}
       />
 
     </div>
