@@ -208,6 +208,18 @@ export default function Customer360({ defaultView = 'confirmed' }) {
     setIsModalOpen(true);
   };
 
+  // Helper to sanitize dates for Postgres DATE column (never returns "")
+  const sanitizeDateForPg = (val, fallback = null) => {
+    if (!val || typeof val !== 'string') return fallback;
+    const trimmed = val.trim();
+    if (!trimmed || trimmed === 'TBD' || trimmed === 'null' || trimmed === 'undefined' || trimmed.toLowerCase().includes('confirm')) {
+      return fallback;
+    }
+    const clean = trimmed.split('T')[0];
+    const d = new Date(clean);
+    return isNaN(d.getTime()) ? fallback : clean;
+  };
+
   const handleOpenEditModal = (customer) => {
     setEditingCustomer(customer);
     setInvoiceFile(null);
@@ -215,6 +227,16 @@ export default function Customer360({ defaultView = 'confirmed' }) {
     const discountVal = customer.budget || '';
     const savedSettings = getTravelerInvoiceSettings(customer.id) || {};
     const trip = trips.find(t => t.id === customer.interested_trip_id);
+
+    // Look for existing invoice number on customer record or attached PDF or settings
+    let existingInvoiceId = (customer.invoice_number || '').trim();
+    if (!existingInvoiceId && customer.invoice_pdf_url) {
+      const match = customer.invoice_pdf_url.match(/INV-\d+/i);
+      if (match) existingInvoiceId = match[0].toUpperCase();
+    }
+    if (!existingInvoiceId && savedSettings.invoiceId) {
+      existingInvoiceId = savedSettings.invoiceId;
+    }
 
     setFormData({
       name: customer.name || '',
@@ -238,8 +260,8 @@ export default function Customer360({ defaultView = 'confirmed' }) {
       total_amount: customer.total_amount || '',
       amount_paid: customer.amount_paid || '',
       group_size: customer.group_size || 1,
-      invoice_number: customer.invoice_number || getNextInvoiceId(customers),
-      invoice_date: customer.invoice_date || '',
+      invoice_number: existingInvoiceId || getNextInvoiceId(customers),
+      invoice_date: sanitizeDateForPg(customer.invoice_date) || '',
       invoice_file_url: customer.invoice_file_url || ''
     });
     setIsModalOpen(true);
@@ -272,24 +294,30 @@ export default function Customer360({ defaultView = 'confirmed' }) {
 
       const cleanInvoiceId = (formData.invoice_number || '').trim() || getNextInvoiceId(customers);
 
+      // Safe Postgres Date handling: NEVER pass empty string "" to a DATE column!
+      const safeInvoiceDate = sanitizeDateForPg(formData.invoice_date) || 
+        (!formData.dates_unconfirmed && sanitizeDateForPg(formData.travel_start_date)) || 
+        (editingCustomer?.invoice_date ? sanitizeDateForPg(editingCustomer.invoice_date) : null) ||
+        new Date().toISOString().split('T')[0];
+
       const payload = {
         name: formData.name.trim(),
         email: formData.email ? formData.email.trim() : null,
         phone: formData.phone ? formData.phone.trim() : null,
         status: formData.status,
         interested_trip_id: formData.interested_trip_id || null,
-        travel_start_date: formData.dates_unconfirmed ? null : (formData.travel_start_date || null),
-        travel_end_date: formData.dates_unconfirmed ? null : (formData.travel_end_date || null),
+        travel_start_date: formData.dates_unconfirmed ? null : sanitizeDateForPg(formData.travel_start_date),
+        travel_end_date: formData.dates_unconfirmed ? null : sanitizeDateForPg(formData.travel_end_date),
         lead_source: formData.lead_source || 'WhatsApp',
         budget: formData.discount ? String(formData.discount).trim() : '',
         highest_altitude_reached: formData.highest_altitude_reached || '',
         medical_flags: formData.medical_flags || '',
         dietary_restrictions: formData.dietary_restrictions || '',
-        total_amount: formData.total_amount ? parseFloat(formData.total_amount) : 0,
-        amount_paid: finalAmountPaid ? parseFloat(finalAmountPaid) : 0,
+        total_amount: !isNaN(parseFloat(formData.total_amount)) ? parseFloat(formData.total_amount) : 0,
+        amount_paid: !isNaN(parseFloat(finalAmountPaid)) ? parseFloat(finalAmountPaid) : 0,
         group_size: formData.group_size ? parseInt(formData.group_size) : 1,
         invoice_number: cleanInvoiceId,
-        invoice_date: formData.invoice_date || (formData.dates_unconfirmed ? '' : (formData.travel_start_date || new Date().toISOString().split('T')[0])),
+        invoice_date: safeInvoiceDate,
         invoice_file_url: uploadedUrl || null
       };
 
@@ -769,7 +797,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
 
                         <td className="py-3.5 px-4 text-[#6B7280]">
                           <span className="font-mono text-[11px] block text-[#111827]">
-                            {item.invoice_number || `INV-${String(item.id).slice(0, 5)}`}
+                            {item.invoice_number || (item.invoice_pdf_url?.match(/INV-\d+/i)?.[0]?.toUpperCase()) || `INV-${String(item.id).slice(0, 5)}`}
                           </span>
                           <span className="text-[11px]">
                             {item.travel_start_date ? (

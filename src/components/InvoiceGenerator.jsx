@@ -1164,8 +1164,10 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       const selectedTier = savedSettings.selectedTier || 'None';
       const opNote = savedSettings.operationalSchedule || getSmartOperationalNote(trip?.name || customer.trip || 'Kedarkantha Trek', bookingType, selectedTier);
 
-      const realId = customer.invoice_number || getNextInvoiceId(customers);
-      const initialInvId = customer ? realId : (customer?.invoice_number ? `INV-TEST-${customer.invoice_number.replace(/^INV-/, '')}` : 'INV-TEST-250410');
+      const realId = (customer.invoice_number && customer.invoice_number.trim()) || 
+        (customer.invoice_pdf_url?.match(/INV-\d+/i)?.[0]?.toUpperCase()) || 
+        getNextInvoiceId(customers);
+      const initialInvId = customer ? realId : (realId ? `INV-TEST-${realId.replace(/^INV-/, '')}` : 'INV-TEST-250410');
 
       return {
         customerName: customer.name || 'Traveler Name',
@@ -1236,9 +1238,13 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     const selectedTier = savedSettings.selectedTier || 'None';
     const opNote = savedSettings.operationalSchedule || getSmartOperationalNote(trip?.name || c.trip || 'Kedarkantha Trek', bookingType, selectedTier);
 
+    const realId = (c.invoice_number && c.invoice_number.trim()) || 
+      (c.invoice_pdf_url?.match(/INV-\d+/i)?.[0]?.toUpperCase()) || 
+      getNextInvoiceId(customers);
+
     const invId = activeMode === 'live'
-      ? (c.invoice_number || getNextInvoiceId(customers))
-      : (c.invoice_number ? `INV-TEST-${c.invoice_number.replace(/^INV-/, '')}` : 'INV-TEST-250410');
+      ? realId
+      : (realId ? `INV-TEST-${realId.replace(/^INV-/, '')}` : 'INV-TEST-250410');
 
     setFormData({
       customerName: c.name || 'Traveler Name',
