@@ -18,11 +18,32 @@ import {
   Compass,
   ZoomIn,
   ZoomOut,
-  Maximize2
+  Maximize2,
+  RefreshCw,
+  Award
 } from 'lucide-react';
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
 import { CANVA_LOGO_B64, CANVA_SIGNATURE_B64 } from '../assets/embedded_assets.js';
+
+// Predefined Tiers for Ski Courses & Expeditions with calibrated luxury colors
+export const TIER_OPTIONS = [
+  { value: 'None', label: 'None (Standard)', bg: '#F3F4F6', border: '#D1D5DB', text: '#374151', dot: '#9CA3AF' },
+  { value: 'Bronze', label: 'Bronze Tier', bg: '#6E3F19', border: '#9A5826', text: '#FFFFFF', dot: '#F59E0B' },
+  { value: 'Silver', label: 'Silver Tier', bg: '#475569', border: '#64748B', text: '#F8FAFC', dot: '#E2E8F0' },
+  { value: 'Gold', label: 'Gold Tier', bg: '#B45309', border: '#D97706', text: '#FFFBEB', dot: '#FDE047' },
+  { value: 'Diamond', label: 'Diamond Tier', bg: '#0284C7', border: '#38BDF8', text: '#F0F9FF', dot: '#A5F3FC' },
+  { value: 'Platinum', label: 'Platinum Tier', bg: '#18181B', border: '#A1A1AA', text: '#FAFAFA', dot: '#E4E4E7' }
+];
+
+// Booking departure types
+export const BOOKING_TYPES = [
+  { value: 'CUSTOMIZED', label: 'Customized' },
+  { value: 'GENERAL', label: 'General' },
+  { value: 'FIXED DEPARTURE', label: 'Fixed Departure' },
+  { value: 'PRIVATE BATCH', label: 'Private Batch' },
+  { value: 'NONE', label: 'None (Hide Pill)' }
+];
 
 // Default Sample Data from the Canva Reference Invoice (Rushi Patel)
 const DEFAULT_CANVA_SAMPLE = {
@@ -35,6 +56,8 @@ const DEFAULT_CANVA_SAMPLE = {
   packageDesc: 'Kedarkantha Winter Trek',
   expeditionBadge: 'WINTER SUMMIT TREKKING',
   bookingType: 'CUSTOMIZED',
+  selectedTier: 'None',
+  autoSyncDesc: true,
   durationBadge: '5D|4N',
   pickupLocation: 'DEHRADUN / DEHRADUN',
   pricePerPax: 6000,
@@ -88,6 +111,39 @@ function formatINRShort(val) {
 function buildCanvaHtml(data, settings) {
   const companyLogo = settings?.logo_url || CANVA_LOGO_B64;
   const companySignature = settings?.signature_url || CANVA_SIGNATURE_B64;
+
+  const tierStyle = TIER_OPTIONS.find(t => t.value === data.selectedTier && t.value !== 'None');
+  const tierBadgeHtml = tierStyle ? `
+    <span style="
+      background: ${tierStyle.bg};
+      border: 1.2px solid ${tierStyle.border};
+      color: ${tierStyle.text};
+      font-family: 'Roboto Mono', monospace;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      padding: 3px 11px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 4.5px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    ">
+      <span style="width: 4.5px; height: 4.5px; border-radius: 50%; background: ${tierStyle.dot}; display: inline-block;"></span>
+      ${tierStyle.value.toUpperCase()} TIER
+    </span>` : '';
+
+  const bookingBadgeHtml = (data.bookingType && data.bookingType !== 'NONE') ? `
+    <span class="pill-outline"><span class="pill-dot"></span> ${data.bookingType}</span>` : '';
+
+  const tableTierBadge = tierStyle 
+    ? `· ${tierStyle.value.toUpperCase()} TIER` 
+    : (data.bookingType && data.bookingType !== 'NONE' ? `· ${data.bookingType}` : 'GENERAL');
+
+  const headingSizeClass = (data.expeditionName?.length > 40) 
+    ? 'heading-sm' 
+    : (data.expeditionName?.length > 25 ? 'heading-md' : '');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -229,13 +285,16 @@ function buildCanvaHtml(data, settings) {
     justify-content: space-between;
     align-items: flex-end;
     margin-top: 24px;
-    padding: 0;
+    gap: 16px;
   }
 
   .banner-left {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    max-width: 500px;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
 
   .pill-dark {
@@ -261,11 +320,30 @@ function buildCanvaHtml(data, settings) {
     line-height: 1.15;
   }
 
+  .expedition-heading.heading-md {
+    font-size: 23px;
+    line-height: 1.2;
+  }
+
+  .expedition-heading.heading-sm {
+    font-size: 20px;
+    line-height: 1.25;
+  }
+
   .banner-right {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 8px;
+    shrink: 0;
+  }
+
+  .banner-pills-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
 
   .pill-outline {
@@ -790,10 +868,13 @@ function buildCanvaHtml(data, settings) {
       <div class="expedition-banner">
         <div class="banner-left">
           <div class="pill-dark">${data.expeditionBadge}</div>
-          <div class="expedition-heading">${data.expeditionName}</div>
+          <div class="expedition-heading ${headingSizeClass}">${data.expeditionName}</div>
         </div>
         <div class="banner-right">
-          <div class="pill-outline"><span class="pill-dot"></span> ${data.bookingType}</div>
+          <div class="banner-pills-row">
+            ${bookingBadgeHtml}
+            ${tierBadgeHtml}
+          </div>
           <div class="duration-box">
             <div class="duration-label">DURATION</div>
             <div class="duration-value">${data.durationBadge}</div>
@@ -846,7 +927,7 @@ function buildCanvaHtml(data, settings) {
             <td>
               <div class="package-title-cell">
                 <span class="package-name">${data.packageDesc}</span>
-                <span class="package-badge">${data.durationBadge} GENERAL</span>
+                <span class="package-badge">${data.durationBadge} ${tableTierBadge}</span>
               </div>
             </td>
             <td class="cell-pax">${data.pax}</td>
@@ -1008,8 +1089,10 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         pax: pax,
         expeditionName: trip?.name || customer.trip || 'Kedarkantha Trek',
         packageDesc: trip ? `${trip.name} Expedition` : (customer.trip || 'Kedarkantha Winter Trek'),
-        expeditionBadge: trip?.category ? trip.category.toUpperCase() : 'WINTER SUMMIT TREKKING',
+        expeditionBadge: trip?.category ? trip.category.toUpperCase() : (trip?.name?.toLowerCase().includes('ski') ? 'ALPINE SKI PROGRAM' : 'WINTER SUMMIT TREKKING'),
         bookingType: 'CUSTOMIZED',
+        selectedTier: 'None',
+        autoSyncDesc: true,
         durationBadge: trip?.duration ? (trip.duration.includes('|') ? trip.duration : `${trip.duration}D|${Math.max(1, trip.duration - 1)}N`) : '5D|4N',
         pickupLocation: trip?.location ? `${trip.location.toUpperCase()} / ${trip.location.toUpperCase()}` : 'DEHRADUN / DEHRADUN',
         pricePerPax: pricePerPax,
@@ -1067,8 +1150,10 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       pax: pax,
       expeditionName: trip?.name || c.trip || 'Kedarkantha Trek',
       packageDesc: trip ? `${trip.name} Expedition` : (c.trip || 'Kedarkantha Winter Trek'),
-      expeditionBadge: trip?.category ? trip.category.toUpperCase() : 'WINTER SUMMIT TREKKING',
+      expeditionBadge: trip?.category ? trip.category.toUpperCase() : (trip?.name?.toLowerCase().includes('ski') ? 'ALPINE SKI PROGRAM' : 'WINTER SUMMIT TREKKING'),
       bookingType: 'CUSTOMIZED',
+      selectedTier: 'None',
+      autoSyncDesc: true,
       durationBadge: trip?.duration ? (trip.duration.includes('|') ? trip.duration : `${trip.duration}D|${Math.max(1, trip.duration - 1)}N`) : '5D|4N',
       pickupLocation: trip?.location ? `${trip.location.toUpperCase()} / ${trip.location.toUpperCase()}` : 'DEHRADUN / DEHRADUN',
       pricePerPax: pricePerPax,
@@ -1346,9 +1431,42 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 <input
                   type="text"
                   value={formData.expeditionName}
-                  onChange={e => setFormData({ ...formData, expeditionName: e.target.value })}
+                  onChange={e => {
+                    const val = e.target.value;
+                    setFormData(prev => ({
+                      ...prev,
+                      expeditionName: val,
+                      packageDesc: prev.autoSyncDesc ? val : prev.packageDesc
+                    }));
+                  }}
+                  placeholder="e.g. Basic Ski Course – Gulmarg"
                   className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs font-bold text-[#111827] focus:border-[#1E5338] outline-none"
                 />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4B5563]">Line Item Description</label>
+                  <button
+                    type="button"
+                    onClick={() => setFormData(prev => ({ ...prev, packageDesc: prev.expeditionName, autoSyncDesc: true }))}
+                    className="text-[10px] text-[#1E5338] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                    title="Sync with Banner Title"
+                  >
+                    <RefreshCw size={10} />
+                    <span>Sync with Title</span>
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={formData.packageDesc}
+                  onChange={e => setFormData({ ...formData, packageDesc: e.target.value, autoSyncDesc: false })}
+                  placeholder="e.g. Basic Ski Course – Gulmarg (9D/8N Training Plan)"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                />
+                <p className="text-[10px] text-[#9CA3AF] mt-0.5">
+                  Reflected in the financial line items table under Expedition Description.
+                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -1371,6 +1489,55 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   />
                 </div>
               </div>
+
+              {/* Booking Type & Tier Options */}
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Booking Type</label>
+                  <select
+                    value={formData.bookingType}
+                    onChange={e => setFormData({ ...formData, bookingType: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none cursor-pointer"
+                  >
+                    {BOOKING_TYPES.map(bt => (
+                      <option key={bt.value} value={bt.value}>{bt.label}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Course Tier</label>
+                  <select
+                    value={formData.selectedTier}
+                    onChange={e => setFormData({ ...formData, selectedTier: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none cursor-pointer font-medium"
+                  >
+                    {TIER_OPTIONS.map(to => (
+                      <option key={to.value} value={to.value}>{to.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              {/* Live Tier Pill Preview */}
+              {formData.selectedTier && formData.selectedTier !== 'None' && (
+                <div className="p-2.5 rounded-xl bg-white border border-[#E5E7EB] flex items-center justify-between shadow-2xs">
+                  <span className="text-[10.5px] font-medium text-[#6B7280]">Active Tier Pill:</span>
+                  <span 
+                    style={{
+                      backgroundColor: TIER_OPTIONS.find(t => t.value === formData.selectedTier)?.bg,
+                      borderColor: TIER_OPTIONS.find(t => t.value === formData.selectedTier)?.border,
+                      color: TIER_OPTIONS.find(t => t.value === formData.selectedTier)?.text,
+                    }}
+                    className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 shadow-xs uppercase tracking-wider"
+                  >
+                    <span 
+                      style={{ backgroundColor: TIER_OPTIONS.find(t => t.value === formData.selectedTier)?.dot }}
+                      className="w-1.5 h-1.5 rounded-full"
+                    />
+                    {formData.selectedTier} Tier
+                  </span>
+                </div>
+              )}
 
               <div>
                 <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Pickup / Transit Hub</label>
