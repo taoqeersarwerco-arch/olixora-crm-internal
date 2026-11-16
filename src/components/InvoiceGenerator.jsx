@@ -94,7 +94,7 @@ function buildCanvaHtml(data, settings) {
 <head>
 <meta charset="UTF-8">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700&family=Roboto+Mono:ital,wght@0,400;0,500;0,600;0,700&display=swap');
 
   @page {
     size: A4 portrait;
@@ -110,7 +110,7 @@ function buildCanvaHtml(data, settings) {
   }
 
   body {
-    font-family: 'Poppins', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Poppins', sans-serif;
     color: #111111;
     background: #ffffff;
     line-height: 1.35;
@@ -125,7 +125,7 @@ function buildCanvaHtml(data, settings) {
     width: 210mm;
     height: 297mm;
     max-height: 297mm;
-    padding: 11mm 16mm 10mm 16mm;
+    padding: 18mm 20mm 16mm 20mm;
     margin: 0 auto;
     background: #ffffff;
     display: flex;
@@ -141,31 +141,32 @@ function buildCanvaHtml(data, settings) {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding-bottom: 9px;
-    border-bottom: 1.5px solid #F0F2F0;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #E5E7EB;
   }
 
   .brand-left {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
   }
 
   .brand-logo-img {
-    height: 38px;
+    height: 44px;
     width: auto;
-    max-width: 180px;
+    max-width: 190px;
     object-fit: contain;
     display: block;
   }
 
   .brand-address {
-    font-size: 7.5px;
-    font-weight: 600;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 8px;
+    font-weight: 500;
     color: #4B5563;
     letter-spacing: 0.8px;
     text-transform: uppercase;
-    margin-top: 2px;
+    margin-top: 3px;
   }
 
   .header-right {
@@ -176,45 +177,49 @@ function buildCanvaHtml(data, settings) {
   }
 
   .invoice-title {
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: 8px;
-    color: #111111;
-    margin-right: -8px;
-    margin-bottom: 3px;
-    text-transform: uppercase;
     font-family: 'Poppins', sans-serif;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 6px;
+    color: #111111;
+    margin-right: -6px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
   }
 
   .meta-grid {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    font-size: 10px;
+    gap: 3px;
+    font-size: 9.5px;
   }
 
   .meta-row {
     display: flex;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 8px;
   }
 
   .meta-label {
-    font-weight: 600;
+    font-family: 'Roboto Mono', monospace;
+    font-weight: 500;
     color: #6B7280;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
+    font-size: 9px;
   }
 
   .meta-colon {
+    font-family: 'Roboto Mono', monospace;
     color: #9CA3AF;
   }
 
   .meta-value {
-    font-weight: 700;
+    font-family: 'Roboto Mono', monospace;
+    font-weight: 600;
     color: #111111;
-    font-family: 'Poppins', monospace;
-    min-width: 95px;
+    font-size: 9.5px;
+    min-width: 105px;
     text-align: right;
   }
 
@@ -222,47 +227,61 @@ function buildCanvaHtml(data, settings) {
   .expedition-banner {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    margin-top: 9px;
-    padding: 2px 0;
+    align-items: flex-end;
+    margin-top: 24px;
+    padding: 0;
   }
 
   .banner-left {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-  }
-
-  .banner-pills {
-    display: flex;
-    align-items: center;
-    gap: 7px;
+    gap: 8px;
   }
 
   .pill-dark {
+    font-family: 'Roboto Mono', monospace;
     background: #111111;
     color: #ffffff;
-    font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    padding: 3px 11px;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    padding: 4px 14px;
     border-radius: 9999px;
     text-transform: uppercase;
+    display: inline-block;
+    width: fit-content;
+  }
+
+  .expedition-heading {
+    font-family: 'Poppins', sans-serif;
+    font-size: 27px;
+    font-weight: 600;
+    color: #111111;
+    letter-spacing: -0.4px;
+    line-height: 1.15;
+  }
+
+  .banner-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
   }
 
   .pill-outline {
+    font-family: 'Roboto Mono', monospace;
     background: #ffffff;
     color: #111111;
     border: 1.2px solid #D1D5DB;
     font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    padding: 2.5px 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    padding: 3px 12px;
     border-radius: 9999px;
     text-transform: uppercase;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
   }
 
   .pill-dot {
@@ -273,93 +292,91 @@ function buildCanvaHtml(data, settings) {
     display: inline-block;
   }
 
-  .expedition-heading {
-    font-size: 30px;
-    font-weight: 900;
-    color: #111111;
-    letter-spacing: -0.8px;
-    line-height: 1.1;
-    font-family: 'Poppins', sans-serif;
-  }
-
   .duration-box {
     background: #054E2B;
     color: #ffffff;
     border-radius: 12px;
-    padding: 7px 20px;
+    padding: 8px 22px;
     text-align: center;
-    min-width: 115px;
-    box-shadow: 0 4px 10px rgba(5, 78, 43, 0.18);
+    min-width: 125px;
+    box-shadow: 0 4px 10px rgba(5, 78, 43, 0.15);
   }
 
   .duration-label {
+    font-family: 'Roboto Mono', monospace;
     font-size: 7.5px;
-    font-weight: 700;
-    letter-spacing: 2.5px;
+    font-weight: 500;
+    letter-spacing: 2px;
     opacity: 0.9;
     text-transform: uppercase;
-    margin-bottom: 1px;
+    margin-bottom: 2px;
   }
 
   .duration-value {
-    font-size: 26px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    line-height: 1.1;
     font-family: 'Poppins', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
   }
 
   /* 3. DUAL INFO CARDS */
   .info-cards-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 9px;
+    gap: 18px;
+    margin-top: 24px;
   }
 
   .info-card {
-    background: #F6F6F6;
-    border: 1px solid #D9D9D9;
-    border-radius: 10px;
-    padding: 10px 14px;
+    background: #F7F7F7;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 14px 18px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    min-height: 108px;
   }
 
   .card-header-label {
+    font-family: 'Roboto Mono', monospace;
     font-size: 8.5px;
-    font-weight: 700;
-    letter-spacing: 1px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
     color: #6B7280;
     text-transform: uppercase;
-    margin-bottom: 2px;
+    margin-bottom: 4px;
   }
 
   .card-main-title {
+    font-family: 'Poppins', sans-serif;
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 600;
     color: #111111;
-    line-height: 1.2;
-    margin-bottom: 2px;
+    line-height: 1.25;
+    margin-bottom: 3px;
   }
 
   .card-subtext {
+    font-family: 'Poppins', sans-serif;
     font-size: 9px;
+    font-weight: 400;
     color: #4B5563;
-    line-height: 1.35;
+    line-height: 1.45;
   }
 
   .card-divider {
     height: 1px;
-    background: #D9D9D9;
-    margin: 6px 0;
+    background: #E5E7EB;
+    margin: 8px 0;
   }
 
   .card-footer-meta {
+    font-family: 'Roboto Mono', monospace;
     font-size: 8px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
+    font-weight: 500;
+    letter-spacing: 0.6px;
     color: #374151;
     text-transform: uppercase;
   }
@@ -369,41 +386,42 @@ function buildCanvaHtml(data, settings) {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    margin-top: 9px;
+    margin-top: 24px;
     border-radius: 10px;
     overflow: hidden;
-    border: 1px solid #D9D9D9;
+    border: 1px solid #E5E7EB;
   }
 
   .items-table thead th {
-    background: #F6F6F6;
+    font-family: 'Roboto Mono', monospace;
+    background: #F7F7F7;
     color: #374151;
     font-size: 8.5px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    padding: 7px 14px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    padding: 10px 18px;
     text-align: left;
     text-transform: uppercase;
-    border-bottom: 1px solid #D9D9D9;
+    border-bottom: 1px solid #E5E7EB;
   }
 
   .items-table th.col-pax {
     text-align: center;
-    width: 60px;
+    width: 70px;
   }
 
   .items-table th.col-price {
     text-align: right;
-    width: 110px;
+    width: 120px;
   }
 
   .items-table th.col-total {
     text-align: right;
-    width: 110px;
+    width: 120px;
   }
 
   .items-table tbody td {
-    padding: 10px 14px;
+    padding: 13px 18px;
     font-size: 10px;
     vertical-align: middle;
     background: #ffffff;
@@ -412,45 +430,48 @@ function buildCanvaHtml(data, settings) {
   .package-title-cell {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
   }
 
   .package-name {
-    font-size: 12px;
-    font-weight: 800;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
     color: #111111;
   }
 
   .package-badge {
+    font-family: 'Roboto Mono', monospace;
     display: inline-block;
     background: #E5E7EB;
     color: #374151;
     font-size: 7.5px;
-    font-weight: 700;
-    padding: 2px 7px;
+    font-weight: 600;
+    padding: 2.5px 8px;
     border-radius: 4px;
     width: fit-content;
     letter-spacing: 0.5px;
   }
 
   .cell-pax {
+    font-family: 'Roboto Mono', monospace;
     text-align: center;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 11px;
   }
 
   .cell-price {
+    font-family: 'Roboto Mono', monospace;
     text-align: right;
-    font-weight: 600;
+    font-weight: 500;
     font-size: 11px;
-    font-family: 'Poppins', monospace;
   }
 
   .cell-total {
+    font-family: 'Roboto Mono', monospace;
     text-align: right;
-    font-weight: 800;
-    font-size: 11.5px;
-    font-family: 'Poppins', monospace;
+    font-weight: 600;
+    font-size: 11px;
     color: #111111;
   }
 
@@ -458,32 +479,34 @@ function buildCanvaHtml(data, settings) {
   .bottom-split {
     display: grid;
     grid-template-columns: 1.15fr 0.85fr;
-    gap: 12px;
-    margin-top: 9px;
+    gap: 22px;
+    margin-top: 24px;
+    align-items: stretch;
   }
 
   /* LEFT OPERATIONAL & TERMS CARD */
   .operational-card {
-    background: #F6F6F6;
-    border: 1px solid #D9D9D9;
-    border-radius: 10px;
-    padding: 10px 14px;
+    background: #F7F7F7;
+    border: 1px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 14px 18px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 7px;
+    gap: 10px;
   }
 
   .section-tag {
+    font-family: 'Roboto Mono', monospace;
     font-size: 8px;
-    font-weight: 800;
-    letter-spacing: 0.8px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
     color: #111111;
     text-transform: uppercase;
     display: flex;
     align-items: center;
     gap: 5px;
-    margin-bottom: 2px;
+    margin-bottom: 3px;
   }
 
   .green-bullet {
@@ -495,39 +518,46 @@ function buildCanvaHtml(data, settings) {
   }
 
   .section-body-text {
-    font-size: 7.8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 8px;
+    font-weight: 400;
     color: #4B5563;
-    line-height: 1.45;
+    line-height: 1.5;
   }
 
-  /* RIGHT FINANCIAL CARD */
-  .financial-card {
-    background: #ffffff;
-    border: 1px solid #D9D9D9;
-    border-radius: 10px;
-    padding: 10px 14px;
+  /* RIGHT FINANCIAL SECTION */
+  .financial-section {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .fin-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 0 4px;
   }
 
   .fin-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 9px;
   }
 
   .fin-label {
-    font-weight: 700;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 8.5px;
+    font-weight: 500;
     color: #4B5563;
     letter-spacing: 0.5px;
     text-transform: uppercase;
   }
 
   .fin-value {
-    font-weight: 700;
-    font-family: 'Poppins', monospace;
+    font-family: 'Roboto Mono', monospace;
+    font-weight: 600;
     color: #111111;
     font-size: 10px;
   }
@@ -539,25 +569,27 @@ function buildCanvaHtml(data, settings) {
   .fin-divider {
     height: 1px;
     background: #E5E7EB;
-    margin: 1.5px 0;
+    margin: 2px 0;
   }
 
   .status-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 8.5px;
   }
 
   .status-label {
-    font-weight: 700;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 8.5px;
+    font-weight: 500;
     color: #6B7280;
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
 
   .status-badge {
-    font-weight: 800;
+    font-family: 'Roboto Mono', monospace;
+    font-weight: 700;
     color: #7ED957;
     text-transform: uppercase;
     letter-spacing: 0.8px;
@@ -568,25 +600,25 @@ function buildCanvaHtml(data, settings) {
   .balance-card {
     background: #054E2B;
     color: #ffffff;
-    border-radius: 9px;
-    padding: 8px 12px;
+    border-radius: 10px;
+    padding: 10px 14px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 2px;
-    box-shadow: 0 4px 10px rgba(5, 78, 43, 0.18);
+    box-shadow: 0 4px 10px rgba(5, 78, 43, 0.15);
   }
 
   .bal-left {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
   }
 
   .bal-title-row {
-    font-size: 7px;
-    font-weight: 800;
-    letter-spacing: 1px;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 7.5px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
     display: flex;
     align-items: center;
@@ -602,9 +634,10 @@ function buildCanvaHtml(data, settings) {
   }
 
   .bal-due-date {
+    font-family: 'Roboto Mono', monospace;
     font-size: 7.5px;
     color: #FFFFFF;
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .bal-right {
@@ -612,239 +645,294 @@ function buildCanvaHtml(data, settings) {
   }
 
   .bal-amount {
-    font-size: 21px;
-    font-weight: 900;
-    line-height: 1;
     font-family: 'Poppins', sans-serif;
-    letter-spacing: -0.5px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.3px;
   }
 
   .bal-amount-sub {
+    font-family: 'Roboto Mono', monospace;
     font-size: 7px;
-    font-weight: 800;
-    letter-spacing: 1px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
     text-transform: uppercase;
     color: #52FF00;
     margin-top: 2px;
   }
 
-  /* 6. SIGNATURE & FOOTER */
-  .footer-section {
-    margin-top: 6px;
+  /* 6. SIGNATURE BLOCK */
+  .signature-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 36px;
+    margin-bottom: 24px;
   }
 
-  .signature-block {
+  .signature-box {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
+    width: 270px;
+  }
+
+  .signature-row {
+    display: flex;
     align-items: flex-end;
-    margin-bottom: 6px;
+    justify-content: space-between;
+    padding-bottom: 4px;
     padding-right: 6px;
   }
 
   .signature-img {
-    height: 44px;
+    height: 52px;
     width: auto;
     object-fit: contain;
     display: block;
+    margin-bottom: -4px;
+  }
+
+  .signature-text-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
     margin-bottom: 2px;
   }
 
   .signatory-name {
-    font-size: 9.5px;
-    font-weight: 800;
+    font-family: 'Poppins', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
     letter-spacing: 1.5px;
     color: #111111;
     text-transform: uppercase;
   }
 
   .signatory-title {
+    font-family: 'Roboto Mono', monospace;
     font-size: 7.5px;
-    font-weight: 700;
-    letter-spacing: 1px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
     color: #6B7280;
     text-transform: uppercase;
   }
 
-  .bottom-strip {
-    border-top: 1.5px solid #F0F2F0;
-    padding-top: 6px;
+  .signature-line {
+    height: 1px;
+    background: #CBD5E1;
+    width: 100%;
+  }
+
+  /* 7. BOTTOM FOOTER */
+  .footer-section {
+    border-top: 1px solid #E5E7EB;
+    padding-top: 10px;
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
+  }
+
+  .footer-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .footer-tagline {
+    font-family: 'Poppins', sans-serif;
     font-size: 7.5px;
-    font-weight: 600;
-    letter-spacing: 1px;
+    font-weight: 400;
+    letter-spacing: 0.8px;
     color: #6B7280;
     text-transform: uppercase;
   }
 
-  .strip-url {
+  .footer-url {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 1px;
     color: #054E2B;
-    font-weight: 800;
+    text-transform: uppercase;
   }
 </style>
 </head>
 <body>
   <div class="invoice-container" id="invoice">
     
-    <!-- 1. TOP HEADER -->
-    <div class="header">
-      <div class="brand-left">
-        <img src="${companyLogo}" class="brand-logo-img" alt="Olixora Logo" />
-        <div class="brand-address">GIRIDIH, JHARKHAND - 815301</div>
-      </div>
-      <div class="header-right">
-        <div class="invoice-title">INVOICE</div>
-        <div class="meta-grid">
-          <div class="meta-row">
-            <span class="meta-label">Invoice ID</span>
-            <span class="meta-colon">:</span>
-            <span class="meta-value">${data.invoiceId}</span>
-          </div>
-          <div class="meta-row">
-            <span class="meta-label">DATED</span>
-            <span class="meta-colon">:</span>
-            <span class="meta-value">${data.invoiceDate}</span>
-          </div>
+    <div>
+      <!-- 1. TOP HEADER -->
+      <div class="header">
+        <div class="brand-left">
+          <img src="${companyLogo}" class="brand-logo-img" alt="Olixora Logo" />
+          <div class="brand-address">GIRIDIH, JHARKHAND - 815301</div>
         </div>
-      </div>
-    </div>
-
-    <!-- 2. EXPEDITION BANNER -->
-    <div class="expedition-banner">
-      <div class="banner-left">
-        <div class="banner-pills">
-          <span class="pill-dark">${data.expeditionBadge}</span>
-          <span class="pill-outline"><span class="pill-dot"></span> ${data.bookingType}</span>
-        </div>
-        <div class="expedition-heading">${data.expeditionName}</div>
-      </div>
-      <div class="duration-box">
-        <div class="duration-label">DURATION</div>
-        <div class="duration-value">${data.durationBadge}</div>
-      </div>
-    </div>
-
-    <!-- 3. DUAL INFO CARDS -->
-    <div class="info-cards-grid">
-      <!-- Traveler Card -->
-      <div class="info-card">
-        <div>
-          <div class="card-header-label">01. TRAVELER</div>
-          <div class="card-main-title">${data.customerName}</div>
-          <div class="card-subtext">${data.customerEmail}</div>
-          <div class="card-subtext">${data.customerPhone}</div>
-        </div>
-        <div>
-          <div class="card-divider"></div>
-          <div class="card-footer-meta">PARTY SIZE: ${data.partySizeText}</div>
-        </div>
-      </div>
-
-      <!-- Rendezvous Date Card -->
-      <div class="info-card">
-        <div>
-          <div class="card-header-label">02. RENDEZVOUS DATE / PICKUP DATE</div>
-          <div class="card-main-title">${data.rendezvousDisplay}</div>
-          <div class="card-subtext">Day 01</div>
-        </div>
-        <div>
-          <div class="card-divider"></div>
-          <div class="card-footer-meta">LOCATION: ${data.pickupLocation}</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 4. LINE ITEMS TABLE -->
-    <table class="items-table">
-      <thead>
-        <tr>
-          <th>EXPEDITION DESCRIPTION</th>
-          <th class="col-pax">PAX</th>
-          <th class="col-price">PRICE (PP)</th>
-          <th class="col-total">TOTAL</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>
-            <div class="package-title-cell">
-              <span class="package-name">${data.packageDesc}</span>
-              <span class="package-badge">${data.durationBadge} GENERAL</span>
+        <div class="header-right">
+          <div class="invoice-title">INVOICE</div>
+          <div class="meta-grid">
+            <div class="meta-row">
+              <span class="meta-label">Invoice ID</span>
+              <span class="meta-colon">:</span>
+              <span class="meta-value">${data.invoiceId}</span>
             </div>
-          </td>
-          <td class="cell-pax">${data.pax}</td>
-          <td class="cell-price">${formatINR(data.pricePerPax)}</td>
-          <td class="cell-total">${formatINR(data.packageTotal)}</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <!-- 5. BOTTOM SPLIT -->
-    <div class="bottom-split">
-      <!-- Operational Guidelines & Terms -->
-      <div class="operational-card">
-        <div>
-          <div class="section-tag"><span class="green-bullet"></span> EXPEDITION &amp; OPERATIONAL SCHEDULE</div>
-          <p class="section-body-text">
-            Standard baton registration operating under Govind Pashu Vihar National Park regulations. Includes forest clearance permits, standard designated campsite allocations, and strict Leave-No-Trace (LNT) mountain protocol. Standard itinerary with zero route alterations.
-          </p>
-        </div>
-        <div>
-          <div class="section-tag" style="margin-top: 4px;">TERMS &amp; CONDITIONS:</div>
-          <p class="section-body-text">
-            Full Payment to be made on the 1<sup>st</sup> day or the pickup day. Team Olixora will not compensate or will not be responsible for any issue created/happened due to Nature &amp; Climate changes.
-          </p>
+            <div class="meta-row">
+              <span class="meta-label">DATED</span>
+              <span class="meta-colon">:</span>
+              <span class="meta-value">${data.invoiceDate}</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Financial Calculation -->
-      <div class="financial-card">
-        <div class="fin-row">
-          <span class="fin-label">PACKAGE SUB-TOTAL:</span>
-          <span class="fin-value">${formatINR(data.packageTotal)}</span>
+      <!-- 2. EXPEDITION BANNER -->
+      <div class="expedition-banner">
+        <div class="banner-left">
+          <div class="pill-dark">${data.expeditionBadge}</div>
+          <div class="expedition-heading">${data.expeditionName}</div>
         </div>
-        <div class="fin-row">
-          <span class="fin-label">DISCOUNT APPLIED:</span>
-          <span class="fin-value credit">- ${formatINR(data.discount)}</span>
+        <div class="banner-right">
+          <div class="pill-outline"><span class="pill-dot"></span> ${data.bookingType}</div>
+          <div class="duration-box">
+            <div class="duration-label">DURATION</div>
+            <div class="duration-value">${data.durationBadge}</div>
+          </div>
         </div>
-        <div class="fin-row">
-          <span class="fin-label">ADVANCE PAID (ADV):</span>
-          <span class="fin-value credit">- ${formatINR(data.advancePaid)}</span>
-        </div>
-        <div class="fin-divider"></div>
-        <div class="status-row">
-          <span class="status-label">TRANSACTION STATUS:</span>
-          <span class="status-badge">${data.txStatus}</span>
+      </div>
+
+      <!-- 3. DUAL INFO CARDS -->
+      <div class="info-cards-grid">
+        <!-- Traveler Card -->
+        <div class="info-card">
+          <div>
+            <div class="card-header-label">01. TRAVELER</div>
+            <div class="card-main-title">${data.customerName}</div>
+            <div class="card-subtext">${data.customerEmail}</div>
+            <div class="card-subtext">${data.customerPhone}</div>
+          </div>
+          <div>
+            <div class="card-divider"></div>
+            <div class="card-footer-meta">PARTY SIZE: ${data.partySizeText}</div>
+          </div>
         </div>
 
-        <!-- Net Balance Payable Dark Card -->
-        <div class="balance-card">
-          <div class="bal-left">
-            <div class="bal-title-row">
-              <span class="neon-bullet"></span> REMAINING DUE ON RENDEZVOUS
-            </div>
-            <div class="bal-due-date">Due Date: ${data.dueDateDisplay}</div>
+        <!-- Rendezvous Date Card -->
+        <div class="info-card">
+          <div>
+            <div class="card-header-label">02. RENDEZVOUS DATE / PICKUP DATE</div>
+            <div class="card-main-title">${data.rendezvousDisplay}</div>
+            <div class="card-subtext">Day 01</div>
           </div>
-          <div class="bal-right">
-            <div class="bal-amount">${formatINRShort(data.remainingDue)}</div>
-            <div class="bal-amount-sub">NET BALANCE PAYABLE</div>
+          <div>
+            <div class="card-divider"></div>
+            <div class="card-footer-meta">LOCATION: ${data.pickupLocation}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. LINE ITEMS TABLE -->
+      <table class="items-table">
+        <thead>
+          <tr>
+            <th>EXPEDITION DESCRIPTION</th>
+            <th class="col-pax">PAX</th>
+            <th class="col-price">PRICE (PP)</th>
+            <th class="col-total">TOTAL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="package-title-cell">
+                <span class="package-name">${data.packageDesc}</span>
+                <span class="package-badge">${data.durationBadge} GENERAL</span>
+              </div>
+            </td>
+            <td class="cell-pax">${data.pax}</td>
+            <td class="cell-price">${formatINR(data.pricePerPax)}</td>
+            <td class="cell-total">${formatINR(data.packageTotal)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- 5. BOTTOM SPLIT -->
+      <div class="bottom-split">
+        <!-- Operational Guidelines & Terms -->
+        <div class="operational-card">
+          <div>
+            <div class="section-tag"><span class="green-bullet"></span> EXPEDITION &amp; OPERATIONAL SCHEDULE</div>
+            <p class="section-body-text">
+              Standard baton registration operating under Govind Pashu Vihar National Park regulations. Includes forest clearance permits, standard designated campsite allocations, and strict Leave-No-Trace (LNT) mountain protocol. Standard itinerary with zero route alterations.
+            </p>
+          </div>
+          <div>
+            <div class="section-tag" style="margin-top: 4px;">TERMS &amp; CONDITIONS:</div>
+            <p class="section-body-text">
+              Full Payment to be made on the 1<sup>st</sup> day or the pickup day. Team Olixora will not compensate or will not be responsible for any issue created/happened due to Nature &amp; Climate changes.
+            </p>
+          </div>
+        </div>
+
+        <!-- Financial Calculation -->
+        <div class="financial-section">
+          <div class="fin-rows">
+            <div class="fin-row">
+              <span class="fin-label">PACKAGE SUB-TOTAL:</span>
+              <span class="fin-value">${formatINR(data.packageTotal)}</span>
+            </div>
+            <div class="fin-row">
+              <span class="fin-label">DISCOUNT APPLIED:</span>
+              <span class="fin-value credit">- ${formatINR(data.discount)}</span>
+            </div>
+            <div class="fin-row">
+              <span class="fin-label">ADVANCE PAID (ADV):</span>
+              <span class="fin-value credit">- ${formatINR(data.advancePaid)}</span>
+            </div>
+            <div class="fin-divider"></div>
+            <div class="status-row">
+              <span class="status-label">TRANSACTION STATUS:</span>
+              <span class="status-badge">${data.txStatus}</span>
+            </div>
+          </div>
+
+          <!-- Net Balance Payable Dark Card -->
+          <div class="balance-card">
+            <div class="bal-left">
+              <div class="bal-title-row">
+                <span class="neon-bullet"></span> REMAINING DUE ON RENDEZVOUS
+              </div>
+              <div class="bal-due-date">Due Date: ${data.dueDateDisplay}</div>
+            </div>
+            <div class="bal-right">
+              <div class="bal-amount">${formatINRShort(data.remainingDue)}</div>
+              <div class="bal-amount-sub">NET BALANCE PAYABLE</div>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 6. SIGNATURE & FOOTER -->
-    <div class="footer-section">
-      <div class="signature-block">
-        <img src="${companySignature}" class="signature-img" alt="Authorized Signature" />
-        <div class="signatory-name">FAIZAN FIROZ</div>
-        <div class="signatory-title">C.E.O. OLIXORA</div>
+    <!-- 6. SIGNATURE & 7. FOOTER AT BOTTOM -->
+    <div>
+      <div class="signature-wrapper">
+        <div class="signature-box">
+          <div class="signature-row">
+            <img src="${companySignature}" class="signature-img" alt="Authorized Signature" />
+            <div class="signature-text-col">
+              <div class="signatory-name">FAIZAN FIROZ</div>
+              <div class="signatory-title">C.E.O. OLIXORA</div>
+            </div>
+          </div>
+          <div class="signature-line"></div>
+        </div>
       </div>
 
-      <div class="bottom-strip">
-        <div>OLIXORA &bull; EXPEDITIONS &bull; SKI COURSES &amp; HIGH-ALTITUDE TREKS</div>
-        <div class="strip-url">WWW.OLIXORATRAVELS.COM</div>
+      <div class="footer-section">
+        <div class="footer-left">
+          <div class="footer-tagline">OLIXORA &bull; EXPEDITIONS &bull; SKI COURSES &amp; HIGH-ALTITUDE TREKS</div>
+          <div class="footer-url">WWW.OLIXORATRAVELS.COM</div>
+        </div>
       </div>
     </div>
 
@@ -1432,65 +1520,86 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
           </div>
 
-          {/* RIGHT: LIVE IFRAME PREVIEW CANVAS WITH ZOOM CONTROLS */}
-          <div className="flex-1 bg-[#EBECEB] p-3 sm:p-5 overflow-y-auto flex flex-col items-center justify-start relative">
+          {/* RIGHT: LIVE IFRAME PREVIEW CANVAS WITH DOCKED SUB-HEADER */}
+          <div className="flex-1 bg-[#EBECEB] flex flex-col overflow-hidden border-l border-[#E5E7EB]">
             
-            {/* Floating Zoom & Fit Toolbar */}
-            <div className="sticky top-2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm border border-[#D1D5DB] shadow-md text-xs mb-4">
-              <span className="text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mr-1">Preview Zoom:</span>
-              <button
-                type="button"
-                onClick={() => setPreviewZoom(Math.max(0.5, previewZoom - 0.1))}
-                className="p-1 hover:bg-[#F3F4F6] rounded-md text-[#374151]"
-                title="Zoom Out"
-              >
-                <ZoomOut size={14} />
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewZoom(0.72)}
-                className={`px-2 py-0.5 rounded text-[11px] font-semibold ${previewZoom === 0.72 ? 'bg-[#1E5338] text-white' : 'hover:bg-[#F3F4F6] text-[#374151]'}`}
-              >
-                Fit Page (72%)
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewZoom(1.0)}
-                className={`px-2 py-0.5 rounded text-[11px] font-semibold ${previewZoom === 1.0 ? 'bg-[#1E5338] text-white' : 'hover:bg-[#F3F4F6] text-[#374151]'}`}
-              >
-                100% Print
-              </button>
-              <button
-                type="button"
-                onClick={() => setPreviewZoom(Math.min(1.4, previewZoom + 0.1))}
-                className="p-1 hover:bg-[#F3F4F6] rounded-md text-[#374151]"
-                title="Zoom In"
-              >
-                <ZoomIn size={14} />
-              </button>
-              <span className="text-[10.5px] font-mono text-[#6B7280] ml-1">
-                {Math.round(previewZoom * 100)}%
-              </span>
+            {/* 1. Dedicated Top Control Bar (Never overlaps the invoice document) */}
+            <div className="px-5 py-2.5 bg-white border-b border-[#E5E7EB] flex items-center justify-between shrink-0 shadow-sm z-10">
+              <div className="flex items-center gap-2">
+                <Eye size={15} className="text-[#1E5338]" />
+                <span className="text-xs font-bold text-[#111827] tracking-tight">Vector Invoice Preview</span>
+                <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#4B5563] font-mono border border-[#E5E7EB]">
+                  A4 · 210 × 297 mm
+                </span>
+              </div>
+
+              {/* Zoom & View Controls */}
+              <div className="flex items-center gap-1.5 text-xs">
+                <span className="text-[10.5px] font-bold text-[#6B7280] uppercase tracking-wider mr-1">Zoom:</span>
+                <button
+                  type="button"
+                  onClick={() => setPreviewZoom(prev => Math.max(0.4, Number((prev - 0.08).toFixed(2))))}
+                  className="p-1 hover:bg-[#F3F4F6] rounded-md text-[#374151] border border-[#E5E7EB] transition-colors"
+                  title="Zoom Out"
+                >
+                  <ZoomOut size={13} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewZoom(0.72)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-all ${
+                    previewZoom === 0.72 
+                      ? 'bg-[#1E5338] text-white border-[#1E5338] shadow-sm' 
+                      : 'bg-white hover:bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]'
+                  }`}
+                >
+                  Fit Page (72%)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewZoom(1.0)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-all ${
+                    previewZoom === 1.0 
+                      ? 'bg-[#1E5338] text-white border-[#1E5338] shadow-sm' 
+                      : 'bg-white hover:bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]'
+                  }`}
+                >
+                  100% Print
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewZoom(prev => Math.min(1.4, Number((prev + 0.08).toFixed(2))))}
+                  className="p-1 hover:bg-[#F3F4F6] rounded-md text-[#374151] border border-[#E5E7EB] transition-colors"
+                  title="Zoom In"
+                >
+                  <ZoomIn size={13} />
+                </button>
+                <span className="text-[11px] font-mono text-[#374151] min-w-[38px] text-right font-semibold ml-1">
+                  {Math.round(previewZoom * 100)}%
+                </span>
+              </div>
             </div>
 
-            {/* A4 Sheet Container */}
-            <div 
-              style={{
-                width: '794px',
-                height: '1123px',
-                transform: `scale(${previewZoom})`,
-                transformOrigin: 'top center',
-                marginBottom: `${(1123 * previewZoom) - 1123}px`
-              }}
-              className="bg-white shadow-2xl rounded-sm border border-[#D1D5DB] transition-transform duration-150 shrink-0"
-            >
-              <iframe
-                ref={iframeRef}
-                srcDoc={invoiceHtml}
-                title="Olixora Vector Invoice Preview"
-                style={{ width: '794px', height: '1123px' }}
-                className="border-none block"
-              />
+            {/* 2. Scrollable Canvas Viewport (Completely clean of floating buttons) */}
+            <div className="flex-1 overflow-auto p-4 sm:p-6 flex flex-col items-center justify-start">
+              <div 
+                style={{
+                  width: '794px',
+                  height: '1123px',
+                  transform: `scale(${previewZoom})`,
+                  transformOrigin: 'top center',
+                  marginBottom: `${Math.max(0, (1123 * previewZoom) - 1123) + 40}px`
+                }}
+                className="bg-white shadow-2xl rounded-sm border border-[#D1D5DB] transition-transform duration-150 shrink-0"
+              >
+                <iframe
+                  ref={iframeRef}
+                  srcDoc={invoiceHtml}
+                  title="Olixora Vector Invoice Preview"
+                  style={{ width: '794px', height: '1123px' }}
+                  className="border-none block"
+                />
+              </div>
             </div>
           </div>
 
