@@ -45,6 +45,73 @@ export const BOOKING_TYPES = [
   { value: 'NONE', label: 'None (Hide Pill)' }
 ];
 
+export const DEFAULT_TERMS_TEXT = 'Full Payment to be made on the 1st day or the pickup day. Team Olixora will not compensate or will not be responsible for any issue created/happened due to Nature & Climate changes.';
+
+/**
+ * Predefined Operational Note Presets for the studio selector
+ */
+export const OPERATIONAL_PRESETS = [
+  { id: 'auto', label: '⚡ Auto-Detect (Follows Trip & Booking Type)' },
+  {
+    id: 'custom_trek',
+    label: 'Customized Trek (Route Adaptations & Private Pacing)',
+    text: 'Customized expedition itinerary tailored to bespoke client routing, private pacing, and flexible camp logistics. Operates under regional forest clearance permits and strict Leave-No-Trace (LNT) mountain safety protocols. Dynamic route adaptations subject to mountain terrain & weather safety.'
+  },
+  {
+    id: 'standard_trek',
+    label: 'Standard Trek – Fixed Route (Govind Pashu Vihar)',
+    text: 'Standard baton registration operating under Govind Pashu Vihar National Park regulations. Includes forest clearance permits, standard designated campsite allocations, and strict Leave-No-Trace (LNT) mountain protocol. Standard itinerary with zero route alterations.'
+  },
+  {
+    id: 'custom_ski',
+    label: 'Customized Ski Program (Gulmarg Backcountry & Pacing)',
+    text: 'Bespoke alpine ski program tailored to custom progression and skill milestones under J&K Tourism & Gulmarg Snow Safety guidelines. Includes tailored backcountry access, dedicated instructor pacing, flexible slope progression, and dynamic weather-contingent route adaptations.'
+  },
+  {
+    id: 'standard_ski',
+    label: 'Alpine Ski Course – Standard (Gondola Phase 1/2 Protocol)',
+    text: 'Certified alpine ski instruction operating under Jammu & Kashmir Tourism & Cable Car (Gondola) regulations. Includes Phase 1/2 backcountry ski permits, standard avalanche transceiver/probe safety protocol, daily slope transfers, and designated training terrain schedule.'
+  },
+  {
+    id: 'mountaineering',
+    label: 'High-Altitude Mountaineering Expedition',
+    text: 'Technical high-altitude expedition conducted under regional alpine clearance guidelines. Acclimatization schedules, summit rotations, and camp logistics are subject to lead expedition leader assessment and dynamic mountain weather safety.'
+  }
+];
+
+/**
+ * Generates context-aware operational guidelines based on whether it is a Ski Course,
+ * a Trek, or whether it has customized vs fixed routing.
+ */
+export function getSmartOperationalNote(tripName = '', bookingType = 'CUSTOMIZED', selectedTier = 'None') {
+  const nameLower = (tripName || '').toLowerCase();
+  const isSki = nameLower.includes('ski') || nameLower.includes('gulmarg') || nameLower.includes('snowboard') || nameLower.includes('alpine');
+  const isCustomized = bookingType === 'CUSTOMIZED' || bookingType === 'PRIVATE BATCH';
+  const hasTier = selectedTier && selectedTier !== 'None';
+
+  if (isSki) {
+    if (isCustomized) {
+      const tierNote = hasTier ? ` ${selectedTier} Tier package privileges including expedited gear fitting and dedicated coaching.` : '';
+      return `Bespoke alpine ski program tailored to custom progression and skill milestones under J&K Tourism & Gulmarg Snow Safety guidelines. Includes tailored backcountry access, dedicated instructor pacing, flexible slope progression, and dynamic weather-contingent route adaptations.${tierNote}`;
+    } else {
+      const tierNote = hasTier ? ` Standard ${selectedTier} Tier inclusions with designated rental gear and certified coaching.` : '';
+      return `Certified alpine ski instruction operating under Jammu & Kashmir Tourism & Cable Car (Gondola) regulations. Includes Phase 1/2 backcountry ski permits, standard avalanche transceiver/probe safety protocol, daily slope transfers, and designated training terrain schedule.${tierNote}`;
+    }
+  }
+
+  // Trekking / High-Altitude Expeditions
+  if (isCustomized) {
+    return 'Customized expedition itinerary tailored to bespoke client routing, private pacing, and flexible camp logistics. Operates under regional forest clearance permits and strict Leave-No-Trace (LNT) mountain safety protocols. Dynamic route adaptations subject to mountain terrain & weather safety.';
+  }
+
+  // Specific regional park checks
+  if (nameLower.includes('kedarkantha') || nameLower.includes('har ki dun') || nameLower.includes('sankri')) {
+    return 'Standard baton registration operating under Govind Pashu Vihar National Park regulations. Includes forest clearance permits, standard designated campsite allocations, and strict Leave-No-Trace (LNT) mountain protocol. Standard itinerary with zero route alterations.';
+  }
+
+  return 'Standard baton registration operating under regional forest clearance and national park regulations. Includes forest permits, standard campsite allocations, and strict Leave-No-Trace (LNT) mountain protocol. Standard itinerary with designated route checkpoints.';
+}
+
 // Default Sample Data from the Canva Reference Invoice (Rushi Patel)
 const DEFAULT_CANVA_SAMPLE = {
   customerName: 'Rushi Patel',
@@ -58,6 +125,9 @@ const DEFAULT_CANVA_SAMPLE = {
   bookingType: 'CUSTOMIZED',
   selectedTier: 'None',
   autoSyncDesc: true,
+  autoSyncNote: true,
+  operationalSchedule: getSmartOperationalNote('Kedarkantha Trek', 'CUSTOMIZED', 'None'),
+  termsConditions: DEFAULT_TERMS_TEXT,
   durationBadge: '5D|4N',
   pickupLocation: 'DEHRADUN / DEHRADUN',
   pricePerPax: 6000,
@@ -944,13 +1014,13 @@ function buildCanvaHtml(data, settings) {
           <div>
             <div class="section-tag"><span class="green-bullet"></span> EXPEDITION &amp; OPERATIONAL SCHEDULE</div>
             <p class="section-body-text">
-              Standard baton registration operating under Govind Pashu Vihar National Park regulations. Includes forest clearance permits, standard designated campsite allocations, and strict Leave-No-Trace (LNT) mountain protocol. Standard itinerary with zero route alterations.
+              ${data.operationalSchedule || getSmartOperationalNote(data.expeditionName, data.bookingType, data.selectedTier)}
             </p>
           </div>
           <div>
             <div class="section-tag" style="margin-top: 4px;">TERMS &amp; CONDITIONS:</div>
             <p class="section-body-text">
-              Full Payment to be made on the 1<sup>st</sup> day or the pickup day. Team Olixora will not compensate or will not be responsible for any issue created/happened due to Nature &amp; Climate changes.
+              ${data.termsConditions || DEFAULT_TERMS_TEXT}
             </p>
           </div>
         </div>
@@ -1081,6 +1151,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       const rDate = customer.travel_start_date ? formatToCanvaDate(customer.travel_start_date) : 'to be confirmed.';
       const rTbc = !customer.travel_start_date || customer.dates_unconfirmed;
 
+      const opNote = getSmartOperationalNote(trip?.name || customer.trip || 'Kedarkantha Trek', 'CUSTOMIZED', 'None');
       return {
         customerName: customer.name || 'Traveler Name',
         customerEmail: customer.email || 'traveler@example.com',
@@ -1093,6 +1164,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         bookingType: 'CUSTOMIZED',
         selectedTier: 'None',
         autoSyncDesc: true,
+        autoSyncNote: true,
+        operationalSchedule: opNote,
+        termsConditions: DEFAULT_TERMS_TEXT,
         durationBadge: trip?.duration ? (trip.duration.includes('|') ? trip.duration : `${trip.duration}D|${Math.max(1, trip.duration - 1)}N`) : '5D|4N',
         pickupLocation: trip?.location ? `${trip.location.toUpperCase()} / ${trip.location.toUpperCase()}` : 'DEHRADUN / DEHRADUN',
         pricePerPax: pricePerPax,
@@ -1141,6 +1215,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     const advancePaid = parseFloat(c.amount_paid) || 0;
     const rDate = c.travel_start_date ? formatToCanvaDate(c.travel_start_date) : 'to be confirmed.';
     const rTbc = !c.travel_start_date || c.dates_unconfirmed;
+    const opNote = getSmartOperationalNote(trip?.name || c.trip || 'Kedarkantha Trek', 'CUSTOMIZED', 'None');
 
     setFormData({
       customerName: c.name || 'Traveler Name',
@@ -1154,6 +1229,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       bookingType: 'CUSTOMIZED',
       selectedTier: 'None',
       autoSyncDesc: true,
+      autoSyncNote: true,
+      operationalSchedule: opNote,
+      termsConditions: DEFAULT_TERMS_TEXT,
       durationBadge: trip?.duration ? (trip.duration.includes('|') ? trip.duration : `${trip.duration}D|${Math.max(1, trip.duration - 1)}N`) : '5D|4N',
       pickupLocation: trip?.location ? `${trip.location.toUpperCase()} / ${trip.location.toUpperCase()}` : 'DEHRADUN / DEHRADUN',
       pricePerPax: pricePerPax,
@@ -1436,7 +1514,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     setFormData(prev => ({
                       ...prev,
                       expeditionName: val,
-                      packageDesc: prev.autoSyncDesc ? val : prev.packageDesc
+                      packageDesc: prev.autoSyncDesc ? val : prev.packageDesc,
+                      operationalSchedule: prev.autoSyncNote ? getSmartOperationalNote(val, prev.bookingType, prev.selectedTier) : prev.operationalSchedule
                     }));
                   }}
                   placeholder="e.g. Basic Ski Course – Gulmarg"
@@ -1496,7 +1575,14 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Booking Type</label>
                   <select
                     value={formData.bookingType}
-                    onChange={e => setFormData({ ...formData, bookingType: e.target.value })}
+                    onChange={e => {
+                      const bt = e.target.value;
+                      setFormData(prev => ({
+                        ...prev,
+                        bookingType: bt,
+                        operationalSchedule: prev.autoSyncNote ? getSmartOperationalNote(prev.expeditionName, bt, prev.selectedTier) : prev.operationalSchedule
+                      }));
+                    }}
                     className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none cursor-pointer"
                   >
                     {BOOKING_TYPES.map(bt => (
@@ -1508,7 +1594,14 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Course Tier</label>
                   <select
                     value={formData.selectedTier}
-                    onChange={e => setFormData({ ...formData, selectedTier: e.target.value })}
+                    onChange={e => {
+                      const tier = e.target.value;
+                      setFormData(prev => ({
+                        ...prev,
+                        selectedTier: tier,
+                        operationalSchedule: prev.autoSyncNote ? getSmartOperationalNote(prev.expeditionName, prev.bookingType, tier) : prev.operationalSchedule
+                      }));
+                    }}
                     className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none cursor-pointer font-medium"
                   >
                     {TIER_OPTIONS.map(to => (
@@ -1661,8 +1754,120 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
             </div>
 
-            {/* Section D: Meta */}
+            {/* Section D: Operational Schedule & Legal Terms */}
             <div className="space-y-3 pt-2 border-t border-[#EBECEB]">
+              <div className="flex items-center justify-between">
+                <div className="text-[11px] font-bold text-[#111827] uppercase tracking-wider flex items-center gap-1.5">
+                  <FileText size={13} className="text-[#1E5338]" />
+                  <span>04. Operational Notes &amp; Terms</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const smartNote = getSmartOperationalNote(formData.expeditionName, formData.bookingType, formData.selectedTier);
+                    setFormData(prev => ({
+                      ...prev,
+                      operationalSchedule: smartNote
+                    }));
+                  }}
+                  title="Re-generate smart note based on trip title and booking type"
+                  className="text-[10.5px] font-medium text-[#1E5338] hover:text-[#143E2A] flex items-center gap-1 px-2 py-0.5 rounded-md hover:bg-emerald-50 transition-colors cursor-pointer"
+                >
+                  <Sparkles size={11} />
+                  <span>Reformulate</span>
+                </button>
+              </div>
+
+              {/* Preset Selector */}
+              <div>
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Operational Note Preset</label>
+                <select
+                  onChange={e => {
+                    const presetId = e.target.value;
+                    if (presetId === 'auto') {
+                      const note = getSmartOperationalNote(formData.expeditionName, formData.bookingType, formData.selectedTier);
+                      setFormData(prev => ({ ...prev, autoSyncNote: true, operationalSchedule: note }));
+                    } else {
+                      const matched = OPERATIONAL_PRESETS.find(p => p.id === presetId);
+                      if (matched && matched.text) {
+                        setFormData(prev => ({ ...prev, autoSyncNote: false, operationalSchedule: matched.text }));
+                      }
+                    }
+                  }}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none cursor-pointer"
+                >
+                  {OPERATIONAL_PRESETS.map(preset => (
+                    <option key={preset.id} value={preset.id}>
+                      {preset.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Auto Sync Toggle */}
+              <div className="flex items-center justify-between px-1">
+                <label className="flex items-center gap-1.5 text-[11px] text-[#4B5563] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.autoSyncNote}
+                    onChange={e => {
+                      const checked = e.target.checked;
+                      setFormData(prev => ({
+                        ...prev,
+                        autoSyncNote: checked,
+                        operationalSchedule: checked
+                          ? getSmartOperationalNote(prev.expeditionName, prev.bookingType, prev.selectedTier)
+                          : prev.operationalSchedule
+                      }));
+                    }}
+                    className="rounded border-[#D1D5DB] text-[#1E5338] focus:ring-[#1E5338]"
+                  />
+                  <span>Auto-reformulate when Trip or Booking Type changes</span>
+                </label>
+              </div>
+
+              {/* Operational Schedule Textarea */}
+              <div>
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Expedition &amp; Operational Schedule (Note)
+                </label>
+                <textarea
+                  rows={3}
+                  value={formData.operationalSchedule}
+                  onChange={e => setFormData({ ...formData, operationalSchedule: e.target.value, autoSyncNote: false })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none leading-relaxed resize-y"
+                  placeholder="Operational schedule note..."
+                />
+              </div>
+
+              {/* Terms & Conditions Textarea */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4B5563]">Terms &amp; Conditions</label>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, termsConditions: DEFAULT_TERMS_TEXT })}
+                    className="text-[10px] text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                  >
+                    Reset default
+                  </button>
+                </div>
+                <textarea
+                  rows={2}
+                  value={formData.termsConditions}
+                  onChange={e => setFormData({ ...formData, termsConditions: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none leading-relaxed resize-y"
+                  placeholder="Terms and conditions..."
+                />
+              </div>
+            </div>
+
+            {/* Section E: Meta */}
+            <div className="space-y-3 pt-2 border-t border-[#EBECEB]">
+              <div className="text-[11px] font-bold text-[#111827] uppercase tracking-wider flex items-center gap-1.5">
+                <Calendar size={13} className="text-[#1E5338]" />
+                <span>05. Invoice Meta &amp; Identifiers</span>
+              </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Invoice ID</label>
