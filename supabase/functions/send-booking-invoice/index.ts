@@ -17,6 +17,7 @@ serve(async (req: Request) => {
     const { 
       to, 
       cc = "info@olixoratravels.com",
+      bcc,
       subject, 
       htmlBody, 
       plainText = "", 
@@ -65,11 +66,17 @@ serve(async (req: Request) => {
       }
     });
 
+    // Prepare BCC list: Always include smtpUser so Hostinger mailbox archives a copy of every dispatched invoice
+    const bccList: string[] = [];
+    if (smtpUser) bccList.push(smtpUser);
+    if (bcc && !bccList.includes(bcc)) bccList.push(bcc);
+
     // Prepare message options
     const mailOptions: any = {
       from: `"Team Olixora" <${smtpUser}>`,
       to: to,
       cc: cc || undefined,
+      bcc: bccList.length > 0 ? bccList.join(', ') : undefined,
       subject: subject,
       text: plainText,
       html: htmlBody,

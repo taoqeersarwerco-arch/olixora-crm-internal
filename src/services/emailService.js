@@ -28,6 +28,7 @@ import {
 export async function sendBookingConfirmationEmail({
   to,
   cc = 'info@olixoratravels.com',
+  bcc = null,
   subject = '',
   invoiceData,
   customHtml = null,
@@ -51,6 +52,7 @@ export async function sendBookingConfirmationEmail({
       body: {
         to: to.trim(),
         cc: cc ? cc.trim() : 'info@olixoratravels.com',
+        bcc: bcc ? bcc.trim() : undefined,
         subject: finalSubject,
         htmlBody: htmlBody,
         plainText: plainText,
