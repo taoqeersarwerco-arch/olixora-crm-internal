@@ -5,7 +5,6 @@ import {
   FileText, 
   Download, 
   AlertCircle, 
-  RefreshCw, 
   Printer, 
   Sliders, 
   Eye, 
@@ -17,10 +16,13 @@ import {
   DollarSign,
   User,
   Compass,
-  ArrowRight
+  ZoomIn,
+  ZoomOut,
+  Maximize2
 } from 'lucide-react';
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
+import { CANVA_LOGO_B64, CANVA_SIGNATURE_B64 } from '../assets/embedded_assets.js';
 
 // Default Sample Data from the Canva Reference Invoice (Rushi Patel)
 const DEFAULT_CANVA_SAMPLE = {
@@ -52,7 +54,6 @@ function formatToCanvaDate(dateStr) {
   if (!dateStr || dateStr.toLowerCase().includes('tbc') || dateStr.toLowerCase().includes('confirm')) {
     return 'to be confirmed.';
   }
-  // If already formatted like "30th Nov, 2026.", return as-is
   if (/\d+(st|nd|rd|th)\s+[A-Za-z]+,?\s+\d{4}/i.test(dateStr)) {
     return dateStr.endsWith('.') ? dateStr : `${dateStr}.`;
   }
@@ -81,18 +82,19 @@ function formatINRShort(val) {
 }
 
 /**
- * The Canva HTML Template String with exact visual tokens
+ * The Canva HTML Template String with exact visual tokens, extracted authentic assets,
+ * and precise A4 proportions (210mm x 297mm) ensuring signature & footer are never cut off.
  */
 function buildCanvaHtml(data, settings) {
-  const companyLogo = settings?.logo_url;
-  const companySignature = settings?.signature_url;
+  const companyLogo = settings?.logo_url || CANVA_LOGO_B64;
+  const companySignature = settings?.signature_url || CANVA_SIGNATURE_B64;
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap');
 
   @page {
     size: A4 portrait;
@@ -109,77 +111,61 @@ function buildCanvaHtml(data, settings) {
 
   body {
     font-family: 'Poppins', 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
-    color: #111827;
+    color: #111111;
     background: #ffffff;
-    line-height: 1.4;
+    line-height: 1.35;
     font-size: 11px;
+    width: 210mm;
+    height: 297mm;
+    margin: 0 auto;
+    overflow: hidden;
   }
 
   .invoice-container {
     width: 210mm;
-    min-height: 297mm;
-    padding: 15mm 17mm;
+    height: 297mm;
+    max-height: 297mm;
+    padding: 11mm 16mm 10mm 16mm;
     margin: 0 auto;
     background: #ffffff;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    box-sizing: border-box;
     position: relative;
+    overflow: hidden;
   }
 
-  /* TOP HEADER */
+  /* 1. TOP HEADER */
   .header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding-bottom: 12px;
+    padding-bottom: 9px;
     border-bottom: 1.5px solid #F0F2F0;
   }
 
   .brand-left {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-  }
-
-  .brand-logo-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .brand-logo-icon {
-    width: 26px;
-    height: 26px;
-    color: #0B3B24;
+    gap: 2px;
   }
 
   .brand-logo-img {
-    height: 34px;
-    max-width: 140px;
+    height: 38px;
+    width: auto;
+    max-width: 180px;
     object-fit: contain;
-  }
-
-  .brand-logo-text {
-    font-size: 24px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    color: #0B3B24;
-    font-family: 'Poppins', sans-serif;
-  }
-
-  .brand-tagline {
-    font-size: 9px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    color: #4B5563;
-    text-transform: uppercase;
+    display: block;
   }
 
   .brand-address {
-    font-size: 8.5px;
-    color: #6B7280;
-    letter-spacing: 0.5px;
+    font-size: 7.5px;
+    font-weight: 600;
+    color: #4B5563;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-top: 2px;
   }
 
   .header-right {
@@ -190,19 +176,20 @@ function buildCanvaHtml(data, settings) {
   }
 
   .invoice-title {
-    font-size: 22px;
-    font-weight: 800;
-    letter-spacing: 7px;
-    color: #111827;
-    margin-right: -7px;
-    margin-bottom: 5px;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: #111111;
+    margin-right: -8px;
+    margin-bottom: 3px;
     text-transform: uppercase;
+    font-family: 'Poppins', sans-serif;
   }
 
   .meta-grid {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     font-size: 10px;
   }
 
@@ -225,19 +212,19 @@ function buildCanvaHtml(data, settings) {
 
   .meta-value {
     font-weight: 700;
-    color: #111827;
+    color: #111111;
     font-family: 'Poppins', monospace;
-    min-width: 90px;
+    min-width: 95px;
     text-align: right;
   }
 
-  /* EXPEDITION BANNER */
+  /* 2. EXPEDITION BANNER */
   .expedition-banner {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 12px;
-    padding: 4px 0;
+    margin-top: 9px;
+    padding: 2px 0;
   }
 
   .banner-left {
@@ -253,24 +240,24 @@ function buildCanvaHtml(data, settings) {
   }
 
   .pill-dark {
-    background: #111827;
+    background: #111111;
     color: #ffffff;
     font-size: 8px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 1.5px;
-    padding: 3px 9px;
+    padding: 3px 11px;
     border-radius: 9999px;
     text-transform: uppercase;
   }
 
   .pill-outline {
     background: #ffffff;
-    color: #111827;
-    border: 1px solid #D1D5DB;
+    color: #111111;
+    border: 1.2px solid #D1D5DB;
     font-size: 8px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 1.5px;
-    padding: 2.5px 8px;
+    padding: 2.5px 10px;
     border-radius: 9999px;
     text-transform: uppercase;
     display: flex;
@@ -282,57 +269,59 @@ function buildCanvaHtml(data, settings) {
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: #111827;
+    background: #111111;
     display: inline-block;
   }
 
   .expedition-heading {
-    font-size: 24px;
-    font-weight: 800;
-    color: #111827;
-    letter-spacing: -0.5px;
-    line-height: 1.15;
+    font-size: 30px;
+    font-weight: 900;
+    color: #111111;
+    letter-spacing: -0.8px;
+    line-height: 1.1;
+    font-family: 'Poppins', sans-serif;
   }
 
   .duration-box {
-    background: #0B3B24;
+    background: #054E2B;
     color: #ffffff;
-    border-radius: 10px;
-    padding: 8px 16px;
+    border-radius: 12px;
+    padding: 7px 20px;
     text-align: center;
-    min-width: 100px;
-    box-shadow: 0 4px 10px rgba(11, 59, 36, 0.15);
+    min-width: 115px;
+    box-shadow: 0 4px 10px rgba(5, 78, 43, 0.18);
   }
 
   .duration-label {
     font-size: 7.5px;
     font-weight: 700;
-    letter-spacing: 2px;
-    opacity: 0.85;
+    letter-spacing: 2.5px;
+    opacity: 0.9;
     text-transform: uppercase;
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
 
   .duration-value {
-    font-size: 18px;
-    font-weight: 800;
+    font-size: 26px;
+    font-weight: 900;
     letter-spacing: 1px;
     line-height: 1.1;
+    font-family: 'Poppins', sans-serif;
   }
 
-  /* DUAL INFO CARDS */
+  /* 3. DUAL INFO CARDS */
   .info-cards-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-    margin-top: 12px;
+    margin-top: 9px;
   }
 
   .info-card {
-    background: #F9FAFB;
-    border: 1px solid #E5E7EB;
+    background: #F6F6F6;
+    border: 1px solid #D9D9D9;
     border-radius: 10px;
-    padding: 11px 14px;
+    padding: 10px 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -344,14 +333,14 @@ function buildCanvaHtml(data, settings) {
     letter-spacing: 1px;
     color: #6B7280;
     text-transform: uppercase;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
 
   .card-main-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: #111827;
-    line-height: 1.25;
+    font-size: 15px;
+    font-weight: 800;
+    color: #111111;
+    line-height: 1.2;
     margin-bottom: 2px;
   }
 
@@ -363,59 +352,59 @@ function buildCanvaHtml(data, settings) {
 
   .card-divider {
     height: 1px;
-    background: #E5E7EB;
-    margin: 7px 0;
+    background: #D9D9D9;
+    margin: 6px 0;
   }
 
   .card-footer-meta {
-    font-size: 8.5px;
+    font-size: 8px;
     font-weight: 700;
     letter-spacing: 0.5px;
     color: #374151;
     text-transform: uppercase;
   }
 
-  /* LINE ITEMS TABLE */
+  /* 4. LINE ITEMS TABLE */
   .items-table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    margin-top: 12px;
-    border-radius: 9px;
+    margin-top: 9px;
+    border-radius: 10px;
     overflow: hidden;
-    border: 1px solid #E5E7EB;
+    border: 1px solid #D9D9D9;
   }
 
   .items-table thead th {
-    background: #F3F4F6;
+    background: #F6F6F6;
     color: #374151;
     font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 1px;
-    padding: 8px 12px;
+    padding: 7px 14px;
     text-align: left;
     text-transform: uppercase;
-    border-bottom: 1px solid #E5E7EB;
+    border-bottom: 1px solid #D9D9D9;
   }
 
   .items-table th.col-pax {
     text-align: center;
-    width: 55px;
+    width: 60px;
   }
 
   .items-table th.col-price {
     text-align: right;
-    width: 105px;
+    width: 110px;
   }
 
   .items-table th.col-total {
     text-align: right;
-    width: 105px;
+    width: 110px;
   }
 
   .items-table tbody td {
-    padding: 11px 12px;
-    font-size: 9.5px;
+    padding: 10px 14px;
+    font-size: 10px;
     vertical-align: middle;
     background: #ffffff;
   }
@@ -427,9 +416,9 @@ function buildCanvaHtml(data, settings) {
   }
 
   .package-name {
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #111827;
+    font-size: 12px;
+    font-weight: 800;
+    color: #111111;
   }
 
   .package-badge {
@@ -438,7 +427,7 @@ function buildCanvaHtml(data, settings) {
     color: #374151;
     font-size: 7.5px;
     font-weight: 700;
-    padding: 2px 6px;
+    padding: 2px 7px;
     border-radius: 4px;
     width: fit-content;
     letter-spacing: 0.5px;
@@ -447,49 +436,49 @@ function buildCanvaHtml(data, settings) {
   .cell-pax {
     text-align: center;
     font-weight: 600;
-    font-size: 10.5px;
+    font-size: 11px;
   }
 
   .cell-price {
     text-align: right;
     font-weight: 600;
-    font-size: 10.5px;
+    font-size: 11px;
     font-family: 'Poppins', monospace;
   }
 
   .cell-total {
     text-align: right;
-    font-weight: 700;
-    font-size: 11px;
+    font-weight: 800;
+    font-size: 11.5px;
     font-family: 'Poppins', monospace;
-    color: #111827;
+    color: #111111;
   }
 
-  /* BOTTOM TWO-COLUMN SPLIT */
+  /* 5. BOTTOM TWO-COLUMN SPLIT */
   .bottom-split {
     display: grid;
     grid-template-columns: 1.15fr 0.85fr;
     gap: 12px;
-    margin-top: 12px;
+    margin-top: 9px;
   }
 
   /* LEFT OPERATIONAL & TERMS CARD */
   .operational-card {
-    background: #F9FAFB;
-    border: 1px solid #E5E7EB;
+    background: #F6F6F6;
+    border: 1px solid #D9D9D9;
     border-radius: 10px;
-    padding: 11px 13px;
+    padding: 10px 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 8px;
+    gap: 7px;
   }
 
   .section-tag {
     font-size: 8px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 0.8px;
-    color: #111827;
+    color: #111111;
     text-transform: uppercase;
     display: flex;
     align-items: center;
@@ -501,12 +490,12 @@ function buildCanvaHtml(data, settings) {
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: #16A34A;
+    background: #7ED957;
     display: inline-block;
   }
 
   .section-body-text {
-    font-size: 8px;
+    font-size: 7.8px;
     color: #4B5563;
     line-height: 1.45;
   }
@@ -514,12 +503,12 @@ function buildCanvaHtml(data, settings) {
   /* RIGHT FINANCIAL CARD */
   .financial-card {
     background: #ffffff;
-    border: 1px solid #E5E7EB;
+    border: 1px solid #D9D9D9;
     border-radius: 10px;
-    padding: 11px 13px;
+    padding: 10px 14px;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
   }
 
   .fin-row {
@@ -530,7 +519,7 @@ function buildCanvaHtml(data, settings) {
   }
 
   .fin-label {
-    font-weight: 600;
+    font-weight: 700;
     color: #4B5563;
     letter-spacing: 0.5px;
     text-transform: uppercase;
@@ -539,18 +528,18 @@ function buildCanvaHtml(data, settings) {
   .fin-value {
     font-weight: 700;
     font-family: 'Poppins', monospace;
-    color: #111827;
+    color: #111111;
     font-size: 10px;
   }
 
   .fin-value.credit {
-    color: #16A34A;
+    color: #7ED957;
   }
 
   .fin-divider {
     height: 1px;
     background: #E5E7EB;
-    margin: 2px 0;
+    margin: 1.5px 0;
   }
 
   .status-row {
@@ -569,7 +558,7 @@ function buildCanvaHtml(data, settings) {
 
   .status-badge {
     font-weight: 800;
-    color: #0B3B24;
+    color: #7ED957;
     text-transform: uppercase;
     letter-spacing: 0.8px;
     font-size: 9px;
@@ -577,15 +566,15 @@ function buildCanvaHtml(data, settings) {
 
   /* DARK GREEN NET BALANCE CARD */
   .balance-card {
-    background: #0B3B24;
+    background: #054E2B;
     color: #ffffff;
     border-radius: 9px;
-    padding: 9px 12px;
+    padding: 8px 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 3px;
-    box-shadow: 0 4px 10px rgba(11, 59, 36, 0.15);
+    margin-top: 2px;
+    box-shadow: 0 4px 10px rgba(5, 78, 43, 0.18);
   }
 
   .bal-left {
@@ -595,27 +584,27 @@ function buildCanvaHtml(data, settings) {
   }
 
   .bal-title-row {
-    font-size: 7.5px;
-    font-weight: 700;
+    font-size: 7px;
+    font-weight: 800;
     letter-spacing: 1px;
     text-transform: uppercase;
     display: flex;
     align-items: center;
     gap: 4px;
-    color: #86EFAC;
+    color: #52FF00;
   }
 
-  .white-bullet {
+  .neon-bullet {
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: #86EFAC;
+    background: #52FF00;
   }
 
   .bal-due-date {
     font-size: 7.5px;
-    color: #E2E8F0;
-    font-weight: 500;
+    color: #FFFFFF;
+    font-weight: 600;
   }
 
   .bal-right {
@@ -623,8 +612,8 @@ function buildCanvaHtml(data, settings) {
   }
 
   .bal-amount {
-    font-size: 19px;
-    font-weight: 800;
+    font-size: 21px;
+    font-weight: 900;
     line-height: 1;
     font-family: 'Poppins', sans-serif;
     letter-spacing: -0.5px;
@@ -632,51 +621,40 @@ function buildCanvaHtml(data, settings) {
 
   .bal-amount-sub {
     font-size: 7px;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: 1px;
     text-transform: uppercase;
-    opacity: 0.85;
+    color: #52FF00;
     margin-top: 2px;
   }
 
-  /* SIGNATURE & FOOTER */
+  /* 6. SIGNATURE & FOOTER */
   .footer-section {
-    margin-top: 12px;
+    margin-top: 6px;
   }
 
   .signature-block {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    margin-bottom: 10px;
-    padding-right: 4px;
-  }
-
-  .signature-container {
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
+    margin-bottom: 6px;
+    padding-right: 6px;
   }
 
   .signature-img {
-    height: 36px;
-    max-width: 140px;
+    height: 44px;
+    width: auto;
     object-fit: contain;
-  }
-
-  .signature-svg {
-    height: 36px;
-    max-width: 130px;
+    display: block;
+    margin-bottom: 2px;
   }
 
   .signatory-name {
     font-size: 9.5px;
     font-weight: 800;
     letter-spacing: 1.5px;
-    color: #111827;
+    color: #111111;
     text-transform: uppercase;
-    margin-top: 2px;
   }
 
   .signatory-title {
@@ -689,7 +667,7 @@ function buildCanvaHtml(data, settings) {
 
   .bottom-strip {
     border-top: 1.5px solid #F0F2F0;
-    padding-top: 7px;
+    padding-top: 6px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -701,28 +679,18 @@ function buildCanvaHtml(data, settings) {
   }
 
   .strip-url {
-    color: #0B3B24;
-    font-weight: 700;
+    color: #054E2B;
+    font-weight: 800;
   }
 </style>
 </head>
 <body>
   <div class="invoice-container" id="invoice">
     
-    <!-- TOP HEADER -->
+    <!-- 1. TOP HEADER -->
     <div class="header">
       <div class="brand-left">
-        <div class="brand-logo-row">
-          ${companyLogo ? `
-            <img src="${companyLogo}" class="brand-logo-img" alt="Olixora Logo" onerror="this.outerHTML='<span class=\\'brand-logo-text\\'>OLIXORA</span>'" />
-          ` : `
-            <svg class="brand-logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
-            </svg>
-            <span class="brand-logo-text">OLIXORA</span>
-          `}
-        </div>
-        <div class="brand-tagline">PLAN LESS EXPLORE MORE</div>
+        <img src="${companyLogo}" class="brand-logo-img" alt="Olixora Logo" />
         <div class="brand-address">GIRIDIH, JHARKHAND - 815301</div>
       </div>
       <div class="header-right">
@@ -742,7 +710,7 @@ function buildCanvaHtml(data, settings) {
       </div>
     </div>
 
-    <!-- EXPEDITION BANNER -->
+    <!-- 2. EXPEDITION BANNER -->
     <div class="expedition-banner">
       <div class="banner-left">
         <div class="banner-pills">
@@ -757,7 +725,7 @@ function buildCanvaHtml(data, settings) {
       </div>
     </div>
 
-    <!-- DUAL INFO CARDS -->
+    <!-- 3. DUAL INFO CARDS -->
     <div class="info-cards-grid">
       <!-- Traveler Card -->
       <div class="info-card">
@@ -787,7 +755,7 @@ function buildCanvaHtml(data, settings) {
       </div>
     </div>
 
-    <!-- LINE ITEMS TABLE -->
+    <!-- 4. LINE ITEMS TABLE -->
     <table class="items-table">
       <thead>
         <tr>
@@ -812,7 +780,7 @@ function buildCanvaHtml(data, settings) {
       </tbody>
     </table>
 
-    <!-- BOTTOM SPLIT -->
+    <!-- 5. BOTTOM SPLIT -->
     <div class="bottom-split">
       <!-- Operational Guidelines & Terms -->
       <div class="operational-card">
@@ -823,7 +791,7 @@ function buildCanvaHtml(data, settings) {
           </p>
         </div>
         <div>
-          <div class="section-tag" style="margin-top: 3px;">TERMS &amp; CONDITIONS:</div>
+          <div class="section-tag" style="margin-top: 4px;">TERMS &amp; CONDITIONS:</div>
           <p class="section-body-text">
             Full Payment to be made on the 1<sup>st</sup> day or the pickup day. Team Olixora will not compensate or will not be responsible for any issue created/happened due to Nature &amp; Climate changes.
           </p>
@@ -854,7 +822,7 @@ function buildCanvaHtml(data, settings) {
         <div class="balance-card">
           <div class="bal-left">
             <div class="bal-title-row">
-              <span class="white-bullet"></span> REMAINING DUE ON RENDEZVOUS
+              <span class="neon-bullet"></span> REMAINING DUE ON RENDEZVOUS
             </div>
             <div class="bal-due-date">Due Date: ${data.dueDateDisplay}</div>
           </div>
@@ -866,21 +834,10 @@ function buildCanvaHtml(data, settings) {
       </div>
     </div>
 
-    <!-- SIGNATURE & FOOTER -->
+    <!-- 6. SIGNATURE & FOOTER -->
     <div class="footer-section">
       <div class="signature-block">
-        <div class="signature-container">
-          ${companySignature ? `
-            <img src="${companySignature}" class="signature-img" alt="Authorized Signature" />
-          ` : `
-            <!-- Vector Handwritten Signature of Faizan Firoz -->
-            <svg class="signature-svg" viewBox="0 0 200 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M15 45 C 30 10, 45 5, 55 25 C 65 45, 50 50, 40 40 C 35 30, 45 15, 70 20 C 95 25, 80 45, 90 35 C 100 25, 115 15, 130 30 C 140 40, 160 20, 175 25" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M48 22 L 72 20" stroke="#111827" stroke-width="1.8" stroke-linecap="round"/>
-              <path d="M95 38 Q 120 48, 165 42" stroke="#111827" stroke-width="1.8" stroke-linecap="round"/>
-            </svg>
-          `}
-        </div>
+        <img src="${companySignature}" class="signature-img" alt="Authorized Signature" />
         <div class="signatory-name">FAIZAN FIROZ</div>
         <div class="signatory-title">C.E.O. OLIXORA</div>
       </div>
@@ -935,9 +892,10 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   // Mode: 'test' (Sandbox - default) vs 'live' (Production)
   const [activeMode, setActiveMode] = useState('test');
   
-  // Script readiness
+  // Script readiness & Zoom scale
   const [isPdfReady, setIsPdfReady] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
+  const [previewZoom, setPreviewZoom] = useState(0.72); // Default to 72% so entire A4 fits without scrolling
   const iframeRef = useRef(null);
 
   // Form State initialized with either passed customer or Canva Default Test Data
@@ -1090,14 +1048,14 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             scale: 2, 
             useCORS: true,
             logging: false,
-            letterRendering: true
+            letterRendering: true,
+            scrollY: 0
           },
           jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
         await window.html2pdf().set(opt).from(element).save();
         showAlert('Test PDF Downloaded', `Successfully saved "${filename}" locally to your computer. Zero records written to database.`, 'success');
       } else {
-        // Fallback to browser print dialog
         iframeRef.current.contentWindow?.print();
       }
     } catch (err) {
@@ -1121,15 +1079,15 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 overflow-hidden animate-fadeIn">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 overflow-hidden animate-fadeIn">
       {/* Backdrop */}
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
 
       {/* Main Studio Container */}
-      <div className="relative w-full max-w-7xl h-[94vh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col z-10">
+      <div className="relative w-full max-w-7xl h-[95vh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col z-10">
         
         {/* ─── 1. TOP APP BAR ─── */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#EBECEB] bg-[#FAFBFA] shrink-0">
+        <div className="flex items-center justify-between px-6 py-3.5 border-b border-[#EBECEB] bg-[#FAFBFA] shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-xl bg-[#1E5338] text-white flex items-center justify-center shadow-xs">
               <FileText size={17} />
@@ -1138,11 +1096,11 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               <div className="flex items-center gap-2">
                 <h2 className="text-base font-bold text-[#111827]">Olixora Invoice Studio</h2>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338] uppercase tracking-wider">
-                  Automated Engine
+                  Canva Replica Engine
                 </span>
               </div>
               <p className="text-[11px] text-[#6B7280]">
-                A4 pixel-perfect replica of Olixora Canva template with automated settlement calculations.
+                Pixel-matched vector recreation with official brand logo, digital signature, and automated settlement.
               </p>
             </div>
           </div>
@@ -1189,9 +1147,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           <div className="px-6 py-2 bg-amber-50/80 border-b border-amber-200/80 text-[11.5px] text-amber-900 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-              <span className="font-semibold">Test Mode Active:</span>
+              <span className="font-semibold">Test Sandbox Active:</span>
               <span>
-                Generated invoices download directly to your local computer. <strong>Zero database modifications</strong> will be made to Supabase or traveler dossiers.
+                All downloads and edits are local to your browser. <strong>Zero database changes</strong> will be saved to Supabase.
               </span>
             </div>
             <div className="text-[11px] font-mono text-amber-800 hidden md:block">
@@ -1204,7 +1162,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               <span className="w-2 h-2 rounded-full bg-emerald-600" />
               <span className="font-semibold">Live Mode Safe Lock:</span>
               <span>
-                Database write operations are currently disabled during test verification. All previews remain client-side.
+                Backend writes are locked while testing is underway. All outputs download locally.
               </span>
             </div>
           </div>
@@ -1214,14 +1172,14 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
           
           {/* LEFT: CONFIGURATION SIDEBAR */}
-          <div className="w-full lg:w-[410px] bg-[#FAFBFA] border-r border-[#EBECEB] overflow-y-auto p-5 space-y-6 shrink-0">
+          <div className="w-full lg:w-[390px] bg-[#FAFBFA] border-r border-[#EBECEB] overflow-y-auto p-4 sm:p-5 space-y-5 shrink-0">
             
             {/* Quick Traveler Picker */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <label className="text-[11px] font-bold text-[#374151] uppercase tracking-wider flex items-center justify-between">
                 <span>Select Test Subject</span>
-                <span className="text-[10px] text-[#1E5338] font-normal cursor-pointer hover:underline" onClick={() => handleSelectCustomer('sample_canva')}>
-                  Reset to Canva Sample
+                <span className="text-[10px] text-[#1E5338] font-semibold cursor-pointer hover:underline" onClick={() => handleSelectCustomer('sample_canva')}>
+                  Reset Canva Sample
                 </span>
               </label>
               <select
@@ -1365,7 +1323,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
                 <div className="text-[10.5px] text-[#1E5338] font-medium pt-1 flex items-center gap-1">
                   <CheckCircle2 size={12} />
-                  <span>Due Date automatically synchronized to: <strong>{dueDateDisplay}</strong></span>
+                  <span>Due Date strictly matches: <strong>{dueDateDisplay}</strong></span>
                 </div>
               </div>
 
@@ -1440,7 +1398,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 </div>
                 <div className="flex justify-between pt-1 border-t border-[#EBECEB] font-bold">
                   <span className="text-[#111827]">Balance Payable:</span>
-                  <span className={remainingDue > 0 ? 'text-[#0B3B24]' : 'text-emerald-700'}>
+                  <span className={remainingDue > 0 ? 'text-[#054E2B]' : 'text-emerald-700'}>
                     {formatINR(remainingDue)}
                   </span>
                 </div>
@@ -1474,14 +1432,64 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
           </div>
 
-          {/* RIGHT: LIVE IFRAME PREVIEW CANVAS */}
-          <div className="flex-1 bg-[#F0F2F0] p-4 sm:p-6 overflow-y-auto flex flex-col items-center justify-start">
-            <div className="w-full max-w-[210mm] bg-white shadow-2xl rounded-sm overflow-hidden border border-[#E0E2E0] transition-all my-auto">
+          {/* RIGHT: LIVE IFRAME PREVIEW CANVAS WITH ZOOM CONTROLS */}
+          <div className="flex-1 bg-[#EBECEB] p-3 sm:p-5 overflow-y-auto flex flex-col items-center justify-start relative">
+            
+            {/* Floating Zoom & Fit Toolbar */}
+            <div className="sticky top-2 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur-sm border border-[#D1D5DB] shadow-md text-xs mb-4">
+              <span className="text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mr-1">Preview Zoom:</span>
+              <button
+                type="button"
+                onClick={() => setPreviewZoom(Math.max(0.5, previewZoom - 0.1))}
+                className="p-1 hover:bg-[#F3F4F6] rounded-md text-[#374151]"
+                title="Zoom Out"
+              >
+                <ZoomOut size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewZoom(0.72)}
+                className={`px-2 py-0.5 rounded text-[11px] font-semibold ${previewZoom === 0.72 ? 'bg-[#1E5338] text-white' : 'hover:bg-[#F3F4F6] text-[#374151]'}`}
+              >
+                Fit Page (72%)
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewZoom(1.0)}
+                className={`px-2 py-0.5 rounded text-[11px] font-semibold ${previewZoom === 1.0 ? 'bg-[#1E5338] text-white' : 'hover:bg-[#F3F4F6] text-[#374151]'}`}
+              >
+                100% Print
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewZoom(Math.min(1.4, previewZoom + 0.1))}
+                className="p-1 hover:bg-[#F3F4F6] rounded-md text-[#374151]"
+                title="Zoom In"
+              >
+                <ZoomIn size={14} />
+              </button>
+              <span className="text-[10.5px] font-mono text-[#6B7280] ml-1">
+                {Math.round(previewZoom * 100)}%
+              </span>
+            </div>
+
+            {/* A4 Sheet Container */}
+            <div 
+              style={{
+                width: '794px',
+                height: '1123px',
+                transform: `scale(${previewZoom})`,
+                transformOrigin: 'top center',
+                marginBottom: `${(1123 * previewZoom) - 1123}px`
+              }}
+              className="bg-white shadow-2xl rounded-sm border border-[#D1D5DB] transition-transform duration-150 shrink-0"
+            >
               <iframe
                 ref={iframeRef}
                 srcDoc={invoiceHtml}
                 title="Olixora Vector Invoice Preview"
-                className="w-full h-[842px] border-none block"
+                style={{ width: '794px', height: '1123px' }}
+                className="border-none block"
               />
             </div>
           </div>
@@ -1489,11 +1497,11 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         </div>
 
         {/* ─── 4. BOTTOM ACTION TOOLBAR ─── */}
-        <div className="px-6 py-4 border-t border-[#EBECEB] bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+        <div className="px-6 py-3.5 border-t border-[#EBECEB] bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 text-xs">
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#F8F9FA] border border-[#EBECEB]">
               <span className="text-[#6B7280]">Remaining:</span>
-              <span className="font-bold text-[#0B3B24]">{formatINRShort(remainingDue)}</span>
+              <span className="font-bold text-[#054E2B]">{formatINRShort(remainingDue)}</span>
             </div>
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#F8F9FA] border border-[#EBECEB]">
               <span className="text-[#6B7280]">Status:</span>
