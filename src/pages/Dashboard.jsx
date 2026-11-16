@@ -1,10 +1,11 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   Users, 
   Map, 
   TrendingUp, 
   ArrowUpRight, 
+  ArrowRight,
   Plus, 
   Check, 
   CheckCircle2, 
@@ -13,9 +14,12 @@ import {
   Clock, 
   FileText,
   AlertCircle,
-  IndianRupee
+  AlertTriangle,
+  IndianRupee,
+  Calendar
 } from 'lucide-react';
-import { getCustomers, getTrips, getWorkspaceExportData } from '../services/api';
+import { getCustomers, getTrips, getWorkspaceExportData, updateCustomer } from '../services/api';
+import { useDialog } from '../Store';
 
 // Fluid 60fps Ease-Out Exponential Curve for Counters
 function easeOutExpo(x) {
@@ -94,26 +98,150 @@ export default function Dashboard() {
     });
   };
 
+  const { showAlert, showConfirm } = useDialog();
+  const [settlementView, setSettlementView] = useState('due7'); // 'due7' | 'upcoming' | 'overdue' | 'checklist'
+  const [settlingId, setSettlingId] = useState(null);
+
   const navigate = useNavigate();
 
-  useEffect(() => {
-    async function loadStats() {
-      try {
-        setLoading(true);
-        const [customersData, tripsData] = await Promise.all([
-          getCustomers(),
-          getTrips()
-        ]);
-        setCustomers(Array.isArray(customersData) ? customersData : []);
-        setTrips(Array.isArray(tripsData) ? tripsData : []);
-      } catch (err) {
-        console.error("Error loading dashboard data", err);
-      } finally {
-        setLoading(false);
-      }
+  const loadStats = useCallback(async (silent = false) => {
+    try {
+      if (!silent) setLoading(true);
+      const [customersData, tripsData] = await Promise.all([
+        getCustomers(),
+        getTrips()
+      ]);
+      setCustomers(Array.isArray(customersData) ? customersData : []);
+      setTrips(Array.isArray(tripsData) ? tripsData : []);
+    } catch (err) {
+      console.error("Error loading dashboard data", err);
+    } finally {
+      if (!silent) setLoading(false);
     }
-    loadStats();
   }, []);
+
+  useEffect(() => {
+    loadStats();
+  }, [loadStats]);
+
+  // Safe date parser without timezone distortion
+  const parseDateOnly = (dateStr) => {
+    if (!dateStr) return null;
+    const str = String(dateStr).split('T')[0];
+    const parts = str.split('-');
+    if (parts.length === 3) {
+      return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    }
+    const d = new Date(dateStr);
+    return isNaN(d.getTime()) ? null : d;
+  };
+
+  const formatDateShort = (d) => {
+    if (!d) return '—';
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
+  // Trips fast map
+  const tripsMap = useMemo(() => {
+    const map = {};
+    (trips || []).forEach(t => {
+      if (t?.id) map[t.id] = t.name;
+    });
+    return map;
+  }, [trips]);
+
+  // Derivation: Confirmed travelers with pending balances & calculated rendezvous due dates
+  const confirmedTravelersWithBalance = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    return (customers || [])
+      .filter(c => {
+        const s = String(c?.status || '').toLowerCase();
+        return s.includes('confirm') || s.includes('book');
+      })
+      .map(c => {
+        const total = parseFloat(String(c?.total_amount || 0).replace(/[^0-9.-]+/g, '')) || 0;
+        const discount = parseFloat(String(c?.budget || 0).replace(/[^0-9.-]+/g, '')) || 0;
+        const netTotal = Math.max(0, total - discount);
+        const paid = parseFloat(String(c?.amount_paid || 0).replace(/[^0-9.-]+/g, '')) || 0;
+        const balanceDue = Math.max(0, netTotal - paid);
+
+        const dStr = c.travel_start_date || c.pickup_date || c.invoice_date;
+        const dueDate = parseDateOnly(dStr);
+        let diffDays = null;
+        if (dueDate) {
+          const dueMidnight = new Date(dueDate);
+          dueMidnight.setHours(0, 0, 0, 0);
+          diffDays = Math.round((dueMidnight - today) / (1000 * 60 * 60 * 24));
+        }
+
+        const tripName = tripsMap[c.interested_trip_id] || c.customized_trip_name || c.trip_name || 'Expedition';
+
+        return {
+          ...c,
+          tripName,
+          dueDate,
+          dueDateFormatted: formatDateShort(dueDate),
+          diffDays,
+          netTotal,
+          amountPaidNum: paid,
+          balanceDue
+        };
+      })
+      .filter(c => c.balanceDue > 0);
+  }, [customers, tripsMap]);
+
+  // Settlements due in next 7 days (diffDays >= 0 and <= 7)
+  const settlementsDueIn7Days = useMemo(() => {
+    return confirmedTravelersWithBalance
+      .filter(c => c.diffDays !== null && c.diffDays >= 0 && c.diffDays <= 7)
+      .sort((a, b) => (a.diffDays ?? 999) - (b.diffDays ?? 999));
+  }, [confirmedTravelersWithBalance]);
+
+  // All upcoming settlements from today forward
+  const upcomingSettlements = useMemo(() => {
+    return confirmedTravelersWithBalance
+      .filter(c => c.diffDays !== null && c.diffDays >= 0)
+      .sort((a, b) => (a.diffDays ?? 999) - (b.diffDays ?? 999));
+  }, [confirmedTravelersWithBalance]);
+
+  // Overdue settlements (past departure date but balance remains unpaid)
+  const overdueSettlements = useMemo(() => {
+    return confirmedTravelersWithBalance
+      .filter(c => c.diffDays !== null && c.diffDays < 0)
+      .sort((a, b) => (b.diffDays ?? -999) - (a.diffDays ?? -999));
+  }, [confirmedTravelersWithBalance]);
+
+  // Action: Settle Traveler balance on one tap
+  const handleSettleTraveler = async (c) => {
+    const confirmed = await showConfirm(
+      'Confirm Balance Settlement',
+      `Settle remaining balance of ₹${c.balanceDue.toLocaleString('en-IN')} for ${c.name} (${c.tripName})?\n\nThis will record full payment (₹${c.netTotal.toLocaleString('en-IN')}) and transition customer status to "Past Traveler".`,
+      'Complete Settlement',
+      false
+    );
+    if (!confirmed) return;
+
+    try {
+      setSettlingId(c.id);
+      await updateCustomer(c.id, {
+        amount_paid: c.netTotal,
+        status: 'Past Traveler'
+      });
+      showAlert(
+        'Settlement Completed',
+        `Payment of ₹${c.balanceDue.toLocaleString('en-IN')} for ${c.name} recorded. Customer status updated to Past Traveler.`,
+        'success'
+      );
+      await loadStats(true);
+    } catch (err) {
+      console.error('Settlement error:', err);
+      showAlert('Settlement Failed', err.message || 'Could not update customer record.', 'error');
+    } finally {
+      setSettlingId(null);
+    }
+  };
 
   // Filter active customer pool based on selected timeRange
   const activeCustomerPool = (customers || []).filter(c => {
@@ -629,51 +757,352 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Right: Operational Follow-Through Checklist (35% width) */}
+        {/* Right: Operational Follow-Through & Upcoming Settlements (35% width) */}
         <div className="lg:col-span-4 p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold text-[#111827]">Operations Follow-Through</h2>
-            <span className="px-2 py-0.5 rounded-full bg-[#F2F4F2] text-[#4B5563] text-[11px] font-semibold">
-              {openTasksCount} active
-            </span>
-          </div>
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <div>
+                <h2 className="text-sm font-semibold text-[#111827]">Operations & Settlements</h2>
+                <p className="text-[11px] text-[#6B7280] mt-0.5">Payables due on rendezvous · Live tasks</p>
+              </div>
+              <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                settlementsDueIn7Days.length > 0 
+                  ? 'bg-amber-50 text-amber-800 border border-amber-200/80 animate-pulse'
+                  : 'bg-[#EAF3ED] text-[#1E5338]'
+              }`}>
+                {settlementsDueIn7Days.length > 0 ? `${settlementsDueIn7Days.length} due in 7d` : 'Up to date'}
+              </span>
+            </div>
 
-          {/* Interactive Tasks */}
-          <div className="flex flex-col gap-3 my-2">
-            {checklist.map((task) => (
-              <div 
-                key={task.id}
-                onClick={() => handleToggleTask(task.id)}
-                className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 select-none ${
-                  task.done 
-                    ? 'bg-[#F8F9FA] border-[#EBECEB] opacity-60' 
-                    : 'bg-white border-[#EBECEB] hover:border-[#D1D5DB] hover:shadow-2xs'
+            {/* Segmented View Selector */}
+            <div className="flex items-center gap-1 p-1 bg-[#F2F4F2] rounded-xl mb-3 overflow-x-auto text-[11px] no-scrollbar">
+              <button
+                type="button"
+                onClick={() => setSettlementView('due7')}
+                className={`px-2.5 py-1 rounded-lg font-medium transition-all whitespace-nowrap cursor-pointer ${
+                  settlementView === 'due7'
+                    ? 'bg-white text-[#111827] shadow-2xs font-semibold'
+                    : 'text-[#6B7280] hover:text-[#111827]'
                 }`}
               >
-                <div className={`w-4 h-4 rounded mt-0.5 flex items-center justify-center transition-colors shrink-0 ${
-                  task.done 
-                    ? 'bg-[#1E5338] text-white' 
-                    : 'border border-[#D1D5DB] bg-white'
-                }`}>
-                  {task.done && <Check size={11} strokeWidth={3} />}
-                </div>
+                Due in 7d ({settlementsDueIn7Days.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSettlementView('upcoming')}
+                className={`px-2.5 py-1 rounded-lg font-medium transition-all whitespace-nowrap cursor-pointer ${
+                  settlementView === 'upcoming'
+                    ? 'bg-white text-[#111827] shadow-2xs font-semibold'
+                    : 'text-[#6B7280] hover:text-[#111827]'
+                }`}
+              >
+                Upcoming ({upcomingSettlements.length})
+              </button>
+              {overdueSettlements.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSettlementView('overdue')}
+                  className={`px-2.5 py-1 rounded-lg font-medium transition-all whitespace-nowrap cursor-pointer ${
+                    settlementView === 'overdue'
+                      ? 'bg-white text-rose-700 shadow-2xs font-semibold'
+                      : 'text-rose-600 hover:text-rose-800'
+                  }`}
+                >
+                  Overdue ({overdueSettlements.length})
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSettlementView('checklist')}
+                className={`px-2.5 py-1 rounded-lg font-medium transition-all whitespace-nowrap cursor-pointer ${
+                  settlementView === 'checklist'
+                    ? 'bg-white text-[#111827] shadow-2xs font-semibold'
+                    : 'text-[#6B7280] hover:text-[#111827]'
+                }`}
+              >
+                Tasks ({openTasksCount})
+              </button>
+            </div>
 
-                <div className="flex flex-col text-left">
-                  <span className={`text-xs font-medium ${task.done ? 'line-through text-[#9CA3AF]' : 'text-[#111827]'}`}>
-                    {task.title}
-                  </span>
-                  <span className="text-[11px] text-[#6B7280] mt-0.5">
-                    {task.meta}
-                  </span>
-                </div>
-              </div>
-            ))}
+            {/* Content Body */}
+            <div className="flex flex-col gap-2.5 my-2 max-h-[380px] overflow-y-auto pr-0.5">
+              {settlementView === 'due7' && (
+                settlementsDueIn7Days.length > 0 ? (
+                  settlementsDueIn7Days.map((c) => (
+                    <div 
+                      key={c.id}
+                      className="p-3 rounded-xl border border-[#EBECEB] bg-[#FAFAF9] hover:bg-white hover:border-[#D1D5DB] hover:shadow-2xs transition-all flex flex-col gap-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span 
+                              onClick={() => navigate('/travelers')}
+                              className="text-xs font-semibold text-[#111827] truncate hover:text-[#1E5338] cursor-pointer"
+                              title="View in Customer 360"
+                            >
+                              {c.name}
+                            </span>
+                            {c.diffDays === 0 ? (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pulse">
+                                Due Today
+                              </span>
+                            ) : c.diffDays > 0 && c.diffDays <= 7 ? (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                Due in {c.diffDays}d
+                              </span>
+                            ) : c.diffDays < 0 ? (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                                Overdue {Math.abs(c.diffDays)}d
+                              </span>
+                            ) : (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#F2F4F2] text-[#4B5563]">
+                                In {c.diffDays}d
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="text-[11px] text-[#6B7280] truncate mt-0.5 flex items-center gap-1">
+                            <Compass size={11} className="shrink-0 text-[#1E5338]" />
+                            <span className="truncate">{c.tripName}</span>
+                            <span>·</span>
+                            <span className="shrink-0 font-mono text-[10px]">{c.dueDateFormatted}</span>
+                          </div>
+                        </div>
+
+                        {/* Settle Action Button */}
+                        <button
+                          type="button"
+                          onClick={() => handleSettleTraveler(c)}
+                          disabled={settlingId === c.id}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#1E5338] hover:bg-[#163E2A] text-white text-xs font-semibold flex items-center gap-1 shadow-2xs hover:shadow-xs transition-all shrink-0 active:scale-95 disabled:opacity-50 cursor-pointer"
+                          title={`Settle ₹${c.balanceDue.toLocaleString('en-IN')} remaining balance for ${c.name}`}
+                        >
+                          {settlingId === c.id ? (
+                            <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          ) : (
+                            <Check size={12} strokeWidth={2.8} />
+                          )}
+                          <span>Settle</span>
+                        </button>
+                      </div>
+
+                      {/* Financial Details Row */}
+                      <div className="flex items-center justify-between pt-2 border-t border-[#EBECEB]/80 text-[11px]">
+                        <div className="text-[#6B7280]">
+                          Paid: <span className="font-mono text-[#111827]">₹{c.amountPaidNum.toLocaleString('en-IN')}</span>
+                          <span className="mx-1 text-[#D1D5DB]">/</span>
+                          Net: <span className="font-mono text-[#111827]">₹{c.netTotal.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div className="font-bold text-[#1E5338] font-mono text-xs">
+                          ₹{c.balanceDue.toLocaleString('en-IN')} due
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="py-8 px-4 text-center rounded-xl border border-dashed border-[#EBECEB] bg-[#FAFAF9] flex flex-col items-center justify-center">
+                    <div className="w-10 h-10 rounded-full bg-emerald-50 text-[#1E5338] flex items-center justify-center mb-2">
+                      <CheckCircle2 size={20} />
+                    </div>
+                    <p className="text-xs font-semibold text-[#111827]">All clear for the next 7 days</p>
+                    <p className="text-[11px] text-[#6B7280] mt-0.5 max-w-[240px]">
+                      No traveler settlements are due in the next 7 days.
+                    </p>
+                    {upcomingSettlements.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setSettlementView('upcoming')}
+                        className="mt-3 text-[11px] font-semibold text-[#1E5338] hover:underline flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>Next upcoming: {upcomingSettlements[0].name} ({upcomingSettlements[0].dueDateFormatted})</span>
+                        <ArrowRight size={11} />
+                      </button>
+                    )}
+                  </div>
+                )
+              )}
+
+              {settlementView === 'upcoming' && (
+                upcomingSettlements.length > 0 ? (
+                  upcomingSettlements.map((c) => (
+                    <div 
+                      key={c.id}
+                      className="p-3 rounded-xl border border-[#EBECEB] bg-[#FAFAF9] hover:bg-white hover:border-[#D1D5DB] hover:shadow-2xs transition-all flex flex-col gap-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span 
+                              onClick={() => navigate('/travelers')}
+                              className="text-xs font-semibold text-[#111827] truncate hover:text-[#1E5338] cursor-pointer"
+                              title="View in Customer 360"
+                            >
+                              {c.name}
+                            </span>
+                            {c.diffDays === 0 ? (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pulse">
+                                Due Today
+                              </span>
+                            ) : c.diffDays > 0 && c.diffDays <= 7 ? (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                                Due in {c.diffDays}d
+                              </span>
+                            ) : (
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#F2F4F2] text-[#4B5563]">
+                                In {c.diffDays}d
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="text-[11px] text-[#6B7280] truncate mt-0.5 flex items-center gap-1">
+                            <Compass size={11} className="shrink-0 text-[#1E5338]" />
+                            <span className="truncate">{c.tripName}</span>
+                            <span>·</span>
+                            <span className="shrink-0 font-mono text-[10px]">{c.dueDateFormatted}</span>
+                          </div>
+                        </div>
+
+                        {/* Settle Action Button */}
+                        <button
+                          type="button"
+                          onClick={() => handleSettleTraveler(c)}
+                          disabled={settlingId === c.id}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#1E5338] hover:bg-[#163E2A] text-white text-xs font-semibold flex items-center gap-1 shadow-2xs hover:shadow-xs transition-all shrink-0 active:scale-95 disabled:opacity-50 cursor-pointer"
+                          title={`Settle ₹${c.balanceDue.toLocaleString('en-IN')} remaining balance for ${c.name}`}
+                        >
+                          {settlingId === c.id ? (
+                            <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          ) : (
+                            <Check size={12} strokeWidth={2.8} />
+                          )}
+                          <span>Settle</span>
+                        </button>
+                      </div>
+
+                      {/* Financial Details Row */}
+                      <div className="flex items-center justify-between pt-2 border-t border-[#EBECEB]/80 text-[11px]">
+                        <div className="text-[#6B7280]">
+                          Paid: <span className="font-mono text-[#111827]">₹{c.amountPaidNum.toLocaleString('en-IN')}</span>
+                          <span className="mx-1 text-[#D1D5DB]">/</span>
+                          Net: <span className="font-mono text-[#111827]">₹{c.netTotal.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div className="font-bold text-[#1E5338] font-mono text-xs">
+                          ₹{c.balanceDue.toLocaleString('en-IN')} due
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="py-8 px-4 text-center rounded-xl border border-dashed border-[#EBECEB] bg-[#FAFAF9] text-xs text-[#6B7280]">
+                    No upcoming traveler settlements found.
+                  </div>
+                )
+              )}
+
+              {settlementView === 'overdue' && (
+                overdueSettlements.length > 0 ? (
+                  overdueSettlements.map((c) => (
+                    <div 
+                      key={c.id}
+                      className="p-3 rounded-xl border border-rose-100 bg-rose-50/20 hover:bg-white hover:border-rose-300 hover:shadow-2xs transition-all flex flex-col gap-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span 
+                              onClick={() => navigate('/travelers')}
+                              className="text-xs font-semibold text-[#111827] truncate hover:text-[#1E5338] cursor-pointer"
+                              title="View in Customer 360"
+                            >
+                              {c.name}
+                            </span>
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                              Overdue {Math.abs(c.diffDays)}d
+                            </span>
+                          </div>
+
+                          <div className="text-[11px] text-[#6B7280] truncate mt-0.5 flex items-center gap-1">
+                            <Compass size={11} className="shrink-0 text-[#1E5338]" />
+                            <span className="truncate">{c.tripName}</span>
+                            <span>·</span>
+                            <span className="shrink-0 font-mono text-[10px]">{c.dueDateFormatted}</span>
+                          </div>
+                        </div>
+
+                        {/* Settle Action Button */}
+                        <button
+                          type="button"
+                          onClick={() => handleSettleTraveler(c)}
+                          disabled={settlingId === c.id}
+                          className="px-2.5 py-1.5 rounded-lg bg-[#1E5338] hover:bg-[#163E2A] text-white text-xs font-semibold flex items-center gap-1 shadow-2xs hover:shadow-xs transition-all shrink-0 active:scale-95 disabled:opacity-50 cursor-pointer"
+                          title={`Settle ₹${c.balanceDue.toLocaleString('en-IN')} remaining balance for ${c.name}`}
+                        >
+                          {settlingId === c.id ? (
+                            <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                          ) : (
+                            <Check size={12} strokeWidth={2.8} />
+                          )}
+                          <span>Settle</span>
+                        </button>
+                      </div>
+
+                      {/* Financial Details Row */}
+                      <div className="flex items-center justify-between pt-2 border-t border-[#EBECEB]/80 text-[11px]">
+                        <div className="text-[#6B7280]">
+                          Paid: <span className="font-mono text-[#111827]">₹{c.amountPaidNum.toLocaleString('en-IN')}</span>
+                          <span className="mx-1 text-[#D1D5DB]">/</span>
+                          Net: <span className="font-mono text-[#111827]">₹{c.netTotal.toLocaleString('en-IN')}</span>
+                        </div>
+                        <div className="font-bold text-rose-700 font-mono text-xs">
+                          ₹{c.balanceDue.toLocaleString('en-IN')} due
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="py-8 px-4 text-center rounded-xl border border-dashed border-[#EBECEB] bg-[#FAFAF9] text-xs text-[#6B7280]">
+                    No overdue settlements.
+                  </div>
+                )
+              )}
+
+              {settlementView === 'checklist' && (
+                checklist.map((task) => (
+                  <div 
+                    key={task.id}
+                    onClick={() => handleToggleTask(task.id)}
+                    className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 select-none ${
+                      task.done 
+                        ? 'bg-[#F8F9FA] border-[#EBECEB] opacity-60' 
+                        : 'bg-white border-[#EBECEB] hover:border-[#D1D5DB] hover:shadow-2xs'
+                    }`}
+                  >
+                    <div className={`w-4 h-4 rounded mt-0.5 flex items-center justify-center transition-colors shrink-0 ${
+                      task.done 
+                        ? 'bg-[#1E5338] text-white' 
+                        : 'border border-[#D1D5DB] bg-white'
+                    }`}>
+                      {task.done && <Check size={11} strokeWidth={3} />}
+                    </div>
+
+                    <div className="flex flex-col text-left">
+                      <span className={`text-xs font-medium ${task.done ? 'line-through text-[#9CA3AF]' : 'text-[#111827]'}`}>
+                        {task.title}
+                      </span>
+                      <span className="text-[11px] text-[#6B7280] mt-0.5">
+                        {task.meta}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
 
-          <div className="pt-3 border-t border-[#EBECEB] text-center">
-            <span className="text-[11px] text-[#8B98A5]">
-              Operations synchronized with Supabase live
-            </span>
+          <div className="pt-3 border-t border-[#EBECEB] flex items-center justify-between text-[11px] text-[#8B98A5]">
+            <span>Synced with Supabase live</span>
+            <span className="font-mono text-[10px]">Due = Rendezvous Date</span>
           </div>
         </div>
 
