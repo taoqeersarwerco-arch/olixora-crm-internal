@@ -78,6 +78,10 @@ export default function Customer360({ defaultView = 'confirmed' }) {
   // Slide-Over Detail Drawer (Right side, Figma Image 2 spec)
   const [selectedEnquiry, setSelectedEnquiry] = useState(null);
   
+  // Invoice Studio Modal State (Test Mode Sandbox)
+  const [isInvoiceStudioOpen, setIsInvoiceStudioOpen] = useState(false);
+  const [invoiceStudioCustomer, setInvoiceStudioCustomer] = useState(null);
+  
   // 4-Section Customer Modal State (100% logic and fields preserved)
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState(null);
@@ -477,6 +481,20 @@ export default function Customer360({ defaultView = 'confirmed' }) {
           <button
             type="button"
             onClick={() => {
+              setInvoiceStudioCustomer(null);
+              setIsInvoiceStudioOpen(true);
+            }}
+            className="px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center gap-2 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer group"
+            title="Open Automated Invoice Studio in Test Sandbox Mode"
+          >
+            <FileText size={14} className="text-[#1E5338] group-hover:scale-110 transition-transform" />
+            <span>Invoice Studio</span>
+            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">TEST</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
               const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(filteredList, null, 2));
               const downloadAnchor = document.createElement('a');
               downloadAnchor.setAttribute("href", dataStr);
@@ -871,6 +889,18 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                     <span>
                       Settle as Past Traveler (Final ₹{Math.max(0, (parseFloat(selectedEnquiry.total_amount || 0) - (parseFloat(selectedEnquiry.budget || 0)))).toLocaleString('en-IN')})
                     </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInvoiceStudioCustomer(selectedEnquiry);
+                      setIsInvoiceStudioOpen(true);
+                    }}
+                    className="w-full py-2 rounded-xl bg-[#EAF3ED] hover:bg-[#D8EADB] text-xs font-semibold text-[#1E5338] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <FileText size={13} />
+                    <span>Generate Invoice (Test Mode)</span>
                   </button>
 
                   <button
@@ -1340,6 +1370,15 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         </div>,
         document.body
       )}
+
+      {/* ─── 8. AUTOMATED INVOICE STUDIO (TEST MODE SANDBOX) ─── */}
+      <InvoiceGenerator
+        isOpen={isInvoiceStudioOpen}
+        onClose={() => setIsInvoiceStudioOpen(false)}
+        customer={invoiceStudioCustomer}
+        customers={customers}
+        trips={trips}
+      />
 
     </div>
   );
