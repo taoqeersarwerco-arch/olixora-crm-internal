@@ -122,7 +122,68 @@ export function createWhatsAppConfirmationUrl(phone, text) {
 }
 
 /**
- * Helper to copy text to clipboard with modern navigator.clipboard and fallback.
+ * Copies rich formatted HTML directly to clipboard with a plain-text fallback.
+ * 
+ * When pasted into rich-text webmail editors (Outlook Web, Hostinger Webmail,
+ * Gmail, Apple Mail, Thunderbird), this pastes the FULL visual branded design,
+ * colors, cards, and tables instead of flat unstyled text!
+ */
+export async function copyRichHtmlToClipboard(htmlString, plainTextString) {
+  if (!htmlString) return false;
+
+  const fallbackText = plainTextString || htmlString.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  // 1. Primary method: Modern Async Clipboard API with ClipboardItem
+  try {
+    if (navigator.clipboard && window.isSecureContext && typeof ClipboardItem !== 'undefined') {
+      const htmlBlob = new Blob([htmlString], { type: 'text/html' });
+      const textBlob = new Blob([fallbackText], { type: 'text/plain' });
+      
+      const item = new ClipboardItem({
+        'text/html': htmlBlob,
+        'text/plain': textBlob
+      });
+
+      await navigator.clipboard.write([item]);
+      return true;
+    }
+  } catch (err) {
+    console.warn('Async ClipboardItem write failed, trying contentEditable fallback:', err);
+  }
+
+  // 2. Secondary fallback: Hidden contentEditable element with document.execCommand('copy')
+  try {
+    const container = document.createElement('div');
+    container.innerHTML = htmlString;
+    container.style.position = 'fixed';
+    container.style.left = '-9999px';
+    container.style.top = '-9999px';
+    container.style.opacity = '0';
+    container.contentEditable = 'true';
+    document.body.appendChild(container);
+
+    const range = document.createRange();
+    range.selectNodeContents(container);
+    const selection = window.getSelection();
+    if (selection) {
+      selection.removeAllRanges();
+      selection.addRange(range);
+      const successful = document.execCommand('copy');
+      selection.removeAllRanges();
+      container.remove();
+      if (successful) return true;
+    }
+    container.remove();
+  } catch (domErr) {
+    console.warn('DOM range copy failed:', domErr);
+  }
+
+  // 3. Last-resort fallback: Plain text
+  return await copyTextToClipboard(fallbackText);
+}
+
+/**
+ * Standard plain-text clipboard copy helper.
  */
 export async function copyTextToClipboard(text) {
   if (!text) return false;

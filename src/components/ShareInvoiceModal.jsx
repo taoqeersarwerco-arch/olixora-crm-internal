@@ -12,7 +12,6 @@ import {
   CheckCircle2, 
   Sparkles,
   RefreshCw,
-  Eye,
   FileText
 } from 'lucide-react';
 import { 
@@ -26,6 +25,7 @@ import {
   sendBookingConfirmationEmail, 
   createMailtoUrl, 
   createWhatsAppConfirmationUrl, 
+  copyRichHtmlToClipboard,
   copyTextToClipboard 
 } from '../services/emailService';
 
@@ -51,7 +51,8 @@ export default function ShareInvoiceModal({
   // Async States
   const [isSending, setIsSending] = useState(false);
   const [sendResult, setSendResult] = useState(null);
-  const [copiedText, setCopiedText] = useState(false);
+  const [copiedRich, setCopiedRich] = useState(false);
+  const [copiedPlain, setCopiedPlain] = useState(false);
 
   // Sync state if invoiceData changes
   useEffect(() => {
@@ -110,12 +111,21 @@ export default function ShareInvoiceModal({
     }
   };
 
-  // Copy Draft
-  const handleCopyDraft = async () => {
+  // Copy Rich Branded Design (Pastes with green headers, cards, tables, colors into Outlook/Hostinger Webmail)
+  const handleCopyRichHtml = async () => {
+    const success = await copyRichHtmlToClipboard(previewHtml, plainText);
+    if (success) {
+      setCopiedRich(true);
+      setTimeout(() => setCopiedRich(false), 3000);
+    }
+  };
+
+  // Copy Plain Text (For WhatsApp / SMS)
+  const handleCopyPlainDraft = async () => {
     const success = await copyTextToClipboard(plainText);
     if (success) {
-      setCopiedText(true);
-      setTimeout(() => setCopiedText(false), 2500);
+      setCopiedPlain(true);
+      setTimeout(() => setCopiedPlain(false), 2500);
     }
   };
 
@@ -295,7 +305,7 @@ export default function ShareInvoiceModal({
                     ) : (
                       sendResult.isPendingEdgeDeployment ? (
                         <span>
-                          The Supabase Edge Function requires Hostinger SMTP secret deployment. You can immediately use the <strong>Open in Webmail / Desktop Mail</strong> button below to send this formatted email with one click!
+                          Direct SMTP Edge Function requires Hostinger credentials in Supabase. You can immediately click <strong>Copy Branded Email</strong> below and press <code>Ctrl+V</code> directly in Hostinger Webmail or Outlook!
                         </span>
                       ) : sendResult.error
                     )}
@@ -337,9 +347,9 @@ export default function ShareInvoiceModal({
                 </button>
               </div>
 
-              <div className="text-[11px] text-[#9CA3AF] flex items-center gap-1">
-                <Sparkles size={12} className="text-[#054E2B]" />
-                <span>Responsive Template</span>
+              <div className="text-[11px] text-[#054E2B] font-semibold flex items-center gap-1">
+                <Sparkles size={12} />
+                <span>100% Inline CSS Styled</span>
               </div>
             </div>
 
@@ -367,48 +377,64 @@ export default function ShareInvoiceModal({
         {/* Footer Actions */}
         <div className="px-6 py-3.5 border-t border-[#EBECEB] bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
           
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          {/* Left Actions: Copy Branded Design vs Plain Text vs WhatsApp */}
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            
+            {/* Primary Copy Button: Copies Rich HTML directly to clipboard with full inline styles */}
             <button
               type="button"
-              onClick={handleCopyDraft}
-              className="px-3.5 py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              title="Copy formatted email text to clipboard"
+              onClick={handleCopyRichHtml}
+              className="px-3.5 py-2 rounded-xl border border-[#054E2B]/40 bg-[#EAF3ED] hover:bg-[#D8EADB] text-xs font-bold text-[#054E2B] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+              title="Copy the full branded design (colors, cards, tables, green header) to paste into Outlook or Hostinger Webmail"
             >
-              {copiedText ? <Check size={14} className="text-emerald-700" /> : <Copy size={14} />}
-              <span>{copiedText ? 'Copied!' : 'Copy Draft'}</span>
+              {copiedRich ? <Check size={14} className="text-emerald-700" /> : <Copy size={14} />}
+              <span>{copiedRich ? '✓ Branded Design Copied!' : 'Copy Branded Email (Outlook/Webmail)'}</span>
             </button>
 
+            {/* Secondary Copy Button: Plain Text */}
+            <button
+              type="button"
+              onClick={handleCopyPlainDraft}
+              className="px-2.5 py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-medium text-[#4B5563] flex items-center justify-center gap-1 transition-colors cursor-pointer"
+              title="Copy plain text for WhatsApp or SMS"
+            >
+              {copiedPlain ? <Check size={13} className="text-emerald-700" /> : <FileText size={13} />}
+              <span>{copiedPlain ? 'Copied' : 'Plain Text'}</span>
+            </button>
+
+            {/* WhatsApp Link */}
             {whatsAppUrl && (
               <a
                 href={whatsAppUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 text-xs font-semibold text-emerald-800 flex items-center justify-center gap-1.5 transition-colors"
+                className="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 text-xs font-semibold text-emerald-800 flex items-center justify-center gap-1.5 transition-colors"
                 title="Send confirmation via WhatsApp Web"
               >
-                <MessageSquare size={14} />
+                <MessageSquare size={13} />
                 <span>WhatsApp</span>
               </a>
             )}
 
+            {/* Open Mail App */}
             <button
               type="button"
               onClick={handleOpenMailClient}
-              className="px-3.5 py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              title="Open pre-filled email in Hostinger webmail or default desktop app"
+              className="p-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs text-[#6B7280] hover:text-[#111827] transition-colors cursor-pointer"
+              title="Open default email application"
             >
               <ExternalLink size={14} />
-              <span>Open in Mail App</span>
             </button>
           </div>
 
+          {/* Right Actions: Cancel / Send via Hostinger */}
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <button
               type="button"
               onClick={onClose}
               className="px-4 py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#6B7280] transition-colors cursor-pointer"
             >
-              Cancel
+              Close
             </button>
 
             <button
