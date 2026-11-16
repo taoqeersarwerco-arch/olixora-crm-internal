@@ -45,8 +45,8 @@ export const TIER_OPTIONS = [
 
 // Booking departure types
 export const BOOKING_TYPES = [
-  { value: 'CUSTOMIZED', label: 'Customized' },
   { value: 'GENERAL', label: 'General' },
+  { value: 'CUSTOMIZED', label: 'Customized' },
   { value: 'FIXED DEPARTURE', label: 'Fixed Departure' },
   { value: 'PRIVATE BATCH', label: 'Private Batch' },
   { value: 'NONE', label: 'None (Hide Pill)' }
@@ -90,7 +90,7 @@ export const OPERATIONAL_PRESETS = [
  * Generates context-aware operational guidelines based on whether it is a Ski Course,
  * a Trek, or whether it has customized vs fixed routing.
  */
-export function getSmartOperationalNote(tripName = '', bookingType = 'CUSTOMIZED', selectedTier = 'None') {
+export function getSmartOperationalNote(tripName = '', bookingType = 'GENERAL', selectedTier = 'None') {
   const nameLower = (tripName || '').toLowerCase();
   const isSki = nameLower.includes('ski') || nameLower.includes('gulmarg') || nameLower.includes('snowboard') || nameLower.includes('alpine');
   const isCustomized = bookingType === 'CUSTOMIZED' || bookingType === 'PRIVATE BATCH';
@@ -129,11 +129,11 @@ const DEFAULT_CANVA_SAMPLE = {
   expeditionName: 'Kedarkantha Trek',
   packageDesc: 'Kedarkantha Winter Trek',
   expeditionBadge: 'WINTER SUMMIT TREKKING',
-  bookingType: 'CUSTOMIZED',
+  bookingType: 'GENERAL',
   selectedTier: 'None',
   autoSyncDesc: true,
   autoSyncNote: true,
-  operationalSchedule: getSmartOperationalNote('Kedarkantha Trek', 'CUSTOMIZED', 'None'),
+  operationalSchedule: getSmartOperationalNote('Kedarkantha Trek', 'GENERAL', 'None'),
   termsConditions: DEFAULT_TERMS_TEXT,
   durationBadge: '5D|4N',
   pickupLocation: 'DEHRADUN / DEHRADUN',
@@ -1160,7 +1160,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       const rTbc = !customer.travel_start_date || customer.dates_unconfirmed;
       const savedSettings = getTravelerInvoiceSettings(customer.id) || {};
 
-      const bookingType = savedSettings.bookingType || 'CUSTOMIZED';
+      const bookingType = savedSettings.bookingType || 'GENERAL';
       const selectedTier = savedSettings.selectedTier || 'None';
       const opNote = savedSettings.operationalSchedule || getSmartOperationalNote(trip?.name || customer.trip || 'Kedarkantha Trek', bookingType, selectedTier);
 
@@ -1232,7 +1232,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     const rTbc = !c.travel_start_date || c.dates_unconfirmed;
     const savedSettings = getTravelerInvoiceSettings(c.id) || {};
 
-    const bookingType = savedSettings.bookingType || 'CUSTOMIZED';
+    const bookingType = savedSettings.bookingType || 'GENERAL';
     const selectedTier = savedSettings.selectedTier || 'None';
     const opNote = savedSettings.operationalSchedule || getSmartOperationalNote(trip?.name || c.trip || 'Kedarkantha Trek', bookingType, selectedTier);
 
@@ -1320,7 +1320,10 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         if (targetCustomer) {
           const updatePayload = {
             invoice_number: cleanInvoiceId,
-            invoice_date: new Date().toISOString().split('T')[0]
+            invoice_date: new Date().toISOString().split('T')[0],
+            budget: formData.discount ? String(formData.discount).trim() : '',
+            amount_paid: parseFloat(formData.advancePaid) || 0,
+            total_amount: (parseFloat(formData.pricePerPax) || 0) * (parseInt(formData.pax) || 1)
           };
 
           await updateCustomer(targetCustomer.id, updatePayload);

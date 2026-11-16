@@ -98,7 +98,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
     phone: '',
     status: 'Confirmed',
     interested_trip_id: '',
-    booking_type: 'CUSTOMIZED',
+    booking_type: 'GENERAL',
     course_tier: 'None',
     pickup_location: '',
     package_desc: '',
@@ -200,7 +200,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
       ...defaultCustomerForm,
       status: initialStatus,
       invoice_number: nextAutoInvoiceId,
-      booking_type: 'CUSTOMIZED',
+      booking_type: 'GENERAL',
       course_tier: 'None',
       dates_unconfirmed: false,
       discount: ''
@@ -222,7 +222,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
       phone: customer.phone || '',
       status: customer.status || 'Lead',
       interested_trip_id: customer.interested_trip_id || '',
-      booking_type: savedSettings.bookingType || 'CUSTOMIZED',
+      booking_type: savedSettings.bookingType || 'GENERAL',
       course_tier: savedSettings.selectedTier || 'None',
       pickup_location: savedSettings.pickupLocation || (trip?.location ? `${trip.location.toUpperCase()} / ${trip.location.toUpperCase()}` : 'DEHRADUN / DEHRADUN'),
       package_desc: savedSettings.packageDesc || (trip ? `${trip.name} Expedition` : (customer.trip || '')),
@@ -281,7 +281,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         travel_start_date: formData.dates_unconfirmed ? null : (formData.travel_start_date || null),
         travel_end_date: formData.dates_unconfirmed ? null : (formData.travel_end_date || null),
         lead_source: formData.lead_source || 'WhatsApp',
-        budget: formData.discount ? String(formData.discount) : '',
+        budget: formData.discount ? String(formData.discount).trim() : '',
         highest_altitude_reached: formData.highest_altitude_reached || '',
         medical_flags: formData.medical_flags || '',
         dietary_restrictions: formData.dietary_restrictions || '',
@@ -314,7 +314,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
       // Persist traveler-specific invoice settings & advance sequence
       if (savedCustomer && savedCustomer.id) {
         saveTravelerInvoiceSettings(savedCustomer.id, {
-          bookingType: formData.booking_type || 'CUSTOMIZED',
+          bookingType: formData.booking_type || 'GENERAL',
           selectedTier: formData.course_tier || 'None',
           pickupLocation: formData.pickup_location || '',
           packageDesc: formData.package_desc || ''
