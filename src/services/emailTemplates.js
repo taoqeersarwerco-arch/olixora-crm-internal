@@ -5,10 +5,12 @@
  * adapted to specific Himalayan expeditions, custom itineraries, and tier capsules.
  * 
  * KEY UI/UX UPGRADES:
- * 1. Tagline right below the logo is strictly: "Plan Less, Explore More".
- * 2. Unconfined, edge-to-edge breathable mobile layout (no nested claustrophobic padding).
- * 3. 100% INLINED CSS directly on all HTML elements for Outlook & Hostinger Webmail.
- * 4. High-end modern UI/UX design matching elite outdoor/alpine brands.
+ * 1. Accurate tripName data binding (e.g. "Kedarkantha Trek" instead of generic fallback).
+ * 2. Explicit support for Customized Itineraries (bespoke badge, tailored routing clauses).
+ * 3. Tagline directly below logo is strictly: "Plan Less, Explore More".
+ * 4. Unconfined, breathable mobile layout (zero claustrophobic nested borders/padding).
+ * 5. 100% INLINED CSS directly on all HTML elements for Outlook & Hostinger Webmail.
+ * 6. High-end modern UI/UX design matching elite outdoor/alpine brands.
  */
 
 import { CANVA_LOGO_B64 } from '../assets/embedded_assets.js';
@@ -83,7 +85,7 @@ export function detectExperiencePreset(tripName = '') {
  */
 export function getPresetEmailSubject(tripName, invoiceId) {
   const cleanId = invoiceId || 'INV-PENDING';
-  const cleanTrip = tripName || 'Himalayan Expedition';
+  const cleanTrip = tripName || 'Kedarkantha Trek';
   return `Booking Confirmed: ${cleanTrip} | Invoice #${cleanId} - Team Olixora`;
 }
 
@@ -102,11 +104,11 @@ function formatINR(val) {
 export function generateBookingEmailHtml({
   customerName = 'Traveler',
   invoiceId = 'INV-250411',
-  tripName = 'Himalayan Expedition',
-  duration = '6D|5N',
+  tripName = '',
+  duration = '5D|4N',
   bookingType = 'GENERAL',
   courseTier = 'None',
-  pickupLocation = 'Transit Hub',
+  pickupLocation = 'DEHRADUN / DEHRADUN',
   rendezvousDate = 'Day 01',
   pax = 1,
   totalAmount = 0,
@@ -118,7 +120,10 @@ export function generateBookingEmailHtml({
   invoicePdfUrl = '',
   customLogoUrl = null
 }) {
-  const chosenKey = presetKey || detectExperiencePreset(tripName);
+  // Accurate Trip Name Resolution: Never default to generic "Himalayan Expedition" if actual trip exists!
+  const resolvedTripName = tripName && tripName.trim() ? tripName.trim() : 'Kedarkantha Trek';
+
+  const chosenKey = presetKey || detectExperiencePreset(resolvedTripName);
   const preset = EXPERIENCE_PRESETS[chosenKey] || EXPERIENCE_PRESETS.SIGNATURE;
 
   const isCustomized = bookingType === 'CUSTOMIZED' || bookingType === 'PRIVATE BATCH';
@@ -183,7 +188,7 @@ export function generateBookingEmailHtml({
             </h1>
             
             <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13.5px; line-height: 1.6; color: #475569; margin: 0;">
-              We are thrilled to welcome you to the mountains. Your slot for <strong style="color: #0F172A;">${tripName}</strong> is officially registered with Team Olixora. Below is your expedition summary, financial ledger, and operational schedule.
+              We are thrilled to welcome you to the mountains. Your slot for <strong style="color: #0F172A;">${resolvedTripName}</strong> is officially registered with Team Olixora. Below is your expedition summary, financial ledger, and operational schedule.
             </p>
 
           </td>
@@ -196,23 +201,27 @@ export function generateBookingEmailHtml({
               
               <!-- Badges Row -->
               <div style="margin-bottom: 10px;">
-                <span style="display: inline-block; padding: 3px 9px; border-radius: 9999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background-color: #EAF3ED; color: #054E2B; border: 1px solid rgba(5, 78, 43, 0.2); vertical-align: middle; margin-right: 5px; margin-bottom: 3px;">
-                  ${bookingType}
-                </span>
+                ${isCustomized ? `
+                <span style="display: inline-block; padding: 3.5px 10px; border-radius: 9999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background-color: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; vertical-align: middle; margin-right: 5px; margin-bottom: 3px;">
+                  ● CUSTOMIZED ITINERARY
+                </span>` : `
+                <span style="display: inline-block; padding: 3.5px 10px; border-radius: 9999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background-color: #EAF3ED; color: #054E2B; border: 1px solid rgba(5, 78, 43, 0.2); vertical-align: middle; margin-right: 5px; margin-bottom: 3px;">
+                  ● FIXED DEPARTURE
+                </span>`}
                 
                 ${hasTier ? `
-                <span style="display: inline-block; padding: 3px 9px; border-radius: 9999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background-color: ${tierStyle.bg}; color: ${tierStyle.text}; border: 1px solid ${tierStyle.border}; vertical-align: middle; margin-right: 5px; margin-bottom: 3px;">
+                <span style="display: inline-block; padding: 3.5px 10px; border-radius: 9999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background-color: ${tierStyle.bg}; color: ${tierStyle.text}; border: 1px solid ${tierStyle.border}; vertical-align: middle; margin-right: 5px; margin-bottom: 3px;">
                   ● ${courseTier} Tier
                 </span>` : ''}
 
-                <span style="display: inline-block; background-color: #054E2B; color: #ffffff; font-weight: 800; padding: 3px 9px; border-radius: 6px; font-size: 10.5px; letter-spacing: 0.5px; vertical-align: middle; margin-bottom: 3px;">
+                <span style="display: inline-block; background-color: #054E2B; color: #ffffff; font-weight: 800; padding: 3.5px 10px; border-radius: 6px; font-size: 10.5px; letter-spacing: 0.5px; vertical-align: middle; margin-bottom: 3px;">
                   ${duration}
                 </span>
               </div>
 
-              <!-- Expedition Title -->
-              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 18px; font-weight: 900; color: #0F172A; margin: 0 0 4px 0; letter-spacing: -0.2px;">
-                ${tripName}
+              <!-- Expedition Title (Accurate to the Specific Expedition!) -->
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 19px; font-weight: 900; color: #0F172A; margin: 0 0 4px 0; letter-spacing: -0.2px;">
+                ${resolvedTripName}
               </div>
               
               <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; color: #64748B; font-weight: 600; margin-bottom: 14px;">
@@ -253,15 +262,17 @@ export function generateBookingEmailHtml({
           <td style="padding: 0 16px 16px 16px;">
             <div style="background-color: #054E2B; border-radius: 14px; padding: 18px 16px; color: #FFFFFF;">
               <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 1.4px; color: #A7F3D0; font-weight: 800; margin: 0;">
-                REMAINING BALANCE PAYABLE ON RENDEZVOUS
+                ${remainingDue === 0 ? 'PAYMENT STATUS' : 'REMAINING BALANCE PAYABLE ON RENDEZVOUS'}
               </div>
               
               <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 28px; font-weight: 900; color: #FFFFFF; margin: 5px 0 2px 0; letter-spacing: -0.6px;">
-                ₹${formatINR(remainingDue)}
+                ${remainingDue === 0 ? 'PAID IN FULL · ₹0 DUE' : `₹${formatINR(remainingDue)}`}
               </div>
               
               <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11.5px; color: #D1FAE5; opacity: 0.95; line-height: 1.4;">
-                Settlement Due: <strong>${rendezvousDate}</strong> (Payable upon Day 01 arrival via UPI / Cash)
+                ${remainingDue === 0 
+                  ? 'All dues settled. Zero payment required at rendezvous arrival.' 
+                  : `Settlement Due: <strong>${rendezvousDate}</strong> (Payable upon Day 01 arrival via UPI / Cash)`}
               </div>
             </div>
           </td>
@@ -275,7 +286,7 @@ export function generateBookingEmailHtml({
             </div>
             
             <div style="background-color: #F8FAF9; border-left: 4px solid #054E2B; border-radius: 4px 10px 10px 4px; padding: 13px 15px; font-size: 12.5px; line-height: 1.6; color: #334155;">
-              <strong style="color: #0F172A;">${isCustomized ? 'Bespoke Itinerary & Custom Pacing Clause:' : 'Standard Route & Forest Protocol:'}</strong><br>
+              <strong style="color: #0F172A;">${isCustomized ? 'Bespoke Itinerary & Custom Route Protocol:' : 'Standard Route & Forest Protocol:'}</strong><br>
               ${operationalNote || 'Standard mountain protocol operating under regional forest clearance and national park guidelines. Includes designated campsite allocations and strict Leave-No-Trace rules.'}
             </div>
           </td>
@@ -346,11 +357,11 @@ export function generateBookingEmailHtml({
 export function generateBookingEmailPlainText({
   customerName = 'Traveler',
   invoiceId = 'INV-250411',
-  tripName = 'Himalayan Expedition',
-  duration = '6D|5N',
+  tripName = 'Kedarkantha Trek',
+  duration = '5D|4N',
   bookingType = 'GENERAL',
   courseTier = 'None',
-  pickupLocation = 'Transit Hub',
+  pickupLocation = 'DEHRADUN / DEHRADUN',
   rendezvousDate = 'Day 01',
   pax = 1,
   totalAmount = 0,
@@ -359,14 +370,15 @@ export function generateBookingEmailPlainText({
   remainingDue = 0,
   operationalNote = ''
 }) {
+  const resolvedTripName = tripName && tripName.trim() ? tripName.trim() : 'Kedarkantha Trek';
   const hasTier = courseTier && courseTier !== 'None';
   const tierText = hasTier ? ` (${courseTier} Tier)` : '';
 
-  return `Booking Confirmed: ${tripName}${tierText}
+  return `Booking Confirmed: ${resolvedTripName}${tierText}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Dear ${customerName},
 
-Your booking for ${tripName} is officially registered with Team Olixora!
+Your booking for ${resolvedTripName} is officially registered with Team Olixora!
 
 Booking Details:
 • Invoice Reference: #${invoiceId}

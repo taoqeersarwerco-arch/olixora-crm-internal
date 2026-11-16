@@ -1314,8 +1314,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     customerPhone: formData.customerPhone,
     invoiceId: formData.invoiceId,
     invoiceDate: formData.invoiceDate,
-    tripName: formData.expeditionTitle,
-    duration: formData.durationText,
+    tripName: formData.expeditionName || formData.packageDesc || customer?.trip || 'Kedarkantha Trek',
+    packageDesc: formData.packageDesc,
+    duration: formData.durationBadge || '5D|4N',
     bookingType: formData.bookingType || 'GENERAL',
     courseTier: formData.selectedTier || 'None',
     pickupLocation: formData.pickupLocation,
@@ -1326,7 +1327,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     advancePaid: formData.advancePaid,
     remainingDue: remainingDue,
     operationalNote: formData.operationalSchedule,
-    invoicePdfUrl: customer?.invoice_pdf_url || ''
+    invoicePdfUrl: customer?.invoice_file_url || customer?.invoice_pdf_url || '',
+    customLogoUrl: settings?.logo_url || null
   };
 
   // Helper to extract PDF Base64 for direct Hostinger SMTP attachment

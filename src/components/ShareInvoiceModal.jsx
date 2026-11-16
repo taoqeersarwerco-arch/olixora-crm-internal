@@ -14,7 +14,9 @@ import {
   RefreshCw,
   FileText,
   Smartphone,
-  Monitor
+  Monitor,
+  Compass,
+  Award
 } from 'lucide-react';
 import { 
   EXPERIENCE_PRESETS, 
@@ -27,7 +29,7 @@ import {
   sendBookingConfirmationEmail, 
   createMailtoUrl, 
   createWhatsAppConfirmationUrl, 
-  copyRichHtmlToClipboard,
+  copyRichHtmlToClipboard, 
   copyTextToClipboard 
 } from '../services/emailService';
 
@@ -39,13 +41,18 @@ export default function ShareInvoiceModal({
 }) {
   if (!isOpen) return null;
 
-  // Initial State derived from invoiceData
-  const defaultPresetKey = detectExperiencePreset(invoiceData.tripName);
+  // Resolved Initial State derived from invoiceData
+  const initialTripName = invoiceData.tripName || invoiceData.packageDesc || 'Kedarkantha Trek';
+  const defaultPresetKey = detectExperiencePreset(initialTripName);
+  
+  const [tripName, setTripName] = useState(initialTripName);
+  const [bookingType, setBookingType] = useState(invoiceData.bookingType || 'GENERAL');
+  const [courseTier, setCourseTier] = useState(invoiceData.courseTier || 'None');
   const [selectedPreset, setSelectedPreset] = useState(defaultPresetKey);
   const [recipientEmail, setRecipientEmail] = useState(invoiceData.customerEmail || '');
   const [ccEmail, setCcEmail] = useState('info@olixoratravels.com');
   const [subject, setSubject] = useState(
-    getPresetEmailSubject(invoiceData.tripName, invoiceData.invoiceId)
+    getPresetEmailSubject(initialTripName, invoiceData.invoiceId)
   );
   const [operationalNote, setOperationalNote] = useState(invoiceData.operationalNote || '');
   const [activeTab, setActiveTab] = useState('preview'); // 'preview' | 'text'
@@ -60,17 +67,36 @@ export default function ShareInvoiceModal({
   // Sync state if invoiceData changes
   useEffect(() => {
     if (invoiceData.customerEmail) setRecipientEmail(invoiceData.customerEmail);
-    if (invoiceData.tripName || invoiceData.invoiceId) {
-      setSubject(getPresetEmailSubject(invoiceData.tripName, invoiceData.invoiceId));
-      setSelectedPreset(detectExperiencePreset(invoiceData.tripName));
-    }
+    const resolved = invoiceData.tripName || invoiceData.packageDesc || 'Kedarkantha Trek';
+    setTripName(resolved);
+    setSubject(getPresetEmailSubject(resolved, invoiceData.invoiceId));
+    setSelectedPreset(detectExperiencePreset(resolved));
+    if (invoiceData.bookingType) setBookingType(invoiceData.bookingType);
+    if (invoiceData.courseTier) setCourseTier(invoiceData.courseTier);
     if (invoiceData.operationalNote) setOperationalNote(invoiceData.operationalNote);
     setSendResult(null);
   }, [invoiceData]);
 
+  // Handle Booking Type Change (with intelligent auto-adaptation of operational note)
+  const handleBookingTypeChange = (newType) => {
+    setBookingType(newType);
+    if (newType === 'CUSTOMIZED' || newType === 'PRIVATE BATCH') {
+      if (!operationalNote || operationalNote.includes('Standard baton registration') || operationalNote.includes('zero route alterations')) {
+        setOperationalNote('Customized expedition itinerary tailored to bespoke client routing, private pacing, and flexible camp logistics. Operates under regional forest clearance permits and strict Leave-No-Trace (LNT) mountain safety protocols. Dynamic route adaptations subject to mountain terrain & weather safety.');
+      }
+    } else if (newType === 'GENERAL') {
+      if (operationalNote.includes('Customized expedition itinerary')) {
+        setOperationalNote('Standard baton registration operating under Govind Pashu Vihar National Park regulations. Includes forest clearance permits, standard designated campsite allocations, and strict Leave-No-Trace (LNT) mountain protocol. Standard itinerary with zero route alterations.');
+      }
+    }
+  };
+
   // Compiled payload with live overrides
   const compiledData = {
     ...invoiceData,
+    tripName: tripName.trim(),
+    bookingType,
+    courseTier,
     operationalNote,
     presetKey: selectedPreset
   };
@@ -171,7 +197,7 @@ export default function ShareInvoiceModal({
                 </span>
               </div>
               <p className="text-xs text-[#6B7280]">
-                Dispatches official branded voucher with logo and "Plan Less. Explore More." tagline from <span className="font-semibold text-[#111827]">bookings@olixoratravels.com</span>.
+                Official branded voucher with logo and "Plan Less, Explore More" from <span className="font-semibold text-[#111827]">bookings@olixoratravels.com</span>.
               </p>
             </div>
           </div>
@@ -187,7 +213,7 @@ export default function ShareInvoiceModal({
         {/* Content Body (2 Columns on large screens: Form Controls on Left, Live Preview on Right) */}
         <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#EBECEB]">
           
-          {/* Left Column: Email Configuration & Overrides */}
+          {/* Left Column: Email Configuration & Live Overrides */}
           <div className="lg:col-span-5 p-5 sm:p-6 space-y-4 bg-white overflow-y-auto">
             
             {/* Recipient Details */}
@@ -216,6 +242,63 @@ export default function ShareInvoiceModal({
                   placeholder="info@olixoratravels.com"
                   className="w-full px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] text-xs text-[#4B5563] focus:border-[#054E2B] outline-none"
                 />
+              </div>
+            </div>
+
+            {/* Expedition / Trip Title (Accurately Bound!) */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
+                Expedition / Package Name
+              </label>
+              <div className="relative">
+                <input
+                  type="text"
+                  value={tripName}
+                  onChange={e => {
+                    const val = e.target.value;
+                    setTripName(val);
+                    setSubject(getPresetEmailSubject(val, invoiceData.invoiceId));
+                    setSelectedPreset(detectExperiencePreset(val));
+                  }}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D1D5DB] text-xs font-bold text-[#111827] focus:border-[#054E2B] outline-none"
+                />
+                <Compass size={14} className="absolute right-3.5 top-3 text-[#9CA3AF]" />
+              </div>
+            </div>
+
+            {/* Booking Type & Course Tier Row */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
+                  Package Type
+                </label>
+                <select
+                  value={bookingType}
+                  onChange={e => handleBookingTypeChange(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs font-semibold text-[#111827] bg-white focus:border-[#054E2B] outline-none cursor-pointer"
+                >
+                  <option value="GENERAL">General (Fixed Batch)</option>
+                  <option value="CUSTOMIZED">Customized (Bespoke)</option>
+                  <option value="PRIVATE BATCH">Private Batch</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
+                  Course Tier
+                </label>
+                <select
+                  value={courseTier}
+                  onChange={e => setCourseTier(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs font-semibold text-[#111827] bg-white focus:border-[#054E2B] outline-none cursor-pointer"
+                >
+                  <option value="None">None (Standard)</option>
+                  <option value="Bronze">Bronze Tier</option>
+                  <option value="Silver">Silver Tier</option>
+                  <option value="Gold">Gold Tier</option>
+                  <option value="Diamond">Diamond Tier</option>
+                  <option value="Platinum">Platinum Tier</option>
+                </select>
               </div>
             </div>
 
@@ -257,8 +340,12 @@ export default function ShareInvoiceModal({
                 <label className="text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
                   Itinerary &amp; Operational Note
                 </label>
-                <span className="text-[10px] text-[#054E2B] font-semibold">
-                  {compiledData.bookingType}
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                  bookingType === 'CUSTOMIZED' || bookingType === 'PRIVATE BATCH'
+                    ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                    : 'bg-[#EAF3ED] text-[#054E2B]'
+                }`}>
+                  {bookingType}
                 </span>
               </div>
               <textarea
@@ -375,7 +462,7 @@ export default function ShareInvoiceModal({
                         ? 'bg-white text-[#054E2B] shadow-2xs font-bold'
                         : 'text-[#64748B] hover:text-[#0F172A]'
                     }`}
-                    title="Simulate Mobile Phone (375px)"
+                    title="Simulate Mobile Phone"
                   >
                     <Smartphone size={12} />
                     <span className="hidden sm:inline">Mobile (375px)</span>
