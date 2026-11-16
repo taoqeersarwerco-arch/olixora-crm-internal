@@ -1,0 +1,440 @@
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { 
+  X, 
+  Send, 
+  Mail, 
+  Copy, 
+  Check, 
+  ExternalLink, 
+  MessageSquare, 
+  AlertCircle, 
+  CheckCircle2, 
+  Sparkles,
+  RefreshCw,
+  Eye,
+  FileText
+} from 'lucide-react';
+import { 
+  EXPERIENCE_PRESETS, 
+  detectExperiencePreset, 
+  getPresetEmailSubject, 
+  generateBookingEmailHtml, 
+  generateBookingEmailPlainText 
+} from '../services/emailTemplates';
+import { 
+  sendBookingConfirmationEmail, 
+  createMailtoUrl, 
+  createWhatsAppConfirmationUrl, 
+  copyTextToClipboard 
+} from '../services/emailService';
+
+export default function ShareInvoiceModal({
+  isOpen,
+  onClose,
+  invoiceData = {},
+  getPdfBase64 = null
+}) {
+  if (!isOpen) return null;
+
+  // Initial State derived from invoiceData
+  const defaultPresetKey = detectExperiencePreset(invoiceData.tripName);
+  const [selectedPreset, setSelectedPreset] = useState(defaultPresetKey);
+  const [recipientEmail, setRecipientEmail] = useState(invoiceData.customerEmail || '');
+  const [ccEmail, setCcEmail] = useState('info@olixoratravels.com');
+  const [subject, setSubject] = useState(
+    getPresetEmailSubject(invoiceData.tripName, invoiceData.invoiceId)
+  );
+  const [operationalNote, setOperationalNote] = useState(invoiceData.operationalNote || '');
+  const [activeTab, setActiveTab] = useState('preview'); // 'preview' | 'text'
+
+  // Async States
+  const [isSending, setIsSending] = useState(false);
+  const [sendResult, setSendResult] = useState(null);
+  const [copiedText, setCopiedText] = useState(false);
+
+  // Sync state if invoiceData changes
+  useEffect(() => {
+    if (invoiceData.customerEmail) setRecipientEmail(invoiceData.customerEmail);
+    if (invoiceData.tripName || invoiceData.invoiceId) {
+      setSubject(getPresetEmailSubject(invoiceData.tripName, invoiceData.invoiceId));
+      setSelectedPreset(detectExperiencePreset(invoiceData.tripName));
+    }
+    if (invoiceData.operationalNote) setOperationalNote(invoiceData.operationalNote);
+    setSendResult(null);
+  }, [invoiceData]);
+
+  // Compiled payload with live overrides
+  const compiledData = {
+    ...invoiceData,
+    operationalNote,
+    presetKey: selectedPreset
+  };
+
+  const previewHtml = generateBookingEmailHtml(compiledData);
+  const plainText = generateBookingEmailPlainText(compiledData);
+
+  // Send via Hostinger SMTP Edge Relay
+  const handleSendViaHostinger = async () => {
+    setIsSending(true);
+    setSendResult(null);
+
+    try {
+      let pdfBase64 = null;
+      if (typeof getPdfBase64 === 'function') {
+        try {
+          pdfBase64 = await getPdfBase64();
+        } catch (pdfErr) {
+          console.warn('Could not extract PDF base64 for attachment:', pdfErr);
+        }
+      }
+
+      const result = await sendBookingConfirmationEmail({
+        to: recipientEmail,
+        cc: ccEmail,
+        subject: subject,
+        invoiceData: compiledData,
+        customHtml: previewHtml,
+        pdfBase64: pdfBase64,
+        pdfFileName: `Olixora_Invoice_${invoiceData.invoiceId || 'INV'}.pdf`
+      });
+
+      setSendResult(result);
+    } catch (err) {
+      setSendResult({
+        success: false,
+        error: err.message || 'Dispatch error occurred'
+      });
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  // Copy Draft
+  const handleCopyDraft = async () => {
+    const success = await copyTextToClipboard(plainText);
+    if (success) {
+      setCopiedText(true);
+      setTimeout(() => setCopiedText(false), 2500);
+    }
+  };
+
+  // Open in Mail Client
+  const handleOpenMailClient = () => {
+    const mailto = createMailtoUrl({
+      to: recipientEmail,
+      cc: ccEmail,
+      subject: subject,
+      body: plainText
+    });
+    window.location.href = mailto;
+  };
+
+  // WhatsApp Link
+  const whatsAppUrl = createWhatsAppConfirmationUrl(invoiceData.customerPhone, plainText);
+
+  return createPortal(
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6 overflow-hidden animate-fadeIn">
+      {/* Backdrop */}
+      <div 
+        className="fixed inset-0 bg-black/65 backdrop-blur-xs" 
+        onClick={onClose} 
+      />
+
+      {/* Modal Dialog */}
+      <div className="relative w-full max-w-4xl max-h-[92vh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden flex flex-col z-10">
+        
+        {/* Header */}
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#EBECEB] bg-[#FAFBFA]">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#054E2B] text-white flex items-center justify-center shadow-xs">
+              <Mail size={18} />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-bold text-[#111827]">Share Booking Confirmation &amp; Invoice</h3>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#054E2B] uppercase tracking-wider">
+                  Hostinger Domain Email
+                </span>
+              </div>
+              <p className="text-xs text-[#6B7280]">
+                Dispatches official branded voucher from <span className="font-semibold text-[#111827]">bookings@olixoratravels.com</span> to traveler.
+              </p>
+            </div>
+          </div>
+          <button 
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* Content Body (2 Columns on large screens: Form Controls on Left, Live Preview on Right) */}
+        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#EBECEB]">
+          
+          {/* Left Column: Email Configuration & Overrides */}
+          <div className="lg:col-span-5 p-5 sm:p-6 space-y-4 bg-white">
+            
+            {/* Recipient Details */}
+            <div className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
+                  Traveler Confirmed Email (To)
+                </label>
+                <input
+                  type="email"
+                  value={recipientEmail}
+                  onChange={e => setRecipientEmail(e.target.value)}
+                  placeholder="traveler@example.com"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D1D5DB] text-xs font-semibold text-[#111827] focus:border-[#054E2B] focus:ring-1 focus:ring-[#054E2B] outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
+                  Operations Copy (CC)
+                </label>
+                <input
+                  type="email"
+                  value={ccEmail}
+                  onChange={e => setCcEmail(e.target.value)}
+                  placeholder="info@olixoratravels.com"
+                  className="w-full px-3.5 py-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] text-xs text-[#4B5563] focus:border-[#054E2B] outline-none"
+                />
+              </div>
+            </div>
+
+            {/* Subject Line */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
+                Email Subject
+              </label>
+              <input
+                type="text"
+                value={subject}
+                onChange={e => setSubject(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs text-[#111827] font-medium focus:border-[#054E2B] outline-none"
+              />
+            </div>
+
+            {/* Preset Template Selector */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
+                Experience Template Preset
+              </label>
+              <select
+                value={selectedPreset}
+                onChange={e => setSelectedPreset(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs font-semibold text-[#111827] bg-white focus:border-[#054E2B] outline-none cursor-pointer"
+              >
+                {Object.values(EXPERIENCE_PRESETS).map(p => (
+                  <option key={p.id} value={p.id}>{p.label}</option>
+                ))}
+              </select>
+              <p className="text-[10px] text-[#6B7280] mt-1">
+                Auto-adapts gear checklist and safety advisories for this expedition.
+              </p>
+            </div>
+
+            {/* Itinerary & Operational Note (Editable) */}
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
+                  Itinerary &amp; Operational Note
+                </label>
+                <span className="text-[10px] text-[#054E2B] font-semibold">
+                  {compiledData.bookingType}
+                </span>
+              </div>
+              <textarea
+                rows={4}
+                value={operationalNote}
+                onChange={e => setOperationalNote(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs leading-relaxed text-[#374151] focus:border-[#054E2B] outline-none resize-none font-normal"
+                placeholder="Operational notes, custom route clauses, or national park regulations..."
+              />
+            </div>
+
+            {/* Financial Quick Card */}
+            <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#E5E7EB] text-xs space-y-1.5">
+              <div className="flex justify-between text-[#6B7280]">
+                <span>Total Fee:</span>
+                <span className="font-semibold text-[#111827]">₹{(invoiceData.totalAmount || 0).toLocaleString('en-IN')}</span>
+              </div>
+              <div className="flex justify-between text-[#6B7280]">
+                <span>Advance Paid:</span>
+                <span className="font-semibold text-[#059669]">-₹{(invoiceData.advancePaid || 0).toLocaleString('en-IN')}</span>
+              </div>
+              <div className="flex justify-between pt-1 border-t border-[#E5E7EB] font-bold">
+                <span className="text-[#054E2B]">Due on Day 1:</span>
+                <span className="text-[#054E2B]">₹{(invoiceData.remainingDue || 0).toLocaleString('en-IN')}</span>
+              </div>
+            </div>
+
+            {/* Dispatch Status / Banners */}
+            {sendResult && (
+              <div className={`p-3.5 rounded-xl text-xs flex items-start gap-2.5 ${
+                sendResult.success 
+                  ? 'bg-emerald-50 border border-emerald-200 text-emerald-900' 
+                  : 'bg-amber-50 border border-amber-200 text-amber-900'
+              }`}>
+                {sendResult.success ? (
+                  <CheckCircle2 size={16} className="text-emerald-700 shrink-0 mt-0.5" />
+                ) : (
+                  <AlertCircle size={16} className="text-amber-700 shrink-0 mt-0.5" />
+                )}
+                <div>
+                  <div className="font-bold">
+                    {sendResult.success ? 'Email Dispatched!' : 'Direct SMTP Notice'}
+                  </div>
+                  <div className="text-[11px] mt-0.5 leading-relaxed">
+                    {sendResult.success ? (
+                      `Sent via Hostinger SMTP to ${recipientEmail}. A copy was archived to ${ccEmail}.`
+                    ) : (
+                      sendResult.isPendingEdgeDeployment ? (
+                        <span>
+                          The Supabase Edge Function requires Hostinger SMTP secret deployment. You can immediately use the <strong>Open in Webmail / Desktop Mail</strong> button below to send this formatted email with one click!
+                        </span>
+                      ) : sendResult.error
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </div>
+
+          {/* Right Column: Live Email Preview */}
+          <div className="lg:col-span-7 flex flex-col bg-[#F9FAFB]">
+            
+            {/* Preview Toolbar */}
+            <div className="px-5 py-2.5 border-b border-[#EBECEB] bg-white flex items-center justify-between text-xs">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">Preview:</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('preview')}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    activeTab === 'preview' 
+                      ? 'bg-[#EAF3ED] text-[#054E2B]' 
+                      : 'text-[#6B7280] hover:text-[#111827]'
+                  }`}
+                >
+                  Branded HTML
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('text')}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    activeTab === 'text' 
+                      ? 'bg-[#EAF3ED] text-[#054E2B]' 
+                      : 'text-[#6B7280] hover:text-[#111827]'
+                  }`}
+                >
+                  Plain Text / WhatsApp
+                </button>
+              </div>
+
+              <div className="text-[11px] text-[#9CA3AF] flex items-center gap-1">
+                <Sparkles size={12} className="text-[#054E2B]" />
+                <span>Responsive Template</span>
+              </div>
+            </div>
+
+            {/* Preview Container */}
+            <div className="flex-1 p-4 sm:p-6 overflow-y-auto">
+              {activeTab === 'preview' ? (
+                <div className="bg-white rounded-xl shadow-xs border border-[#E5E7EB] overflow-hidden">
+                  <iframe
+                    srcDoc={previewHtml}
+                    title="Olixora Email Preview"
+                    className="w-full h-[520px] border-none block"
+                  />
+                </div>
+              ) : (
+                <pre className="bg-white p-4 rounded-xl shadow-xs border border-[#E5E7EB] text-xs font-mono text-[#374151] whitespace-pre-wrap leading-relaxed h-[520px] overflow-y-auto">
+                  {plainText}
+                </pre>
+              )}
+            </div>
+
+          </div>
+
+        </div>
+
+        {/* Footer Actions */}
+        <div className="px-6 py-3.5 border-t border-[#EBECEB] bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+          
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={handleCopyDraft}
+              className="px-3.5 py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              title="Copy formatted email text to clipboard"
+            >
+              {copiedText ? <Check size={14} className="text-emerald-700" /> : <Copy size={14} />}
+              <span>{copiedText ? 'Copied!' : 'Copy Draft'}</span>
+            </button>
+
+            {whatsAppUrl && (
+              <a
+                href={whatsAppUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 text-xs font-semibold text-emerald-800 flex items-center justify-center gap-1.5 transition-colors"
+                title="Send confirmation via WhatsApp Web"
+              >
+                <MessageSquare size={14} />
+                <span>WhatsApp</span>
+              </a>
+            )}
+
+            <button
+              type="button"
+              onClick={handleOpenMailClient}
+              className="px-3.5 py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              title="Open pre-filled email in Hostinger webmail or default desktop app"
+            >
+              <ExternalLink size={14} />
+              <span>Open in Mail App</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#6B7280] transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              disabled={isSending || !recipientEmail}
+              onClick={handleSendViaHostinger}
+              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#054E2B] hover:bg-[#03381F] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs hover:shadow transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isSending ? (
+                <>
+                  <RefreshCw size={14} className="animate-spin" />
+                  <span>Connecting to Hostinger...</span>
+                </>
+              ) : (
+                <>
+                  <Send size={14} />
+                  <span>Send via Hostinger SMTP</span>
+                </>
+              )}
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </div>,
+    document.body
+  );
+}

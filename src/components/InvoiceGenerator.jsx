@@ -20,8 +20,10 @@ import {
   ZoomOut,
   Maximize2,
   RefreshCw,
-  Award
+  Award,
+  Send
 } from 'lucide-react';
+import ShareInvoiceModal from './ShareInvoiceModal';
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
 import { CANVA_LOGO_B64, CANVA_SIGNATURE_B64 } from '../assets/embedded_assets.js';
@@ -1143,6 +1145,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   const [isPdfReady, setIsPdfReady] = useState(false);
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(0.72); // Default to 72% so entire A4 fits without scrolling
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const iframeRef = useRef(null);
 
   // Form State initialized with either passed customer or Canva Default Test Data
@@ -1303,6 +1306,52 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
   // Generate HTML for iframe
   const invoiceHtml = buildCanvaHtml(templatePayload, settings);
+
+  // Payload for ShareInvoiceModal (Official confirmation & voucher)
+  const shareInvoicePayload = {
+    customerName: formData.customerName,
+    customerEmail: formData.customerEmail,
+    customerPhone: formData.customerPhone,
+    invoiceId: formData.invoiceId,
+    invoiceDate: formData.invoiceDate,
+    tripName: formData.expeditionTitle,
+    duration: formData.durationText,
+    bookingType: formData.bookingType || 'GENERAL',
+    courseTier: formData.selectedTier || 'None',
+    pickupLocation: formData.pickupLocation,
+    rendezvousDate: rendezvousDisplay,
+    pax: formData.pax,
+    totalAmount: packageTotal,
+    discount: formData.discount,
+    advancePaid: formData.advancePaid,
+    remainingDue: remainingDue,
+    operationalNote: formData.operationalSchedule,
+    invoicePdfUrl: customer?.invoice_pdf_url || ''
+  };
+
+  // Helper to extract PDF Base64 for direct Hostinger SMTP attachment
+  const getPdfBase64 = async () => {
+    if (!iframeRef.current || !window.html2pdf) return null;
+    const doc = iframeRef.current.contentDocument;
+    const element = doc ? doc.getElementById('invoice') : null;
+    if (!element) return null;
+
+    try {
+      const opt = {
+        margin: 0,
+        image: { type: 'jpeg', quality: 0.95 },
+        html2canvas: { scale: 1.5, useCORS: true, logging: false, scrollY: 0 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      const pdfUri = await window.html2pdf().set(opt).from(element).outputPdf('datauristring');
+      if (pdfUri && pdfUri.includes(',')) {
+        return pdfUri.split(',')[1];
+      }
+    } catch (e) {
+      console.warn('PDF base64 extraction failed:', e);
+    }
+    return null;
+  };
 
   // Generate & Download Invoice (In Live Mode: saves to traveler in Supabase & advances ID sequence)
   const handleGenerateInvoice = async () => {
@@ -2104,6 +2153,16 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
             <button
               type="button"
+              onClick={() => setIsShareModalOpen(true)}
+              className="px-4 py-2 rounded-xl border border-[#1E5338]/30 bg-[#EAF3ED]/70 hover:bg-[#EAF3ED] text-xs font-semibold text-[#1E5338] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              title="Share Booking Confirmation & Invoice via Hostinger Domain Email"
+            >
+              <Send size={14} />
+              <span>Share Invoice</span>
+            </button>
+
+            <button
+              type="button"
               disabled={isGeneratingPdf}
               onClick={handleGenerateInvoice}
               className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs hover:shadow transition-all cursor-pointer"
@@ -2119,6 +2178,14 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             </button>
           </div>
         </div>
+
+        {/* ─── 5. SHARE & EMAIL DISPATCH STUDIO ─── */}
+        <ShareInvoiceModal
+          isOpen={isShareModalOpen}
+          onClose={() => setIsShareModalOpen(false)}
+          invoiceData={shareInvoicePayload}
+          getPdfBase64={getPdfBase64}
+        />
 
       </div>
     </div>,
