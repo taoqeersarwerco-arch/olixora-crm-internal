@@ -12,7 +12,9 @@ import {
   CheckCircle2, 
   Sparkles,
   RefreshCw,
-  FileText
+  FileText,
+  Smartphone,
+  Monitor
 } from 'lucide-react';
 import { 
   EXPERIENCE_PRESETS, 
@@ -47,6 +49,7 @@ export default function ShareInvoiceModal({
   );
   const [operationalNote, setOperationalNote] = useState(invoiceData.operationalNote || '');
   const [activeTab, setActiveTab] = useState('preview'); // 'preview' | 'text'
+  const [previewDevice, setPreviewDevice] = useState('mobile'); // 'mobile' | 'desktop'
 
   // Async States
   const [isSending, setIsSending] = useState(false);
@@ -111,7 +114,7 @@ export default function ShareInvoiceModal({
     }
   };
 
-  // Copy Rich Branded Design (Pastes with green headers, cards, tables, colors into Outlook/Hostinger Webmail)
+  // Copy Rich Branded Design (Pastes with official logo, green headers, cards, tables, colors into Outlook/Hostinger Webmail)
   const handleCopyRichHtml = async () => {
     const success = await copyRichHtmlToClipboard(previewHtml, plainText);
     if (success) {
@@ -144,15 +147,15 @@ export default function ShareInvoiceModal({
   const whatsAppUrl = createWhatsAppConfirmationUrl(invoiceData.customerPhone, plainText);
 
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6 overflow-hidden animate-fadeIn">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-2 sm:p-5 overflow-hidden animate-fadeIn">
       {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-black/65 backdrop-blur-xs" 
+        className="fixed inset-0 bg-black/70 backdrop-blur-xs" 
         onClick={onClose} 
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-4xl max-h-[92vh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden flex flex-col z-10">
+      <div className="relative w-full max-w-5xl max-h-[94vh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden flex flex-col z-10">
         
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#EBECEB] bg-[#FAFBFA]">
@@ -164,11 +167,11 @@ export default function ShareInvoiceModal({
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-[#111827]">Share Booking Confirmation &amp; Invoice</h3>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#054E2B] uppercase tracking-wider">
-                  Hostinger Domain Email
+                  Mobile Responsive
                 </span>
               </div>
               <p className="text-xs text-[#6B7280]">
-                Dispatches official branded voucher from <span className="font-semibold text-[#111827]">bookings@olixoratravels.com</span> to traveler.
+                Dispatches official branded voucher with logo and "Plan Less. Explore More." tagline from <span className="font-semibold text-[#111827]">bookings@olixoratravels.com</span>.
               </p>
             </div>
           </div>
@@ -185,7 +188,7 @@ export default function ShareInvoiceModal({
         <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#EBECEB]">
           
           {/* Left Column: Email Configuration & Overrides */}
-          <div className="lg:col-span-5 p-5 sm:p-6 space-y-4 bg-white">
+          <div className="lg:col-span-5 p-5 sm:p-6 space-y-4 bg-white overflow-y-auto">
             
             {/* Recipient Details */}
             <div className="space-y-3">
@@ -316,23 +319,24 @@ export default function ShareInvoiceModal({
 
           </div>
 
-          {/* Right Column: Live Email Preview */}
-          <div className="lg:col-span-7 flex flex-col bg-[#F9FAFB]">
+          {/* Right Column: Live Email Preview with Device Mode Switcher */}
+          <div className="lg:col-span-7 flex flex-col bg-[#F1F5F4] overflow-hidden">
             
             {/* Preview Toolbar */}
-            <div className="px-5 py-2.5 border-b border-[#EBECEB] bg-white flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold text-[#6B7280] uppercase tracking-wider">Preview:</span>
+            <div className="px-5 py-2.5 border-b border-[#E2E8F0] bg-white flex items-center justify-between text-xs shrink-0">
+              
+              {/* HTML vs Text Tabs */}
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setActiveTab('preview')}
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === 'preview' 
                       ? 'bg-[#EAF3ED] text-[#054E2B]' 
-                      : 'text-[#6B7280] hover:text-[#111827]'
+                      : 'text-[#64748B] hover:text-[#0F172A]'
                   }`}
                 >
-                  Branded HTML
+                  Branded Design
                 </button>
                 <button
                   type="button"
@@ -340,31 +344,77 @@ export default function ShareInvoiceModal({
                   className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === 'text' 
                       ? 'bg-[#EAF3ED] text-[#054E2B]' 
-                      : 'text-[#6B7280] hover:text-[#111827]'
+                      : 'text-[#64748B] hover:text-[#0F172A]'
                   }`}
                 >
                   Plain Text / WhatsApp
                 </button>
               </div>
 
-              <div className="text-[11px] text-[#054E2B] font-semibold flex items-center gap-1">
-                <Sparkles size={12} />
-                <span>100% Inline CSS Styled</span>
-              </div>
+              {/* Responsive Device Mode Switcher */}
+              {activeTab === 'preview' && (
+                <div className="flex items-center gap-1 bg-[#F1F5F9] p-0.5 rounded-lg border border-[#E2E8F0]">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewDevice('desktop')}
+                    className={`px-2 py-1 rounded-md flex items-center gap-1 text-[11px] font-semibold transition-all cursor-pointer ${
+                      previewDevice === 'desktop'
+                        ? 'bg-white text-[#054E2B] shadow-2xs font-bold'
+                        : 'text-[#64748B] hover:text-[#0F172A]'
+                    }`}
+                    title="Desktop Preview"
+                  >
+                    <Monitor size={12} />
+                    <span className="hidden sm:inline">Desktop</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewDevice('mobile')}
+                    className={`px-2 py-1 rounded-md flex items-center gap-1 text-[11px] font-semibold transition-all cursor-pointer ${
+                      previewDevice === 'mobile'
+                        ? 'bg-white text-[#054E2B] shadow-2xs font-bold'
+                        : 'text-[#64748B] hover:text-[#0F172A]'
+                    }`}
+                    title="Simulate Mobile Phone (375px)"
+                  >
+                    <Smartphone size={12} />
+                    <span className="hidden sm:inline">Mobile (375px)</span>
+                  </button>
+                </div>
+              )}
+
             </div>
 
-            {/* Preview Container */}
-            <div className="flex-1 p-4 sm:p-6 overflow-y-auto">
+            {/* Preview Viewport */}
+            <div className="flex-1 p-3 sm:p-5 overflow-y-auto flex items-center justify-center">
               {activeTab === 'preview' ? (
-                <div className="bg-white rounded-xl shadow-xs border border-[#E5E7EB] overflow-hidden">
+                <div 
+                  className={`transition-all duration-200 w-full ${
+                    previewDevice === 'mobile' 
+                      ? 'max-w-[390px] bg-[#1E293B] p-2.5 rounded-[36px] shadow-2xl border-4 border-[#334155]' 
+                      : 'max-w-2xl bg-white rounded-xl shadow-xs border border-[#E2E8F0]'
+                  } overflow-hidden`}
+                >
+                  {/* Smartphone Notch Bar in Mobile Simulation */}
+                  {previewDevice === 'mobile' && (
+                    <div className="w-24 h-4 bg-[#0F172A] rounded-full mx-auto mb-2 shrink-0 flex items-center justify-center">
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#1E293B] mr-1"></div>
+                      <div className="w-1.5 h-1.5 rounded-full bg-[#334155]"></div>
+                    </div>
+                  )}
+
                   <iframe
                     srcDoc={previewHtml}
                     title="Olixora Email Preview"
-                    className="w-full h-[520px] border-none block"
+                    style={{
+                      height: previewDevice === 'mobile' ? '560px' : '530px',
+                      borderRadius: previewDevice === 'mobile' ? '22px' : '10px'
+                    }}
+                    className="w-full border-none block bg-[#F4F5F4]"
                   />
                 </div>
               ) : (
-                <pre className="bg-white p-4 rounded-xl shadow-xs border border-[#E5E7EB] text-xs font-mono text-[#374151] whitespace-pre-wrap leading-relaxed h-[520px] overflow-y-auto">
+                <pre className="w-full max-w-2xl bg-white p-4 rounded-xl shadow-xs border border-[#E5E7EB] text-xs font-mono text-[#374151] whitespace-pre-wrap leading-relaxed h-[520px] overflow-y-auto">
                   {plainText}
                 </pre>
               )}
@@ -385,7 +435,7 @@ export default function ShareInvoiceModal({
               type="button"
               onClick={handleCopyRichHtml}
               className="px-3.5 py-2 rounded-xl border border-[#054E2B]/40 bg-[#EAF3ED] hover:bg-[#D8EADB] text-xs font-bold text-[#054E2B] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-              title="Copy the full branded design (colors, cards, tables, green header) to paste into Outlook or Hostinger Webmail"
+              title="Copy the full branded design (official logo, colors, cards, tables) to paste into Outlook or Hostinger Webmail"
             >
               {copiedRich ? <Check size={14} className="text-emerald-700" /> : <Copy size={14} />}
               <span>{copiedRich ? '✓ Branded Design Copied!' : 'Copy Branded Email (Outlook/Webmail)'}</span>
