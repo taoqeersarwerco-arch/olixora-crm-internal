@@ -386,19 +386,19 @@ export default function ShareInvoiceModal({
             </div>
 
             {/* Preview Viewport */}
-            <div className="flex-1 p-3 sm:p-5 overflow-y-auto flex items-center justify-center">
+            <div className="flex-1 p-2 sm:p-4 overflow-y-auto flex items-center justify-center">
               {activeTab === 'preview' ? (
                 <div 
                   className={`transition-all duration-200 w-full ${
                     previewDevice === 'mobile' 
-                      ? 'max-w-[390px] bg-[#1E293B] p-2.5 rounded-[36px] shadow-2xl border-4 border-[#334155]' 
+                      ? 'max-w-[420px] bg-[#0F172A] p-1.5 rounded-[38px] shadow-2xl border-2 border-[#1E293B]' 
                       : 'max-w-2xl bg-white rounded-xl shadow-xs border border-[#E2E8F0]'
                   } overflow-hidden`}
                 >
-                  {/* Smartphone Notch Bar in Mobile Simulation */}
+                  {/* Smartphone Dynamic Island / Notch */}
                   {previewDevice === 'mobile' && (
-                    <div className="w-24 h-4 bg-[#0F172A] rounded-full mx-auto mb-2 shrink-0 flex items-center justify-center">
-                      <div className="w-2.5 h-2.5 rounded-full bg-[#1E293B] mr-1"></div>
+                    <div className="w-24 h-4 bg-[#0F172A] rounded-full mx-auto my-1.5 shrink-0 flex items-center justify-center">
+                      <div className="w-2.5 h-2.5 rounded-full bg-[#1E293B] mr-1.5"></div>
                       <div className="w-1.5 h-1.5 rounded-full bg-[#334155]"></div>
                     </div>
                   )}
@@ -407,10 +407,10 @@ export default function ShareInvoiceModal({
                     srcDoc={previewHtml}
                     title="Olixora Email Preview"
                     style={{
-                      height: previewDevice === 'mobile' ? '560px' : '530px',
-                      borderRadius: previewDevice === 'mobile' ? '22px' : '10px'
+                      height: previewDevice === 'mobile' ? '580px' : '530px',
+                      borderRadius: previewDevice === 'mobile' ? '28px' : '10px'
                     }}
-                    className="w-full border-none block bg-[#F4F5F4]"
+                    className="w-full border-none block bg-white"
                   />
                 </div>
               ) : (
