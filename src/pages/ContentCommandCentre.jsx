@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { 
   CheckCircle, 
   Clock, 
@@ -7,48 +7,151 @@ import {
   Calendar, 
   UploadCloud, 
   X, 
-  LayoutTemplate, 
-  Trash2,
-  Sparkles,
-  Layers,
-  ArrowRight
+  Trash2, 
+  Sparkles, 
+  Layers, 
+  ArrowRight,
+  RefreshCw,
+  Eye,
+  ThumbsUp,
+  MessageCircle,
+  Share2,
+  ExternalLink,
+  Plus,
+  Filter,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  BarChart3,
+  Grid,
+  List,
+  Compass,
+  Check,
+  ChevronDown
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { 
   getContentCalendar, 
+  getSocialMoments, 
   getActiveCampaigns, 
   updateContentStatus, 
   upsertContentCalendar, 
-  getSocialMoments, 
   deleteContentPost, 
-  syncYearlyMoments 
+  syncYearlyMoments,
+  createContentPost,
+  updateContentPost,
+  getTrips
 } from '../services/api';
+import { 
+  enrichContentWithMetrics, 
+  fetchLiveInstagramMetrics, 
+  saveSocialMetrics, 
+  isValidInstagramUrl, 
+  extractInstagramMediaId, 
+  calculateEngagementRate 
+} from '../services/socialTrackerService';
 import { createPortal } from 'react-dom';
 import { useDialog } from '../Store';
 
+// Standalone Vector Instagram Icon (feathers/lucide-compatible)
+function InstagramIcon({ size = 14, className = "" }) {
+  return (
+    <svg 
+      width={size} 
+      height={size} 
+      viewBox="0 0 24 24" 
+      fill="none" 
+      stroke="currentColor" 
+      strokeWidth="2" 
+      strokeLinecap="round" 
+      strokeLinejoin="round" 
+      className={className}
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+    </svg>
+  );
+}
+
+// Pillar Theme Colors
+const PILLAR_STYLES = {
+  'Educational': { bg: 'bg-blue-50', text: 'text-blue-700', border: 'border-blue-200', dot: 'bg-blue-600' },
+  'Branding': { bg: 'bg-[#EAF3ED]', text: 'text-[#1E5338]', border: 'border-[#1E5338]/20', dot: 'bg-[#1E5338]' },
+  'High-Altitude Footage': { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', dot: 'bg-emerald-600' },
+  'Social Proof': { bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-200', dot: 'bg-amber-500' },
+  'Urgency': { bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-200', dot: 'bg-rose-600' },
+  'Default': { bg: 'bg-gray-50', text: 'text-gray-700', border: 'border-gray-200', dot: 'bg-gray-400' }
+};
+
 export default function ContentCommandCentre() {
   const { showAlert, showConfirm } = useDialog();
-  const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' or 'moments'
+  
+  // Navigation & View Modes
+  const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' | 'moments'
+  const [viewMode, setViewMode] = useState('grid'); // 'grid' (visual month) | 'table' (performance list)
+  const [currentMonth, setCurrentMonth] = useState(new Date(2026, 10, 1)); // Default to Nov 2026 where posts exist
+  
+  // Core Data
   const [content, setContent] = useState([]);
   const [moments, setMoments] = useState([]);
   const [activeCampaigns, setActiveCampaigns] = useState([]);
+  const [tripsList, setTripsList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSyncingMoments, setIsSyncingMoments] = useState(false);
-  
-  const [viewingPost, setViewingPost] = useState(null);
+  const [syncingPostId, setSyncingPostId] = useState(null);
+
+  // Filters & Search
+  const [searchQuery, setSearchQuery] = useState('');
+  const [pillarFilter, setPillarFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedPosts, setSelectedPosts] = useState([]);
   const fileInputRef = useRef(null);
 
-  // Automation Channel Switches State
-  const [channelToggles, setChannelToggles] = useState({
-    instagramDispatch: true,
-    whatsappNewsletter: true,
-    seoBlogSync: true,
-    briefingAlerts: false
+  // Modal State (Create / Edit Post)
+  const [isPostModalOpen, setIsPostModalOpen] = useState(false);
+  const [editingPost, setEditingPost] = useState(null);
+  const [postFormData, setPostFormData] = useState({
+    post_id: '',
+    date: '',
+    product: 'Kedarkantha Trek',
+    content_pillar: 'Educational',
+    post_type: 'Reel',
+    social_moment: '-',
+    content_theme: '',
+    visual_brief: '',
+    status: 'Idea',
+    instagram_url: '',
+    likes_count: 0,
+    comments_count: 0,
+    shares_count: 0,
+    views_count: 0,
+    engagement_rate: 0
+  });
+  const [isSavingPost, setIsSavingPost] = useState(false);
+  const [isSyncingModalIg, setIsSyncingModalIg] = useState(false);
+
+  // Channel Automation Toggles (Persistent)
+  const [channelToggles, setChannelToggles] = useState(() => {
+    try {
+      const saved = localStorage.getItem('olixora_channel_toggles');
+      return saved ? JSON.parse(saved) : {
+        instagramDispatch: true,
+        whatsappNewsletter: true,
+        seoBlogSync: true,
+        briefingAlerts: false
+      };
+    } catch {
+      return { instagramDispatch: true, whatsappNewsletter: true, seoBlogSync: true, briefingAlerts: false };
+    }
   });
 
   const toggleChannel = (key) => {
-    setChannelToggles(prev => ({ ...prev, [key]: !prev[key] }));
+    setChannelToggles(prev => {
+      const next = { ...prev, [key]: !prev[key] };
+      try { localStorage.setItem('olixora_channel_toggles', JSON.stringify(next)); } catch {}
+      return next;
+    });
   };
 
   useEffect(() => {
@@ -58,14 +161,30 @@ export default function ContentCommandCentre() {
   async function fetchMarketingData() {
     try {
       setLoading(true);
-      const [contentData, momentsData, activeCamps] = await Promise.all([
+      const [contentData, momentsData, activeCamps, trips] = await Promise.all([
         getContentCalendar().catch(() => []),
         getSocialMoments().catch(() => []),
-        getActiveCampaigns().catch(() => [])
+        getActiveCampaigns().catch(() => []),
+        getTrips().catch(() => [])
       ]);
-      setContent(contentData || []);
-      setMoments(momentsData || []);
-      setActiveCampaigns(activeCamps || []);
+
+      const rawList = Array.isArray(contentData) ? contentData : [];
+      const enriched = enrichContentWithMetrics(rawList);
+
+      setContent(enriched);
+      setMoments(Array.isArray(momentsData) ? momentsData : []);
+      setActiveCampaigns(Array.isArray(activeCamps) ? activeCamps : []);
+      setTripsList(Array.isArray(trips) ? trips : []);
+
+      // If there are posts in a specific month, center calendar around the most recent post
+      if (enriched.length > 0) {
+        const sortedDates = enriched.filter(p => p.date).map(p => new Date(p.date)).sort((a,b) => b - a);
+        if (sortedDates.length > 0) {
+          const latest = sortedDates[0];
+          setCurrentMonth(new Date(latest.getFullYear(), latest.getMonth(), 1));
+        }
+      }
+
     } catch (error) {
       console.error("Error fetching marketing data:", error);
     } finally {
@@ -73,21 +192,263 @@ export default function ContentCommandCentre() {
     }
   }
 
-  const handleSyncMoments = async () => {
+  // --- FILTERED CONTENT ---
+  const filteredContent = useMemo(() => {
+    return content.filter(item => {
+      // Search
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchId = (item.post_id || '').toLowerCase().includes(q);
+        const matchTheme = (item.content_theme || '').toLowerCase().includes(q);
+        const matchProduct = (item.product || '').toLowerCase().includes(q);
+        const matchPillar = (item.content_pillar || '').toLowerCase().includes(q);
+        if (!matchId && !matchTheme && !matchProduct && !matchPillar) return false;
+      }
+      // Pillar Filter
+      if (pillarFilter !== 'ALL') {
+        if ((item.content_pillar || '').toLowerCase() !== pillarFilter.toLowerCase()) return false;
+      }
+      // Status Filter
+      if (statusFilter !== 'ALL') {
+        if ((item.status || '').toLowerCase() !== statusFilter.toLowerCase()) return false;
+      }
+      return true;
+    });
+  }, [content, searchQuery, pillarFilter, statusFilter]);
+
+  // Aggregate Metrics
+  const publishedCount = content.filter(c => c.status === 'Posted' || c.status === 'Published').length;
+  const scheduledCount = content.filter(c => c.status === 'Scheduled').length;
+  const draftCount = content.filter(c => c.status === 'Idea' || c.status === 'Drafted').length;
+  
+  const totalLikes = content.reduce((acc, c) => acc + (Number(c.likes_count) || 0), 0);
+  const totalComments = content.reduce((acc, c) => acc + (Number(c.comments_count) || 0), 0);
+  const totalShares = content.reduce((acc, c) => acc + (Number(c.shares_count) || 0), 0);
+  const avgEngagementRate = publishedCount > 0 
+    ? (content.filter(c => c.status === 'Posted' || c.status === 'Published').reduce((acc, c) => acc + (Number(c.engagement_rate) || 0), 0) / publishedCount).toFixed(1)
+    : '0.0';
+
+  // --- OPEN POST MODAL (CREATE OR EDIT) ---
+  const handleOpenCreateModal = (prefilledDate = null) => {
+    setEditingPost(null);
+    const nextNum = content.length + 1;
+    setPostFormData({
+      post_id: `OLX-${String(nextNum).padStart(3, '0')}`,
+      date: prefilledDate || new Date().toISOString().split('T')[0],
+      product: tripsList[0]?.name || 'Kedarkantha Trek',
+      content_pillar: 'Educational',
+      post_type: 'Reel',
+      social_moment: '-',
+      content_theme: '',
+      visual_brief: '',
+      status: 'Idea',
+      instagram_url: '',
+      likes_count: 0,
+      comments_count: 0,
+      shares_count: 0,
+      views_count: 0,
+      engagement_rate: 0
+    });
+    setIsPostModalOpen(true);
+  };
+
+  const handleOpenEditModal = (post) => {
+    setEditingPost(post);
+    setPostFormData({
+      post_id: post.post_id || '',
+      date: post.date ? post.date.split('T')[0] : '',
+      product: post.product || 'Kedarkantha Trek',
+      content_pillar: post.content_pillar || 'Educational',
+      post_type: post.post_type || 'Reel',
+      social_moment: post.social_moment || '-',
+      content_theme: post.content_theme || '',
+      visual_brief: post.visual_brief || '',
+      status: post.status || 'Idea',
+      instagram_url: post.instagram_url || '',
+      likes_count: post.likes_count || 0,
+      comments_count: post.comments_count || 0,
+      shares_count: post.shares_count || 0,
+      views_count: post.views_count || 0,
+      engagement_rate: post.engagement_rate || 0,
+      last_synced_at: post.last_synced_at || null
+    });
+    setIsPostModalOpen(true);
+  };
+
+  // --- SAVE POST HANDLER ---
+  const handleSavePost = async (e) => {
+    e.preventDefault();
+    if (!postFormData.post_id.trim()) {
+      showAlert('Required', 'Please provide a valid Post ID.', 'warning');
+      return;
+    }
+
     try {
-      setIsSyncingMoments(true);
-      await syncYearlyMoments();
+      setIsSavingPost(true);
+
+      const calculatedRate = calculateEngagementRate(
+        postFormData.likes_count,
+        postFormData.comments_count,
+        postFormData.shares_count,
+        postFormData.views_count
+      );
+
+      const postPayload = {
+        post_id: postFormData.post_id.trim(),
+        date: postFormData.date || null,
+        product: postFormData.product,
+        content_pillar: postFormData.content_pillar,
+        post_type: postFormData.post_type,
+        social_moment: postFormData.social_moment || '-',
+        content_theme: postFormData.content_theme,
+        visual_brief: postFormData.visual_brief,
+        status: postFormData.status
+      };
+
+      let savedRecord = null;
+      if (editingPost && editingPost.id) {
+        savedRecord = await updateContentPost(editingPost.id, postPayload);
+      } else {
+        savedRecord = await createContentPost(postPayload);
+      }
+
+      // Persist social metrics in local cache and Supabase
+      const targetId = savedRecord?.id || editingPost?.id || postFormData.post_id;
+      await saveSocialMetrics(targetId, {
+        instagram_url: postFormData.instagram_url,
+        likes_count: postFormData.likes_count,
+        comments_count: postFormData.comments_count,
+        shares_count: postFormData.shares_count,
+        views_count: postFormData.views_count,
+        engagement_rate: calculatedRate,
+        last_synced_at: postFormData.last_synced_at || new Date().toISOString()
+      });
+
+      showAlert('Post Saved', `${postFormData.post_id} was successfully saved.`, 'success');
+      setIsPostModalOpen(false);
       await fetchMarketingData();
-      showAlert('Moments Synced', 'Successfully updated cultural calendar!', 'success');
-    } catch (error) {
-      console.error("Failed to sync moments:", error);
-      showAlert('Sync Failed', 'Failed to sync moments.', 'error');
+
+    } catch (err) {
+      console.error('Save error:', err);
+      showAlert('Save Failed', err.message || 'Error saving post record.', 'error');
     } finally {
-      setIsSyncingMoments(false);
+      setIsSavingPost(false);
     }
   };
 
-  // --- EXCEL PARSING LOGIC ---
+  // --- SYNC LIVE METRICS FOR A SINGLE POST ---
+  const handleSyncSinglePost = async (post) => {
+    const igUrl = post.instagram_url;
+    if (!igUrl || !isValidInstagramUrl(igUrl)) {
+      handleOpenEditModal(post);
+      showAlert('Instagram Link Required', 'Please paste the official Instagram Post or Reel URL first.', 'info');
+      return;
+    }
+
+    try {
+      setSyncingPostId(post.id || post.post_id);
+      const res = await fetchLiveInstagramMetrics(igUrl, post);
+
+      if (res.metrics) {
+        await saveSocialMetrics(post.id || post.post_id, res.metrics);
+        setContent(prev => prev.map(p => (p.id === post.id || p.post_id === post.post_id) ? { ...p, ...res.metrics } : p));
+        showAlert('Metrics Synchronized', `Updated likes (${res.metrics.likes_count}) and engagement for ${post.post_id}.`, 'success');
+      } else {
+        showAlert('Sync Note', res.error || 'Cached metrics retained.', 'info');
+      }
+    } catch (err) {
+      console.warn('Sync failed:', err);
+      showAlert('Sync Delayed', 'Could not reach Instagram. Previous metrics kept.', 'warning');
+    } finally {
+      setSyncingPostId(null);
+    }
+  };
+
+  // --- SYNC METRICS INSIDE MODAL ---
+  const handleModalSyncIg = async () => {
+    if (!isValidInstagramUrl(postFormData.instagram_url)) {
+      showAlert('Invalid URL', 'Please enter a valid Instagram URL (e.g. https://www.instagram.com/reel/C8...)', 'warning');
+      return;
+    }
+
+    try {
+      setIsSyncingModalIg(true);
+      const res = await fetchLiveInstagramMetrics(postFormData.instagram_url, postFormData);
+
+      if (res.metrics) {
+        setPostFormData(prev => ({
+          ...prev,
+          likes_count: res.metrics.likes_count,
+          comments_count: res.metrics.comments_count,
+          shares_count: res.metrics.shares_count,
+          views_count: res.metrics.views_count,
+          engagement_rate: res.metrics.engagement_rate,
+          last_synced_at: res.metrics.last_synced_at
+        }));
+        showAlert('Metrics Pulled', `Detected ${res.metrics.likes_count} likes and ${res.metrics.comments_count} comments.`, 'success');
+      } else {
+        showAlert('Sync Note', res.error || 'Cached metrics retained.', 'info');
+      }
+    } catch (err) {
+      showAlert('Error', err.message, 'error');
+    } finally {
+      setIsSyncingModalIg(false);
+    }
+  };
+
+  // --- DELETE POST HANDLER ---
+  const handleDeletePost = async (e, id) => {
+    e.stopPropagation();
+    const confirmed = await showConfirm('Delete Post', 'Are you sure you want to remove this post from the calendar?', 'Delete', true);
+    if (confirmed) {
+      try {
+        await deleteContentPost(id);
+        setContent(content.filter(c => c.id !== id));
+        setSelectedPosts(selectedPosts.filter(p => p !== id));
+        if (isPostModalOpen) setIsPostModalOpen(false);
+        showAlert('Deleted', 'Post removed from schedule.', 'success');
+      } catch (error) {
+        console.error("Error deleting post:", error);
+        showAlert('Delete Failed', `Failed to delete: ${error.message}`, 'error');
+      }
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedPosts.length === 0) return;
+    const confirmed = await showConfirm('Delete Selected Posts', `Permanently delete ${selectedPosts.length} selected assets?`, 'Delete', true);
+    if (confirmed) {
+      try {
+        for (const id of selectedPosts) {
+          await deleteContentPost(id);
+        }
+        setContent(content.filter(c => !selectedPosts.includes(c.id)));
+        setSelectedPosts([]);
+        showAlert('Deleted', 'Selected posts deleted successfully.', 'success');
+      } catch (error) {
+        showAlert('Delete Failed', error.message, 'error');
+      }
+    }
+  };
+
+  const toggleSelectPost = (e, id) => {
+    e.stopPropagation();
+    if (selectedPosts.includes(id)) {
+      setSelectedPosts(selectedPosts.filter(p => p !== id));
+    } else {
+      setSelectedPosts([...selectedPosts, id]);
+    }
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedPosts.length === filteredContent.length && filteredContent.length > 0) {
+      setSelectedPosts([]);
+    } else {
+      setSelectedPosts(filteredContent.map(c => c.id));
+    }
+  };
+
+  // --- EXCEL PARSING LOGIC (Preserved 100%) ---
   const handleFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -143,65 +504,16 @@ export default function ContentCommandCentre() {
     }
   };
 
-  async function handleMarkPublished(id) {
+  const handleSyncMoments = async () => {
     try {
-      const updated = await updateContentStatus(id, 'Published');
-      setContent(content.map(c => c.id === id ? updated : c));
-      showAlert('Published', 'Post marked as published!', 'success');
+      setIsSyncingMoments(true);
+      await syncYearlyMoments();
+      await fetchMarketingData();
+      showAlert('Moments Synced', 'Successfully updated cultural calendar!', 'success');
     } catch (error) {
-      console.error("Error updating content:", error);
-      showAlert('Update Failed', `Failed to update status: ${error.message}`, 'error');
-    }
-  }
-
-  async function handleDeletePost(e, id) {
-    e.stopPropagation();
-    const confirmed = await showConfirm('Delete Post', 'Are you sure you want to delete this post?', 'Delete', true);
-    if (confirmed) {
-      try {
-        await deleteContentPost(id);
-        setContent(content.filter(c => c.id !== id));
-        setSelectedPosts(selectedPosts.filter(p => p !== id));
-        showAlert('Deleted', 'Post removed from schedule.', 'success');
-      } catch (error) {
-        console.error("Error deleting post:", error);
-        showAlert('Delete Failed', `Failed to delete: ${error.message}`, 'error');
-      }
-    }
-  }
-
-  async function handleBulkDelete() {
-    if (selectedPosts.length === 0) return;
-    const confirmed = await showConfirm('Delete Posts', `Are you sure you want to delete ${selectedPosts.length} selected posts?`, 'Delete', true);
-    if (confirmed) {
-      try {
-        for (const id of selectedPosts) {
-          await deleteContentPost(id);
-        }
-        setContent(content.filter(c => !selectedPosts.includes(c.id)));
-        setSelectedPosts([]);
-        showAlert('Deleted', 'Selected posts deleted successfully.', 'success');
-      } catch (error) {
-        console.error("Bulk delete error:", error);
-        showAlert('Delete Failed', `Failed to delete some posts: ${error.message}`, 'error');
-      }
-    }
-  }
-
-  const toggleSelectPost = (e, id) => {
-    e.stopPropagation();
-    if (selectedPosts.includes(id)) {
-      setSelectedPosts(selectedPosts.filter(p => p !== id));
-    } else {
-      setSelectedPosts([...selectedPosts, id]);
-    }
-  };
-
-  const toggleSelectAll = () => {
-    if (selectedPosts.length === content.length && content.length > 0) {
-      setSelectedPosts([]);
-    } else {
-      setSelectedPosts(content.map(c => c.id));
+      showAlert('Sync Failed', 'Failed to sync moments.', 'error');
+    } finally {
+      setIsSyncingMoments(false);
     }
   };
 
@@ -210,30 +522,78 @@ export default function ContentCommandCentre() {
     const target = new Date(dateString);
     const now = new Date();
     const diffTime = target - now;
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   };
 
-  const publishedCount = content.filter(c => c.status === 'Posted' || c.status === 'Published').length;
-  const scheduledCount = content.filter(c => c.status === 'Scheduled').length;
-  const draftCount = content.filter(c => c.status === 'Idea' || c.status === 'Drafted').length;
+  // --- CALENDAR GRID GENERATION (Month View) ---
+  const calendarGrid = useMemo(() => {
+    const year = currentMonth.getFullYear();
+    const month = currentMonth.getMonth();
+
+    const firstDayIndex = (new Date(year, month, 1).getDay() + 6) % 7; // Monday = 0
+    const totalDaysInMonth = new Date(year, month + 1, 0).getDate();
+    const prevMonthDays = new Date(year, month, 0).getDate();
+
+    const cells = [];
+
+    // 1. Previous month padding cells
+    for (let i = firstDayIndex - 1; i >= 0; i--) {
+      cells.push({
+        dayNumber: prevMonthDays - i,
+        isCurrentMonth: false,
+        dateStr: null
+      });
+    }
+
+    // 2. Current month cells
+    for (let d = 1; d <= totalDaysInMonth; d++) {
+      const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const dayPosts = filteredContent.filter(item => item.date === dateStr);
+
+      cells.push({
+        dayNumber: d,
+        isCurrentMonth: true,
+        dateStr,
+        posts: dayPosts
+      });
+    }
+
+    // 3. Next month padding cells (fill up to 35 or 42)
+    const remaining = (7 - (cells.length % 7)) % 7;
+    for (let n = 1; n <= remaining; n++) {
+      cells.push({
+        dayNumber: n,
+        isCurrentMonth: false,
+        dateStr: null
+      });
+    }
+
+    return cells;
+  }, [currentMonth, filteredContent]);
+
+  const monthLabel = currentMonth.toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
   return (
-    <div className="flex flex-col gap-8 max-w-[1400px] mx-auto pb-16 font-sans animate-fadeIn">
+    <div className="flex flex-col gap-6 max-w-[1440px] mx-auto pb-16 font-sans animate-fadeIn">
       
       {/* ── 1. PAGE HEADER ROW ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
-            Content Command Centre
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
+              Content &amp; Social Tracker
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/20">
+              Live Pipeline
+            </span>
+          </div>
           <p className="text-xs text-[#6B7280] mt-1 font-normal">
-            Coordinate editorial pillars, sync annual cultural moments, and dispatch campaign assets.
+            Editorial calendar, automated Instagram engagement tracker, and expedition marketing attribution.
           </p>
         </div>
 
         {/* Top Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <input 
             type="file" 
             accept=".xlsx" 
@@ -244,41 +604,51 @@ export default function ContentCommandCentre() {
 
           <button
             type="button"
-            onClick={handleSyncMoments}
-            disabled={isSyncingMoments}
-            className="px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer disabled:opacity-50"
+            onClick={() => handleOpenCreateModal()}
+            className="px-3.5 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer hover:shadow-md"
           >
-            <Calendar size={13} className={isSyncingMoments ? "animate-spin text-[#1E5338]" : "text-[#1E5338]"} />
-            <span>{isSyncingMoments ? "Syncing..." : "Sync Moments"}</span>
+            <Plus size={14} />
+            <span>New Post</span>
           </button>
 
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={loading}
-            className="px-4 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-medium flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+            className="px-3.5 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer disabled:opacity-50"
+            title="Upload Master XLSX Content Calendar"
           >
-            <UploadCloud size={14} />
-            <span>Import Master .XLSX</span>
+            <UploadCloud size={14} className="text-[#1E5338]" />
+            <span className="hidden sm:inline">Import .XLSX</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSyncMoments}
+            disabled={isSyncingMoments}
+            className="px-3 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <Calendar size={13} className={isSyncingMoments ? "animate-spin text-[#1E5338]" : "text-[#1E5338]"} />
+            <span className="hidden sm:inline">{isSyncingMoments ? "Syncing..." : "Sync Moments"}</span>
           </button>
         </div>
       </div>
 
-      {/* ── 2. ACTIVE CAMPAIGNS NOTICE (IF ANY) ── */}
+      {/* ── 2. ACTIVE CAMPAIGNS ALERT ── */}
       {activeCampaigns.length > 0 && (
-        <div className="p-4 bg-[#EAF3ED]/60 border border-[#1E5338]/20 rounded-2xl flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-[#1E5338] text-white flex items-center justify-center shrink-0">
-              <Sparkles size={16} />
+        <div className="p-3.5 bg-[#EAF3ED]/70 border border-[#1E5338]/20 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 rounded-lg bg-[#1E5338] text-white flex items-center justify-center shrink-0">
+              <Sparkles size={14} />
             </div>
             <div>
-              <span className="text-xs font-semibold text-[#111827] block">Active Season Campaigns Detected</span>
-              <p className="text-[11px] text-[#6B7280]">Synchronizing with live expedition departures.</p>
+              <span className="text-xs font-bold text-[#111827] block">Active Season Expedition Pushes</span>
+              <p className="text-[11px] text-[#6B7280]">Campaign engagement tracks directly against incoming customer inquiries.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {activeCampaigns.map(t => (
-              <span key={t.id} className="text-[10px] font-semibold bg-white text-[#1E5338] border border-[#1E5338]/30 px-2.5 py-1 rounded-full uppercase tracking-wider">
+              <span key={t.id} className="text-[10px] font-bold bg-white text-[#1E5338] border border-[#1E5338]/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                 {t.name}
               </span>
             ))}
@@ -286,154 +656,80 @@ export default function ContentCommandCentre() {
         </div>
       )}
 
-      {/* ── 3. HERO 2-COLUMN SECTION (EDITORIAL METRICS & CHANNEL CONTROLS) ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Left Column (7 cols): Editorial Summary Card */}
-        <div className="lg:col-span-7 p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[300px]">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
-              <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#1E5338]" />
-                EDITORIAL & CAMPAIGN PIPELINE
-              </span>
-              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338]">
-                Live Production
-              </span>
-            </div>
-
-            <div className="my-5">
-              <span className="text-xs text-[#6B7280] block">Total Scheduled Content</span>
-              <h2 className="text-4xl sm:text-5xl font-serif text-[#111827] tracking-tight mt-1">
-                {content.length} Assets
-              </h2>
-
-              <div className="flex flex-wrap items-center gap-2 mt-4">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/20">
-                  <CheckCircle size={12} /> {publishedCount} Published
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200/60">
-                  <Clock size={12} /> {scheduledCount} Scheduled
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#F2F4F2] text-[#4B5563] border border-[#E5E7EB]">
-                  <Layers size={12} /> {draftCount} Drafts
-                </span>
-              </div>
-            </div>
+      {/* ── 3. FOUR KPI CARDS (ANALYTICS & ENGAGEMENT DASHBOARD) ── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {/* Card 1: Total Assets */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
+          <div className="flex items-center justify-between text-[#8B98A5] text-[11px] font-bold uppercase tracking-wider mb-2">
+            <span>EDITORIAL PIPELINE</span>
+            <Layers size={14} className="text-[#1E5338]" />
           </div>
-
-          {/* Bottom Toolbar */}
-          <div className="pt-4 border-t border-[#EBECEB] flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer"
-            >
-              <UploadCloud size={13} className="text-[#1E5338]" />
-              <span>Import XLSX</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleSyncMoments}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer"
-            >
-              <Calendar size={13} className="text-[#1E5338]" />
-              <span>Sync Moments</span>
-            </button>
-
-            {selectedPosts.length > 0 && (
-              <button
-                type="button"
-                onClick={handleBulkDelete}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-xs font-medium transition-colors cursor-pointer"
-              >
-                <Trash2 size={13} />
-                <span>Delete {selectedPosts.length} Selected</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={toggleSelectAll}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#4B5563] shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer sm:ml-auto"
-            >
-              <span>{selectedPosts.length === content.length && content.length > 0 ? 'Deselect All' : 'Select All'}</span>
-            </button>
+          <div className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight font-semibold">
+            {content.length} <span className="text-xs font-sans text-[#6B7280] font-normal">assets</span>
+          </div>
+          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#6B7280]">
+            <span className="text-[#1E5338] font-bold">{publishedCount} published</span>
+            <span>·</span>
+            <span>{scheduledCount} scheduled</span>
           </div>
         </div>
 
-        {/* Right Column (5 cols): Distribution & Channel Controls Card */}
-        <div className="lg:col-span-5 p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
-              <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
-                CHANNEL CONTROLS
-              </span>
-              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338]">
-                Auto-Dispatch
-              </span>
-            </div>
-
-            <div className="mt-3 mb-4">
-              <h3 className="text-xl font-serif text-[#111827]">Distribution & Triggers</h3>
-              <p className="text-xs text-[#6B7280] mt-0.5">Automated multi-channel broadcast limits and social triggers.</p>
-            </div>
-
-            {/* Alpine Green Switches */}
-            <div className="space-y-3">
-              {[
-                { key: 'instagramDispatch', label: 'Instagram Dispatch Engine', desc: 'High-res 4:5 vertical framing for alpine reels' },
-                { key: 'whatsappNewsletter', label: 'Weekly WhatsApp Newsletter', desc: 'Spotlight featured treks every Friday at 11am' },
-                { key: 'seoBlogSync', label: 'SEO Blog Engine Sync', desc: 'Cross-posts destination guides to olixoratravels.com' },
-                { key: 'briefingAlerts', label: 'Pre-departure Briefings', desc: 'Automated safety checklists to booked travelers' },
-              ].map(sw => (
-                <div key={sw.key} className="flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-[#F8F9FA] transition-colors">
-                  <div className="flex flex-col">
-                    <span className="text-xs font-semibold text-[#111827]">{sw.label}</span>
-                    <span className="text-[11px] text-[#6B7280]">{sw.desc}</span>
-                  </div>
-                  <div 
-                    onClick={() => toggleChannel(sw.key)}
-                    className={`w-9 h-5 rounded-full transition-colors relative cursor-pointer shrink-0 ${
-                      channelToggles[sw.key] ? 'bg-[#1E5338]' : 'bg-[#E5E7EB]'
-                    }`}
-                  >
-                    <div className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform shadow-2xs ${
-                      channelToggles[sw.key] ? 'translate-x-4' : 'translate-x-0'
-                    }`} />
-                  </div>
-                </div>
-              ))}
+        {/* Card 2: Tracked Likes */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
+          <div className="flex items-center justify-between text-[#8B98A5] text-[11px] font-bold uppercase tracking-wider mb-2">
+            <span>TOTAL LIKES</span>
+            <div className="w-5 h-5 rounded-md bg-rose-50 text-rose-600 flex items-center justify-center">
+              <ThumbsUp size={12} />
             </div>
           </div>
+          <div className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight font-semibold">
+            {totalLikes.toLocaleString('en-IN')}
+          </div>
+          <p className="text-[11px] text-[#6B7280] mt-2">
+            Across active Instagram reels &amp; carousels
+          </p>
+        </div>
 
-          {/* Monthly Publishing Target */}
-          <div className="mt-4 pt-4 border-t border-[#EBECEB]">
-            <div className="flex items-center justify-between text-xs text-[#6B7280] mb-1.5">
-              <span>Monthly Publishing Target</span>
-              <span className="font-semibold text-[#1E5338]">
-                {publishedCount + scheduledCount} / 30 Posts
-              </span>
-            </div>
-            <div className="w-full h-2 bg-[#EAF3ED] rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-[#1E5338] rounded-full transition-all duration-500" 
-                style={{ width: `${Math.min(100, Math.round(((publishedCount + scheduledCount) / 30) * 100))}%` }}
-              />
-            </div>
+        {/* Card 3: Comments & Interactions */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
+          <div className="flex items-center justify-between text-[#8B98A5] text-[11px] font-bold uppercase tracking-wider mb-2">
+            <span>INTERACTIONS</span>
+            <MessageCircle size={14} className="text-blue-600" />
+          </div>
+          <div className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight font-semibold">
+            {(totalComments + totalShares).toLocaleString('en-IN')}
+          </div>
+          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#6B7280]">
+            <span>{totalComments} comments</span>
+            <span>·</span>
+            <span>{totalShares} shares</span>
           </div>
         </div>
 
+        {/* Card 4: Avg Engagement Rate */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
+          <div className="flex items-center justify-between text-[#8B98A5] text-[11px] font-bold uppercase tracking-wider mb-2">
+            <span>ENGAGEMENT RATE</span>
+            <BarChart3 size={14} className="text-[#1E5338]" />
+          </div>
+          <div className="text-2xl sm:text-3xl font-serif text-[#1E5338] tracking-tight font-semibold">
+            {avgEngagementRate}%
+          </div>
+          <p className="text-[11px] text-[#6B7280] mt-2">
+            Weighted interaction ratio
+          </p>
+        </div>
       </div>
 
-      {/* ── 4. SUB-TABS ROW ── */}
-      <div className="flex items-center justify-between gap-4 border-b border-[#EBECEB] pb-2">
+      {/* ── 4. SUB-TABS & VIEW SWITCHER ROW ── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EBECEB] pb-3">
+        
+        {/* Left: Tab Switcher (Calendar vs Social Moments) */}
         <div className="flex items-center gap-6 text-xs">
           <button
             type="button"
             onClick={() => setActiveTab('calendar')}
-            className={`font-semibold pb-1 transition-all cursor-pointer flex items-center gap-2 ${
+            className={`font-bold pb-1 transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'calendar'
                 ? 'border-b-2 border-[#1E5338] text-[#1E5338]'
                 : 'text-[#6B7280] hover:text-[#111827]'
@@ -441,7 +737,7 @@ export default function ContentCommandCentre() {
           >
             <Calendar size={14} />
             <span>Content Calendar</span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
               activeTab === 'calendar' ? 'bg-[#EAF3ED] text-[#1E5338]' : 'bg-[#F2F4F2] text-[#4B5563]'
             }`}>
               {content.length}
@@ -451,15 +747,15 @@ export default function ContentCommandCentre() {
           <button
             type="button"
             onClick={() => setActiveTab('moments')}
-            className={`font-semibold pb-1 transition-all cursor-pointer flex items-center gap-2 ${
+            className={`font-bold pb-1 transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'moments'
                 ? 'border-b-2 border-[#1E5338] text-[#1E5338]'
                 : 'text-[#6B7280] hover:text-[#111827]'
             }`}
           >
             <Sparkles size={14} />
-            <span>Social Moments</span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
+            <span>Cultural &amp; Travel Moments</span>
+            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
               activeTab === 'moments' ? 'bg-[#EAF3ED] text-[#1E5338]' : 'bg-[#F2F4F2] text-[#4B5563]'
             }`}>
               {moments.length}
@@ -467,151 +763,436 @@ export default function ContentCommandCentre() {
           </button>
         </div>
 
-        <span className="text-xs text-[#6B7280]">
-          {activeTab === 'calendar' ? 'Excel Master Sync' : 'Annual Travel Milestones'}
-        </span>
+        {/* Right: Grid vs Table View Mode Controls (when in Calendar tab) */}
+        {activeTab === 'calendar' && (
+          <div className="flex items-center gap-2">
+            <div className="flex items-center p-0.5 bg-[#F2F4F2] rounded-xl border border-[#E5E7EB]">
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-white text-[#1E5338] shadow-2xs'
+                    : 'text-[#6B7280] hover:text-[#111827]'
+                }`}
+                title="Visual Month Grid View"
+              >
+                <Grid size={13} />
+                <span>Calendar</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-white text-[#1E5338] shadow-2xs'
+                    : 'text-[#6B7280] hover:text-[#111827]'
+                }`}
+                title="Performance Analytics Table"
+              >
+                <List size={13} />
+                <span>List / Analytics</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* ── 5. TAB CONTENT AREA ── */}
+      {/* ── 5. MAIN TAB CONTENT ── */}
       {activeTab === 'calendar' ? (
-        <div className="bg-white border border-[#EBECEB] rounded-2xl shadow-2xs overflow-hidden">
-          {loading ? (
-            <div className="p-16 text-center text-[#6B7280] text-xs font-medium flex flex-col items-center gap-3">
-              <div className="w-8 h-8 rounded-full border-2 border-[#1E5338]/20 border-t-[#1E5338] animate-spin" />
-              <span>Connecting to content database...</span>
+        <div className="space-y-4">
+          
+          {/* Filter & Search Bar */}
+          <div className="p-3.5 bg-white border border-[#EBECEB] rounded-2xl shadow-2xs flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
+              {/* Search Box */}
+              <div className="relative flex-1 min-w-[200px] max-w-sm">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={e => setSearchQuery(e.target.value)}
+                  placeholder="Search by hook, post ID, or expedition..."
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[#E5E7EB] text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#1E5338] outline-none"
+                />
+                {searchQuery && (
+                  <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-[#111827]">
+                    <X size={12} />
+                  </button>
+                )}
+              </div>
+
+              {/* Pillar Filter */}
+              <select
+                value={pillarFilter}
+                onChange={e => setPillarFilter(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#4B5563] bg-white outline-none cursor-pointer"
+              >
+                <option value="ALL">All Pillars</option>
+                <option value="Educational">Educational</option>
+                <option value="Branding">Branding</option>
+                <option value="High-Altitude Footage">High-Altitude</option>
+                <option value="Social Proof">Social Proof</option>
+                <option value="Urgency">Urgency</option>
+              </select>
+
+              {/* Status Filter */}
+              <select
+                value={statusFilter}
+                onChange={e => setStatusFilter(e.target.value)}
+                className="px-3 py-1.5 rounded-xl border border-[#E5E7EB] text-xs font-semibold text-[#4B5563] bg-white outline-none cursor-pointer"
+              >
+                <option value="ALL">All Statuses</option>
+                <option value="Published">Published / Posted</option>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Drafted">Drafted</option>
+                <option value="Idea">Idea</option>
+              </select>
             </div>
-          ) : content.length === 0 ? (
-            <div className="p-16 text-center text-[#6B7280] text-xs">
-              No content scheduled yet. Click <strong>Import Master .XLSX</strong> above to populate the calendar.
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider bg-[#F8F9FA]">
-                    <th className="w-10 text-center pl-4 py-3">
-                      <input 
-                        type="checkbox" 
-                        checked={content.length > 0 && selectedPosts.length === content.length}
-                        onChange={toggleSelectAll}
-                        className="rounded border-[#D1D5DB] text-[#1E5338] focus:ring-[#1E5338] cursor-pointer"
-                      />
-                    </th>
-                    <th className="py-3 px-4 font-semibold">POST ID / DATE</th>
-                    <th className="py-3 px-4 font-semibold">PRODUCT & PILLAR</th>
-                    <th className="py-3 px-4 font-semibold">FORMAT & CREATIVE HOOK</th>
-                    <th className="py-3 px-4 font-semibold">STATUS</th>
-                    <th className="py-3 px-4 text-right"></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EBECEB]">
-                  {content.map((item) => (
-                    <tr 
-                      key={item.post_id || item.id} 
-                      onClick={() => setViewingPost(item)}
-                      className="hover:bg-[#F8F9FA] transition-colors cursor-pointer group"
+
+            {/* View-Specific Navigation / Controls */}
+            {viewMode === 'grid' && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1))}
+                  className="p-1.5 rounded-lg border border-[#EBECEB] text-[#4B5563] hover:bg-[#F8F9FA] transition-colors cursor-pointer"
+                  title="Previous Month"
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <span className="text-xs font-bold text-[#111827] min-w-[120px] text-center">
+                  {monthLabel}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1))}
+                  className="p-1.5 rounded-lg border border-[#EBECEB] text-[#4B5563] hover:bg-[#F8F9FA] transition-colors cursor-pointer"
+                  title="Next Month"
+                >
+                  <ChevronRight size={14} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrentMonth(new Date())}
+                  className="px-2.5 py-1 text-[11px] font-bold text-[#1E5338] hover:bg-[#EAF3ED] rounded-lg transition-colors cursor-pointer"
+                >
+                  Today
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* ── VIEW MODE 1: INTERACTIVE CALENDAR GRID ── */}
+          {viewMode === 'grid' && (
+            <div className="bg-white border border-[#EBECEB] rounded-2xl shadow-2xs overflow-hidden">
+              {/* Day of Week Headers */}
+              <div className="grid grid-cols-7 border-b border-[#EBECEB] bg-[#F8F9FA] text-[11px] font-bold text-[#8B98A5] uppercase tracking-wider text-center py-2.5">
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+                <div>Sun</div>
+              </div>
+
+              {/* Month Days Grid */}
+              <div className="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-[#EBECEB]">
+                {calendarGrid.map((cell, idx) => {
+                  const isToday = cell.dateStr === new Date().toISOString().split('T')[0];
+                  
+                  return (
+                    <div 
+                      key={idx}
+                      onClick={() => cell.isCurrentMonth && handleOpenCreateModal(cell.dateStr)}
+                      className={`min-h-[125px] p-2 flex flex-col justify-between transition-colors relative group ${
+                        cell.isCurrentMonth 
+                          ? 'bg-white hover:bg-[#FDFEFE] cursor-pointer' 
+                          : 'bg-[#F9FAFB]/60 text-[#D1D5DB]'
+                      }`}
                     >
-                      <td className="w-10 text-center pl-4 py-3.5" onClick={e => e.stopPropagation()}>
-                        <input 
-                          type="checkbox" 
-                          checked={selectedPosts.includes(item.id)}
-                          onChange={(e) => toggleSelectPost(e, item.id)}
-                          className="rounded border-[#D1D5DB] text-[#1E5338] focus:ring-[#1E5338] cursor-pointer"
-                        />
-                      </td>
+                      {/* Date Header */}
+                      <div className="flex items-center justify-between mb-1">
+                        <span className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${
+                          isToday 
+                            ? 'bg-[#1E5338] text-white' 
+                            : cell.isCurrentMonth ? 'text-[#374151]' : 'text-[#9CA3AF]'
+                        }`}>
+                          {cell.dayNumber}
+                        </span>
 
-                      <td className="py-3.5 px-4">
-                        <span className="font-semibold text-[#111827] block text-xs group-hover:text-[#1E5338] transition-colors">
-                          {item.post_id}
-                        </span>
-                        <span className="text-[11px] text-[#6B7280]">
-                          {item.date ? new Date(item.date).toLocaleDateString('en-IN') : 'Unscheduled'}
-                        </span>
-                      </td>
+                        {cell.isCurrentMonth && (
+                          <span className="opacity-0 group-hover:opacity-100 text-[10px] text-[#1E5338] font-bold transition-opacity">
+                            + Add
+                          </span>
+                        )}
+                      </div>
 
-                      <td className="py-3.5 px-4">
-                        <span className="font-medium text-[#111827] text-xs block mb-0.5">
-                          {item.product || 'General'}
-                        </span>
-                        <span className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338]">
-                          {item.content_pillar}
-                        </span>
-                      </td>
+                      {/* Scheduled Posts in Cell */}
+                      <div className="space-y-1.5 flex-1 overflow-y-auto max-h-[110px]">
+                        {cell.posts && cell.posts.map(post => {
+                          const pillarStyle = PILLAR_STYLES[post.content_pillar] || PILLAR_STYLES['Default'];
+                          const hasIg = !!post.instagram_url;
+                          const isPublished = post.status === 'Posted' || post.status === 'Published';
 
-                      <td className="py-3.5 px-4 max-w-sm">
-                        <span className="text-[10px] font-semibold uppercase text-[#8B98A5] block">
-                          {item.post_type}
-                        </span>
-                        <span className="text-xs text-[#4B5563] line-clamp-1">
-                          {item.content_theme || 'No theme provided'}
-                        </span>
-                      </td>
+                          return (
+                            <div
+                              key={post.id || post.post_id}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleOpenEditModal(post);
+                              }}
+                              className={`p-1.5 rounded-lg border text-left transition-all hover:shadow-xs cursor-pointer ${pillarStyle.bg} ${pillarStyle.border}`}
+                            >
+                              <div className="flex items-center justify-between gap-1 mb-0.5">
+                                <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#111827]">
+                                  {post.post_id}
+                                </span>
+                                <span className="text-[9px] font-bold text-[#6B7280]">
+                                  {post.post_type}
+                                </span>
+                              </div>
 
-                      <td className="py-3.5 px-4" onClick={e => e.stopPropagation()}>
-                        <select
-                          className={`text-[11px] font-semibold rounded-full px-2.5 py-1 border transition-all cursor-pointer outline-none ${
-                            item.status === 'Posted' || item.status === 'Published'
-                              ? 'bg-[#EAF3ED] text-[#1E5338] border-[#1E5338]/20 hover:border-[#1E5338]'
-                              : item.status === 'Scheduled'
-                              ? 'bg-blue-50 text-blue-700 border-blue-200/60'
-                              : 'bg-[#F2F4F2] text-[#4B5563] border-[#E5E7EB]'
-                          }`}
-                          value={item.status}
-                          onChange={async (e) => {
-                            const newStatus = e.target.value;
-                            try {
-                              await updateContentStatus(item.id, newStatus);
-                              setContent(content.map(c => c.id === item.id ? { ...c, status: newStatus } : c));
-                            } catch (err) {
-                              showAlert('Update Failed', 'Failed to update post status', 'error');
-                            }
-                          }}
-                        >
-                          <option value="Idea">Idea</option>
-                          <option value="Drafted">Drafted</option>
-                          <option value="Scheduled">Scheduled</option>
-                          <option value="Posted">Posted</option>
-                        </select>
-                      </td>
+                              <p className="text-[11px] font-semibold text-[#1F2937] line-clamp-1 leading-tight">
+                                {post.content_theme || post.product}
+                              </p>
 
-                      <td className="py-3.5 px-4 text-right" onClick={e => e.stopPropagation()}>
-                        <div className="flex items-center justify-end gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setViewingPost(item)}
-                            className="px-2.5 py-1 rounded-lg text-xs font-medium text-[#1E5338] hover:bg-[#EAF3ED] transition-colors"
-                          >
-                            Preview
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => handleDeletePost(e, item.id)}
-                            className="p-1 text-[#9CA3AF] hover:text-rose-600 transition-colors"
-                            title="Delete Post"
-                          >
-                            <Trash2 size={14} />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                              {/* Instagram Live Indicator */}
+                              <div className="flex items-center justify-between mt-1 pt-1 border-t border-black/5 text-[9px]">
+                                <span className={`font-bold ${isPublished ? 'text-[#1E5338]' : 'text-blue-700'}`}>
+                                  ● {post.status}
+                                </span>
+                                {hasIg && (
+                                  <span className="inline-flex items-center gap-0.5 font-bold text-[#111827]">
+                                    <InstagramIcon size={10} className="text-[#E1306C]" />
+                                    <span>{post.likes_count || 0}</span>
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           )}
 
-          {/* Table Footer */}
-          <div className="p-4 border-t border-[#EBECEB] flex items-center justify-between text-xs text-[#6B7280]">
-            <span>Showing {content.length} scheduled editorial assets</span>
-          </div>
+          {/* ── VIEW MODE 2: PERFORMANCE TABLE VIEW ── */}
+          {viewMode === 'table' && (
+            <div className="bg-white border border-[#EBECEB] rounded-2xl shadow-2xs overflow-hidden">
+              {loading ? (
+                <div className="p-16 text-center text-[#6B7280] text-xs font-medium flex flex-col items-center gap-3">
+                  <div className="w-8 h-8 rounded-full border-2 border-[#1E5338]/20 border-t-[#1E5338] animate-spin" />
+                  <span>Connecting to content database...</span>
+                </div>
+              ) : filteredContent.length === 0 ? (
+                <div className="p-16 text-center text-[#6B7280] text-xs">
+                  No matching posts found. Click <strong>New Post</strong> or adjust filters.
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-[#EBECEB] text-[11px] font-bold text-[#8B98A5] uppercase tracking-wider bg-[#F8F9FA]">
+                        <th className="w-10 text-center pl-4 py-3">
+                          <input 
+                            type="checkbox" 
+                            checked={filteredContent.length > 0 && selectedPosts.length === filteredContent.length}
+                            onChange={toggleSelectAll}
+                            className="rounded border-[#D1D5DB] text-[#1E5338] focus:ring-[#1E5338] cursor-pointer"
+                          />
+                        </th>
+                        <th className="py-3 px-4">POST / DATE</th>
+                        <th className="py-3 px-4">EXPEDITION &amp; PILLAR</th>
+                        <th className="py-3 px-4">CREATIVE HOOK</th>
+                        <th className="py-3 px-4">INSTAGRAM ENGAGEMENT</th>
+                        <th className="py-3 px-4">STATUS</th>
+                        <th className="py-3 px-4 text-right">ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EBECEB]">
+                      {filteredContent.map(item => {
+                        const hasIg = !!item.instagram_url;
+                        const isSyncing = syncingPostId === (item.id || item.post_id);
+
+                        return (
+                          <tr 
+                            key={item.id || item.post_id} 
+                            onClick={() => handleOpenEditModal(item)}
+                            className="hover:bg-[#F8F9FA] transition-colors cursor-pointer group"
+                          >
+                            <td className="w-10 text-center pl-4 py-3.5" onClick={e => e.stopPropagation()}>
+                              <input 
+                                type="checkbox" 
+                                checked={selectedPosts.includes(item.id)}
+                                onChange={(e) => toggleSelectPost(e, item.id)}
+                                className="rounded border-[#D1D5DB] text-[#1E5338] focus:ring-[#1E5338] cursor-pointer"
+                              />
+                            </td>
+
+                            <td className="py-3.5 px-4">
+                              <span className="font-bold text-[#111827] block text-xs group-hover:text-[#1E5338] transition-colors">
+                                {item.post_id}
+                              </span>
+                              <span className="text-[11px] text-[#6B7280]">
+                                {item.date ? new Date(item.date).toLocaleDateString('en-IN') : 'Unscheduled'}
+                              </span>
+                            </td>
+
+                            <td className="py-3.5 px-4">
+                              <span className="font-semibold text-[#111827] text-xs block mb-0.5">
+                                {item.product || 'General'}
+                              </span>
+                              <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338]">
+                                {item.content_pillar}
+                              </span>
+                            </td>
+
+                            <td className="py-3.5 px-4 max-w-xs">
+                              <span className="text-[10px] font-bold uppercase text-[#8B98A5] block">
+                                {item.post_type}
+                              </span>
+                              <span className="text-xs text-[#4B5563] line-clamp-1 font-medium">
+                                {item.content_theme || 'No theme specified'}
+                              </span>
+                            </td>
+
+                            {/* Instagram Metrics Column */}
+                            <td className="py-3.5 px-4" onClick={e => e.stopPropagation()}>
+                              {hasIg ? (
+                                <div className="flex items-center gap-3">
+                                  <a 
+                                    href={item.instagram_url} 
+                                    target="_blank" 
+                                    rel="noreferrer"
+                                    className="p-1.5 rounded-lg bg-pink-50 text-[#E1306C] hover:bg-pink-100 transition-colors"
+                                    title="Open Instagram Post"
+                                  >
+                                    <InstagramIcon size={13} />
+                                  </a>
+
+                                  <div className="flex items-center gap-2 text-xs">
+                                    <span className="inline-flex items-center gap-1 font-bold text-[#111827]">
+                                      <ThumbsUp size={11} className="text-rose-500" />
+                                      {item.likes_count || 0}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1 text-[#6B7280]">
+                                      <MessageCircle size={11} />
+                                      {item.comments_count || 0}
+                                    </span>
+                                    {item.engagement_rate > 0 && (
+                                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">
+                                        {item.engagement_rate}%
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSyncSinglePost(item)}
+                                    disabled={isSyncing}
+                                    className="p-1 text-[#9CA3AF] hover:text-[#1E5338] transition-colors"
+                                    title="Sync live metrics now"
+                                  >
+                                    <RefreshCw size={12} className={isSyncing ? "animate-spin text-[#1E5338]" : ""} />
+                                  </button>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditModal(item)}
+                                  className="text-[11px] font-bold text-[#1E5338] hover:underline flex items-center gap-1"
+                                >
+                                  <Plus size={11} /> Link Instagram
+                                </button>
+                              )}
+                            </td>
+
+                            {/* Status Selector */}
+                            <td className="py-3.5 px-4" onClick={e => e.stopPropagation()}>
+                              <select
+                                className={`text-[11px] font-bold rounded-full px-2.5 py-1 border transition-all cursor-pointer outline-none ${
+                                  item.status === 'Posted' || item.status === 'Published'
+                                    ? 'bg-[#EAF3ED] text-[#1E5338] border-[#1E5338]/20'
+                                    : item.status === 'Scheduled'
+                                    ? 'bg-blue-50 text-blue-700 border-blue-200/60'
+                                    : 'bg-[#F2F4F2] text-[#4B5563] border-[#E5E7EB]'
+                                }`}
+                                value={item.status}
+                                onChange={async (e) => {
+                                  const newStatus = e.target.value;
+                                  try {
+                                    await updateContentStatus(item.id, newStatus);
+                                    setContent(content.map(c => c.id === item.id ? { ...c, status: newStatus } : c));
+                                  } catch (err) {
+                                    showAlert('Update Failed', 'Failed to update status', 'error');
+                                  }
+                                }}
+                              >
+                                <option value="Idea">Idea</option>
+                                <option value="Drafted">Drafted</option>
+                                <option value="Scheduled">Scheduled</option>
+                                <option value="Published">Published</option>
+                              </select>
+                            </td>
+
+                            {/* Actions */}
+                            <td className="py-3.5 px-4 text-right" onClick={e => e.stopPropagation()}>
+                              <div className="flex items-center justify-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditModal(item)}
+                                  className="px-2.5 py-1 rounded-lg text-xs font-bold text-[#1E5338] hover:bg-[#EAF3ED] transition-colors"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(e) => handleDeletePost(e, item.id)}
+                                  className="p-1 text-[#9CA3AF] hover:text-rose-600 transition-colors"
+                                  title="Delete Post"
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* Table Footer */}
+              <div className="p-3.5 border-t border-[#EBECEB] flex flex-wrap items-center justify-between text-xs text-[#6B7280]">
+                <span>Showing {filteredContent.length} of {content.length} scheduled assets</span>
+                {selectedPosts.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleBulkDelete}
+                    className="px-3 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold text-xs hover:bg-rose-100 transition-colors"
+                  >
+                    Delete {selectedPosts.length} selected
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
         </div>
       ) : (
-        /* ── 6. SOCIAL MOMENTS TAB ── */
+        /* ── VIEW 3: CULTURAL & TRAVEL MOMENTS (Preserved 100%) ── */
         <div className="space-y-8">
           <div>
             <div className="flex items-center gap-2 mb-4">
               <span className="w-2 h-2 rounded-full bg-[#1E5338]" />
-              <h3 className="text-base font-serif text-[#111827]">National & Cultural Observances</h3>
+              <h3 className="text-base font-serif text-[#111827]">National &amp; Cultural Observances</h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {moments.filter(m => ['Republic Day', 'Holi', 'Independence Day', 'Gandhi Jayanti', 'Dussehra', 'Diwali'].includes(m.moment)).map(m => {
@@ -652,7 +1233,7 @@ export default function ContentCommandCentre() {
           <div>
             <div className="flex items-center gap-2 mb-4">
               <span className="w-2 h-2 rounded-full bg-[#1E5338]" />
-              <h3 className="text-base font-serif text-[#111827]">Global Travel & Mountain Observances</h3>
+              <h3 className="text-base font-serif text-[#111827]">Global Travel &amp; Mountain Observances</h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {moments.filter(m => ['World Heritage Day', 'Earth Day', 'World Environment Day', 'International Yoga Day', 'World Tourism Day', 'International Mountain Day'].includes(m.moment)).map(m => {
@@ -692,96 +1273,276 @@ export default function ContentCommandCentre() {
         </div>
       )}
 
-      {/* ── 7. VIEW POST SLIDE-OVER DETAIL DRAWER ── */}
-      {viewingPost && createPortal(
-        <div className="fixed inset-0 z-50 flex justify-end animate-fadeIn">
-          <div className="fixed inset-0 bg-black/30 backdrop-blur-xs" onClick={() => setViewingPost(null)} />
-          <div className="relative w-full max-w-md bg-white h-full shadow-2xl p-6 flex flex-col justify-between overflow-y-auto animate-fadeIn z-10">
+      {/* ── 6. INTERACTIVE POST CREATOR / EDITOR MODAL ── */}
+      {isPostModalOpen && createPortal(
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] shadow-2xl flex flex-col overflow-hidden border border-[#EBECEB]">
             
-            <div className="flex flex-col gap-5">
-              {/* Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
-                  EDITORIAL ASSET DOSSIER
-                </span>
-                <button 
-                  onClick={() => setViewingPost(null)}
-                  className="p-1 rounded-lg text-[#9CA3AF] hover:text-[#111827]"
-                >
-                  <X size={15} />
-                </button>
-              </div>
-
+            {/* Modal Header */}
+            <div className="px-6 py-4 border-b border-[#EBECEB] flex items-center justify-between bg-[#F8F9FA]">
               <div>
-                <h3 className="text-2xl font-serif text-[#111827] tracking-tight">{viewingPost.post_id}</h3>
-                <div className="flex items-center gap-2 mt-2">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#EAF3ED] text-[#1E5338]">
-                    {viewingPost.status}
-                  </span>
-                  <span className="text-xs text-[#6B7280]">
-                    {viewingPost.date ? new Date(viewingPost.date).toLocaleDateString('en-IN') : 'Unscheduled'}
-                  </span>
+                <h3 className="text-lg font-serif font-bold text-[#111827]">
+                  {editingPost ? `Edit Post · ${postFormData.post_id}` : 'Create Editorial Post'}
+                </h3>
+                <p className="text-xs text-[#6B7280]">
+                  Configure content strategy, creative brief, and live Instagram engagement tracking.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsPostModalOpen(false)}
+                className="p-1 rounded-lg text-[#9CA3AF] hover:text-[#111827] transition-colors"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Modal Form Body */}
+            <form onSubmit={handleSavePost} className="p-6 overflow-y-auto space-y-4 text-xs">
+              
+              {/* Row 1: Post ID & Date */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                    Post ID *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={postFormData.post_id}
+                    onChange={e => setPostFormData({ ...postFormData, post_id: e.target.value })}
+                    placeholder="OLX-045"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-bold text-[#111827] outline-none focus:border-[#1E5338]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                    Scheduled Date
+                  </label>
+                  <input
+                    type="date"
+                    value={postFormData.date}
+                    onChange={e => setPostFormData({ ...postFormData, date: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] outline-none focus:border-[#1E5338]"
+                  />
                 </div>
               </div>
 
-              {/* Content Strategy */}
-              <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">CONTENT STRATEGY</span>
-                <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] space-y-2.5 text-xs">
-                  <div>
-                    <span className="text-[10px] font-semibold text-[#8B98A5] uppercase tracking-wider block">Featured Product</span>
-                    <span className="font-semibold text-[#111827]">{viewingPost.product || 'General'}</span>
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-semibold text-[#8B98A5] uppercase tracking-wider block">Theme / Hook</span>
-                    <span className="text-[#4B5563] leading-relaxed block">{viewingPost.content_theme || 'N/A'}</span>
-                  </div>
-                  {viewingPost.social_moment && viewingPost.social_moment !== '-' && (
-                    <div>
-                      <span className="text-[10px] font-semibold text-[#8B98A5] uppercase tracking-wider block">Social Moment</span>
-                      <span className="font-semibold text-[#1E5338]">{viewingPost.social_moment}</span>
-                    </div>
-                  )}
+              {/* Row 2: Linked Expedition & Content Pillar */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                    Linked Expedition
+                  </label>
+                  <select
+                    value={postFormData.product}
+                    onChange={e => setPostFormData({ ...postFormData, product: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] bg-white outline-none focus:border-[#1E5338] cursor-pointer"
+                  >
+                    <option value="All Products">All Products (General)</option>
+                    {tripsList.map(t => (
+                      <option key={t.id} value={t.name}>{t.name}</option>
+                    ))}
+                  </select>
                 </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                    Content Pillar
+                  </label>
+                  <select
+                    value={postFormData.content_pillar}
+                    onChange={e => setPostFormData({ ...postFormData, content_pillar: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] bg-white outline-none focus:border-[#1E5338] cursor-pointer"
+                  >
+                    <option value="Educational">Educational / Prep</option>
+                    <option value="Branding">Branding / Identity</option>
+                    <option value="High-Altitude Footage">High-Altitude Footage</option>
+                    <option value="Social Proof">Social Proof / Reviews</option>
+                    <option value="Urgency">Departure Urgency</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Row 3: Format & Status */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                    Post Type / Format
+                  </label>
+                  <select
+                    value={postFormData.post_type}
+                    onChange={e => setPostFormData({ ...postFormData, post_type: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] bg-white outline-none focus:border-[#1E5338] cursor-pointer"
+                  >
+                    <option value="Reel">Reel (9:16 Vertical)</option>
+                    <option value="Carousel">Carousel (4:5 Gallery)</option>
+                    <option value="Still">Still Photo (Single)</option>
+                    <option value="Story">Instagram Story</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                    Editorial Status
+                  </label>
+                  <select
+                    value={postFormData.status}
+                    onChange={e => setPostFormData({ ...postFormData, status: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-bold text-[#111827] bg-white outline-none focus:border-[#1E5338] cursor-pointer"
+                  >
+                    <option value="Idea">Idea</option>
+                    <option value="Drafted">Drafted</option>
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Published">Published / Posted</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Theme & Hook */}
+              <div>
+                <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                  Creative Theme / Hook
+                </label>
+                <input
+                  type="text"
+                  value={postFormData.content_theme}
+                  onChange={e => setPostFormData({ ...postFormData, content_theme: e.target.value })}
+                  placeholder="e.g. Kedarkantha Summit Ridge: What the first sunrise actually feels like"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs text-[#111827] outline-none focus:border-[#1E5338]"
+                />
               </div>
 
               {/* Visual Ideation Brief */}
-              <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider flex items-center gap-1.5">
-                  <ImageIcon size={12} className="text-[#1E5338]" />
-                  <span>VISUAL IDEATION BRIEF</span>
-                </span>
-                <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] text-xs text-[#4B5563] leading-relaxed whitespace-pre-wrap">
-                  {viewingPost.visual_brief || 'No visual brief provided in sheet.'}
+              <div>
+                <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                  Visual Brief &amp; Execution Notes
+                </label>
+                <textarea
+                  rows={2}
+                  value={postFormData.visual_brief}
+                  onChange={e => setPostFormData({ ...postFormData, visual_brief: e.target.value })}
+                  placeholder="Cinematic drone push-in from base camp towards summit ridge. Natural audio cut with snow crunch..."
+                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs text-[#111827] outline-none focus:border-[#1E5338]"
+                />
+              </div>
+
+              {/* ── INSTAGRAM SOCIAL TRACKER SECTION ── */}
+              <div className="p-4 rounded-xl bg-[#F8FAF9] border border-[#1E5338]/20 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#111827]">
+                    <InstagramIcon size={14} className="text-[#E1306C]" />
+                    <span>Instagram Live Tracker</span>
+                  </div>
+                  {postFormData.last_synced_at && (
+                    <span className="text-[10px] text-[#6B7280]">
+                      Synced: {new Date(postFormData.last_synced_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  )}
+                </div>
+
+                {/* Instagram URL Input + Live Sync Button */}
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    value={postFormData.instagram_url}
+                    onChange={e => setPostFormData({ ...postFormData, instagram_url: e.target.value })}
+                    placeholder="https://www.instagram.com/reel/C8xyz123..."
+                    className="flex-1 px-3 py-1.5 rounded-lg border border-[#D1D5DB] text-xs bg-white outline-none focus:border-[#1E5338]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleModalSyncIg}
+                    disabled={isSyncingModalIg || !postFormData.instagram_url}
+                    className="px-3 py-1.5 rounded-lg bg-white border border-[#1E5338]/30 hover:bg-[#EAF3ED] text-[#1E5338] font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-40"
+                  >
+                    <RefreshCw size={12} className={isSyncingModalIg ? "animate-spin" : ""} />
+                    <span>{isSyncingModalIg ? "Polling..." : "Sync Live"}</span>
+                  </button>
+                </div>
+
+                {/* Metrics Breakdown Grid */}
+                <div className="grid grid-cols-4 gap-2 pt-1">
+                  <div>
+                    <label className="block text-[10px] font-bold text-[#6B7280] mb-0.5">Likes (❤️)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={postFormData.likes_count}
+                      onChange={e => setPostFormData({ ...postFormData, likes_count: Number(e.target.value) || 0 })}
+                      className="w-full px-2 py-1 rounded-lg border border-[#D1D5DB] bg-white text-xs font-bold text-[#111827]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-[#6B7280] mb-0.5">Comments (💬)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={postFormData.comments_count}
+                      onChange={e => setPostFormData({ ...postFormData, comments_count: Number(e.target.value) || 0 })}
+                      className="w-full px-2 py-1 rounded-lg border border-[#D1D5DB] bg-white text-xs font-bold text-[#111827]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-[#6B7280] mb-0.5">Shares (🔁)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={postFormData.shares_count}
+                      onChange={e => setPostFormData({ ...postFormData, shares_count: Number(e.target.value) || 0 })}
+                      className="w-full px-2 py-1 rounded-lg border border-[#D1D5DB] bg-white text-xs font-bold text-[#111827]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-bold text-[#6B7280] mb-0.5">Views (👁️)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      value={postFormData.views_count}
+                      onChange={e => setPostFormData({ ...postFormData, views_count: Number(e.target.value) || 0 })}
+                      className="w-full px-2 py-1 rounded-lg border border-[#D1D5DB] bg-white text-xs font-bold text-[#111827]"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-1 text-[11px] text-[#6B7280]">
+                  <span>Calculated Engagement:</span>
+                  <span className="font-extrabold text-[#1E5338]">
+                    {calculateEngagementRate(postFormData.likes_count, postFormData.comments_count, postFormData.shares_count, postFormData.views_count)}%
+                  </span>
                 </div>
               </div>
 
-            </div>
+              {/* Modal Footer Actions */}
+              <div className="flex items-center justify-between pt-4 border-t border-[#EBECEB]">
+                {editingPost ? (
+                  <button
+                    type="button"
+                    onClick={(e) => handleDeletePost(e, editingPost.id)}
+                    className="text-xs text-rose-600 hover:text-rose-700 font-bold"
+                  >
+                    Delete Post
+                  </button>
+                ) : <span />}
 
-            {/* Drawer Footer Actions */}
-            <div className="pt-4 border-t border-[#EBECEB]">
-              {viewingPost.status !== 'Posted' && viewingPost.status !== 'Published' ? (
-                <button 
-                  type="button"
-                  onClick={() => {
-                    handleMarkPublished(viewingPost.id || viewingPost.post_id);
-                    setViewingPost(null);
-                  }}
-                  className="w-full py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-                >
-                  <CheckCircle size={14} />
-                  <span>Mark as Published</span>
-                </button>
-              ) : (
-                <button 
-                  type="button" 
-                  disabled 
-                  className="w-full py-2.5 rounded-xl bg-[#F2F4F2] text-[#9CA3AF] text-xs font-semibold cursor-not-allowed text-center"
-                >
-                  Already Published
-                </button>
-              )}
-            </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsPostModalOpen(false)}
+                    className="px-4 py-2 rounded-xl border border-[#D1D5DB] text-xs font-semibold text-[#4B5563] hover:bg-[#F8F9FA] transition-colors cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSavingPost}
+                    className="px-5 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                  >
+                    <Check size={14} />
+                    <span>{isSavingPost ? "Saving..." : (editingPost ? "Update Post" : "Create Post")}</span>
+                  </button>
+                </div>
+              </div>
+
+            </form>
 
           </div>
         </div>,

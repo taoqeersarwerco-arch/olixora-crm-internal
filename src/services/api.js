@@ -293,6 +293,48 @@ export async function syncYearlyMoments() {
   return upsertSocialMoments(momentsToSync);
 }
 
+export async function createContentPost(postData) {
+  const payload = {
+    post_id: postData.post_id || `OLX-${Math.floor(Math.random() * 900) + 100}`,
+    date: postData.date || new Date().toISOString().split('T')[0],
+    product: postData.product || 'General',
+    content_pillar: postData.content_pillar || 'Educational',
+    post_type: postData.post_type || 'Reel',
+    social_moment: postData.social_moment || '-',
+    content_theme: postData.content_theme || '',
+    visual_brief: postData.visual_brief || '',
+    status: postData.status || 'Idea'
+  };
+
+  const { data, error } = await supabase
+    .from('content_calendar')
+    .insert([payload])
+    .select();
+  if (error) throw error;
+  return data[0];
+}
+
+export async function updateContentPost(id, postData) {
+  const payload = {};
+  if (postData.post_id !== undefined) payload.post_id = postData.post_id;
+  if (postData.date !== undefined) payload.date = postData.date;
+  if (postData.product !== undefined) payload.product = postData.product;
+  if (postData.content_pillar !== undefined) payload.content_pillar = postData.content_pillar;
+  if (postData.post_type !== undefined) payload.post_type = postData.post_type;
+  if (postData.social_moment !== undefined) payload.social_moment = postData.social_moment;
+  if (postData.content_theme !== undefined) payload.content_theme = postData.content_theme;
+  if (postData.visual_brief !== undefined) payload.visual_brief = postData.visual_brief;
+  if (postData.status !== undefined) payload.status = postData.status;
+
+  const { data, error } = await supabase
+    .from('content_calendar')
+    .update(payload)
+    .eq('id', id)
+    .select();
+  if (error) throw error;
+  return data[0];
+}
+
 export async function updateContentStatus(id, newStatus) {
   const { data, error } = await supabase
     .from('content_calendar')
