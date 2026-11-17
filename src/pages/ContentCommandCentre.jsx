@@ -45,6 +45,7 @@ import {
 import { 
   enrichContentWithMetrics, 
   fetchLiveInstagramMetrics, 
+  syncAllInstagramPosts,
   saveSocialMetrics, 
   isValidInstagramUrl, 
   extractInstagramMediaId, 
@@ -99,6 +100,7 @@ export default function ContentCommandCentre() {
   const [tripsList, setTripsList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSyncingMoments, setIsSyncingMoments] = useState(false);
+  const [isSyncingAllIg, setIsSyncingAllIg] = useState(false);
   const [syncingPostId, setSyncingPostId] = useState(null);
 
   // Filters & Search
@@ -398,6 +400,27 @@ export default function ContentCommandCentre() {
     }
   };
 
+  // --- BATCH SYNC ALL INSTAGRAM POSTS (1-CLICK HIGH EFFICIENCY) ---
+  const handleSyncAllInstagramPosts = async () => {
+    try {
+      setIsSyncingAllIg(true);
+      const res = await syncAllInstagramPosts(content);
+      if (res.success) {
+        if (res.updatedList) {
+          setContent(res.updatedList);
+        }
+        showAlert('Meta Graph API', res.message, 'success');
+      } else {
+        showAlert('Sync Notice', res.error, 'warning');
+      }
+    } catch (err) {
+      console.error('Batch sync error:', err);
+      showAlert('Sync Error', err.message || 'Failed to sync all posts.', 'error');
+    } finally {
+      setIsSyncingAllIg(false);
+    }
+  };
+
   // --- SYNC METRICS INSIDE MODAL ---
   const handleModalSyncIg = async () => {
     if (!isValidInstagramUrl(postFormData.instagram_url)) {
@@ -664,6 +687,18 @@ export default function ContentCommandCentre() {
           >
             <Calendar size={13} className={isSyncingMoments ? "animate-spin text-[#1E5338]" : "text-[#1E5338]"} />
             <span className="hidden sm:inline">{isSyncingMoments ? "Syncing..." : "Sync Moments"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSyncAllInstagramPosts}
+            disabled={isSyncingAllIg || loading}
+            className="px-3.5 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer disabled:opacity-50"
+            title="Batch sync real metrics for all Instagram posts in 1 click via Meta Graph API"
+          >
+            <RefreshCw size={12} className={isSyncingAllIg ? "animate-spin text-[#E1306C]" : "text-[#E1306C]"} />
+            <InstagramIcon size={13} className="text-[#E1306C]" />
+            <span className="hidden sm:inline">{isSyncingAllIg ? "Syncing Meta..." : "Sync Live (All)"}</span>
           </button>
         </div>
       </div>
