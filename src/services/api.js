@@ -303,7 +303,15 @@ export async function createContentPost(postData) {
     social_moment: postData.social_moment || '-',
     content_theme: postData.content_theme || '',
     visual_brief: postData.visual_brief || '',
-    status: postData.status || 'Idea'
+    status: postData.status || 'Idea',
+    instagram_url: postData.instagram_url || null,
+    instagram_media_id: postData.instagram_media_id || null,
+    likes_count: Number(postData.likes_count) || 0,
+    comments_count: Number(postData.comments_count) || 0,
+    shares_count: Number(postData.shares_count) || 0,
+    views_count: Number(postData.views_count) || 0,
+    engagement_rate: Number(postData.engagement_rate) || 0.00,
+    last_synced_at: postData.last_synced_at || null
   };
 
   const { data, error } = await supabase
@@ -325,14 +333,23 @@ export async function updateContentPost(id, postData) {
   if (postData.content_theme !== undefined) payload.content_theme = postData.content_theme;
   if (postData.visual_brief !== undefined) payload.visual_brief = postData.visual_brief;
   if (postData.status !== undefined) payload.status = postData.status;
+  if (postData.instagram_url !== undefined) payload.instagram_url = postData.instagram_url;
+  if (postData.instagram_media_id !== undefined) payload.instagram_media_id = postData.instagram_media_id;
+  if (postData.likes_count !== undefined) payload.likes_count = Number(postData.likes_count) || 0;
+  if (postData.comments_count !== undefined) payload.comments_count = Number(postData.comments_count) || 0;
+  if (postData.shares_count !== undefined) payload.shares_count = Number(postData.shares_count) || 0;
+  if (postData.views_count !== undefined) payload.views_count = Number(postData.views_count) || 0;
+  if (postData.engagement_rate !== undefined) payload.engagement_rate = Number(postData.engagement_rate) || 0.00;
+  if (postData.last_synced_at !== undefined) payload.last_synced_at = postData.last_synced_at;
 
-  const { data, error } = await supabase
-    .from('content_calendar')
-    .update(payload)
-    .eq('id', id)
-    .select();
+  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(id));
+  const query = supabase.from('content_calendar').update(payload);
+  const { data, error } = isUuid 
+    ? await query.eq('id', id).select()
+    : await query.eq('post_id', id).select();
+
   if (error) throw error;
-  return data[0];
+  return data?.[0] || null;
 }
 
 export async function updateContentStatus(id, newStatus) {

@@ -59,22 +59,24 @@ export function getStoredSocialMetrics(postId) {
 export async function saveSocialMetrics(postId, metrics) {
   if (!postId) return;
   
-  // 1. Update local cache immediately (instant sync guarantee)
+  // 1. Update local cache immediately (instant sync guarantee across both ID formats)
   try {
     const store = getAllStoredSocialMetrics();
-    const existing = store[postId] || {};
+    const existing = store[postId] || (metrics?.post_id ? store[metrics.post_id] : {}) || {};
     const updated = {
       ...existing,
       ...metrics,
       updated_at: new Date().toISOString()
     };
     store[postId] = updated;
+    if (metrics.post_id) store[metrics.post_id] = updated;
+    if (metrics.id) store[metrics.id] = updated;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
   } catch (localErr) {
     console.warn('Could not update localStorage social metrics:', localErr);
   }
 
-  // 2. Non-blocking attempt to update Supabase if columns exist
+  // 2. Persist to Supabase with type-safe query (prevents UUID casting syntax crash)
   try {
     const payload = {};
     if (metrics.instagram_url !== undefined) payload.instagram_url = metrics.instagram_url;
@@ -86,16 +88,16 @@ export async function saveSocialMetrics(postId, metrics) {
     if (metrics.last_synced_at !== undefined) payload.last_synced_at = metrics.last_synced_at;
 
     if (Object.keys(payload).length > 0) {
-      await supabase
-        .from('content_calendar')
-        .update(payload)
-        .or(`id.eq.${postId},post_id.eq.${postId}`)
-        .catch(() => {
-          // Gracefully swallow error if columns do not exist in DB yet
-        });
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(postId));
+      const query = supabase.from('content_calendar').update(payload);
+      if (isUuid) {
+        await query.eq('id', postId);
+      } else {
+        await query.eq('post_id', postId);
+      }
     }
   } catch (dbErr) {
-    // Non-blocking: database column missing will not crash application
+    console.warn('Non-blocking Supabase metrics sync warning:', dbErr);
   }
 }
 
@@ -130,13 +132,25 @@ export function enrichContentWithMetrics(contentList = []) {
     const key = item.post_id || item.id;
     const cached = store[key] || store[item.id] || store[item.post_id] || {};
 
-    const likes = Number(item.likes_count ?? cached.likes_count ?? 0);
-    const comments = Number(item.comments_count ?? cached.comments_count ?? 0);
-    const shares = Number(item.shares_count ?? cached.shares_count ?? 0);
-    const views = Number(item.views_count ?? cached.views_count ?? 0);
+    const likes = (item.likes_count !== undefined && item.likes_count !== null && Number(item.likes_count) > 0)
+      ? Number(item.likes_count)
+      : Number(cached.likes_count || item.likes_count || 0);
+
+    const comments = (item.comments_count !== undefined && item.comments_count !== null && Number(item.comments_count) > 0)
+      ? Number(item.comments_count)
+      : Number(cached.comments_count || item.comments_count || 0);
+
+    const shares = (item.shares_count !== undefined && item.shares_count !== null && Number(item.shares_count) > 0)
+      ? Number(item.shares_count)
+      : Number(cached.shares_count || item.shares_count || 0);
+
+    const views = (item.views_count !== undefined && item.views_count !== null && Number(item.views_count) > 0)
+      ? Number(item.views_count)
+      : Number(cached.views_count || item.views_count || 0);
+
     const igUrl = item.instagram_url || cached.instagram_url || '';
     const lastSync = item.last_synced_at || cached.last_synced_at || null;
-    const engRate = Number(item.engagement_rate ?? cached.engagement_rate ?? calculateEngagementRate(likes, comments, shares, views));
+    const engRate = Number(item.engagement_rate || cached.engagement_rate || calculateEngagementRate(likes, comments, shares, views));
 
     return {
       ...item,

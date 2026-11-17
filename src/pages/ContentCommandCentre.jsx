@@ -302,7 +302,14 @@ export default function ContentCommandCentre() {
         social_moment: postFormData.social_moment || '-',
         content_theme: postFormData.content_theme,
         visual_brief: postFormData.visual_brief,
-        status: postFormData.status
+        status: postFormData.status,
+        instagram_url: postFormData.instagram_url ? postFormData.instagram_url.trim() : null,
+        likes_count: Number(postFormData.likes_count) || 0,
+        comments_count: Number(postFormData.comments_count) || 0,
+        shares_count: Number(postFormData.shares_count) || 0,
+        views_count: Number(postFormData.views_count) || 0,
+        engagement_rate: calculatedRate,
+        last_synced_at: postFormData.last_synced_at || new Date().toISOString()
       };
 
       let savedRecord = null;
@@ -314,14 +321,28 @@ export default function ContentCommandCentre() {
 
       // Persist social metrics in local cache and Supabase
       const targetId = savedRecord?.id || editingPost?.id || postFormData.post_id;
-      await saveSocialMetrics(targetId, {
-        instagram_url: postFormData.instagram_url,
-        likes_count: postFormData.likes_count,
-        comments_count: postFormData.comments_count,
-        shares_count: postFormData.shares_count,
-        views_count: postFormData.views_count,
-        engagement_rate: calculatedRate,
-        last_synced_at: postFormData.last_synced_at || new Date().toISOString()
+      const metricsPayload = {
+        ...postPayload,
+        id: savedRecord?.id || editingPost?.id,
+        post_id: postFormData.post_id
+      };
+
+      await saveSocialMetrics(targetId, metricsPayload);
+      if (postFormData.post_id && postFormData.post_id !== targetId) {
+        await saveSocialMetrics(postFormData.post_id, metricsPayload);
+      }
+
+      // Optimistically update content state immediately
+      setContent(prev => {
+        const targetPostId = postFormData.post_id.trim();
+        const targetDbId = savedRecord?.id || editingPost?.id;
+        const index = prev.findIndex(p => (targetDbId && p.id === targetDbId) || p.post_id === targetPostId);
+        if (index >= 0) {
+          const updated = [...prev];
+          updated[index] = { ...updated[index], ...postPayload, id: targetDbId || updated[index].id };
+          return updated;
+        }
+        return [...prev, { ...postPayload, id: targetDbId || targetPostId }];
       });
 
       showAlert('Post Saved', `${postFormData.post_id} was successfully saved.`, 'success');
@@ -350,7 +371,20 @@ export default function ContentCommandCentre() {
       const res = await fetchLiveInstagramMetrics(igUrl, post);
 
       if (res.success && res.metrics) {
-        await saveSocialMetrics(post.id || post.post_id, res.metrics);
+        if (post.id) {
+          await updateContentPost(post.id, res.metrics).catch(() => {});
+        } else if (post.post_id) {
+          await updateContentPost(post.post_id, res.metrics).catch(() => {});
+        }
+        const syncPayload = {
+          ...res.metrics,
+          id: post.id,
+          post_id: post.post_id
+        };
+        await saveSocialMetrics(post.id || post.post_id, syncPayload);
+        if (post.post_id) {
+          await saveSocialMetrics(post.post_id, syncPayload);
+        }
         setContent(prev => prev.map(p => (p.id === post.id || p.post_id === post.post_id) ? { ...p, ...res.metrics } : p));
         showAlert('Metrics Synchronized', `Updated likes (${res.metrics.likes_count}) and engagement for ${post.post_id}.`, 'success');
       } else {
