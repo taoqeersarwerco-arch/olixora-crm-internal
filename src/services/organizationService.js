@@ -9,6 +9,7 @@
  */
 
 import { getCompanySettings, updateCompanySettings } from './api.js';
+import { supabase } from './supabase.js';
 
 const ORG_STORAGE_KEY = 'olixora_organization_config_v2';
 const GUIDES_STORAGE_KEY = 'olixora_mountain_guides_v1';
@@ -175,12 +176,32 @@ export function saveMetaConfig(config) {
 
 /**
  * Tests connection to Meta Graph API
+ * Attempts serverless edge function relay first to bypass browser CORS;
+ * falls back to direct fetch if edge function is pending deployment.
  */
 export async function testMetaConnection(token, businessId) {
   if (!token || !token.trim()) {
     return { success: false, error: 'Please enter a Meta Graph API Access Token.' };
   }
 
+  // 1. Serverless Edge Function Relay (CORS-free)
+  try {
+    const { data, error } = await supabase.functions.invoke('sync-instagram-metrics', {
+      body: {
+        action: 'test_connection',
+        customToken: token.trim(),
+        igAccountId: businessId ? businessId.trim() : ''
+      }
+    });
+
+    if (!error && data) {
+      return data;
+    }
+  } catch (_e) {
+    // Edge function pending deployment; fallback to direct check
+  }
+
+  // 2. Direct browser fetch fallback
   try {
     const url = businessId 
       ? `https://graph.facebook.com/v19.0/${businessId.trim()}?fields=id,username,name,followers_count&access_token=${token.trim()}`
@@ -200,6 +221,11 @@ export async function testMetaConnection(token, businessId) {
       followers: data.followers_count
     };
   } catch (err) {
-    return { success: false, error: err.message || 'Network error verifying Meta token.' };
+    return { 
+      success: false, 
+      error: err.message?.includes('Failed to fetch')
+        ? 'Direct browser verification blocked by CORS. Please deploy the Supabase sync-instagram-metrics Edge Function or verify your token.'
+        : (err.message || 'Network error verifying Meta token.')
+    };
   }
 }

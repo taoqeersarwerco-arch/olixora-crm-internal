@@ -13,7 +13,8 @@ serve(async (req: Request) => {
   }
 
   try {
-    const { url, shortcode, igMediaId, customToken, igAccountId } = await req.json();
+    const payload = await req.json().catch(() => ({}));
+    const { action, url, shortcode, igMediaId, customToken, igAccountId } = payload;
 
     // 1. Resolve Access Token (From request payload or Supabase Secret)
     const token = customToken || Deno.env.get("META_GRAPH_ACCESS_TOKEN") || "";
@@ -29,7 +30,49 @@ serve(async (req: Request) => {
       });
     }
 
+    // --- ACTION: TEST CONNECTION ---
+    if (action === 'test_connection') {
+      try {
+        const testEndpoint = businessId
+          ? `https://graph.facebook.com/v19.0/${businessId.trim()}?fields=id,username,name,followers_count&access_token=${token.trim()}`
+          : `https://graph.facebook.com/v19.0/me?fields=id,name&access_token=${token.trim()}`;
+
+        const testResp = await fetch(testEndpoint);
+        const testData = await testResp.json();
+
+        if (testData.error) {
+          return new Response(JSON.stringify({
+            success: false,
+            error: testData.error.message || "Meta API rejected access token."
+          }), {
+            status: 400,
+            headers: { ...corsHeaders, "Content-Type": "application/json" }
+          });
+        }
+
+        return new Response(JSON.stringify({
+          success: true,
+          accountName: testData.username || testData.name || "Connected Instagram Account",
+          accountId: testData.id,
+          followers: testData.followers_count ?? null,
+          message: "Meta Graph API connection verified successfully."
+        }), {
+          status: 200,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      } catch (testErr: any) {
+        return new Response(JSON.stringify({
+          success: false,
+          error: testErr.message || "Network error verifying token with Meta."
+        }), {
+          status: 500,
+          headers: { ...corsHeaders, "Content-Type": "application/json" }
+        });
+      }
+    }
+
     let foundMedia: any = null;
+    let metaErrorMessage: string | null = null;
 
     // 2. If direct Media ID is supplied, fetch single object
     if (igMediaId) {
@@ -39,22 +82,30 @@ serve(async (req: Request) => {
       const mediaData = await mediaResp.json();
       if (mediaData.like_count !== undefined) {
         foundMedia = mediaData;
+      } else if (mediaData.error) {
+        metaErrorMessage = mediaData.error.message;
       }
     }
 
     // 3. If searching by URL / Shortcode via Business Account Media List
     if (!foundMedia && businessId) {
       const listResp = await fetch(
-        `https://graph.facebook.com/v19.0/${businessId}/media?fields=id,permalink,shortcode,like_count,comments_count,media_type,thumbnail_url,media_url&limit=50&access_token=${token}`
+        `https://graph.facebook.com/v19.0/${businessId}/media?fields=id,permalink,shortcode,like_count,comments_count,media_type,thumbnail_url,media_url&limit=100&access_token=${token}`
       );
       const listData = await listResp.json();
 
       if (Array.isArray(listData.data)) {
         foundMedia = listData.data.find((item: any) => {
           if (shortcode && (item.shortcode === shortcode || item.permalink?.includes(shortcode))) return true;
-          if (url && item.permalink && url.includes(item.permalink)) return true;
+          if (url && item.permalink) {
+            const cleanUrl = url.split('?')[0].replace(/\/$/, '');
+            const cleanPermalink = item.permalink.split('?')[0].replace(/\/$/, '');
+            if (cleanUrl === cleanPermalink || cleanUrl.includes(cleanPermalink) || cleanPermalink.includes(cleanUrl)) return true;
+          }
           return false;
         });
+      } else if (listData.error) {
+        metaErrorMessage = listData.error.message;
       }
     }
 
@@ -73,6 +124,8 @@ serve(async (req: Request) => {
             thumbnail_url: oembedData.thumbnail_url || null,
             author_name: oembedData.author_name || 'olixora_travels'
           };
+        } else if (oembedData?.error && !metaErrorMessage) {
+          metaErrorMessage = oembedData.error.message;
         }
       } catch (_e) {
         // oembed fallback attempt failed
@@ -103,9 +156,13 @@ serve(async (req: Request) => {
       });
     }
 
+    const detailError = metaErrorMessage 
+      ? `Meta API returned: ${metaErrorMessage}` 
+      : "Post not found in recent Meta media catalog. Verify the post exists on @olixora_travels.";
+
     return new Response(JSON.stringify({
       success: false,
-      error: "Post not found in recent Meta media catalog. Verify the post exists on @olixora_travels."
+      error: detailError
     }), {
       status: 404,
       headers: { ...corsHeaders, "Content-Type": "application/json" }

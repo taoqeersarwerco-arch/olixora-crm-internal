@@ -176,6 +176,7 @@ export async function fetchLiveInstagramMetrics(url, existingMetrics = {}) {
     // 1. Try Supabase Edge Function relay if deployed
     let edgeSuccess = false;
     let edgeMetrics = null;
+    let edgeErrorMsg = null;
 
     try {
       const { data, error } = await supabase.functions.invoke('sync-instagram-metrics', {
@@ -189,9 +190,13 @@ export async function fetchLiveInstagramMetrics(url, existingMetrics = {}) {
       if (!error && data && data.success && data.metrics) {
         edgeSuccess = true;
         edgeMetrics = data.metrics;
+      } else if (data?.error) {
+        edgeErrorMsg = data.error;
+      } else if (error) {
+        edgeErrorMsg = error.message;
       }
     } catch (edgeErr) {
-      // Edge function pending or not deployed; fall through to direct checks
+      edgeErrorMsg = edgeErr?.message || null;
     }
 
     clearTimeout(timeoutId);
@@ -230,7 +235,9 @@ export async function fetchLiveInstagramMetrics(url, existingMetrics = {}) {
 
     return {
       success: false,
-      error: 'Direct browser sync is blocked by Instagram CORS. You can enter the exact counts (e.g. 11 likes) manually below, or connect Meta Graph API for automated polling.',
+      error: edgeErrorMsg 
+        ? `Edge Relay: ${edgeErrorMsg}` 
+        : 'Direct browser sync is restricted by Instagram CORS. Please connect Meta Graph API in Settings or enter metrics directly.',
       metrics: {
         instagram_url: url.trim(),
         instagram_media_id: shortcode,
