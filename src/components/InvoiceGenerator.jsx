@@ -184,51 +184,12 @@ function formatINRShort(val) {
 }
 
 /**
- * The Canva HTML Template String with exact visual tokens, extracted authentic assets,
- * and precise A4 proportions (210mm x 297mm) ensuring signature & footer are never cut off.
+ * Global CSS styles for Canva-authentic A4 Invoice.
+ * Embedded both in <head> and scoped directly inside #invoice container to ensure
+ * external PDF generators (html2pdf / html2canvas) never drop styles upon cloning.
  */
-function buildCanvaHtml(data, settings) {
-  const companyLogo = settings?.logo_url || CANVA_LOGO_B64;
-  const companySignature = settings?.signature_url || CANVA_SIGNATURE_B64;
-
-  const tierStyle = TIER_OPTIONS.find(t => t.value === data.selectedTier && t.value !== 'None');
-  const tierBadgeHtml = tierStyle ? `
-    <span style="
-      background: ${tierStyle.bg};
-      border: 1.2px solid ${tierStyle.border};
-      color: ${tierStyle.text};
-      font-family: 'Roboto Mono', monospace;
-      font-size: 8px;
-      font-weight: 600;
-      letter-spacing: 1px;
-      padding: 3px 11px;
-      border-radius: 9999px;
-      text-transform: uppercase;
-      display: inline-flex;
-      align-items: center;
-      gap: 4.5px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
-    ">
-      <span style="width: 4.5px; height: 4.5px; border-radius: 50%; background: ${tierStyle.dot}; display: inline-block;"></span>
-      ${tierStyle.value.toUpperCase()} TIER
-    </span>` : '';
-
-  const bookingBadgeHtml = (data.bookingType && data.bookingType !== 'NONE') ? `
-    <span class="pill-outline"><span class="pill-dot"></span> ${data.bookingType}</span>` : '';
-
-  const tableTierBadge = tierStyle 
-    ? `· ${tierStyle.value.toUpperCase()} TIER` 
-    : (data.bookingType && data.bookingType !== 'NONE' ? `· ${data.bookingType}` : 'GENERAL');
-
-  const headingSizeClass = (data.expeditionName?.length > 40) 
-    ? 'heading-sm' 
-    : (data.expeditionName?.length > 25 ? 'heading-md' : '');
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<style>
+export function getInvoiceCss() {
+  return `
   @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700&family=Roboto+Mono:ital,wght@0,400;0,500;0,600;0,700&display=swap');
 
   @page {
@@ -262,13 +223,34 @@ function buildCanvaHtml(data, settings) {
     max-height: 297mm;
     padding: 18mm 20mm 16mm 20mm;
     margin: 0 auto;
-    background: #ffffff;
+    background: #ffffff !important;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     box-sizing: border-box;
     position: relative;
     overflow: hidden;
+  }
+
+  /* Defend against external CSS frameworks / Tailwind preflight resets */
+  .invoice-container, .invoice-container * {
+    box-sizing: border-box !important;
+  }
+
+  .brand-logo-img {
+    height: 44px !important;
+    width: auto !important;
+    max-width: 190px !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+
+  .signature-img {
+    height: 52px !important;
+    width: auto !important;
+    max-width: 180px !important;
+    object-fit: contain !important;
+    display: block !important;
   }
 
   /* 1. TOP HEADER */
@@ -284,14 +266,6 @@ function buildCanvaHtml(data, settings) {
     display: flex;
     flex-direction: column;
     gap: 4px;
-  }
-
-  .brand-logo-img {
-    height: 44px;
-    width: auto;
-    max-width: 190px;
-    object-fit: contain;
-    display: block;
   }
 
   .brand-address {
@@ -842,14 +816,6 @@ function buildCanvaHtml(data, settings) {
     padding-right: 6px;
   }
 
-  .signature-img {
-    height: 52px;
-    width: auto;
-    object-fit: contain;
-    display: block;
-    margin-bottom: -4px;
-  }
-
   .signature-text-col {
     display: flex;
     flex-direction: column;
@@ -914,16 +880,74 @@ function buildCanvaHtml(data, settings) {
     color: #054E2B;
     text-transform: uppercase;
   }
+`;
+}
+
+/**
+ * The Canva HTML Template String with exact visual tokens, extracted authentic assets,
+ * and precise A4 proportions (210mm x 297mm) ensuring signature & footer are never cut off.
+ */
+function buildCanvaHtml(data, settings) {
+  const companyLogo = settings?.logo_url || CANVA_LOGO_B64;
+  const companySignature = settings?.signature_url || CANVA_SIGNATURE_B64;
+
+  const tierStyle = TIER_OPTIONS.find(t => t.value === data.selectedTier && t.value !== 'None');
+  const tierBadgeHtml = tierStyle ? `
+    <span style="
+      background: ${tierStyle.bg};
+      border: 1.2px solid ${tierStyle.border};
+      color: ${tierStyle.text};
+      font-family: 'Roboto Mono', monospace;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      padding: 3px 11px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 4.5px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    ">
+      <span style="width: 4.5px; height: 4.5px; border-radius: 50%; background: ${tierStyle.dot}; display: inline-block;"></span>
+      ${tierStyle.value.toUpperCase()} TIER
+    </span>` : '';
+
+  const bookingBadgeHtml = (data.bookingType && data.bookingType !== 'NONE') ? `
+    <span class="pill-outline"><span class="pill-dot"></span> ${data.bookingType}</span>` : '';
+
+  const tableTierBadge = tierStyle 
+    ? `· ${tierStyle.value.toUpperCase()} TIER` 
+    : (data.bookingType && data.bookingType !== 'NONE' ? `· ${data.bookingType}` : 'GENERAL');
+
+  const headingSizeClass = (data.expeditionName?.length > 40) 
+    ? 'heading-sm' 
+    : (data.expeditionName?.length > 25 ? 'heading-md' : '');
+
+  const invoiceCss = getInvoiceCss();
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700&family=Roboto+Mono:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
+<style id="olixora-invoice-head-styles">
+${invoiceCss}
 </style>
 </head>
 <body>
-  <div class="invoice-container" id="invoice">
+  <div class="invoice-container" id="invoice" style="width: 210mm; min-height: 297mm; max-height: 297mm; padding: 18mm 20mm 16mm 20mm; margin: 0 auto; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; position: relative; overflow: hidden;">
+    <style id="olixora-invoice-scoped-styles">
+${invoiceCss}
+    </style>
     
     <div>
       <!-- 1. TOP HEADER -->
       <div class="header">
         <div class="brand-left">
-          <img src="${companyLogo}" class="brand-logo-img" alt="Olixora Logo" />
+          <img src="${companyLogo}" class="brand-logo-img" style="height: 44px; width: auto; max-width: 190px; object-fit: contain; display: block;" crossorigin="anonymous" alt="Olixora Logo" />
           <div class="brand-address">GIRIDIH, JHARKHAND - 815301</div>
         </div>
         <div class="header-right">
@@ -1078,7 +1102,7 @@ function buildCanvaHtml(data, settings) {
       <div class="signature-wrapper">
         <div class="signature-box">
           <div class="signature-row">
-            <img src="${companySignature}" class="signature-img" alt="Authorized Signature" />
+            <img src="${companySignature}" class="signature-img" style="height: 52px; width: auto; max-width: 180px; object-fit: contain; display: block;" crossorigin="anonymous" alt="Authorized Signature" />
             <div class="signature-text-col">
               <div class="signatory-name">FAIZAN FIROZ</div>
               <div class="signatory-title">C.E.O. OLIXORA</div>
@@ -1331,41 +1355,111 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     customLogoUrl: settings?.logo_url || null
   };
 
-  // Helper to extract PDF Base64 for direct Hostinger SMTP attachment
-  const getPdfBase64 = async () => {
-    if (!iframeRef.current || !window.html2pdf) return null;
-    const doc = iframeRef.current.contentDocument;
-    const element = doc ? doc.getElementById('invoice') : null;
-    if (!element) return null;
+  // Dedicated helper to render the pixel-perfect A4 invoice to PDF via an isolated high-z-index sandbox
+  const renderInvoiceToPdf = async (htmlContent, filename = 'Invoice.pdf', returnBase64 = false) => {
+    if (!window.html2pdf) {
+      console.error('html2pdf library is not loaded');
+      return null;
+    }
+
+    // 1. Create a pristine rendering sandbox attached to document.body
+    const sandbox = document.createElement('div');
+    sandbox.id = 'olixora-pdf-render-sandbox';
+    sandbox.style.position = 'fixed';
+    sandbox.style.left = '0';
+    sandbox.style.top = '0';
+    sandbox.style.width = '210mm';
+    sandbox.style.minHeight = '297mm';
+    sandbox.style.zIndex = '99999999'; // Highest z-index above all modals to prevent any DOM bleedthrough
+    sandbox.style.backgroundColor = '#ffffff';
+    sandbox.style.pointerEvents = 'none';
+    sandbox.style.overflow = 'hidden';
+    sandbox.style.margin = '0';
+    sandbox.style.padding = '0';
+
+    // 2. Inject HTML content
+    sandbox.innerHTML = htmlContent;
+    document.body.appendChild(sandbox);
 
     try {
+      // 3. Wait for Google Fonts to be ready
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (fontErr) {
+          console.warn('Font loading wait warning:', fontErr);
+        }
+      }
+
+      // 4. Ensure all embedded and remote images are fully loaded
+      const images = Array.from(sandbox.querySelectorAll('img'));
+      await Promise.all(images.map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise(resolve => {
+          img.onload = resolve;
+          img.onerror = resolve;
+        });
+      }));
+
+      // 5. Short pause for repaint/layout calculations
+      await new Promise(resolve => setTimeout(resolve, 300));
+
+      const targetElement = sandbox.querySelector('#invoice') || sandbox;
+
       const opt = {
         margin: 0,
-        image: { type: 'jpeg', quality: 0.95 },
-        html2canvas: { scale: 1.5, useCORS: true, logging: false, scrollY: 0 },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        filename: filename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2, // High resolution crisp text & vectors
+          useCORS: true,
+          allowTaint: true,
+          logging: false,
+          letterRendering: true,
+          scrollY: 0,
+          scrollX: 0,
+          windowWidth: 794,
+          windowHeight: 1123,
+          backgroundColor: '#ffffff'
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
       };
-      const pdfUri = await window.html2pdf().set(opt).from(element).outputPdf('datauristring');
-      if (pdfUri && pdfUri.includes(',')) {
-        return pdfUri.split(',')[1];
+
+      if (returnBase64) {
+        const pdfUri = await window.html2pdf().set(opt).from(targetElement).outputPdf('datauristring');
+        if (pdfUri && pdfUri.includes(',')) {
+          return pdfUri.split(',')[1];
+        }
+        return null;
+      } else {
+        await window.html2pdf().set(opt).from(targetElement).save();
+        return true;
       }
+    } catch (err) {
+      console.error('renderInvoiceToPdf failed:', err);
+      throw err;
+    } finally {
+      if (sandbox.parentNode) {
+        sandbox.parentNode.removeChild(sandbox);
+      }
+    }
+  };
+
+  // Helper to extract PDF Base64 for direct Hostinger SMTP attachment
+  const getPdfBase64 = async () => {
+    try {
+      const cleanInvoiceId = formData.invoiceId.trim();
+      const filename = `Olixora_Invoice_${cleanInvoiceId}_(${formData.customerName.replace(/[^a-zA-Z0-9]/g, '_')}).pdf`;
+      return await renderInvoiceToPdf(invoiceHtml, filename, true);
     } catch (e) {
       console.warn('PDF base64 extraction failed:', e);
+      return null;
     }
-    return null;
   };
 
   // Generate & Download Invoice (In Live Mode: saves to traveler in Supabase & advances ID sequence)
   const handleGenerateInvoice = async () => {
-    if (!iframeRef.current) return;
-    const doc = iframeRef.current.contentDocument;
-    const element = doc ? doc.getElementById('invoice') : null;
-
-    if (!element) {
-      showAlert('Element Missing', 'Could not locate invoice container in preview iframe.', 'error');
-      return;
-    }
-
     try {
       setIsGeneratingPdf(true);
       const isLive = activeMode === 'live' && selectedCustomerId !== 'sample_canva';
@@ -1405,26 +1499,13 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       // 2. Always record the invoice ID in sequence tracker so future ones progress (+1)
       recordGeneratedInvoiceId(cleanInvoiceId);
 
-      // 3. Generate & Download PDF
+      // 3. Generate & Download PDF via dedicated high-fidelity sandbox
       const filename = `Olixora_Invoice_${cleanInvoiceId}_(${formData.customerName.replace(/[^a-zA-Z0-9]/g, '_')}).pdf`;
 
       if (window.html2pdf) {
-        const opt = {
-          margin: 0,
-          filename: filename,
-          image: { type: 'jpeg', quality: 0.98 },
-          html2canvas: { 
-            scale: 2, 
-            useCORS: true, 
-            logging: false, 
-            letterRendering: true, 
-            scrollY: 0 
-          },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
-        await window.html2pdf().set(opt).from(element).save();
+        await renderInvoiceToPdf(invoiceHtml, filename, false);
       } else {
-        iframeRef.current.contentWindow?.print();
+        iframeRef.current?.contentWindow?.print();
       }
 
       if (isLive) {
@@ -1443,7 +1524,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     } catch (err) {
       console.error('PDF Generation error:', err);
       showAlert('Download Fallback', 'Opening native vector print window...', 'info');
-      iframeRef.current.contentWindow?.print();
+      iframeRef.current?.contentWindow?.print();
     } finally {
       setIsGeneratingPdf(false);
     }
