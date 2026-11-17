@@ -212,16 +212,16 @@ export function getInvoiceCss() {
     line-height: 1.35;
     font-size: 11px;
     width: 210mm;
-    height: 297mm;
+    height: 296mm;
     margin: 0 auto;
     overflow: hidden;
   }
 
   .invoice-container {
     width: 210mm;
-    height: 297mm;
-    max-height: 297mm;
-    padding: 18mm 20mm 16mm 20mm;
+    height: 296mm;
+    max-height: 296mm;
+    padding: 12mm 18mm 10mm 18mm;
     margin: 0 auto;
     background: #ffffff !important;
     display: flex;
@@ -238,17 +238,17 @@ export function getInvoiceCss() {
   }
 
   .brand-logo-img {
-    height: 44px !important;
+    height: 40px !important;
     width: auto !important;
-    max-width: 190px !important;
+    max-width: 180px !important;
     object-fit: contain !important;
     display: block !important;
   }
 
   .signature-img {
-    height: 52px !important;
+    height: 42px !important;
     width: auto !important;
-    max-width: 180px !important;
+    max-width: 150px !important;
     object-fit: contain !important;
     display: block !important;
   }
@@ -258,7 +258,7 @@ export function getInvoiceCss() {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding-bottom: 14px;
+    padding-bottom: 10px;
     border-bottom: 1px solid #E5E7EB;
   }
 
@@ -337,14 +337,14 @@ export function getInvoiceCss() {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: 24px;
-    gap: 16px;
+    margin-top: 14px;
+    gap: 14px;
   }
 
   .banner-left {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
     max-width: 500px;
     overflow-wrap: break-word;
     word-break: break-word;
@@ -354,10 +354,10 @@ export function getInvoiceCss() {
     font-family: 'Roboto Mono', monospace;
     background: #111111;
     color: #ffffff;
-    font-size: 8.5px;
+    font-size: 8px;
     font-weight: 600;
-    letter-spacing: 1.2px;
-    padding: 4px 14px;
+    letter-spacing: 1.1px;
+    padding: 3.5px 12px;
     border-radius: 9999px;
     text-transform: uppercase;
     display: inline-block;
@@ -366,20 +366,20 @@ export function getInvoiceCss() {
 
   .expedition-heading {
     font-family: 'Poppins', sans-serif;
-    font-size: 27px;
+    font-size: 24px;
     font-weight: 600;
     color: #111111;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.3px;
     line-height: 1.15;
   }
 
   .expedition-heading.heading-md {
-    font-size: 23px;
+    font-size: 21px;
     line-height: 1.2;
   }
 
   .expedition-heading.heading-sm {
-    font-size: 20px;
+    font-size: 18px;
     line-height: 1.25;
   }
 
@@ -455,19 +455,19 @@ export function getInvoiceCss() {
   .info-cards-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 18px;
-    margin-top: 24px;
+    gap: 14px;
+    margin-top: 14px;
   }
 
   .info-card {
     background: #F7F7F7;
     border: 1px solid #E5E7EB;
-    border-radius: 12px;
-    padding: 14px 18px;
+    border-radius: 10px;
+    padding: 10px 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 108px;
+    min-height: 88px;
   }
 
   .card-header-label {
@@ -517,8 +517,8 @@ export function getInvoiceCss() {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    margin-top: 24px;
-    border-radius: 10px;
+    margin-top: 14px;
+    border-radius: 8px;
     overflow: hidden;
     border: 1px solid #E5E7EB;
   }
@@ -527,10 +527,10 @@ export function getInvoiceCss() {
     font-family: 'Roboto Mono', monospace;
     background: #F7F7F7;
     color: #374151;
-    font-size: 8.5px;
+    font-size: 8px;
     font-weight: 600;
     letter-spacing: 0.8px;
-    padding: 10px 18px;
+    padding: 8px 14px;
     text-align: left;
     text-transform: uppercase;
     border-bottom: 1px solid #E5E7EB;
@@ -538,22 +538,22 @@ export function getInvoiceCss() {
 
   .items-table th.col-pax {
     text-align: center;
-    width: 70px;
+    width: 65px;
   }
 
   .items-table th.col-price {
     text-align: right;
-    width: 120px;
+    width: 110px;
   }
 
   .items-table th.col-total {
     text-align: right;
-    width: 120px;
+    width: 110px;
   }
 
   .items-table tbody td {
-    padding: 13px 18px;
-    font-size: 10px;
+    padding: 9px 14px;
+    font-size: 9.5px;
     vertical-align: middle;
     background: #ffffff;
   }
@@ -610,8 +610,8 @@ export function getInvoiceCss() {
   .bottom-split {
     display: grid;
     grid-template-columns: 1.15fr 0.85fr;
-    gap: 22px;
-    margin-top: 24px;
+    gap: 16px;
+    margin-top: 14px;
     align-items: stretch;
   }
 
@@ -619,12 +619,12 @@ export function getInvoiceCss() {
   .operational-card {
     background: #F7F7F7;
     border: 1px solid #E5E7EB;
-    border-radius: 12px;
-    padding: 14px 18px;
+    border-radius: 10px;
+    padding: 10px 14px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
   }
 
   .section-tag {
@@ -797,23 +797,23 @@ export function getInvoiceCss() {
   .signature-wrapper {
     display: flex;
     justify-content: flex-end;
-    margin-top: 36px;
-    margin-bottom: 24px;
+    margin-top: 14px;
+    margin-bottom: 6px;
   }
 
   .signature-box {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    width: 270px;
+    width: 250px;
   }
 
   .signature-row {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
-    padding-bottom: 4px;
-    padding-right: 6px;
+    padding-bottom: 3px;
+    padding-right: 4px;
   }
 
   .signature-text-col {
@@ -826,7 +826,7 @@ export function getInvoiceCss() {
 
   .signatory-name {
     font-family: 'Poppins', sans-serif;
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 600;
     letter-spacing: 1.5px;
     color: #111111;
@@ -835,7 +835,7 @@ export function getInvoiceCss() {
 
   .signatory-title {
     font-family: 'Roboto Mono', monospace;
-    font-size: 7.5px;
+    font-size: 7px;
     font-weight: 500;
     letter-spacing: 0.8px;
     color: #6B7280;
@@ -851,7 +851,7 @@ export function getInvoiceCss() {
   /* 7. BOTTOM FOOTER */
   .footer-section {
     border-top: 1px solid #E5E7EB;
-    padding-top: 10px;
+    padding-top: 8px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
@@ -938,7 +938,7 @@ ${invoiceCss}
 </style>
 </head>
 <body>
-  <div class="invoice-container" id="invoice" style="width: 210mm; min-height: 297mm; max-height: 297mm; padding: 18mm 20mm 16mm 20mm; margin: 0 auto; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; position: relative; overflow: hidden;">
+  <div class="invoice-container" id="invoice" style="width: 210mm; height: 296mm; min-height: 296mm; max-height: 296mm; padding: 12mm 18mm 10mm 18mm; margin: 0 auto; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; position: relative; overflow: hidden;">
     <style id="olixora-invoice-scoped-styles">
 ${invoiceCss}
     </style>
@@ -947,7 +947,7 @@ ${invoiceCss}
       <!-- 1. TOP HEADER -->
       <div class="header">
         <div class="brand-left">
-          <img src="${companyLogo}" class="brand-logo-img" style="height: 44px; width: auto; max-width: 190px; object-fit: contain; display: block;" crossorigin="anonymous" alt="Olixora Logo" />
+          <img src="${companyLogo}" class="brand-logo-img" style="height: 40px; width: auto; max-width: 180px; object-fit: contain; display: block;" crossorigin="anonymous" alt="Olixora Logo" />
           <div class="brand-address">GIRIDIH, JHARKHAND - 815301</div>
         </div>
         <div class="header-right">
@@ -1102,7 +1102,7 @@ ${invoiceCss}
       <div class="signature-wrapper">
         <div class="signature-box">
           <div class="signature-row">
-            <img src="${companySignature}" class="signature-img" style="height: 52px; width: auto; max-width: 180px; object-fit: contain; display: block;" crossorigin="anonymous" alt="Authorized Signature" />
+            <img src="${companySignature}" class="signature-img" style="height: 42px; width: auto; max-width: 150px; object-fit: contain; display: block;" crossorigin="anonymous" alt="Authorized Signature" />
             <div class="signature-text-col">
               <div class="signatory-name">FAIZAN FIROZ</div>
               <div class="signatory-title">C.E.O. OLIXORA</div>
@@ -1388,8 +1388,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           margin: 0 !important;
           padding: 0 !important;
           width: 210mm !important;
-          min-height: 297mm !important;
-          max-height: 297mm !important;
+          height: 296mm !important;
+          min-height: 296mm !important;
+          max-height: 296mm !important;
           background: #ffffff !important;
           box-sizing: border-box !important;
           overflow: hidden !important;
@@ -1406,8 +1407,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     sandbox.style.left = '0';
     sandbox.style.top = '0';
     sandbox.style.width = '210mm';
-    sandbox.style.minHeight = '297mm';
-    sandbox.style.maxHeight = '297mm';
+    sandbox.style.height = '296mm';
+    sandbox.style.minHeight = '296mm';
+    sandbox.style.maxHeight = '296mm';
     sandbox.style.zIndex = '99999998';
     sandbox.style.backgroundColor = '#ffffff';
     sandbox.style.pointerEvents = 'none';
@@ -1445,22 +1447,23 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       const targetElement = sandbox.querySelector('#invoice') || sandbox;
 
       // Calibrated options:
-      // scale: 1.25 gives crisp typography and sharp vectors
-      // quality: 0.70 gives clean JPEG rendering while keeping the output file under ~100 KB
-      // compress: true compresses the PDF stream in jsPDF
+      // scale: 1.6 gives ultra-sharp vector lines, fonts and badges
+      // quality: 0.85 gives near-lossless JPEG fidelity while easily staying within the ~300 KB budget
+      // compress: true applies native PDF stream Deflate compression
+      // pagebreak: mode 'css' without 'avoid-all' guarantees single-page rendering without premature page breaks
       const opt = {
         margin: 0,
         filename: filename,
-        image: { type: 'jpeg', quality: 0.70 },
+        image: { type: 'jpeg', quality: 0.85 },
         html2canvas: {
-          scale: 1.25,
+          scale: 1.6,
           useCORS: true,
           logging: false,
           letterRendering: true,
           backgroundColor: '#ffffff'
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
-        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        pagebreak: { mode: 'css' }
       };
 
       if (returnBase64) {
