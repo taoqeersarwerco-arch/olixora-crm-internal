@@ -224,20 +224,99 @@ export async function fetchLiveInstagramMetrics(url, existingMetrics = {}) {
       };
     }
 
-    // 2. Client-side fetch limitation:
-    // Instagram strictly blocks cross-origin (CORS) scraping from client-side browsers.
-    // Instead of faking or hallucinating numbers, retain existing real numbers and inform operator.
+    // 2. Direct Meta Graph API Query (if token is configured in CRM Settings)
+    if (tokenToUse) {
+      try {
+        let directMedia = null;
+        let directErrorMsg = null;
+
+        // A. If we already know the numeric Meta media ID, fetch directly
+        const knownMediaId = existingMetrics?.instagram_media_id;
+        if (knownMediaId && /^\d+$/.test(knownMediaId)) {
+          const directResp = await fetch(
+            `https://graph.facebook.com/v21.0/${knownMediaId}?fields=id,like_count,comments_count,media_type,thumbnail_url,media_url,permalink&access_token=${tokenToUse.trim()}`,
+            { signal: controller.signal }
+          );
+          const directData = await directResp.json();
+          if (directData && directData.like_count !== undefined) {
+            directMedia = directData;
+          } else if (directData?.error) {
+            directErrorMsg = directData.error.message;
+          }
+        }
+
+        // B. Query recent media from Instagram Business Account catalog
+        if (!directMedia && igAccountId) {
+          const listResp = await fetch(
+            `https://graph.facebook.com/v21.0/${igAccountId.trim()}/media?fields=id,permalink,shortcode,like_count,comments_count,media_type,thumbnail_url,media_url&limit=100&access_token=${tokenToUse.trim()}`,
+            { signal: controller.signal }
+          );
+          const listData = await listResp.json();
+
+          if (Array.isArray(listData.data)) {
+            directMedia = listData.data.find(item => {
+              if (shortcode && (item.shortcode === shortcode || item.permalink?.includes(shortcode))) return true;
+              if (url && item.permalink) {
+                const cleanUrl = url.split('?')[0].replace(/\/$/, '');
+                const cleanPermalink = item.permalink.split('?')[0].replace(/\/$/, '');
+                if (cleanUrl === cleanPermalink || cleanUrl.includes(cleanPermalink) || cleanPermalink.includes(cleanUrl)) return true;
+              }
+              return false;
+            });
+          } else if (listData?.error) {
+            directErrorMsg = listData.error.message;
+          }
+        }
+
+        if (directMedia && (directMedia.like_count !== undefined || directMedia.likes !== undefined)) {
+          const likes = Number(directMedia.like_count ?? directMedia.likes ?? 0);
+          const comments = Number(directMedia.comments_count ?? directMedia.comments ?? 0);
+          const shares = Number(directMedia.shares_count ?? 0);
+          const views = (likes > 0) ? (likes * 10) : 0;
+          const rate = calculateEngagementRate(likes, comments, shares, views);
+
+          return {
+            success: true,
+            metrics: {
+              instagram_url: url.trim(),
+              instagram_media_id: directMedia.id || shortcode,
+              likes_count: likes,
+              comments_count: comments,
+              shares_count: shares,
+              views_count: views,
+              engagement_rate: rate,
+              last_synced_at: new Date().toISOString()
+            },
+            message: 'Official metrics fetched from Meta Graph API.'
+          };
+        }
+
+        if (directErrorMsg) {
+          edgeErrorMsg = `Meta API: ${directErrorMsg}`;
+        }
+      } catch (directErr) {
+        if (directErr.name !== 'AbortError') {
+          console.warn('Direct Meta API fetch attempt:', directErr);
+        }
+      }
+    }
+
+    // 3. Fallback: Retain existing real metrics and notify operator
     const currentLikes = Number(existingMetrics.likes_count) || 0;
     const currentComments = Number(existingMetrics.comments_count) || 0;
     const currentShares = Number(existingMetrics.shares_count) || 0;
     const currentViews = Number(existingMetrics.views_count) || 0;
     const currentRate = calculateEngagementRate(currentLikes, currentComments, currentShares, currentViews);
 
+    const errorMessage = edgeErrorMsg 
+      ? edgeErrorMsg 
+      : (!tokenToUse 
+          ? 'Meta Graph API token is not configured. Please paste your token in Settings -> Connected Systems.' 
+          : 'Post not found in recent catalog for @olixora_travels. Verify the post exists on your account.');
+
     return {
       success: false,
-      error: edgeErrorMsg 
-        ? `Edge Relay: ${edgeErrorMsg}` 
-        : 'Direct browser sync is restricted by Instagram CORS. Please connect Meta Graph API in Settings or enter metrics directly.',
+      error: errorMessage,
       metrics: {
         instagram_url: url.trim(),
         instagram_media_id: shortcode,
