@@ -1362,7 +1362,44 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       return null;
     }
 
-    // 1. Create a pristine rendering sandbox attached to document.body
+    // 1. Inject global CSS fix for html2pdf's container to prevent margin:auto centering and viewport drift
+    let styleOverride = document.getElementById('olixora-html2pdf-position-fix');
+    if (!styleOverride) {
+      styleOverride = document.createElement('style');
+      styleOverride.id = 'olixora-html2pdf-position-fix';
+      styleOverride.innerHTML = `
+        .html2pdf__overlay {
+          position: fixed !important;
+          left: 0 !important;
+          top: 0 !important;
+          width: 100vw !important;
+          height: 100vh !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          z-index: 99999999 !important;
+          background: rgba(255, 255, 255, 0.99) !important;
+        }
+        .html2pdf__container {
+          position: fixed !important;
+          left: 0 !important;
+          top: 0 !important;
+          right: auto !important;
+          bottom: auto !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          width: 210mm !important;
+          min-height: 297mm !important;
+          max-height: 297mm !important;
+          background: #ffffff !important;
+          box-sizing: border-box !important;
+          overflow: hidden !important;
+          transform: none !important;
+        }
+      `;
+      document.head.appendChild(styleOverride);
+    }
+
+    // 2. Create a pristine rendering sandbox attached to document.body
     const sandbox = document.createElement('div');
     sandbox.id = 'olixora-pdf-render-sandbox';
     sandbox.style.position = 'fixed';
@@ -1370,19 +1407,20 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     sandbox.style.top = '0';
     sandbox.style.width = '210mm';
     sandbox.style.minHeight = '297mm';
-    sandbox.style.zIndex = '99999999'; // Highest z-index above all modals to prevent any DOM bleedthrough
+    sandbox.style.maxHeight = '297mm';
+    sandbox.style.zIndex = '99999998';
     sandbox.style.backgroundColor = '#ffffff';
     sandbox.style.pointerEvents = 'none';
     sandbox.style.overflow = 'hidden';
     sandbox.style.margin = '0';
     sandbox.style.padding = '0';
 
-    // 2. Inject HTML content
+    // 3. Inject HTML content
     sandbox.innerHTML = htmlContent;
     document.body.appendChild(sandbox);
 
     try {
-      // 3. Wait for Google Fonts to be ready
+      // 4. Wait for Google Fonts to be ready
       if (document.fonts && document.fonts.ready) {
         try {
           await document.fonts.ready;
@@ -1391,7 +1429,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         }
       }
 
-      // 4. Ensure all embedded and remote images are fully loaded
+      // 5. Ensure all embedded and remote images are fully loaded
       const images = Array.from(sandbox.querySelectorAll('img'));
       await Promise.all(images.map(img => {
         if (img.complete) return Promise.resolve();
@@ -1401,35 +1439,37 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         });
       }));
 
-      // 5. Short pause for repaint/layout calculations
-      await new Promise(resolve => setTimeout(resolve, 300));
+      // Short pause for browser layout settle
+      await new Promise(resolve => setTimeout(resolve, 250));
 
       const targetElement = sandbox.querySelector('#invoice') || sandbox;
 
+      // Calibrated options:
+      // scale: 1.25 gives crisp typography and sharp vectors
+      // quality: 0.70 gives clean JPEG rendering while keeping the output file under ~100 KB
+      // compress: true compresses the PDF stream in jsPDF
       const opt = {
         margin: 0,
         filename: filename,
-        image: { type: 'jpeg', quality: 0.98 },
+        image: { type: 'jpeg', quality: 0.70 },
         html2canvas: {
-          scale: 2, // High resolution crisp text & vectors
+          scale: 1.25,
           useCORS: true,
-          allowTaint: true,
           logging: false,
           letterRendering: true,
-          scrollY: 0,
-          scrollX: 0,
-          windowWidth: 794,
-          windowHeight: 1123,
           backgroundColor: '#ffffff'
         },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
         pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
       };
 
       if (returnBase64) {
         const pdfUri = await window.html2pdf().set(opt).from(targetElement).outputPdf('datauristring');
         if (pdfUri && pdfUri.includes(',')) {
-          return pdfUri.split(',')[1];
+          const base64Data = pdfUri.split(',')[1];
+          const estimatedKb = Math.round((base64Data.length * 3) / 4 / 1024);
+          console.log(`[Olixora Invoice PDF] Generated ${filename} - Size: ${estimatedKb} KB`);
+          return base64Data;
         }
         return null;
       } else {
