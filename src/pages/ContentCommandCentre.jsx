@@ -349,12 +349,12 @@ export default function ContentCommandCentre() {
       setSyncingPostId(post.id || post.post_id);
       const res = await fetchLiveInstagramMetrics(igUrl, post);
 
-      if (res.metrics) {
+      if (res.success && res.metrics) {
         await saveSocialMetrics(post.id || post.post_id, res.metrics);
         setContent(prev => prev.map(p => (p.id === post.id || p.post_id === post.post_id) ? { ...p, ...res.metrics } : p));
         showAlert('Metrics Synchronized', `Updated likes (${res.metrics.likes_count}) and engagement for ${post.post_id}.`, 'success');
       } else {
-        showAlert('Sync Note', res.error || 'Cached metrics retained.', 'info');
+        showAlert('Instagram Sync Note', res.error || 'Cached metrics retained.', 'info');
       }
     } catch (err) {
       console.warn('Sync failed:', err);
@@ -375,7 +375,7 @@ export default function ContentCommandCentre() {
       setIsSyncingModalIg(true);
       const res = await fetchLiveInstagramMetrics(postFormData.instagram_url, postFormData);
 
-      if (res.metrics) {
+      if (res.success && res.metrics) {
         setPostFormData(prev => ({
           ...prev,
           likes_count: res.metrics.likes_count,
@@ -385,9 +385,9 @@ export default function ContentCommandCentre() {
           engagement_rate: res.metrics.engagement_rate,
           last_synced_at: res.metrics.last_synced_at
         }));
-        showAlert('Metrics Pulled', `Detected ${res.metrics.likes_count} likes and ${res.metrics.comments_count} comments.`, 'success');
+        showAlert('Metrics Synchronized', `Pulled ${res.metrics.likes_count} likes from Meta API.`, 'success');
       } else {
-        showAlert('Sync Note', res.error || 'Cached metrics retained.', 'info');
+        showAlert('Instagram Live Sync', res.error || 'Direct browser sync is restricted by Instagram. Please enter the counts manually below.', 'info');
       }
     } catch (err) {
       showAlert('Error', err.message, 'error');

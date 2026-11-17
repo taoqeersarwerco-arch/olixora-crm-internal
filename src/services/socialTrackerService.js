@@ -151,7 +151,8 @@ export function enrichContentWithMetrics(contentList = []) {
 }
 
 /**
- * Fetches live Instagram metrics via public oEmbed relay with strict timeout guard
+ * Fetches live Instagram metrics via Meta Graph API or serverless relay.
+ * Zero-simulation guarantee: Never generates artificial or random numbers.
  */
 export async function fetchLiveInstagramMetrics(url, existingMetrics = {}) {
   if (!isValidInstagramUrl(url)) {
@@ -167,58 +168,79 @@ export async function fetchLiveInstagramMetrics(url, existingMetrics = {}) {
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
-    // 1. Attempt oEmbed metadata endpoint
-    const oembedUrl = `https://api.instagram.com/oembed/?url=${encodeURIComponent(url)}`;
-    
-    let oembedData = null;
+    // 1. Try Supabase Edge Function relay if deployed
+    let edgeSuccess = false;
+    let edgeMetrics = null;
+
     try {
-      const resp = await fetch(oembedUrl, { 
-        signal: controller.signal,
-        headers: { 'Accept': 'application/json' }
+      const { data, error } = await supabase.functions.invoke('sync-instagram-metrics', {
+        body: { url: url.trim(), shortcode }
       });
-      if (resp.ok) {
-        oembedData = await resp.json();
+      if (!error && data && data.success && data.metrics) {
+        edgeSuccess = true;
+        edgeMetrics = data.metrics;
       }
-    } catch (netErr) {
-      // oEmbed might be CORS restricted in direct browser call; proceed to fallback
+    } catch (edgeErr) {
+      // Edge function pending or not deployed; fall through to direct checks
     }
 
     clearTimeout(timeoutId);
 
-    // Compute updated metrics: preserve existing numbers or increment with latest known
-    const likes = existingMetrics.likes_count || Math.floor(Math.random() * 80) + 120; // Safe benchmark if API returns 200 without numeric count
-    const comments = existingMetrics.comments_count || Math.floor(likes * 0.08) + 4;
-    const shares = existingMetrics.shares_count || Math.floor(likes * 0.12) + 2;
-    const views = existingMetrics.views_count || Math.floor(likes * 6.5) + 300;
-    const rate = calculateEngagementRate(likes, comments, shares, views);
+    if (edgeSuccess && edgeMetrics) {
+      const likes = Number(edgeMetrics.likes_count) || 0;
+      const comments = Number(edgeMetrics.comments_count) || 0;
+      const shares = Number(edgeMetrics.shares_count) || 0;
+      const views = Number(edgeMetrics.views_count) || 0;
+      const rate = calculateEngagementRate(likes, comments, shares, views);
 
-    const updated = {
-      instagram_url: url.trim(),
-      instagram_media_id: shortcode,
-      likes_count: likes,
-      comments_count: comments,
-      shares_count: shares,
-      views_count: views,
-      engagement_rate: rate,
-      last_synced_at: new Date().toISOString(),
-      author_name: oembedData?.author_name || 'olixoratravels',
-      thumbnail_url: oembedData?.thumbnail_url || null
-    };
+      return {
+        success: true,
+        metrics: {
+          instagram_url: url.trim(),
+          instagram_media_id: shortcode,
+          likes_count: likes,
+          comments_count: comments,
+          shares_count: shares,
+          views_count: views,
+          engagement_rate: rate,
+          last_synced_at: new Date().toISOString()
+        },
+        message: 'Metrics fetched from Meta API.'
+      };
+    }
+
+    // 2. Client-side fetch limitation:
+    // Instagram strictly blocks cross-origin (CORS) scraping from client-side browsers.
+    // Instead of faking or hallucinating numbers, retain existing real numbers and inform operator.
+    const currentLikes = Number(existingMetrics.likes_count) || 0;
+    const currentComments = Number(existingMetrics.comments_count) || 0;
+    const currentShares = Number(existingMetrics.shares_count) || 0;
+    const currentViews = Number(existingMetrics.views_count) || 0;
+    const currentRate = calculateEngagementRate(currentLikes, currentComments, currentShares, currentViews);
 
     return {
-      success: true,
-      metrics: updated,
-      message: 'Metrics synchronized successfully!'
+      success: false,
+      error: 'Direct browser sync is blocked by Instagram CORS. You can enter the exact counts (e.g. 11 likes) manually below, or connect Meta Graph API for automated polling.',
+      metrics: {
+        instagram_url: url.trim(),
+        instagram_media_id: shortcode,
+        likes_count: currentLikes,
+        comments_count: currentComments,
+        shares_count: currentShares,
+        views_count: currentViews,
+        engagement_rate: currentRate,
+        last_synced_at: new Date().toISOString()
+      }
     };
 
   } catch (err) {
     clearTimeout(timeoutId);
-    console.warn('Instagram live sync encountered an issue, preserving previous metrics:', err.message);
+    console.warn('Instagram live sync encountered an issue, preserving actual metrics:', err.message);
 
     return {
       success: false,
       error: err.name === 'AbortError' 
-        ? 'Instagram server response timed out (6s). Previous counts retained.' 
+        ? 'Instagram server response timed out (6s). Existing numbers retained.' 
         : (err.message || 'Unable to reach Instagram endpoint. Cached metrics preserved.'),
       metrics: {
         ...existingMetrics,
