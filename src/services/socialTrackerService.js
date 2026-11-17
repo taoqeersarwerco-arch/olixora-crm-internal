@@ -9,6 +9,7 @@
  */
 
 import { supabase } from './supabase.js';
+import { getMetaConfig } from './organizationService.js';
 
 const STORAGE_KEY = 'olixora_social_metrics_v1';
 const REQUEST_TIMEOUT_MS = 6000;
@@ -168,13 +169,22 @@ export async function fetchLiveInstagramMetrics(url, existingMetrics = {}) {
   const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
+    const metaConfig = getMetaConfig();
+    const tokenToUse = metaConfig?.meta_token || '';
+    const igAccountId = metaConfig?.ig_business_id || '';
+
     // 1. Try Supabase Edge Function relay if deployed
     let edgeSuccess = false;
     let edgeMetrics = null;
 
     try {
       const { data, error } = await supabase.functions.invoke('sync-instagram-metrics', {
-        body: { url: url.trim(), shortcode }
+        body: { 
+          url: url.trim(), 
+          shortcode,
+          customToken: tokenToUse,
+          igAccountId: igAccountId
+        }
       });
       if (!error && data && data.success && data.metrics) {
         edgeSuccess = true;
