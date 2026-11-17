@@ -126,7 +126,7 @@ export default function ShareInvoiceModal({
         invoiceData: compiledData,
         customHtml: previewHtml,
         pdfBase64: pdfBase64,
-        pdfFileName: `Olixora_Invoice_${invoiceData.invoiceId || 'INV'}.pdf`
+        pdfFileName: `${invoiceData.invoiceId || 'INV'}.pdf`
       });
 
       setSendResult(result);

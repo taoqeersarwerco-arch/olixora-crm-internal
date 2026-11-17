@@ -1450,7 +1450,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   const getPdfBase64 = async () => {
     try {
       const cleanInvoiceId = formData.invoiceId.trim();
-      const filename = `Olixora_Invoice_${cleanInvoiceId}_(${formData.customerName.replace(/[^a-zA-Z0-9]/g, '_')}).pdf`;
+      const filename = `${cleanInvoiceId}.pdf`;
       return await renderInvoiceToPdf(invoiceHtml, filename, true);
     } catch (e) {
       console.warn('PDF base64 extraction failed:', e);
@@ -1500,7 +1500,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       recordGeneratedInvoiceId(cleanInvoiceId);
 
       // 3. Generate & Download PDF via dedicated high-fidelity sandbox
-      const filename = `Olixora_Invoice_${cleanInvoiceId}_(${formData.customerName.replace(/[^a-zA-Z0-9]/g, '_')}).pdf`;
+      const filename = `${cleanInvoiceId}.pdf`;
 
       if (window.html2pdf) {
         await renderInvoiceToPdf(invoiceHtml, filename, false);

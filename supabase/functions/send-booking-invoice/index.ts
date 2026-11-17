@@ -87,7 +87,7 @@ serve(async (req: Request) => {
     if (invoicePdfBase64) {
       mailOptions.attachments = [
         {
-          filename: invoicePdfName || "Olixora_Invoice.pdf",
+          filename: invoicePdfName || "INV.pdf",
           content: invoicePdfBase64,
           encoding: "base64",
           contentType: "application/pdf"

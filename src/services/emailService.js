@@ -57,7 +57,7 @@ export async function sendBookingConfirmationEmail({
         htmlBody: htmlBody,
         plainText: plainText,
         invoicePdfBase64: pdfBase64,
-        invoicePdfName: pdfFileName || `Olixora_Invoice_${invoiceData?.invoiceId || 'INV'}.pdf`
+        invoicePdfName: pdfFileName || `${invoiceData?.invoiceId || 'INV'}.pdf`
       }
     });
 
