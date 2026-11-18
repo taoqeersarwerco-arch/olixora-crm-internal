@@ -190,35 +190,16 @@ function formatINRShort(val) {
  */
 export function getInvoiceCss() {
   return `
-  @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700&family=Roboto+Mono:ital,wght@0,400;0,500;0,600;0,700&display=swap');
-
-  @page {
-    size: A4 portrait;
-    margin: 0;
-  }
-
-  * {
+  #invoice,
+  #invoice * {
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
+    box-sizing: border-box !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
-  body {
-    font-family: 'Poppins', sans-serif;
-    color: #111111;
-    background: #ffffff;
-    line-height: 1.4;
-    font-size: 11px;
-    width: 210mm;
-    height: 296mm;
-    margin: 0 auto;
-    overflow: hidden;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  .invoice-container {
+  #invoice.invoice-container {
     width: 210mm;
     height: 296mm;
     min-height: 296mm;
@@ -229,24 +210,20 @@ export function getInvoiceCss() {
     font-family: 'Poppins', sans-serif;
     color: #111111;
     line-height: 1.4;
+    font-size: 11px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    box-sizing: border-box;
     position: relative;
     overflow: hidden;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* Defend against external CSS frameworks / Tailwind preflight resets */
-  .invoice-container, .invoice-container * {
-    box-sizing: border-box !important;
-  }
-
-  .invoice-container p {
+  #invoice p {
     margin: 0;
   }
 
-  .brand-logo-img {
+  #invoice .brand-logo-img {
     height: 50px !important;
     width: auto !important;
     max-width: 220px !important;
@@ -254,17 +231,16 @@ export function getInvoiceCss() {
     display: block !important;
   }
 
-  .signature-img {
+  #invoice .signature-img {
     height: 58px !important;
     width: auto !important;
     max-width: 195px !important;
     object-fit: contain !important;
     display: block !important;
-    filter: contrast(1.25);
   }
 
   /* 1. TOP HEADER */
-  .header {
+  #invoice .header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -272,13 +248,13 @@ export function getInvoiceCss() {
     border-bottom: 1.5px solid #E5E7EB;
   }
 
-  .brand-left {
+  #invoice .brand-left {
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
 
-  .brand-address {
+  #invoice .brand-address {
     font-family: 'Roboto Mono', monospace;
     font-size: 8.5px;
     font-weight: 500;
@@ -288,14 +264,14 @@ export function getInvoiceCss() {
     margin-top: 2px;
   }
 
-  .header-right {
+  #invoice .header-right {
     text-align: right;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
   }
 
-  .invoice-title {
+  #invoice .invoice-title {
     font-family: 'Poppins', sans-serif;
     font-size: 28px;
     font-weight: 600;
@@ -307,21 +283,21 @@ export function getInvoiceCss() {
     text-transform: uppercase;
   }
 
-  .meta-grid {
+  #invoice .meta-grid {
     display: flex;
     flex-direction: column;
     gap: 4px;
     font-size: 10px;
   }
 
-  .meta-row {
+  #invoice .meta-row {
     display: flex;
     justify-content: flex-end;
     align-items: center;
     gap: 8px;
   }
 
-  .meta-label {
+  #invoice .meta-label {
     font-family: 'Roboto Mono', monospace;
     font-weight: 500;
     color: #6B7280;
@@ -330,12 +306,12 @@ export function getInvoiceCss() {
     font-size: 9.5px;
   }
 
-  .meta-colon {
+  #invoice .meta-colon {
     font-family: 'Roboto Mono', monospace;
     color: #9CA3AF;
   }
 
-  .meta-value {
+  #invoice .meta-value {
     font-family: 'Roboto Mono', monospace;
     font-weight: 600;
     color: #111111;
@@ -345,25 +321,26 @@ export function getInvoiceCss() {
   }
 
   /* 2. EXPEDITION BANNER */
-  .expedition-banner {
+  #invoice .expedition-banner {
     display: flex;
     justify-content: space-between;
     align-items: stretch;
     margin-top: 26px;
-    gap: 18px;
+    gap: 16px;
   }
 
-  .banner-left {
+  #invoice .banner-left {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 10px;
-    max-width: 470px;
+    flex: 1;
+    min-width: 0;
     overflow-wrap: break-word;
     word-break: break-word;
   }
 
-  .pill-dark {
+  #invoice .pill-dark {
     font-family: 'Roboto Mono', monospace;
     background: #111111;
     color: #ffffff;
@@ -377,7 +354,7 @@ export function getInvoiceCss() {
     width: fit-content;
   }
 
-  .expedition-heading {
+  #invoice .expedition-heading {
     font-family: 'Poppins', sans-serif;
     font-size: 28px;
     font-weight: 600;
@@ -386,17 +363,25 @@ export function getInvoiceCss() {
     line-height: 1.15;
   }
 
-  .expedition-heading.heading-md {
-    font-size: 23px;
+  #invoice .expedition-heading.heading-md {
+    font-size: 22px;
+    letter-spacing: -0.3px;
     line-height: 1.2;
   }
 
-  .expedition-heading.heading-sm {
-    font-size: 19px;
+  #invoice .expedition-heading.heading-sm {
+    font-size: 17.5px;
+    letter-spacing: -0.25px;
     line-height: 1.25;
   }
 
-  .banner-right {
+  #invoice .expedition-heading.heading-xs {
+    font-size: 15.5px;
+    letter-spacing: -0.2px;
+    line-height: 1.28;
+  }
+
+  #invoice .banner-right {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -405,7 +390,7 @@ export function getInvoiceCss() {
     flex-shrink: 0;
   }
 
-  .banner-pills-row {
+  #invoice .banner-pills-row {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -413,7 +398,7 @@ export function getInvoiceCss() {
     justify-content: flex-end;
   }
 
-  .pill-outline {
+  #invoice .pill-outline {
     font-family: 'Roboto Mono', monospace;
     background: #ffffff;
     color: #111111;
@@ -429,7 +414,7 @@ export function getInvoiceCss() {
     gap: 5px;
   }
 
-  .pill-dot {
+  #invoice .pill-dot {
     width: 4.5px;
     height: 4.5px;
     border-radius: 50%;
@@ -437,7 +422,7 @@ export function getInvoiceCss() {
     display: inline-block;
   }
 
-  .duration-box {
+  #invoice .duration-box {
     background: #054E2B;
     color: #ffffff;
     border-radius: 12px;
@@ -447,7 +432,7 @@ export function getInvoiceCss() {
     box-shadow: 0 4px 10px rgba(5, 78, 43, 0.14);
   }
 
-  .duration-label {
+  #invoice .duration-label {
     font-family: 'Roboto Mono', monospace;
     font-size: 8px;
     font-weight: 500;
@@ -457,7 +442,7 @@ export function getInvoiceCss() {
     margin-bottom: 2px;
   }
 
-  .duration-value {
+  #invoice .duration-value {
     font-family: 'Poppins', sans-serif;
     font-size: 25px;
     font-weight: 600;
@@ -466,14 +451,14 @@ export function getInvoiceCss() {
   }
 
   /* 3. DUAL INFO CARDS */
-  .info-cards-grid {
+  #invoice .info-cards-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 18px;
     margin-top: 26px;
   }
 
-  .info-card {
+  #invoice .info-card {
     background: #F8F9FA;
     border: 1px solid #E5E7EB;
     border-radius: 12px;
@@ -484,7 +469,7 @@ export function getInvoiceCss() {
     min-height: 126px;
   }
 
-  .card-header-label {
+  #invoice .card-header-label {
     font-family: 'Roboto Mono', monospace;
     font-size: 8.5px;
     font-weight: 600;
@@ -494,7 +479,7 @@ export function getInvoiceCss() {
     margin-bottom: 6px;
   }
 
-  .card-main-title {
+  #invoice .card-main-title {
     font-family: 'Poppins', sans-serif;
     font-size: 16px;
     font-weight: 600;
@@ -503,7 +488,7 @@ export function getInvoiceCss() {
     margin-bottom: 4px;
   }
 
-  .card-subtext {
+  #invoice .card-subtext {
     font-family: 'Poppins', sans-serif;
     font-size: 10px;
     font-weight: 400;
@@ -511,13 +496,13 @@ export function getInvoiceCss() {
     line-height: 1.5;
   }
 
-  .card-divider {
+  #invoice .card-divider {
     height: 1px;
     background: #E5E7EB;
     margin: 12px 0 9px 0;
   }
 
-  .card-footer-meta {
+  #invoice .card-footer-meta {
     font-family: 'Roboto Mono', monospace;
     font-size: 8.5px;
     font-weight: 600;
@@ -527,7 +512,7 @@ export function getInvoiceCss() {
   }
 
   /* 4. LINE ITEMS TABLE */
-  .items-table {
+  #invoice .items-table {
     width: 100%;
     border-collapse: separate !important;
     border-spacing: 0 !important;
@@ -537,48 +522,48 @@ export function getInvoiceCss() {
     border: 1px solid #E5E7EB;
   }
 
-  .items-table thead th {
+  #invoice .items-table thead th {
     font-family: 'Roboto Mono', monospace;
     background: #F8F9FA;
     color: #374151;
     font-size: 8.5px;
     font-weight: 600;
     letter-spacing: 0.9px;
-    padding: 12px 18px;
+    padding: 12px 16px;
     text-align: left;
     text-transform: uppercase;
     border-bottom: 1px solid #E5E7EB;
   }
 
-  .items-table th.col-pax {
+  #invoice .items-table th.col-pax {
     text-align: center;
-    width: 72px;
+    width: 56px;
   }
 
-  .items-table th.col-price {
+  #invoice .items-table th.col-price {
     text-align: right;
-    width: 120px;
+    width: 106px;
   }
 
-  .items-table th.col-total {
+  #invoice .items-table th.col-total {
     text-align: right;
-    width: 120px;
+    width: 108px;
   }
 
-  .items-table tbody td {
-    padding: 18px 18px;
+  #invoice .items-table tbody td {
+    padding: 18px 16px;
     font-size: 10.5px;
     vertical-align: middle;
     background: #ffffff;
   }
 
-  .package-title-cell {
+  #invoice .package-title-cell {
     display: flex;
     flex-direction: column;
     gap: 5px;
   }
 
-  .package-name {
+  #invoice .package-name {
     font-family: 'Poppins', sans-serif;
     font-size: 14px;
     font-weight: 600;
@@ -586,7 +571,12 @@ export function getInvoiceCss() {
     line-height: 1.25;
   }
 
-  .package-badge {
+  #invoice .package-name.pkg-sm {
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+
+  #invoice .package-badge {
     font-family: 'Roboto Mono', monospace;
     display: inline-block;
     background: #F3F4F6;
@@ -600,7 +590,7 @@ export function getInvoiceCss() {
     letter-spacing: 0.6px;
   }
 
-  .cell-pax {
+  #invoice .cell-pax {
     font-family: 'Roboto Mono', monospace;
     text-align: center;
     font-weight: 600;
@@ -608,24 +598,26 @@ export function getInvoiceCss() {
     color: #111111;
   }
 
-  .cell-price {
+  #invoice .cell-price {
     font-family: 'Roboto Mono', monospace;
     text-align: right;
     font-weight: 500;
     font-size: 11.5px;
     color: #374151;
+    white-space: nowrap;
   }
 
-  .cell-total {
+  #invoice .cell-total {
     font-family: 'Roboto Mono', monospace;
     text-align: right;
     font-weight: 600;
     font-size: 11.5px;
     color: #111111;
+    white-space: nowrap;
   }
 
   /* 5. BOTTOM TWO-COLUMN SPLIT */
-  .bottom-split {
+  #invoice .bottom-split {
     display: grid;
     grid-template-columns: 1.04fr 0.96fr;
     gap: 22px;
@@ -634,7 +626,7 @@ export function getInvoiceCss() {
   }
 
   /* LEFT OPERATIONAL & TERMS CARD */
-  .operational-card {
+  #invoice .operational-card {
     background: #F8F9FA;
     border: 1px solid #E5E7EB;
     border-radius: 12px;
@@ -645,7 +637,7 @@ export function getInvoiceCss() {
     gap: 16px;
   }
 
-  .section-tag {
+  #invoice .section-tag {
     font-family: 'Roboto Mono', monospace;
     font-size: 8.5px;
     font-weight: 600;
@@ -658,7 +650,7 @@ export function getInvoiceCss() {
     margin-bottom: 6px;
   }
 
-  .green-bullet {
+  #invoice .green-bullet {
     width: 5.5px;
     height: 5.5px;
     border-radius: 50%;
@@ -667,7 +659,7 @@ export function getInvoiceCss() {
     flex-shrink: 0;
   }
 
-  .section-body-text {
+  #invoice .section-body-text {
     font-family: 'Poppins', sans-serif;
     font-size: 9.5px;
     font-weight: 400;
@@ -676,28 +668,28 @@ export function getInvoiceCss() {
   }
 
   /* RIGHT FINANCIAL SECTION */
-  .financial-section {
+  #invoice .financial-section {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 16px;
   }
 
-  .fin-rows {
+  #invoice .fin-rows {
     display: flex;
     flex-direction: column;
     gap: 9px;
     padding: 4px 4px 0 4px;
   }
 
-  .fin-row {
+  #invoice .fin-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
   }
 
-  .fin-label {
+  #invoice .fin-label {
     font-family: 'Roboto Mono', monospace;
     font-size: 9px;
     font-weight: 500;
@@ -706,7 +698,7 @@ export function getInvoiceCss() {
     text-transform: uppercase;
   }
 
-  .fin-value {
+  #invoice .fin-value {
     font-family: 'Roboto Mono', monospace;
     font-weight: 600;
     color: #111111;
@@ -714,24 +706,24 @@ export function getInvoiceCss() {
     white-space: nowrap;
   }
 
-  .fin-value.credit {
+  #invoice .fin-value.credit {
     color: #15803D;
   }
 
-  .fin-divider {
+  #invoice .fin-divider {
     height: 1px;
     background: #E5E7EB;
     margin: 5px 0;
   }
 
-  .status-row {
+  #invoice .status-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
   }
 
-  .status-label {
+  #invoice .status-label {
     font-family: 'Roboto Mono', monospace;
     font-size: 9px;
     font-weight: 500;
@@ -740,7 +732,7 @@ export function getInvoiceCss() {
     letter-spacing: 0.5px;
   }
 
-  .status-badge {
+  #invoice .status-badge {
     font-family: 'Roboto Mono', monospace;
     font-weight: 700;
     color: #054E2B;
@@ -755,7 +747,7 @@ export function getInvoiceCss() {
   }
 
   /* DARK GREEN NET BALANCE CARD */
-  .balance-card {
+  #invoice .balance-card {
     background: #054E2B;
     color: #ffffff;
     border-radius: 12px;
@@ -767,7 +759,7 @@ export function getInvoiceCss() {
     box-shadow: 0 4px 12px rgba(5, 78, 43, 0.16);
   }
 
-  .bal-left {
+  #invoice .bal-left {
     display: flex;
     flex-direction: column;
     gap: 5px;
@@ -775,7 +767,7 @@ export function getInvoiceCss() {
     min-width: 0;
   }
 
-  .bal-title-row {
+  #invoice .bal-title-row {
     font-family: 'Roboto Mono', monospace;
     font-size: 7.8px;
     font-weight: 600;
@@ -787,7 +779,7 @@ export function getInvoiceCss() {
     color: #86EFAC;
   }
 
-  .neon-bullet {
+  #invoice .neon-bullet {
     width: 5px;
     height: 5px;
     border-radius: 50%;
@@ -795,7 +787,7 @@ export function getInvoiceCss() {
     flex-shrink: 0;
   }
 
-  .bal-due-date {
+  #invoice .bal-due-date {
     font-family: 'Roboto Mono', monospace;
     font-size: 8.5px;
     color: #F3F4F6;
@@ -803,12 +795,12 @@ export function getInvoiceCss() {
     line-height: 1.4;
   }
 
-  .bal-right {
+  #invoice .bal-right {
     text-align: right;
     flex-shrink: 0;
   }
 
-  .bal-amount {
+  #invoice .bal-amount {
     font-family: 'Poppins', sans-serif;
     font-size: 22px;
     font-weight: 700;
@@ -818,7 +810,7 @@ export function getInvoiceCss() {
     white-space: nowrap;
   }
 
-  .bal-amount-sub {
+  #invoice .bal-amount-sub {
     font-family: 'Roboto Mono', monospace;
     font-size: 7.5px;
     font-weight: 600;
@@ -830,21 +822,21 @@ export function getInvoiceCss() {
   }
 
   /* 6. STACKED EXECUTIVE SIGNATURE BLOCK */
-  .signature-wrapper {
+  #invoice .signature-wrapper {
     display: flex;
     justify-content: flex-end;
     margin-top: 24px;
     margin-bottom: 14px;
   }
 
-  .signature-box {
+  #invoice .signature-box {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     width: 220px;
   }
 
-  .signature-img-wrap {
+  #invoice .signature-img-wrap {
     display: flex;
     justify-content: flex-end;
     align-items: flex-end;
@@ -852,21 +844,21 @@ export function getInvoiceCss() {
     padding-bottom: 6px;
   }
 
-  .signature-line {
+  #invoice .signature-line {
     height: 1.2px;
     background: #94A3B8;
     width: 100%;
     margin-bottom: 7px;
   }
 
-  .signature-text-col {
+  #invoice .signature-text-col {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: 2px;
   }
 
-  .signatory-name {
+  #invoice .signatory-name {
     font-family: 'Poppins', sans-serif;
     font-size: 10.5px;
     font-weight: 600;
@@ -875,7 +867,7 @@ export function getInvoiceCss() {
     text-transform: uppercase;
   }
 
-  .signatory-title {
+  #invoice .signatory-title {
     font-family: 'Roboto Mono', monospace;
     font-size: 7.5px;
     font-weight: 500;
@@ -885,7 +877,7 @@ export function getInvoiceCss() {
   }
 
   /* 7. BOTTOM FOOTER */
-  .footer-section {
+  #invoice .footer-section {
     border-top: 1.5px solid #E5E7EB;
     padding-top: 12px;
     display: flex;
@@ -894,13 +886,13 @@ export function getInvoiceCss() {
     gap: 16px;
   }
 
-  .footer-left {
+  #invoice .footer-left {
     display: flex;
     flex-direction: column;
     gap: 3px;
   }
 
-  .footer-tagline {
+  #invoice .footer-tagline {
     font-family: 'Poppins', sans-serif;
     font-size: 8px;
     font-weight: 500;
@@ -909,7 +901,7 @@ export function getInvoiceCss() {
     text-transform: uppercase;
   }
 
-  .footer-url {
+  #invoice .footer-url {
     font-family: 'Roboto Mono', monospace;
     font-size: 8.5px;
     font-weight: 600;
@@ -918,7 +910,7 @@ export function getInvoiceCss() {
     text-transform: uppercase;
   }
 
-  .footer-right {
+  #invoice .footer-right {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -926,7 +918,7 @@ export function getInvoiceCss() {
     text-align: right;
   }
 
-  .footer-doc-label {
+  #invoice .footer-doc-label {
     font-family: 'Roboto Mono', monospace;
     font-size: 7.5px;
     font-weight: 500;
@@ -935,7 +927,7 @@ export function getInvoiceCss() {
     text-transform: uppercase;
   }
 
-  .footer-doc-ref {
+  #invoice .footer-doc-ref {
     font-family: 'Roboto Mono', monospace;
     font-size: 8px;
     font-weight: 600;
@@ -983,9 +975,12 @@ function buildCanvaHtml(data, settings) {
     ? `· ${tierStyle.value.toUpperCase()} TIER` 
     : (data.bookingType && data.bookingType !== 'NONE' ? `· ${data.bookingType}` : 'GENERAL');
 
-  const headingSizeClass = (data.expeditionName?.length > 40) 
-    ? 'heading-sm' 
-    : (data.expeditionName?.length > 25 ? 'heading-md' : '');
+  const nameLen = (data.expeditionName || '').trim().length;
+  const headingSizeClass = nameLen > 45
+    ? 'heading-xs'
+    : (nameLen > 32 ? 'heading-sm' : (nameLen > 22 ? 'heading-md' : ''));
+
+  const pkgSizeClass = (data.packageDesc || '').trim().length > 35 ? 'pkg-sm' : '';
 
   const invoiceCss = getInvoiceCss();
 
@@ -997,6 +992,15 @@ function buildCanvaHtml(data, settings) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700&family=Roboto+Mono:ital,wght@0,400;0,500;0,600;0,700&display=swap" rel="stylesheet">
 <style id="olixora-invoice-head-styles">
+  @page { size: A4 portrait; margin: 0; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 210mm;
+    height: 296mm;
+    background: #ffffff;
+    overflow: hidden;
+  }
 ${invoiceCss}
 </style>
 </head>
@@ -1092,7 +1096,7 @@ ${invoiceCss}
           <tr>
             <td>
               <div class="package-title-cell">
-                <span class="package-name">${data.packageDesc}</span>
+                <span class="package-name ${pkgSizeClass}">${data.packageDesc}</span>
                 <span class="package-badge">${data.durationBadge} ${tableTierBadge}</span>
               </div>
             </td>
@@ -1165,7 +1169,7 @@ ${invoiceCss}
       <div class="signature-wrapper">
         <div class="signature-box">
           <div class="signature-img-wrap">
-            <img src="${companySignature}" class="signature-img" style="height: 58px; width: auto; max-width: 195px; object-fit: contain; display: block; filter: contrast(1.25);" crossorigin="anonymous" alt="Authorized Signature" />
+            <img src="${companySignature}" class="signature-img" style="height: 58px; width: auto; max-width: 195px; object-fit: contain; display: block;" crossorigin="anonymous" alt="Authorized Signature" />
           </div>
           <div class="signature-line"></div>
           <div class="signature-text-col">
@@ -1484,8 +1488,19 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     sandbox.style.margin = '0';
     sandbox.style.padding = '0';
 
-    // 3. Inject HTML content
-    sandbox.innerHTML = htmlContent;
+    // 3. Parse isolated #invoice node (with #invoice-scoped CSS only) so host CRM DOM/body is never altered
+    try {
+      const parser = new DOMParser();
+      const parsedDoc = parser.parseFromString(htmlContent, 'text/html');
+      const invoiceNode = parsedDoc.querySelector('#invoice');
+      if (invoiceNode) {
+        sandbox.appendChild(document.importNode(invoiceNode, true));
+      } else {
+        sandbox.innerHTML = htmlContent;
+      }
+    } catch (_parseErr) {
+      sandbox.innerHTML = htmlContent;
+    }
     document.body.appendChild(sandbox);
 
     try {

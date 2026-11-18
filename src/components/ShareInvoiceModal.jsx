@@ -112,13 +112,13 @@ export default function ShareInvoiceModal({
     try {
       let pdfBase64 = null;
       if (typeof getPdfBase64 === 'function') {
-        try {
-          pdfBase64 = await getPdfBase64();
-        } catch (pdfErr) {
-          console.warn('Could not extract PDF base64 for attachment:', pdfErr);
+        pdfBase64 = await getPdfBase64();
+        if (!pdfBase64 || typeof pdfBase64 !== 'string' || pdfBase64.length < 500) {
+          throw new Error('Invoice PDF rendering did not produce a valid attachment. Please retry so the traveler receives the exact invoice PDF.');
         }
       }
 
+      const cleanId = String(invoiceData.invoiceId || 'INV').trim();
       const result = await sendBookingConfirmationEmail({
         to: recipientEmail,
         cc: ccEmail,
@@ -126,7 +126,7 @@ export default function ShareInvoiceModal({
         invoiceData: compiledData,
         customHtml: previewHtml,
         pdfBase64: pdfBase64,
-        pdfFileName: `${invoiceData.invoiceId || 'INV'}.pdf`
+        pdfFileName: `${cleanId}.pdf`
       });
 
       setSendResult(result);
