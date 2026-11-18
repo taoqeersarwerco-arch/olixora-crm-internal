@@ -209,21 +209,26 @@ export function getInvoiceCss() {
     font-family: 'Poppins', sans-serif;
     color: #111111;
     background: #ffffff;
-    line-height: 1.35;
+    line-height: 1.4;
     font-size: 11px;
     width: 210mm;
     height: 296mm;
     margin: 0 auto;
     overflow: hidden;
+    -webkit-font-smoothing: antialiased;
   }
 
   .invoice-container {
     width: 210mm;
     height: 296mm;
+    min-height: 296mm;
     max-height: 296mm;
-    padding: 12mm 18mm 10mm 18mm;
+    padding: 18mm 20mm 16mm 20mm;
     margin: 0 auto;
     background: #ffffff !important;
+    font-family: 'Poppins', sans-serif;
+    color: #111111;
+    line-height: 1.4;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -237,20 +242,25 @@ export function getInvoiceCss() {
     box-sizing: border-box !important;
   }
 
+  .invoice-container p {
+    margin: 0;
+  }
+
   .brand-logo-img {
-    height: 40px !important;
+    height: 50px !important;
     width: auto !important;
-    max-width: 180px !important;
+    max-width: 220px !important;
     object-fit: contain !important;
     display: block !important;
   }
 
   .signature-img {
-    height: 42px !important;
+    height: 58px !important;
     width: auto !important;
-    max-width: 150px !important;
+    max-width: 195px !important;
     object-fit: contain !important;
     display: block !important;
+    filter: contrast(1.25);
   }
 
   /* 1. TOP HEADER */
@@ -258,24 +268,24 @@ export function getInvoiceCss() {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #E5E7EB;
+    padding-bottom: 18px;
+    border-bottom: 1.5px solid #E5E7EB;
   }
 
   .brand-left {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
   }
 
   .brand-address {
     font-family: 'Roboto Mono', monospace;
-    font-size: 8px;
+    font-size: 8.5px;
     font-weight: 500;
     color: #4B5563;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.9px;
     text-transform: uppercase;
-    margin-top: 3px;
+    margin-top: 2px;
   }
 
   .header-right {
@@ -287,25 +297,27 @@ export function getInvoiceCss() {
 
   .invoice-title {
     font-family: 'Poppins', sans-serif;
-    font-size: 26px;
+    font-size: 28px;
     font-weight: 600;
-    letter-spacing: 6px;
+    letter-spacing: 7px;
     color: #111111;
-    margin-right: -6px;
-    margin-bottom: 4px;
+    margin-right: -7px;
+    margin-bottom: 6px;
+    line-height: 1.1;
     text-transform: uppercase;
   }
 
   .meta-grid {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    font-size: 9.5px;
+    gap: 4px;
+    font-size: 10px;
   }
 
   .meta-row {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
     gap: 8px;
   }
 
@@ -315,7 +327,7 @@ export function getInvoiceCss() {
     color: #6B7280;
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    font-size: 9px;
+    font-size: 9.5px;
   }
 
   .meta-colon {
@@ -327,8 +339,8 @@ export function getInvoiceCss() {
     font-family: 'Roboto Mono', monospace;
     font-weight: 600;
     color: #111111;
-    font-size: 9.5px;
-    min-width: 105px;
+    font-size: 10px;
+    min-width: 108px;
     text-align: right;
   }
 
@@ -336,16 +348,17 @@ export function getInvoiceCss() {
   .expedition-banner {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
-    margin-top: 14px;
-    gap: 14px;
+    align-items: stretch;
+    margin-top: 26px;
+    gap: 18px;
   }
 
   .banner-left {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    max-width: 500px;
+    justify-content: space-between;
+    gap: 10px;
+    max-width: 470px;
     overflow-wrap: break-word;
     word-break: break-word;
   }
@@ -354,10 +367,10 @@ export function getInvoiceCss() {
     font-family: 'Roboto Mono', monospace;
     background: #111111;
     color: #ffffff;
-    font-size: 8px;
+    font-size: 8.5px;
     font-weight: 600;
-    letter-spacing: 1.1px;
-    padding: 3.5px 12px;
+    letter-spacing: 1.2px;
+    padding: 4.5px 14px;
     border-radius: 9999px;
     text-transform: uppercase;
     display: inline-block;
@@ -366,29 +379,30 @@ export function getInvoiceCss() {
 
   .expedition-heading {
     font-family: 'Poppins', sans-serif;
-    font-size: 24px;
+    font-size: 28px;
     font-weight: 600;
     color: #111111;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.4px;
     line-height: 1.15;
   }
 
   .expedition-heading.heading-md {
-    font-size: 21px;
+    font-size: 23px;
     line-height: 1.2;
   }
 
   .expedition-heading.heading-sm {
-    font-size: 18px;
+    font-size: 19px;
     line-height: 1.25;
   }
 
   .banner-right {
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     align-items: flex-end;
-    gap: 8px;
-    shrink: 0;
+    gap: 10px;
+    flex-shrink: 0;
   }
 
   .banner-pills-row {
@@ -404,22 +418,22 @@ export function getInvoiceCss() {
     background: #ffffff;
     color: #111111;
     border: 1.2px solid #D1D5DB;
-    font-size: 8px;
+    font-size: 8.5px;
     font-weight: 600;
-    letter-spacing: 1.2px;
-    padding: 3px 12px;
+    letter-spacing: 1.1px;
+    padding: 3.5px 12px;
     border-radius: 9999px;
     text-transform: uppercase;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 5px;
   }
 
   .pill-dot {
-    width: 4px;
-    height: 4px;
+    width: 4.5px;
+    height: 4.5px;
     border-radius: 50%;
-    background: #111111;
+    background: #054E2B;
     display: inline-block;
   }
 
@@ -427,25 +441,25 @@ export function getInvoiceCss() {
     background: #054E2B;
     color: #ffffff;
     border-radius: 12px;
-    padding: 8px 22px;
+    padding: 10px 24px;
     text-align: center;
-    min-width: 125px;
-    box-shadow: 0 4px 10px rgba(5, 78, 43, 0.15);
+    min-width: 136px;
+    box-shadow: 0 4px 10px rgba(5, 78, 43, 0.14);
   }
 
   .duration-label {
     font-family: 'Roboto Mono', monospace;
-    font-size: 7.5px;
+    font-size: 8px;
     font-weight: 500;
     letter-spacing: 2px;
-    opacity: 0.9;
+    color: #A7F3D0;
     text-transform: uppercase;
     margin-bottom: 2px;
   }
 
   .duration-value {
     font-family: 'Poppins', sans-serif;
-    font-size: 24px;
+    font-size: 25px;
     font-weight: 600;
     letter-spacing: 0.5px;
     line-height: 1.1;
@@ -455,82 +469,82 @@ export function getInvoiceCss() {
   .info-cards-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-top: 14px;
+    gap: 18px;
+    margin-top: 26px;
   }
 
   .info-card {
-    background: #F7F7F7;
+    background: #F8F9FA;
     border: 1px solid #E5E7EB;
-    border-radius: 10px;
-    padding: 10px 14px;
+    border-radius: 12px;
+    padding: 16px 20px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 88px;
+    min-height: 126px;
   }
 
   .card-header-label {
     font-family: 'Roboto Mono', monospace;
     font-size: 8.5px;
     font-weight: 600;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.9px;
     color: #6B7280;
     text-transform: uppercase;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
   }
 
   .card-main-title {
     font-family: 'Poppins', sans-serif;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
     color: #111111;
     line-height: 1.25;
-    margin-bottom: 3px;
+    margin-bottom: 4px;
   }
 
   .card-subtext {
     font-family: 'Poppins', sans-serif;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 400;
-    color: #4B5563;
-    line-height: 1.45;
+    color: #374151;
+    line-height: 1.5;
   }
 
   .card-divider {
     height: 1px;
     background: #E5E7EB;
-    margin: 8px 0;
+    margin: 12px 0 9px 0;
   }
 
   .card-footer-meta {
     font-family: 'Roboto Mono', monospace;
-    font-size: 8px;
-    font-weight: 500;
-    letter-spacing: 0.6px;
-    color: #374151;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    color: #1F2937;
     text-transform: uppercase;
   }
 
   /* 4. LINE ITEMS TABLE */
   .items-table {
     width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    margin-top: 14px;
-    border-radius: 8px;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    margin-top: 26px;
+    border-radius: 10px;
     overflow: hidden;
     border: 1px solid #E5E7EB;
   }
 
   .items-table thead th {
     font-family: 'Roboto Mono', monospace;
-    background: #F7F7F7;
+    background: #F8F9FA;
     color: #374151;
-    font-size: 8px;
+    font-size: 8.5px;
     font-weight: 600;
-    letter-spacing: 0.8px;
-    padding: 8px 14px;
+    letter-spacing: 0.9px;
+    padding: 12px 18px;
     text-align: left;
     text-transform: uppercase;
     border-bottom: 1px solid #E5E7EB;
@@ -538,22 +552,22 @@ export function getInvoiceCss() {
 
   .items-table th.col-pax {
     text-align: center;
-    width: 65px;
+    width: 72px;
   }
 
   .items-table th.col-price {
     text-align: right;
-    width: 110px;
+    width: 120px;
   }
 
   .items-table th.col-total {
     text-align: right;
-    width: 110px;
+    width: 120px;
   }
 
   .items-table tbody td {
-    padding: 9px 14px;
-    font-size: 9.5px;
+    padding: 18px 18px;
+    font-size: 10.5px;
     vertical-align: middle;
     background: #ffffff;
   }
@@ -561,99 +575,104 @@ export function getInvoiceCss() {
   .package-title-cell {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
   }
 
   .package-name {
     font-family: 'Poppins', sans-serif;
-    font-size: 12.5px;
+    font-size: 14px;
     font-weight: 600;
     color: #111111;
+    line-height: 1.25;
   }
 
   .package-badge {
     font-family: 'Roboto Mono', monospace;
     display: inline-block;
-    background: #E5E7EB;
-    color: #374151;
-    font-size: 7.5px;
+    background: #F3F4F6;
+    border: 1px solid #E5E7EB;
+    color: #4B5563;
+    font-size: 8px;
     font-weight: 600;
-    padding: 2.5px 8px;
-    border-radius: 4px;
+    padding: 2.5px 9px;
+    border-radius: 5px;
     width: fit-content;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
   }
 
   .cell-pax {
     font-family: 'Roboto Mono', monospace;
     text-align: center;
-    font-weight: 500;
-    font-size: 11px;
+    font-weight: 600;
+    font-size: 11.5px;
+    color: #111111;
   }
 
   .cell-price {
     font-family: 'Roboto Mono', monospace;
     text-align: right;
     font-weight: 500;
-    font-size: 11px;
+    font-size: 11.5px;
+    color: #374151;
   }
 
   .cell-total {
     font-family: 'Roboto Mono', monospace;
     text-align: right;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 11.5px;
     color: #111111;
   }
 
   /* 5. BOTTOM TWO-COLUMN SPLIT */
   .bottom-split {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 16px;
-    margin-top: 14px;
+    grid-template-columns: 1.04fr 0.96fr;
+    gap: 22px;
+    margin-top: 26px;
     align-items: stretch;
   }
 
   /* LEFT OPERATIONAL & TERMS CARD */
   .operational-card {
-    background: #F7F7F7;
+    background: #F8F9FA;
     border: 1px solid #E5E7EB;
-    border-radius: 10px;
-    padding: 10px 14px;
+    border-radius: 12px;
+    padding: 18px 20px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 8px;
+    gap: 16px;
   }
 
   .section-tag {
     font-family: 'Roboto Mono', monospace;
-    font-size: 8px;
+    font-size: 8.5px;
     font-weight: 600;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.7px;
     color: #111111;
     text-transform: uppercase;
     display: flex;
     align-items: center;
-    gap: 5px;
-    margin-bottom: 3px;
+    gap: 6px;
+    margin-bottom: 6px;
   }
 
   .green-bullet {
-    width: 5px;
-    height: 5px;
+    width: 5.5px;
+    height: 5.5px;
     border-radius: 50%;
-    background: #7ED957;
+    background: #054E2B;
     display: inline-block;
+    flex-shrink: 0;
   }
 
   .section-body-text {
     font-family: 'Poppins', sans-serif;
-    font-size: 8px;
+    font-size: 9.5px;
     font-weight: 400;
-    color: #4B5563;
-    line-height: 1.5;
+    color: #374151;
+    line-height: 1.6;
   }
 
   /* RIGHT FINANCIAL SECTION */
@@ -661,25 +680,26 @@ export function getInvoiceCss() {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 10px;
+    gap: 16px;
   }
 
   .fin-rows {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-    padding: 0 4px;
+    gap: 9px;
+    padding: 4px 4px 0 4px;
   }
 
   .fin-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
   }
 
   .fin-label {
     font-family: 'Roboto Mono', monospace;
-    font-size: 8.5px;
+    font-size: 9px;
     font-weight: 500;
     color: #4B5563;
     letter-spacing: 0.5px;
@@ -690,30 +710,32 @@ export function getInvoiceCss() {
     font-family: 'Roboto Mono', monospace;
     font-weight: 600;
     color: #111111;
-    font-size: 10px;
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   .fin-value.credit {
-    color: #7ED957;
+    color: #15803D;
   }
 
   .fin-divider {
     height: 1px;
     background: #E5E7EB;
-    margin: 2px 0;
+    margin: 5px 0;
   }
 
   .status-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
   }
 
   .status-label {
     font-family: 'Roboto Mono', monospace;
-    font-size: 8.5px;
+    font-size: 9px;
     font-weight: 500;
-    color: #6B7280;
+    color: #4B5563;
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
@@ -721,152 +743,167 @@ export function getInvoiceCss() {
   .status-badge {
     font-family: 'Roboto Mono', monospace;
     font-weight: 700;
-    color: #7ED957;
+    color: #054E2B;
+    background: #ECFDF5;
+    border: 1px solid #A7F3D0;
+    padding: 3px 9px;
+    border-radius: 5px;
     text-transform: uppercase;
-    letter-spacing: 0.8px;
-    font-size: 9px;
+    letter-spacing: 0.7px;
+    font-size: 8.5px;
+    white-space: nowrap;
   }
 
   /* DARK GREEN NET BALANCE CARD */
   .balance-card {
     background: #054E2B;
     color: #ffffff;
-    border-radius: 10px;
-    padding: 10px 14px;
+    border-radius: 12px;
+    padding: 16px 18px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 4px 10px rgba(5, 78, 43, 0.15);
+    gap: 12px;
+    box-shadow: 0 4px 12px rgba(5, 78, 43, 0.16);
   }
 
   .bal-left {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
   }
 
   .bal-title-row {
     font-family: 'Roboto Mono', monospace;
-    font-size: 7.5px;
+    font-size: 7.8px;
     font-weight: 600;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.7px;
     text-transform: uppercase;
     display: flex;
     align-items: center;
-    gap: 4px;
-    color: #52FF00;
+    gap: 5px;
+    color: #86EFAC;
   }
 
   .neon-bullet {
-    width: 4px;
-    height: 4px;
+    width: 5px;
+    height: 5px;
     border-radius: 50%;
-    background: #52FF00;
+    background: #86EFAC;
+    flex-shrink: 0;
   }
 
   .bal-due-date {
     font-family: 'Roboto Mono', monospace;
-    font-size: 7.5px;
-    color: #FFFFFF;
-    font-weight: 500;
+    font-size: 8.5px;
+    color: #F3F4F6;
+    font-weight: 400;
+    line-height: 1.4;
   }
 
   .bal-right {
     text-align: right;
+    flex-shrink: 0;
   }
 
   .bal-amount {
     font-family: 'Poppins', sans-serif;
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 1;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.05;
     letter-spacing: -0.3px;
+    color: #FFFFFF;
+    white-space: nowrap;
   }
 
   .bal-amount-sub {
     font-family: 'Roboto Mono', monospace;
-    font-size: 7px;
+    font-size: 7.5px;
     font-weight: 600;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.7px;
     text-transform: uppercase;
-    color: #52FF00;
-    margin-top: 2px;
+    color: #86EFAC;
+    margin-top: 4px;
+    white-space: nowrap;
   }
 
-  /* 6. SIGNATURE BLOCK */
+  /* 6. STACKED EXECUTIVE SIGNATURE BLOCK */
   .signature-wrapper {
     display: flex;
     justify-content: flex-end;
-    margin-top: 14px;
-    margin-bottom: 6px;
+    margin-top: 24px;
+    margin-bottom: 14px;
   }
 
   .signature-box {
     display: flex;
     flex-direction: column;
-    align-items: stretch;
-    width: 250px;
+    align-items: flex-end;
+    width: 220px;
   }
 
-  .signature-row {
+  .signature-img-wrap {
     display: flex;
+    justify-content: flex-end;
     align-items: flex-end;
-    justify-content: space-between;
-    padding-bottom: 3px;
-    padding-right: 4px;
+    width: 100%;
+    padding-bottom: 6px;
+  }
+
+  .signature-line {
+    height: 1.2px;
+    background: #94A3B8;
+    width: 100%;
+    margin-bottom: 7px;
   }
 
   .signature-text-col {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 1px;
-    margin-bottom: 2px;
+    gap: 2px;
   }
 
   .signatory-name {
     font-family: 'Poppins', sans-serif;
-    font-size: 9.5px;
+    font-size: 10.5px;
     font-weight: 600;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.6px;
     color: #111111;
     text-transform: uppercase;
   }
 
   .signatory-title {
     font-family: 'Roboto Mono', monospace;
-    font-size: 7px;
+    font-size: 7.5px;
     font-weight: 500;
-    letter-spacing: 0.8px;
+    letter-spacing: 0.9px;
     color: #6B7280;
     text-transform: uppercase;
   }
 
-  .signature-line {
-    height: 1px;
-    background: #CBD5E1;
-    width: 100%;
-  }
-
   /* 7. BOTTOM FOOTER */
   .footer-section {
-    border-top: 1px solid #E5E7EB;
-    padding-top: 8px;
+    border-top: 1.5px solid #E5E7EB;
+    padding-top: 12px;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
+    gap: 16px;
   }
 
   .footer-left {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
   }
 
   .footer-tagline {
     font-family: 'Poppins', sans-serif;
-    font-size: 7.5px;
-    font-weight: 400;
+    font-size: 8px;
+    font-weight: 500;
     letter-spacing: 0.8px;
     color: #6B7280;
     text-transform: uppercase;
@@ -874,10 +911,36 @@ export function getInvoiceCss() {
 
   .footer-url {
     font-family: 'Roboto Mono', monospace;
-    font-size: 8px;
+    font-size: 8.5px;
     font-weight: 600;
     letter-spacing: 1px;
     color: #054E2B;
+    text-transform: uppercase;
+  }
+
+  .footer-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    text-align: right;
+  }
+
+  .footer-doc-label {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 7.5px;
+    font-weight: 500;
+    letter-spacing: 0.9px;
+    color: #9CA3AF;
+    text-transform: uppercase;
+  }
+
+  .footer-doc-ref {
+    font-family: 'Roboto Mono', monospace;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    color: #4B5563;
     text-transform: uppercase;
   }
 `;
@@ -938,7 +1001,7 @@ ${invoiceCss}
 </style>
 </head>
 <body>
-  <div class="invoice-container" id="invoice" style="width: 210mm; height: 296mm; min-height: 296mm; max-height: 296mm; padding: 12mm 18mm 10mm 18mm; margin: 0 auto; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; position: relative; overflow: hidden;">
+  <div class="invoice-container" id="invoice" style="width: 210mm; height: 296mm; min-height: 296mm; max-height: 296mm; padding: 18mm 20mm 16mm 20mm; margin: 0 auto; background: #ffffff; font-family: 'Poppins', sans-serif; color: #111111; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; position: relative; overflow: hidden;">
     <style id="olixora-invoice-scoped-styles">
 ${invoiceCss}
     </style>
@@ -947,7 +1010,7 @@ ${invoiceCss}
       <!-- 1. TOP HEADER -->
       <div class="header">
         <div class="brand-left">
-          <img src="${companyLogo}" class="brand-logo-img" style="height: 40px; width: auto; max-width: 180px; object-fit: contain; display: block;" crossorigin="anonymous" alt="Olixora Logo" />
+          <img src="${companyLogo}" class="brand-logo-img" style="height: 50px; width: auto; max-width: 220px; object-fit: contain; display: block;" crossorigin="anonymous" alt="Olixora Logo" />
           <div class="brand-address">GIRIDIH, JHARKHAND - 815301</div>
         </div>
         <div class="header-right">
@@ -1051,7 +1114,7 @@ ${invoiceCss}
             </p>
           </div>
           <div>
-            <div class="section-tag" style="margin-top: 4px;">TERMS &amp; CONDITIONS:</div>
+            <div class="section-tag"><span class="green-bullet"></span> TERMS &amp; CONDITIONS</div>
             <p class="section-body-text">
               ${data.termsConditions || DEFAULT_TERMS_TEXT}
             </p>
@@ -1097,18 +1160,18 @@ ${invoiceCss}
       </div>
     </div>
 
-    <!-- 6. SIGNATURE & 7. FOOTER AT BOTTOM -->
+    <!-- 6. STACKED EXECUTIVE SIGNATURE & 7. BALANCED FOOTER AT BOTTOM -->
     <div>
       <div class="signature-wrapper">
         <div class="signature-box">
-          <div class="signature-row">
-            <img src="${companySignature}" class="signature-img" style="height: 42px; width: auto; max-width: 150px; object-fit: contain; display: block;" crossorigin="anonymous" alt="Authorized Signature" />
-            <div class="signature-text-col">
-              <div class="signatory-name">FAIZAN FIROZ</div>
-              <div class="signatory-title">C.E.O. OLIXORA</div>
-            </div>
+          <div class="signature-img-wrap">
+            <img src="${companySignature}" class="signature-img" style="height: 58px; width: auto; max-width: 195px; object-fit: contain; display: block; filter: contrast(1.25);" crossorigin="anonymous" alt="Authorized Signature" />
           </div>
           <div class="signature-line"></div>
+          <div class="signature-text-col">
+            <div class="signatory-name">FAIZAN FIROZ</div>
+            <div class="signatory-title">C.E.O. OLIXORA</div>
+          </div>
         </div>
       </div>
 
@@ -1116,6 +1179,10 @@ ${invoiceCss}
         <div class="footer-left">
           <div class="footer-tagline">OLIXORA &bull; EXPEDITIONS &bull; SKI COURSES &amp; HIGH-ALTITUDE TREKS</div>
           <div class="footer-url">WWW.OLIXORATRAVELS.COM</div>
+        </div>
+        <div class="footer-right">
+          <div class="footer-doc-label">AUTHORIZED ELECTRONIC INVOICE</div>
+          <div class="footer-doc-ref">REF: ${data.invoiceId}</div>
         </div>
       </div>
     </div>
@@ -1422,10 +1489,17 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     document.body.appendChild(sandbox);
 
     try {
-      // 4. Wait for Google Fonts to be ready
-      if (document.fonts && document.fonts.ready) {
+      // 4. Wait for Google Fonts (Poppins + Roboto Mono) to be explicitly loaded for 1:1 Preview === PDF parity
+      if (document.fonts) {
         try {
-          await document.fonts.ready;
+          await Promise.all([
+            document.fonts.load('400 12px Poppins'),
+            document.fonts.load('600 16px Poppins'),
+            document.fonts.load('700 22px Poppins'),
+            document.fonts.load('500 11px "Roboto Mono"'),
+            document.fonts.load('600 11px "Roboto Mono"'),
+            document.fonts.ready
+          ]);
         } catch (fontErr) {
           console.warn('Font loading wait warning:', fontErr);
         }
@@ -1447,16 +1521,16 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       const targetElement = sandbox.querySelector('#invoice') || sandbox;
 
       // Calibrated options:
-      // scale: 1.6 gives ultra-sharp vector lines, fonts and badges
-      // quality: 0.85 gives near-lossless JPEG fidelity while easily staying within the ~300 KB budget
+      // scale: 1.65 gives razor-sharp vector lines, fonts and badges matching the live iframe preview
+      // quality: 0.86 gives crisp JPEG fidelity while staying comfortably within the ~300 KB budget
       // compress: true applies native PDF stream Deflate compression
       // pagebreak: mode 'css' without 'avoid-all' guarantees single-page rendering without premature page breaks
       const opt = {
         margin: 0,
         filename: filename,
-        image: { type: 'jpeg', quality: 0.85 },
+        image: { type: 'jpeg', quality: 0.86 },
         html2canvas: {
-          scale: 1.6,
+          scale: 1.65,
           useCORS: true,
           logging: false,
           letterRendering: true,
