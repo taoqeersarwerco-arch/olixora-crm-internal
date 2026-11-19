@@ -449,26 +449,19 @@ export function generateBookingEmailHtml({
                 <tr>
                   <!-- Left: Icon Box (Fixed 44px Width) -->
                   <td width="44" align="center" valign="middle" style="padding: 12px 0 12px 14px; width: 44px; vertical-align: middle;">
-                    <div style="width: 34px; height: 34px; line-height: 34px; background-color: ${t.accentEmeraldDark}; border-radius: 8px; text-align: center; color: #34D399; font-size: 16px;">
-                      📄
+                    <div style="width: 34px; height: 34px; line-height: 34px; background-color: ${isDark ? '#054E2B' : '#DCFCE7'}; border-radius: 8px; text-align: center; color: ${isDark ? '#34D399' : '#054E2B'}; font-size: 16px;">
+                      📎
                     </div>
                   </td>
                   
-                  <!-- Center: Document Details (Left-Aligned) -->
-                  <td valign="middle" style="padding: 12px 12px 12px 12px; vertical-align: middle; text-align: left;">
-                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12.5px; font-weight: 700; color: ${t.textPrimary}; letter-spacing: -0.2px; line-height: 1.3;">
-                      Official Expedition Voucher &amp; Tax Invoice
+                  <!-- Right: Document Details & Non-breaking File Label (Full Width) -->
+                  <td valign="middle" style="padding: 12px 16px 12px 12px; vertical-align: middle; text-align: left;">
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12.5px; font-weight: 700; color: ${t.textPrimary}; line-height: 1.4;">
+                      Official A4 Tax Invoice (<span style="font-family: 'Roboto Mono', monospace; color: ${t.accentEmerald}; font-weight: 700; white-space: nowrap;">${invoiceId}.pdf</span>) is attached to this email.
                     </div>
-                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: ${t.textSecondary}; margin-top: 2px; line-height: 1.3;">
-                      <span style="font-family: 'Roboto Mono', monospace; color: ${t.accentEmerald}; font-weight: 700;">${invoiceId}.pdf</span> · Single-Page A4 · Attached to this email
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: ${t.textMuted}; margin-top: 2px;">
+                      Single-Page A4 PDF · Verified Himalayan Expedition Voucher
                     </div>
-                  </td>
-
-                  <!-- Right: Status Pill Badge (Fixed 88px Width) -->
-                  <td width="88" align="right" valign="middle" style="padding: 12px 14px 12px 0; width: 88px; vertical-align: middle; text-align: right;">
-                    <span style="display: inline-block; padding: 4px 9px; background-color: ${isDark ? 'rgba(52, 211, 153, 0.15)' : '#DCFCE7'}; border: 1px solid ${isDark ? 'rgba(52, 211, 153, 0.35)' : '#86EFAC'}; border-radius: 9999px; font-size: 9.5px; font-weight: 800; color: ${t.accentEmerald}; text-transform: uppercase; letter-spacing: 0.6px; white-space: nowrap;">
-                      📎 ATTACHED
-                    </span>
                   </td>
                 </tr>
               </table>
