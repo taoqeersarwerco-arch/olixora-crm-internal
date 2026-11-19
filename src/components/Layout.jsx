@@ -217,48 +217,83 @@ export default function Layout() {
       
       {/* ─── DESKTOP FIXED LEFT SIDEBAR (FIGMA PROTOTYPE SPEC: 260px) ─── */}
       <aside 
-        className="hidden lg:flex flex-col justify-between w-[260px] fixed left-0 top-0 bottom-0 bg-white border-r border-[#EBECEB] z-40 p-5 overflow-y-auto select-none"
+        className="hidden lg:flex flex-col justify-between w-[260px] fixed left-0 top-0 bottom-0 bg-[#FAFAFA] border-r border-[#EBECEB] z-40 p-3.5 overflow-y-auto custom-scrollbar select-none shadow-[1px_0_12px_rgba(0,0,0,0.015)]"
         aria-label="Sidebar Navigation"
       >
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3.5">
           
           {/* 1. Brand Logo */}
-          <div className="flex items-center gap-2.5 px-1 pt-1">
-            <div className="w-8 h-8 rounded-lg bg-[#1E5338] flex items-center justify-center text-white shadow-xs">
-              <Mountain size={18} strokeWidth={2.4} />
+          <div className="flex items-center justify-between px-1 pt-0.5">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1E5338] via-[#15462D] to-[#0A2618] flex items-center justify-center text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_2px_4px_rgba(15,58,36,0.18)] ring-1 ring-black/5">
+                <Mountain size={18} strokeWidth={2.4} />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-[19px] font-bold tracking-tight text-[#111827] leading-none font-sans">
+                  olixora
+                </span>
+                <span className="text-[9px] font-semibold text-[#8B98A5] tracking-wider uppercase mt-1">
+                  EXPEDITIONS OS
+                </span>
+              </div>
             </div>
-            <span className="text-xl font-bold tracking-tight text-[#111827] font-sans">
-              olixora
+            <span className="text-[10px] font-bold font-mono text-[#1E5338] bg-[#EAF3ED] px-1.5 py-0.5 rounded-md border border-[#1E5338]/15 tracking-tight">
+              v2.4
             </span>
           </div>
 
           {/* 2. Workspace Selector */}
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-[#8B98A5] tracking-wider uppercase px-1">
-              TRAVEL WORKSPACE
-            </span>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center justify-between px-1">
+              <span className="text-[10px] font-bold text-[#8B98A5] tracking-wider uppercase">
+                TRAVEL WORKSPACE
+              </span>
+              <span className="text-[9px] font-semibold text-[#10B981] flex items-center gap-1 font-mono">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
+                ACTIVE
+              </span>
+            </div>
+            
             <div 
               onClick={() => navigate('/organization')}
-              className="flex items-center justify-between p-2.5 rounded-xl border border-[#EBECEB] hover:border-[#D1D5DB] bg-white hover:bg-[#F8F9FA] cursor-pointer transition-colors shadow-2xs group"
+              className="p-1 rounded-2xl bg-gradient-to-b from-[#F3F4F6] to-[#E5E7EB]/70 border border-[#E5E7EB] hover:border-[#1E5338]/30 transition-all duration-200 cursor-pointer group active:scale-[0.985] shadow-2xs"
+              title="Open Organization Settings"
             >
-              <div className="flex flex-col text-left truncate">
-                <span className="text-xs font-semibold text-[#111827] truncate">
-                  {settings?.company_name || 'Olixora Adventures'}
-                </span>
-                <span className="text-[11px] text-[#6B7280]">
-                  Pro workspace
-                </span>
+              <div className="bg-white rounded-xl p-2.5 flex items-center justify-between border border-white/80 shadow-xs">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-7 h-7 rounded-lg bg-[#EAF3ED] text-[#1E5338] flex items-center justify-center font-bold text-xs shrink-0 border border-[#1E5338]/10 group-hover:scale-105 transition-transform">
+                    {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
+                  </div>
+                  <div className="flex flex-col text-left min-w-0">
+                    <span className="text-xs font-bold text-[#111827] group-hover:text-[#1E5338] transition-colors truncate">
+                      {settings?.company_name || 'Olixora Adventures'}
+                    </span>
+                    <span className="text-[10px] text-[#6B7280] truncate flex items-center gap-1">
+                      <span>HQ Desk</span>
+                      <span className="text-[#D1D5DB]">·</span>
+                      <span className="text-[#059669] font-medium">Govind Pashu</span>
+                    </span>
+                  </div>
+                </div>
+                <div className="w-5 h-5 rounded-md bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-center text-[#9CA3AF] group-hover:text-[#1E5338] group-hover:border-[#1E5338]/30 transition-all shrink-0 ml-1.5">
+                  <ChevronDown size={12} strokeWidth={2.4} />
+                </div>
               </div>
-              <ChevronDown size={14} className="text-[#9CA3AF] group-hover:text-[#4B5563] transition-colors shrink-0" />
             </div>
           </div>
 
           {/* 3. Main Navigation Links */}
           <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold text-[#8B98A5] tracking-wider uppercase px-1 mb-1">
-              WORKSPACE
-            </span>
-            <nav className="flex flex-col gap-1">
+            <div className="flex items-center justify-between px-1 mb-0.5">
+              <span className="text-[10px] font-bold text-[#8B98A5] tracking-wider uppercase">
+                WORKSPACE
+              </span>
+              <span className="text-[9px] font-mono text-[#D1D5DB]">
+                {navItems.length} VIEWS
+              </span>
+            </div>
+
+            <nav className="flex flex-col gap-0.5">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isItemActive = item.end 
@@ -270,27 +305,35 @@ export default function Layout() {
                     key={item.to}
                     to={item.to}
                     end={item.end}
-                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all ${
+                    className={`group relative flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 active:scale-[0.98] ${
                       isItemActive
-                        ? 'bg-[#EAF3ED] text-[#1E5338] font-semibold'
-                        : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
+                        ? 'bg-gradient-to-r from-[#EAF3ED] to-[#F3F8F5] text-[#1E5338] font-semibold border border-[#1E5338]/15 shadow-xs'
+                        : 'text-[#4B5563] hover:text-[#111827] hover:bg-white/90 hover:border-[#E5E7EB]/80 border border-transparent hover:shadow-2xs'
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      {/* Active indicator bar */}
+                      {isItemActive && (
+                        <span className="absolute left-1 w-1 h-4 rounded-full bg-[#1E5338] shadow-[0_0_8px_rgba(30,83,56,0.4)]" />
+                      )}
                       <Icon 
-                        size={17} 
-                        strokeWidth={isItemActive ? 2.3 : 1.9} 
-                        className={isItemActive ? 'text-[#1E5338]' : 'text-[#6B7280]'} 
+                        size={16} 
+                        strokeWidth={isItemActive ? 2.4 : 1.9} 
+                        className={`shrink-0 transition-transform duration-200 ${
+                          isItemActive 
+                            ? 'text-[#1E5338] scale-105' 
+                            : 'text-[#6B7280] group-hover:text-[#1E5338] group-hover:translate-x-0.5'
+                        }`} 
                       />
-                      <span>{item.label}</span>
+                      <span className="truncate">{item.label}</span>
                     </div>
 
-                    {/* Notification Count Pill (e.g. Enquiries [24]) */}
+                    {/* Dynamic Badge Pill */}
                     {item.badge !== undefined && (
-                      <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full transition-all shrink-0 ${
                         isItemActive
-                          ? 'bg-[#1E5338] text-white'
-                          : 'bg-[#F2F4F2] text-[#4B5563]'
+                          ? 'bg-[#1E5338] text-white shadow-xs'
+                          : 'bg-[#F3F4F6] text-[#4B5563] group-hover:bg-[#E5E7EB] border border-black/5'
                       }`}>
                         {item.badge}
                       </span>
@@ -300,23 +343,110 @@ export default function Layout() {
               })}
             </nav>
           </div>
+
+          {/* 4. Live Expedition Telemetry Widget (Fills center void with actionable mission control) */}
+          <div className="p-1 rounded-2xl bg-gradient-to-b from-[#F3F4F6] to-[#E5E7EB]/60 border border-[#E5E7EB] shadow-2xs">
+            <div className="bg-white rounded-xl p-2.5 border border-white/70 shadow-xs">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#1E5338]"></span>
+                  </span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#1E5338]">
+                    Field Telemetry
+                  </span>
+                </div>
+                <span className="text-[9px] font-mono text-[#9CA3AF]">
+                  LIVE
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-1.5 text-left">
+                <div 
+                  onClick={() => navigate('/experiences')}
+                  className="p-1.5 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/60 border border-[#F3F4F6] hover:border-[#1E5338]/20 transition-all cursor-pointer group"
+                >
+                  <span className="text-[9px] font-semibold text-[#8B98A5] uppercase tracking-wider block">ROUTES</span>
+                  <span className="text-xs font-bold text-[#111827] group-hover:text-[#1E5338] transition-colors">
+                    {allData.trips?.length || 8} Active
+                  </span>
+                </div>
+                <div 
+                  onClick={() => navigate('/confirmed')}
+                  className="p-1.5 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/60 border border-[#F3F4F6] hover:border-[#1E5338]/20 transition-all cursor-pointer group"
+                >
+                  <span className="text-[9px] font-semibold text-[#8B98A5] uppercase tracking-wider block">TRAVELERS</span>
+                  <span className="text-xs font-bold text-[#111827] group-hover:text-[#1E5338] transition-colors">
+                    {allData.customers?.filter(c => (c.status || '').toLowerCase().includes('confirm')).length || allData.customers?.length || 0} Pax
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsCommandOpen(true)}
+                className="mt-2 w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/50 border border-[#E5E7EB] hover:border-[#1E5338]/20 text-[11px] font-medium text-[#4B5563] hover:text-[#1E5338] transition-all shadow-2xs group cursor-pointer"
+              >
+                <span className="flex items-center gap-1.5">
+                  <Search size={11} className="text-[#9CA3AF] group-hover:text-[#1E5338]" />
+                  <span>Quick Command</span>
+                </span>
+                <kbd className="text-[9px] font-mono bg-white border border-[#E5E7EB] px-1 rounded text-[#9CA3AF] shadow-2xs">
+                  ⌘K
+                </kbd>
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* 4. Bottom Guidance Card & Sign Out */}
-        <div className="flex flex-col gap-3 pt-4 border-t border-[#EBECEB]">
+        {/* 5. Bottom Guidance & Operator Profile Dock */}
+        <div className="flex flex-col gap-2 pt-2.5 border-t border-[#E5E7EB]">
+          
+          {/* Help Card */}
           <div 
             onClick={() => navigate('/manual')}
-            className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] hover:border-[#D1D5DB] cursor-pointer transition-colors"
+            className="p-1 rounded-2xl bg-gradient-to-b from-[#F3F4F6] to-[#E5E7EB]/60 border border-[#E5E7EB] hover:border-[#1E5338]/30 transition-all duration-200 cursor-pointer group active:scale-[0.985] shadow-2xs"
+            title="Open Field Manual & Documentation"
           >
-            <div className="w-5 h-5 rounded-full bg-white border border-[#EBECEB] flex items-center justify-center text-[#6B7280] shrink-0 mt-0.5">
-              <HelpCircle size={12} />
+            <div className="bg-white rounded-xl p-2 flex items-center gap-2 border border-white/80 shadow-xs">
+              <div className="w-6 h-6 rounded-lg bg-[#EAF3ED] border border-[#1E5338]/10 flex items-center justify-center text-[#1E5338] shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
+                <HelpCircle size={12} strokeWidth={2.2} />
+              </div>
+              <div className="flex flex-col text-left min-w-0 flex-1">
+                <span className="text-xs font-bold text-[#111827] group-hover:text-[#1E5338] transition-colors truncate leading-tight">
+                  Field Manual
+                </span>
+                <span className="text-[10px] text-[#6B7280] flex items-center gap-1 truncate">
+                  Guide & Docs <ArrowUpRight size={10} className="text-[#9CA3AF] group-hover:text-[#1E5338] transition-colors" />
+                </span>
+              </div>
             </div>
-            <div className="flex flex-col text-left text-xs">
-              <span className="font-semibold text-[#111827]">A little guidance?</span>
-              <span className="text-[11px] text-[#6B7280] flex items-center gap-1 hover:text-[#1E5338]">
-                Visit the help center <ArrowUpRight size={11} />
-              </span>
+          </div>
+
+          {/* Operator Profile Dock */}
+          <div className="flex items-center justify-between p-2 rounded-xl bg-white border border-[#E5E7EB] shadow-2xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#1E5338] to-[#0A2618] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs ring-1 ring-black/5">
+                {displayName.charAt(0).toUpperCase()}
+              </div>
+              <div className="flex flex-col min-w-0 text-left">
+                <span className="text-xs font-bold text-[#111827] truncate leading-tight">
+                  {displayName}
+                </span>
+                <span className="text-[10px] text-[#8B98A5] truncate font-medium">
+                  Lead Dispatcher
+                </span>
+              </div>
             </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Sign Out"
+              className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 cursor-pointer"
+            >
+              <LogOut size={13} strokeWidth={2} />
+            </button>
           </div>
         </div>
       </aside>
@@ -501,44 +631,73 @@ export default function Layout() {
       {/* ─── MOBILE DRAWER OVERLAY ─── */}
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div className="fixed inset-0 bg-black/30 backdrop-blur-xs" onClick={closeMenu} />
-          <div className="relative w-72 bg-white h-full p-5 flex flex-col justify-between z-10 shadow-2xl animate-fadeIn">
-            <div className="flex flex-col gap-6">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#1E5338] flex items-center justify-center text-white">
+          <div className="fixed inset-0 bg-black/40 backdrop-blur-xs" onClick={closeMenu} />
+          <div className="relative w-72 bg-[#FAFAFA] h-full p-4 flex flex-col justify-between z-10 shadow-2xl animate-fadeIn custom-scrollbar overflow-y-auto">
+            <div className="flex flex-col gap-5">
+              <div className="flex items-center justify-between px-1">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1E5338] via-[#15462D] to-[#0A2618] flex items-center justify-center text-white shadow-xs">
                     <Mountain size={18} strokeWidth={2.4} />
                   </div>
-                  <span className="text-xl font-bold tracking-tight text-[#111827]">olixora</span>
+                  <div className="flex flex-col">
+                    <span className="text-[19px] font-bold tracking-tight text-[#111827] leading-none">olixora</span>
+                    <span className="text-[9px] font-semibold text-[#8B98A5] tracking-wider uppercase mt-1">EXPEDITIONS OS</span>
+                  </div>
                 </div>
-                <button onClick={closeMenu} className="p-1 rounded-lg text-[#6B7280] hover:bg-[#F8F9FA]">
+                <button onClick={closeMenu} className="p-1.5 rounded-lg text-[#6B7280] hover:bg-white hover:shadow-2xs transition-all">
                   <X size={18} />
                 </button>
               </div>
 
+              {/* Mobile Workspace Selector */}
+              <div 
+                onClick={() => { closeMenu(); navigate('/organization'); }}
+                className="p-1 rounded-2xl bg-gradient-to-b from-[#F3F4F6] to-[#E5E7EB]/70 border border-[#E5E7EB] cursor-pointer"
+              >
+                <div className="bg-white rounded-xl p-2.5 flex items-center justify-between shadow-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-6 h-6 rounded-md bg-[#EAF3ED] text-[#1E5338] flex items-center justify-center font-bold text-xs shrink-0">
+                      {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
+                    </div>
+                    <span className="text-xs font-bold text-[#111827] truncate">
+                      {settings?.company_name || 'Olixora Adventures'}
+                    </span>
+                  </div>
+                  <ChevronDown size={12} className="text-[#9CA3AF]" />
+                </div>
+              </div>
+
+              {/* Navigation Items */}
               <nav className="flex flex-col gap-1">
                 {navItems.map((item) => {
                   const Icon = item.icon;
+                  const isItemActive = item.end 
+                    ? location.pathname === item.to 
+                    : (location.pathname.startsWith(item.to) || (item.to === '/enquiries' && location.pathname === '/customers'));
+
                   return (
                     <NavLink
                       key={item.to}
                       to={item.to}
                       end={item.end}
                       onClick={closeMenu}
-                      className={({ isActive }) => `
-                        flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all
-                        ${isActive 
-                          ? 'bg-[#EAF3ED] text-[#1E5338] font-semibold' 
-                          : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
-                        }
-                      `}
+                      className={`group relative flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all ${
+                        isItemActive 
+                          ? 'bg-gradient-to-r from-[#EAF3ED] to-[#F3F8F5] text-[#1E5338] font-semibold border border-[#1E5338]/15 shadow-xs' 
+                          : 'text-[#4B5563] hover:text-[#111827] hover:bg-white/80'
+                      }`}
                     >
-                      <div className="flex items-center gap-3">
-                        <Icon size={17} />
-                        <span>{item.label}</span>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        {isItemActive && (
+                          <span className="absolute left-1 w-1 h-4 rounded-full bg-[#1E5338]" />
+                        )}
+                        <Icon size={16} strokeWidth={isItemActive ? 2.4 : 1.9} className={isItemActive ? 'text-[#1E5338]' : 'text-[#6B7280]'} />
+                        <span className="truncate">{item.label}</span>
                       </div>
                       {item.badge !== undefined && (
-                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#1E5338] text-white">
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          isItemActive ? 'bg-[#1E5338] text-white shadow-xs' : 'bg-[#F3F4F6] text-[#4B5563]'
+                        }`}>
                           {item.badge}
                         </span>
                       )}
@@ -548,13 +707,30 @@ export default function Layout() {
               </nav>
             </div>
 
-            <button
-              onClick={() => { closeMenu(); handleLogout(); }}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50"
-            >
-              <LogOut size={16} />
-              <span>Sign Out</span>
-            </button>
+            <div className="flex flex-col gap-2 pt-3 border-t border-[#E5E7EB]">
+              <div className="flex items-center justify-between p-2 rounded-xl bg-white border border-[#E5E7EB] shadow-2xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#1E5338] to-[#0A2618] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                    {displayName.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="flex flex-col min-w-0 text-left">
+                    <span className="text-xs font-bold text-[#111827] truncate">
+                      {displayName}
+                    </span>
+                    <span className="text-[10px] text-[#8B98A5] truncate">
+                      Lead Dispatcher
+                    </span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => { closeMenu(); handleLogout(); }}
+                  className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                  title="Sign Out"
+                >
+                  <LogOut size={14} />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
