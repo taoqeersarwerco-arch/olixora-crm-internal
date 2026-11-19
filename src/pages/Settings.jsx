@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { 
   Users, 
   Compass, 
-  ShieldCheck, 
   CreditCard, 
   Plug, 
   Plus, 
@@ -23,7 +22,15 @@ import {
   Sparkles, 
   X,
   Search,
-  ArrowRight
+  ArrowRight,
+  QrCode,
+  Send,
+  CheckCircle2,
+  Copy,
+  Smartphone,
+  Shield,
+  FileCode2,
+  Layers
 } from 'lucide-react';
 import { 
   getTeamMembers, 
@@ -36,10 +43,13 @@ import {
   getOrganizationConfig, 
   saveOrganizationConfig, 
   getMountainGuides, 
-  saveMountainGuides, 
+  saveMountainGuide,
+  deleteMountainGuide, 
   getMetaConfig, 
   saveMetaConfig, 
   testMetaConnection,
+  generateUpiPaymentDetails,
+  sendHostingerDiagnosticPing,
   DEFAULT_TRANSIT_HUBS
 } from '../services/organizationService';
 import { useDialog } from '../Store';
@@ -70,14 +80,15 @@ export default function Settings({ defaultTab = 'team' }) {
   const { showAlert, showConfirm } = useDialog();
   const { refreshSettings } = useCompanySettings();
 
-  // Normalize default tab
+  // Normalize default tab ('members' / 'roles' / 'team' -> 'team')
   const resolvedTab = (defaultTab === 'members' || defaultTab === 'roles') ? 'team' : (defaultTab || 'team');
   const [activeTab, setActiveTab] = useState(resolvedTab);
 
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
+  const [dbSyncStatus, setDbSyncStatus] = useState('Checking connection...');
 
-  // Tab 1: Team & Staff
+  // ── TAB 1: TEAM & ACCESS CONTROL ──
   const [teamMembers, setTeamMembers] = useState([]);
   const [memberSearch, setMemberSearch] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
@@ -86,25 +97,28 @@ export default function Settings({ defaultTab = 'team' }) {
   const [inviteLastName, setInviteLastName] = useState('');
   const [isSendingInvite, setIsSendingInvite] = useState(false);
 
-  // Tab 1 (Part 2): Mountain Guides & Field Leaders
+  // ── TAB 2: MOUNTAIN GUIDES & FIELD LEADERS ──
   const [mountainGuides, setMountainGuides] = useState([]);
+  const [guideSearch, setGuideSearch] = useState('');
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
+  const [editingGuideId, setEditingGuideId] = useState(null);
   const [guideFormData, setGuideFormData] = useState({
     name: '',
     phone: '',
     role: 'High-Altitude Expedition Leader',
     base_hub: 'Sankri / Dehradun',
-    certifications: 'NIM Uttarkashi (Advance)',
+    certifications: 'NIM Uttarkashi (Advance), IMF Certified',
     emergency_contact: '',
-    assigned_routes: ''
+    assigned_routes: 'Kedarkantha, Har Ki Dun',
+    status: 'Active'
   });
 
-  // Tab 2: Brand Identity & Operational Hubs
+  // ── TAB 3: BRAND & OPERATIONAL HUBS ──
   const [brandForm, setBrandForm] = useState({
-    company_name: 'Olixora Travels',
+    company_name: 'Olixora',
     company_tagline: 'Plan Less, Explore More',
     company_website: 'https://olixoratravels.com',
-    company_address: 'Dehradun & Leh, India',
+    company_address: 'Giridih, Jharkhand - 815301',
     support_email: 'info@olixoratravels.com',
     booking_email: 'customercare@olixoratravels.com',
     logo_url: '',
@@ -112,24 +126,26 @@ export default function Settings({ defaultTab = 'team' }) {
     transit_hubs: DEFAULT_TRANSIT_HUBS
   });
   const [newHubInput, setNewHubInput] = useState('');
+  const [logoPreviewBg, setLogoPreviewBg] = useState('light'); // 'light' | 'dark'
   const [isSavingBrand, setIsSavingBrand] = useState(false);
 
-  // Tab 3: Remittance, Invoicing & Mountain Protocols
+  // ── TAB 4: REMITTANCE, INVOICING & LEGAL PROTOCOLS ──
   const [financeForm, setFinanceForm] = useState({
-    bank_name: '',
-    account_name: '',
-    account_number: '',
-    ifsc_code: '',
-    branch: '',
-    upi_id: '',
-    gstin: '',
+    bank_name: 'HDFC Bank',
+    account_name: 'Olixora Travels',
+    account_number: '50200089123456',
+    ifsc_code: 'HDFC0001234',
+    branch: 'Dehradun Alpine Branch',
+    upi_id: 'olixora@okaxis',
+    gstin: '05AAAAO0000A1Z5',
     advance_amount_default: 500,
     settlement_timing: 'Day 01 Rendezvous arrival via UPI / Cash',
     terms_text: ''
   });
   const [isSavingFinance, setIsSavingFinance] = useState(false);
+  const [copiedUpi, setCopiedUpi] = useState(false);
 
-  // Tab 4: Connected Systems & Meta Graph API
+  // ── TAB 5: CONNECTED SYSTEMS & COMMUNICATIONS ──
   const [metaForm, setMetaForm] = useState({
     ig_handle: 'olixora_travels',
     meta_token: '',
@@ -141,10 +157,16 @@ export default function Settings({ defaultTab = 'team' }) {
   const [metaTestResult, setMetaTestResult] = useState(null);
   const [isSavingMeta, setIsSavingMeta] = useState(false);
 
-  // Security / Password Form
-  const [passwordForm, setPasswordForm] = useState({ newPassword: '', confirmPassword: '' });
+  // SMTP Test Diagnostics
+  const [testRecipientEmail, setTestRecipientEmail] = useState('');
+  const [isSendingTestEmail, setIsSendingTestEmail] = useState(false);
+  const [smtpTestResult, setSmtpTestResult] = useState(null);
 
-  // Load Organization Data
+  // Password Update
+  const [passwordForm, setPasswordForm] = useState({ newPassword: '', confirmPassword: '' });
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
+
+  // Load Organization Data on Mount
   useEffect(() => {
     loadAllOrganizationData();
   }, []);
@@ -161,31 +183,35 @@ export default function Settings({ defaultTab = 'team' }) {
       ]);
 
       setCurrentUser(user);
+      if (user?.email && !testRecipientEmail) {
+        setTestRecipientEmail(user.email);
+      }
+
       setTeamMembers(Array.isArray(members) ? members : []);
       setMountainGuides(Array.isArray(guides) ? guides : []);
 
       if (orgConfig) {
         setBrandForm({
-          company_name: orgConfig.company_name,
+          company_name: orgConfig.company_name || 'Olixora',
           company_tagline: orgConfig.company_tagline || 'Plan Less, Explore More',
-          company_website: orgConfig.company_website,
-          company_address: orgConfig.company_address,
-          support_email: orgConfig.support_email,
-          booking_email: orgConfig.booking_email,
-          logo_url: orgConfig.logo_url,
-          signature_url: orgConfig.signature_url,
+          company_website: orgConfig.company_website || 'https://olixoratravels.com',
+          company_address: orgConfig.company_address || 'Giridih, Jharkhand - 815301',
+          support_email: orgConfig.support_email || 'info@olixoratravels.com',
+          booking_email: orgConfig.booking_email || 'customercare@olixoratravels.com',
+          logo_url: orgConfig.logo_url || '',
+          signature_url: orgConfig.signature_url || '',
           transit_hubs: orgConfig.transit_hubs || DEFAULT_TRANSIT_HUBS
         });
 
         setFinanceForm({
-          bank_name: orgConfig.bank_details?.bank_name || '',
-          account_name: orgConfig.bank_details?.account_name || '',
+          bank_name: orgConfig.bank_details?.bank_name || 'HDFC Bank',
+          account_name: orgConfig.bank_details?.account_name || 'Olixora Travels',
           account_number: orgConfig.bank_details?.account_number || '',
           ifsc_code: orgConfig.bank_details?.ifsc_code || '',
           branch: orgConfig.bank_details?.branch || '',
           upi_id: orgConfig.bank_details?.upi_id || 'olixora@okaxis',
           gstin: orgConfig.bank_details?.gstin || '',
-          advance_amount_default: orgConfig.advance_amount_default || 500,
+          advance_amount_default: orgConfig.advance_amount_default ?? 500,
           settlement_timing: orgConfig.settlement_timing || 'Day 01 Rendezvous arrival via UPI / Cash',
           terms_text: orgConfig.terms_text || ''
         });
@@ -195,18 +221,20 @@ export default function Settings({ defaultTab = 'team' }) {
         setMetaForm(meta);
       }
 
+      setDbSyncStatus('Cloud Synchronized');
     } catch (err) {
-      console.error('Error loading organization:', err);
+      console.error('Error loading organization data:', err);
+      setDbSyncStatus('Local Cache Mode');
     } finally {
       setLoading(false);
     }
   }
 
-  // --- TEAM MEMBER ACTIONS ---
+  // ── TEAM MEMBER ACTIONS ──
   const handleAddMember = async (e) => {
     e.preventDefault();
     if (!inviteEmail.trim()) {
-      showAlert('Required', 'Please enter a valid work email address.', 'warning');
+      showAlert('Email Required', 'Please enter a valid work email address.', 'warning');
       return;
     }
 
@@ -215,11 +243,11 @@ export default function Settings({ defaultTab = 'team' }) {
       await addTeamMember({
         email: inviteEmail.trim().toLowerCase(),
         role: inviteRole,
-        first_name: inviteFirstName || inviteEmail.split('@')[0],
-        last_name: inviteLastName || ''
+        first_name: inviteFirstName.trim() || inviteEmail.split('@')[0],
+        last_name: inviteLastName.trim() || ''
       });
 
-      showAlert('Team Member Added', `${inviteEmail} has been added with ${inviteRole} permissions.`, 'success');
+      showAlert('Team Member Added', `${inviteEmail} has been granted access with ${inviteRole} permissions.`, 'success');
       setInviteEmail('');
       setInviteFirstName('');
       setInviteLastName('');
@@ -234,59 +262,127 @@ export default function Settings({ defaultTab = 'team' }) {
   };
 
   const handleRemoveMember = async (id, name) => {
-    const confirmed = await showConfirm('Remove Teammate', `Are you sure you want to revoke access for ${name}?`, 'Remove Access', true);
+    const confirmed = await showConfirm(
+      'Revoke Workspace Access', 
+      `Are you sure you want to revoke CRM access for ${name}?`, 
+      'Revoke Access', 
+      true
+    );
     if (!confirmed) return;
 
     try {
       await removeTeamMember(id);
-      showAlert('Removed', `${name} has been removed.`, 'success');
+      showAlert('Access Revoked', `${name} has been removed from workspace operators.`, 'success');
       setTeamMembers(prev => prev.filter(m => m.id !== id));
     } catch (err) {
       showAlert('Error', err.message, 'error');
     }
   };
 
-  // --- MOUNTAIN GUIDES ACTIONS ---
-  const handleSaveGuide = (e) => {
+  const handleUpdatePassword = async (e) => {
     e.preventDefault();
-    if (!guideFormData.name.trim() || !guideFormData.phone.trim()) {
-      showAlert('Required', 'Guide name and phone number are required.', 'warning');
+    if (!passwordForm.newPassword || passwordForm.newPassword.length < 6) {
+      showAlert('Password Length', 'Password must be at least 6 characters.', 'warning');
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      showAlert('Password Mismatch', 'New password and confirmation do not match.', 'warning');
       return;
     }
 
-    const newGuide = {
-      id: `guide-${Date.now()}`,
-      ...guideFormData
-    };
+    try {
+      setIsUpdatingPassword(true);
+      await updateUserPassword(passwordForm.newPassword);
+      showAlert('Password Updated', 'Your operator credentials have been securely updated.', 'success');
+      setPasswordForm({ newPassword: '', confirmPassword: '' });
+    } catch (err) {
+      showAlert('Error', err.message, 'error');
+    } finally {
+      setIsUpdatingPassword(false);
+    }
+  };
 
-    const updated = [...mountainGuides, newGuide];
-    setMountainGuides(updated);
-    saveMountainGuides(updated);
-    setIsGuideModalOpen(false);
-    showAlert('Guide Registered', `${newGuide.name} has been registered to Olixora field operations.`, 'success');
-
+  // ── MOUNTAIN GUIDES ACTIONS ──
+  const handleOpenAddGuide = () => {
+    setEditingGuideId(null);
     setGuideFormData({
       name: '',
       phone: '',
       role: 'High-Altitude Expedition Leader',
       base_hub: 'Sankri / Dehradun',
-      certifications: 'NIM Uttarkashi (Advance)',
+      certifications: 'NIM Uttarkashi (Advance), IMF Certified',
       emergency_contact: '',
-      assigned_routes: ''
+      assigned_routes: '',
+      status: 'Active'
     });
+    setIsGuideModalOpen(true);
   };
 
-  const handleDeleteGuide = async (id, name) => {
-    const confirmed = await showConfirm('Remove Guide', `Remove ${name} from field operations directory?`, 'Remove', true);
-    if (confirmed) {
-      const updated = mountainGuides.filter(g => g.id !== id);
-      setMountainGuides(updated);
-      saveMountainGuides(updated);
-      showAlert('Removed', `${name} has been removed.`, 'success');
+  const handleOpenEditGuide = (guide) => {
+    setEditingGuideId(guide.id);
+    setGuideFormData({
+      name: guide.name || '',
+      phone: guide.phone || '',
+      role: guide.role || 'High-Altitude Expedition Leader',
+      base_hub: guide.base_hub || 'Sankri / Dehradun',
+      certifications: guide.certifications || '',
+      emergency_contact: guide.emergency_contact || '',
+      assigned_routes: guide.assigned_routes || '',
+      status: guide.status || 'Active'
+    });
+    setIsGuideModalOpen(true);
+  };
+
+  const handleSaveGuideSubmit = async (e) => {
+    e.preventDefault();
+    if (!guideFormData.name.trim() || !guideFormData.phone.trim()) {
+      showAlert('Required Fields', 'Guide full name and primary phone/WhatsApp number are required.', 'warning');
+      return;
+    }
+
+    try {
+      const guidePayload = {
+        ...guideFormData,
+        id: editingGuideId || undefined
+      };
+
+      const saved = await saveMountainGuide(guidePayload);
+      showAlert(
+        editingGuideId ? 'Guide Updated' : 'Guide Registered',
+        `${saved.name} is saved to Olixora field operations.`,
+        'success'
+      );
+
+      const refreshed = await getMountainGuides();
+      setMountainGuides(refreshed);
+      setIsGuideModalOpen(false);
+    } catch (err) {
+      showAlert('Error', err.message, 'error');
     }
   };
 
-  // --- BRAND & HUBS ACTIONS ---
+  const handleDeleteGuideConfirm = async (id, name) => {
+    const confirmed = await showConfirm(
+      'Remove Mountain Guide',
+      `Are you sure you want to delete ${name} from field operations directory?`,
+      'Remove',
+      true
+    );
+    if (confirmed) {
+      await deleteMountainGuide(id);
+      setMountainGuides(prev => prev.filter(g => g.id !== id));
+      showAlert('Removed', `${name} has been removed from active rosters.`, 'success');
+    }
+  };
+
+  const handleToggleGuideStatus = async (guide) => {
+    const nextStatus = guide.status === 'Active' ? 'On-Expedition' : (guide.status === 'On-Expedition' ? 'Off-Duty' : 'Active');
+    const updated = { ...guide, status: nextStatus };
+    await saveMountainGuide(updated);
+    setMountainGuides(prev => prev.map(g => g.id === guide.id ? updated : g));
+  };
+
+  // ── BRAND & TRANSIT HUBS ACTIONS ──
   const handleAddHub = () => {
     if (!newHubInput.trim()) return;
     const clean = newHubInput.trim().toUpperCase();
@@ -310,7 +406,7 @@ export default function Settings({ defaultTab = 'team' }) {
     e.preventDefault();
     try {
       setIsSavingBrand(true);
-      await saveOrganizationConfig({
+      const res = await saveOrganizationConfig({
         ...brandForm,
         bank_details: {
           bank_name: financeForm.bank_name,
@@ -325,8 +421,9 @@ export default function Settings({ defaultTab = 'team' }) {
         settlement_timing: financeForm.settlement_timing,
         terms_text: financeForm.terms_text
       });
+
       refreshSettings();
-      showAlert('Brand Saved', 'Brand identity, official tagline, and transit hubs updated successfully.', 'success');
+      showAlert('Brand Saved', `Brand settings and transit hubs updated successfully (${res.mode} mode).`, 'success');
     } catch (err) {
       showAlert('Error', err.message, 'error');
     } finally {
@@ -334,12 +431,12 @@ export default function Settings({ defaultTab = 'team' }) {
     }
   };
 
-  // --- FINANCE ACTIONS ---
+  // ── REMITTANCE & FINANCE ACTIONS ──
   const handleSaveFinance = async (e) => {
     e.preventDefault();
     try {
       setIsSavingFinance(true);
-      await saveOrganizationConfig({
+      const res = await saveOrganizationConfig({
         ...brandForm,
         bank_details: {
           bank_name: financeForm.bank_name,
@@ -354,8 +451,9 @@ export default function Settings({ defaultTab = 'team' }) {
         settlement_timing: financeForm.settlement_timing,
         terms_text: financeForm.terms_text
       });
+
       refreshSettings();
-      showAlert('Financial Standards Saved', 'Bank remittance, UPI ID, and mountain protocols saved.', 'success');
+      showAlert('Remittance Standards Saved', `Bank remittance, UPI ID, and mountain legal protocols saved (${res.mode} mode).`, 'success');
     } catch (err) {
       showAlert('Error', err.message, 'error');
     } finally {
@@ -363,7 +461,7 @@ export default function Settings({ defaultTab = 'team' }) {
     }
   };
 
-  // --- META GRAPH API ACTIONS ---
+  // ── META GRAPH API ACTIONS ──
   const handleTestMetaConnection = async () => {
     if (!metaForm.meta_token) {
       showAlert('Token Required', 'Please enter your Meta Graph API Access Token before testing.', 'warning');
@@ -402,6 +500,34 @@ export default function Settings({ defaultTab = 'team' }) {
     }
   };
 
+  // ── SMTP TEST DIAGNOSTIC ACTION ──
+  const handleSendTestSmtpPing = async () => {
+    if (!testRecipientEmail || !testRecipientEmail.includes('@')) {
+      showAlert('Valid Email Required', 'Please enter a valid recipient email to receive the test ping.', 'warning');
+      return;
+    }
+
+    try {
+      setIsSendingTestEmail(true);
+      setSmtpTestResult(null);
+
+      const res = await sendHostingerDiagnosticPing(testRecipientEmail);
+      setSmtpTestResult(res);
+
+      if (res.success) {
+        showAlert('SMTP Verified', res.message, 'success');
+      } else {
+        showAlert('SMTP Relay Notice', res.error, 'warning');
+      }
+    } catch (err) {
+      setSmtpTestResult({ success: false, error: err.message });
+      showAlert('Error', err.message, 'error');
+    } finally {
+      setIsSendingTestEmail(false);
+    }
+  };
+
+  // Founder super admin representation
   const founderRecord = {
     id: 'founder',
     first_name: 'Taoqeer',
@@ -420,155 +546,203 @@ export default function Settings({ defaultTab = 'team' }) {
     return `${m.first_name || ''} ${m.last_name || ''} ${m.email || ''}`.toLowerCase().includes(q);
   });
 
+  const filteredGuides = mountainGuides.filter(g => {
+    if (!guideSearch.trim()) return true;
+    const q = guideSearch.toLowerCase();
+    return `${g.name || ''} ${g.role || ''} ${g.base_hub || ''} ${g.assigned_routes || ''}`.toLowerCase().includes(q);
+  });
+
+  // Real-time Dynamic UPI QR Code
+  const upiDetails = generateUpiPaymentDetails({
+    upiId: financeForm.upi_id || 'olixora@okaxis',
+    payeeName: brandForm.company_name || 'Olixora Travels',
+    amount: financeForm.advance_amount_default,
+    transactionNote: 'Olixora Mountain Expedition Advance'
+  });
+
   return (
     <div className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-16 font-sans animate-fadeIn">
       
-      {/* ── 1. PAGE HERO HEADER ── */}
+      {/* ── 1. PAGE HERO HEADER WITH METRICS & STATUS ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
             <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
-              Organization &amp; Standards
+              Organization &amp; Standards Hub
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/20">
-              Operational Hub
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/25 shadow-2xs">
+              Operations Center
             </span>
           </div>
-          <p className="text-xs text-[#6B7280] mt-1 font-normal">
-            Manage your internal team, registered mountain guides, invoice banking remittance, and connected APIs.
+          <p className="text-xs text-[#6B7280] mt-1.5 font-normal">
+            Enterprise administration: team permissions, field leaders, remittance ledgers, and communication gateways.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-[#6B7280]">Operating as:</span>
-          <span className="text-xs font-bold text-[#1E5338] px-3 py-1 rounded-xl bg-[#EAF3ED] border border-[#1E5338]/20">
-            {currentUser?.email || 'taoqeersarwer.co@gmail.com'}
-          </span>
+        {/* Status Indicators Pill */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="text-[#6B7280]">Status:</span>
+            <span className="font-bold text-[#111827]">{dbSyncStatus}</span>
+          </div>
+          
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EAF3ED] border border-[#1E5338]/20 text-xs text-[#1E5338] shadow-2xs">
+            <Shield size={13} className="text-[#1E5338]" />
+            <span className="font-semibold text-[11px] truncate max-w-[190px]">
+              {currentUser?.email || 'taoqeersarwer.co@gmail.com'}
+            </span>
+          </div>
         </div>
       </div>
 
-      {/* ── 2. THE 4 OPERATIONAL HUBS NAVIGATION TABS ── */}
-      <div className="flex flex-wrap items-center gap-3 sm:gap-6 text-xs border-b border-[#EBECEB] pb-3">
+      {/* ── 2. THE 5 OPERATIONAL PILLARS (NAVIGATION TABS) ── */}
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs border-b border-[#EBECEB] pb-3">
         <button
           type="button"
           onClick={() => setActiveTab('team')}
-          className={`font-bold pb-1 transition-all cursor-pointer flex items-center gap-2 ${
+          className={`px-3.5 py-2 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-2 ${
             activeTab === 'team'
-              ? 'border-b-2 border-[#1E5338] text-[#1E5338]'
-              : 'text-[#6B7280] hover:text-[#111827]'
+              ? 'bg-[#1E5338] text-white shadow-xs'
+              : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
           }`}
         >
           <Users size={14} />
-          <span>Team &amp; Mountain Guides</span>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338]">
-            {allDisplayMembers.length + mountainGuides.length}
+          <span>Team &amp; Access</span>
+          <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+            activeTab === 'team' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
+          }`}>
+            {allDisplayMembers.length}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('guides')}
+          className={`px-3.5 py-2 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-2 ${
+            activeTab === 'guides'
+              ? 'bg-[#1E5338] text-white shadow-xs'
+              : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
+          }`}
+        >
+          <Award size={14} />
+          <span>Mountain Guides</span>
+          <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+            activeTab === 'guides' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
+          }`}>
+            {mountainGuides.length}
           </span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('brand')}
-          className={`font-bold pb-1 transition-all cursor-pointer flex items-center gap-2 ${
+          className={`px-3.5 py-2 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-2 ${
             activeTab === 'brand'
-              ? 'border-b-2 border-[#1E5338] text-[#1E5338]'
-              : 'text-[#6B7280] hover:text-[#111827]'
+              ? 'bg-[#1E5338] text-white shadow-xs'
+              : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
           }`}
         >
           <Compass size={14} />
-          <span>Brand &amp; Operational Hubs</span>
+          <span>Brand &amp; Basecamps</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('finance')}
-          className={`font-bold pb-1 transition-all cursor-pointer flex items-center gap-2 ${
+          className={`px-3.5 py-2 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-2 ${
             activeTab === 'finance'
-              ? 'border-b-2 border-[#1E5338] text-[#1E5338]'
-              : 'text-[#6B7280] hover:text-[#111827]'
+              ? 'bg-[#1E5338] text-white shadow-xs'
+              : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
           }`}
         >
           <CreditCard size={14} />
-          <span>Remittance &amp; Invoicing</span>
+          <span>Remittance &amp; UPI</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('integrations')}
-          className={`font-bold pb-1 transition-all cursor-pointer flex items-center gap-2 ${
+          className={`px-3.5 py-2 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-2 ${
             activeTab === 'integrations'
-              ? 'border-b-2 border-[#1E5338] text-[#1E5338]'
-              : 'text-[#6B7280] hover:text-[#111827]'
+              ? 'bg-[#1E5338] text-white shadow-xs'
+              : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
           }`}
         >
           <Plug size={14} />
-          <span>Connected Systems &amp; Meta API</span>
+          <span>Gateways &amp; APIs</span>
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
         </button>
       </div>
 
-      {/* ── 3. TAB 1: TEAM & MOUNTAIN GUIDES ── */}
+      {/* ── 3. PILLAR 1: TEAM & ACCESS CONTROL ── */}
       {activeTab === 'team' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
-          {/* Left Column (8 cols): Staff List & Mountain Guides Directory */}
+          {/* Left Column (8 cols): Staff Directory */}
           <div className="lg:col-span-8 space-y-6">
-            
-            {/* Section A: Internal Workspace Staff */}
             <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                 <div>
                   <h3 className="text-base font-serif font-bold text-[#111827]">Workspace Staff &amp; Operators</h3>
-                  <p className="text-xs text-[#6B7280]">Team members with secure login access to Olixora CRM.</p>
+                  <p className="text-xs text-[#6B7280]">Authenticated team members managing bookings, dossiers, and dispatch operations.</p>
                 </div>
                 <div className="relative">
-                  <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
                   <input
                     type="text"
                     value={memberSearch}
                     onChange={e => setMemberSearch(e.target.value)}
-                    placeholder="Search staff..."
-                    className="pl-7 pr-3 py-1.5 rounded-xl border border-[#EBECEB] text-xs text-[#111827] outline-none focus:border-[#1E5338] w-48"
+                    placeholder="Search operators..."
+                    className="pl-8 pr-3 py-1.5 rounded-xl border border-[#D1D5DB] text-xs text-[#111827] outline-none focus:border-[#1E5338] w-52"
                   />
                 </div>
               </div>
 
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-xl border border-[#EBECEB]">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EBECEB] text-[11px] font-bold text-[#8B98A5] uppercase tracking-wider bg-[#F8F9FA]">
-                      <th className="py-2.5 px-3">OPERATOR / EMAIL</th>
-                      <th className="py-2.5 px-3">WORKSPACE ROLE</th>
-                      <th className="py-2.5 px-3">ACCESS LEVEL</th>
-                      <th className="py-2.5 px-3 text-right"></th>
+                    <tr className="border-b border-[#EBECEB] text-[10.5px] font-bold text-[#6B7280] uppercase tracking-wider bg-[#F9FAFB]">
+                      <th className="py-3 px-3.5">OPERATOR &amp; EMAIL</th>
+                      <th className="py-3 px-3.5">SYSTEM ROLE</th>
+                      <th className="py-3 px-3.5">PERMISSION SCOPE</th>
+                      <th className="py-3 px-3.5 text-right"></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EBECEB]">
                     {allDisplayMembers.map((m) => (
-                      <tr key={m.id} className="hover:bg-[#F8F9FA] transition-colors">
-                        <td className="py-3 px-3">
-                          <span className="font-bold text-[#111827] block text-xs">
-                            {m.first_name} {m.last_name}
-                          </span>
-                          <span className="text-[11px] text-[#6B7280]">{m.email}</span>
+                      <tr key={m.id} className="hover:bg-[#F9FAFB] transition-colors">
+                        <td className="py-3 px-3.5">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-full bg-[#1E5338]/10 text-[#1E5338] font-bold text-xs flex items-center justify-center shrink-0">
+                              {(m.first_name || m.email || 'O')[0].toUpperCase()}
+                            </div>
+                            <div>
+                              <span className="font-bold text-[#111827] block text-xs">
+                                {m.first_name} {m.last_name}
+                              </span>
+                              <span className="text-[11px] text-[#6B7280] font-mono">{m.email}</span>
+                            </div>
+                          </div>
                         </td>
-                        <td className="py-3 px-3">
-                          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                        <td className="py-3 px-3.5">
+                          <span className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${
                             m.id === 'founder' 
                               ? 'bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/30' 
-                              : 'bg-blue-50 text-blue-700'
+                              : (m.role?.includes('Admin') ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-blue-50 text-blue-700 border border-blue-200')
                           }`}>
                             {m.role || 'Operations Lead'}
                           </span>
                         </td>
-                        <td className="py-3 px-3 text-[11px] text-[#4B5563] font-semibold">
-                          {m.id === 'founder' ? 'Full Authority' : 'Bookings & Expeditions'}
+                        <td className="py-3 px-3.5 text-[11px] text-[#4B5563] font-medium">
+                          {m.id === 'founder' ? 'Full Authority (Root)' : 'Expedition Management & Invoices'}
                         </td>
-                        <td className="py-3 px-3 text-right">
+                        <td className="py-3 px-3.5 text-right">
                           {m.id !== 'founder' && (
                             <button
                               type="button"
                               onClick={() => handleRemoveMember(m.id, `${m.first_name} ${m.last_name}`)}
-                              className="p-1 text-[#9CA3AF] hover:text-rose-600 transition-colors"
+                              className="p-1.5 text-[#9CA3AF] hover:text-rose-600 transition-colors rounded-lg hover:bg-rose-50 cursor-pointer"
                               title="Revoke access"
                             >
                               <Trash2 size={13} />
@@ -581,89 +755,25 @@ export default function Settings({ defaultTab = 'team' }) {
                 </table>
               </div>
             </div>
-
-            {/* Section B: Mountain Guides & Field Leaders */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-base font-serif font-bold text-[#111827]">Mountain Guides &amp; Field Leaders</h3>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF3ED] text-[#1E5338]">
-                      {mountainGuides.length} active
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#6B7280]">Certified alpine leaders and instructors assigned to live expeditions.</p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsGuideModalOpen(true)}
-                  className="px-3 py-1.5 rounded-xl bg-[#1E5338] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs hover:bg-[#163E2B] transition-colors cursor-pointer"
-                >
-                  <Plus size={13} />
-                  <span>Register Guide</span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {mountainGuides.map(g => (
-                  <div key={g.id} className="p-4 rounded-xl border border-[#EBECEB] bg-[#FDFEFE] hover:border-[#D1D5DB] transition-all flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-start justify-between gap-2 mb-1.5">
-                        <div>
-                          <h4 className="font-bold text-xs text-[#111827]">{g.name}</h4>
-                          <span className="text-[11px] font-semibold text-[#1E5338] block">{g.role}</span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteGuide(g.id, g.name)}
-                          className="p-1 text-[#9CA3AF] hover:text-rose-600 transition-colors"
-                        >
-                          <Trash2 size={12} />
-                        </button>
-                      </div>
-
-                      <div className="space-y-1 text-[11px] text-[#4B5563] mt-2 pt-2 border-t border-[#EBECEB]">
-                        <div className="flex items-center gap-1.5">
-                          <MapPin size={11} className="text-[#9CA3AF]" />
-                          <span>Hub: <strong>{g.base_hub}</strong></span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Phone size={11} className="text-[#9CA3AF]" />
-                          <span>Contact: <strong>{g.phone}</strong></span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Award size={11} className="text-[#1E5338]" />
-                          <span className="line-clamp-1">{g.certifications}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {g.assigned_routes && (
-                      <div className="mt-3 pt-2 border-t border-[#EBECEB] text-[10px] text-[#6B7280]">
-                        Routes: <span className="font-semibold text-[#111827]">{g.assigned_routes}</span>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
           </div>
 
-          {/* Right Column (4 cols): Add Teammate Box */}
+          {/* Right Column (4 cols): Grant Access & Security */}
           <div className="lg:col-span-4 space-y-6">
+            
+            {/* Grant Workspace Access Card */}
             <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
-              <h3 className="text-xl font-serif font-bold text-[#111827] tracking-tight">
+              <h3 className="text-lg font-serif font-bold text-[#111827] tracking-tight">
                 Grant Workspace Access
               </h3>
-              <p className="text-xs text-[#6B7280] mt-1 mb-5">
-                Add an operational team member to manage travelers and vouchers.
+              <p className="text-xs text-[#6B7280] mt-1 mb-4">
+                Register a new operational staff member into the Olixora organization.
               </p>
 
-              <form onSubmit={handleAddMember} className="space-y-4 text-xs">
+              <form onSubmit={handleAddMember} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="text-xs font-bold text-[#374151] block mb-1">Work Email *</label>
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#374151] block mb-1">
+                    Work Email *
+                  </label>
                   <input
                     type="email"
                     required
@@ -676,7 +786,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-xs font-bold text-[#374151] block mb-1">First Name</label>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#374151] block mb-1">First Name</label>
                     <input
                       type="text"
                       value={inviteFirstName}
@@ -686,7 +796,7 @@ export default function Settings({ defaultTab = 'team' }) {
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold text-[#374151] block mb-1">Last Name</label>
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#374151] block mb-1">Last Name</label>
                     <input
                       type="text"
                       value={inviteLastName}
@@ -698,14 +808,14 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-[#374151] block mb-1">Operational Role</label>
+                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#374151] block mb-1">Operational Role</label>
                   <select
                     value={inviteRole}
                     onChange={e => setInviteRole(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs font-bold bg-white outline-none focus:border-[#1E5338] cursor-pointer"
                   >
                     <option value="Operations Lead">Operations Lead</option>
-                    <option value="Trip Coordinator">Trip Coordinator</option>
+                    <option value="Expedition Dispatcher">Expedition Dispatcher</option>
                     <option value="Booking Agent">Booking Agent</option>
                     <option value="Super Admin">Super Admin</option>
                   </select>
@@ -714,27 +824,200 @@ export default function Settings({ defaultTab = 'team' }) {
                 <button
                   type="submit"
                   disabled={isSendingInvite}
-                  className="w-full py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                  className="w-full py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50 mt-2"
                 >
-                  <span>{isSendingInvite ? 'Registering...' : 'Add Team Member'}</span>
+                  <span>{isSendingInvite ? 'Registering...' : 'Grant Access'}</span>
                   <ArrowRight size={13} />
                 </button>
               </form>
             </div>
+
+            {/* Operator Credentials Card */}
+            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs text-xs space-y-3">
+              <div className="flex items-center gap-2">
+                <Lock size={15} className="text-[#1E5338]" />
+                <h4 className="font-serif font-bold text-sm text-[#111827]">Security &amp; Password</h4>
+              </div>
+              <p className="text-[#6B7280] text-[11px]">Update your master login credentials for this CRM workstation.</p>
+              
+              <form onSubmit={handleUpdatePassword} className="space-y-2.5 pt-1">
+                <input
+                  type="password"
+                  placeholder="New Password (min 6 chars)"
+                  value={passwordForm.newPassword}
+                  onChange={e => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                />
+                <input
+                  type="password"
+                  placeholder="Confirm New Password"
+                  value={passwordForm.confirmPassword}
+                  onChange={e => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                />
+                <button
+                  type="submit"
+                  disabled={isUpdatingPassword}
+                  className="w-full py-2 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111827] text-xs font-bold transition-colors cursor-pointer"
+                >
+                  {isUpdatingPassword ? 'Updating...' : 'Update Password'}
+                </button>
+              </form>
+            </div>
+
           </div>
 
         </div>
       )}
 
-      {/* ── 4. TAB 2: BRAND IDENTITY & OPERATIONAL HUBS ── */}
+      {/* ── 4. PILLAR 2: MOUNTAIN GUIDES & FIELD LEADERS ── */}
+      {activeTab === 'guides' && (
+        <div className="space-y-6">
+          
+          {/* Top Filter & Register Bar */}
+          <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-serif font-bold text-[#111827]">Field Leadership Directory</h3>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/20">
+                  {mountainGuides.length} Registered Leaders
+                </span>
+              </div>
+              <p className="text-xs text-[#6B7280] mt-0.5">
+                Certified high-altitude trek leaders, avalanche safety marshals, and ski instructors across Himalayan sectors.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="relative">
+                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+                <input
+                  type="text"
+                  value={guideSearch}
+                  onChange={e => setGuideSearch(e.target.value)}
+                  placeholder="Search by name, hub, route..."
+                  className="pl-8 pr-3 py-2 rounded-xl border border-[#D1D5DB] text-xs text-[#111827] outline-none focus:border-[#1E5338] w-64"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={handleOpenAddGuide}
+                className="px-4 py-2 rounded-xl bg-[#1E5338] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs hover:bg-[#163E2B] transition-colors cursor-pointer shrink-0"
+              >
+                <Plus size={14} />
+                <span>Register Guide</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Bento Grid of Mountain Guides */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredGuides.map(guide => (
+              <div 
+                key={guide.id}
+                className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#CBD5E1] shadow-2xs transition-all flex flex-col justify-between space-y-4"
+              >
+                <div>
+                  {/* Card Header: Name, Role & Status */}
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div>
+                      <h4 className="font-bold text-sm text-[#111827]">{guide.name}</h4>
+                      <span className="text-[11.5px] font-semibold text-[#1E5338] block mt-0.5">
+                        {guide.role}
+                      </span>
+                    </div>
+
+                    {/* Status Pill Toggle */}
+                    <button
+                      type="button"
+                      onClick={() => handleToggleGuideStatus(guide)}
+                      className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider transition-colors cursor-pointer ${
+                        guide.status === 'Active'
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          : (guide.status === 'On-Expedition' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-gray-100 text-gray-700')
+                      }`}
+                      title="Click to cycle status: Active -> On-Expedition -> Off-Duty"
+                    >
+                      ● {guide.status || 'Active'}
+                    </button>
+                  </div>
+
+                  {/* Operational Meta */}
+                  <div className="space-y-1.5 text-xs text-[#4B5563] pt-2 border-t border-[#F1F5F9]">
+                    <div className="flex items-center gap-2">
+                      <MapPin size={12} className="text-[#9CA3AF] shrink-0" />
+                      <span>Base: <strong>{guide.base_hub}</strong></span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Phone size={12} className="text-[#9CA3AF] shrink-0" />
+                      <span>
+                        <a 
+                          href={`https://wa.me/${(guide.phone || '').replace(/[^0-9]/g, '')}`} 
+                          target="_blank" 
+                          rel="noreferrer"
+                          className="hover:underline text-[#059669] font-semibold"
+                        >
+                          {guide.phone}
+                        </a>
+                      </span>
+                    </div>
+
+                    {guide.certifications && (
+                      <div className="flex items-start gap-2 pt-0.5">
+                        <Award size={12} className="text-[#1E5338] shrink-0 mt-0.5" />
+                        <span className="text-[11px] text-[#334155] leading-snug font-medium line-clamp-2">
+                          {guide.certifications}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Card Footer: Routes & Actions */}
+                <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
+                  <div className="text-[10.5px] text-[#64748B] truncate max-w-[180px]">
+                    Routes: <strong className="text-[#111827]">{guide.assigned_routes || 'All Routes'}</strong>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenEditGuide(guide)}
+                      className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] hover:bg-[#E5E7EB] text-[11px] font-bold text-[#4B5563] transition-colors cursor-pointer"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteGuideConfirm(guide.id, guide.name)}
+                      className="p-1 rounded-lg text-[#9CA3AF] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                      title="Remove guide"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            ))}
+          </div>
+
+        </div>
+      )}
+
+      {/* ── 5. PILLAR 3: BRAND IDENTITY & BASECAMPS ── */}
       {activeTab === 'brand' && (
         <form onSubmit={handleSaveBrand} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
           {/* Left Column (7 cols): Brand Profile & Tagline */}
           <div className="lg:col-span-7 space-y-6">
             <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4">
-              <h3 className="text-base font-serif font-bold text-[#111827]">Brand Identity &amp; Communications</h3>
-              <p className="text-xs text-[#6B7280]">Official company credentials that print on confirmation vouchers and invoices.</p>
+              <div>
+                <h3 className="text-base font-serif font-bold text-[#111827]">Brand Identity &amp; Communications</h3>
+                <p className="text-xs text-[#6B7280]">Official company credentials rendered on tax invoices, booking emails, and vouchers.</p>
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
@@ -752,7 +1035,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
                 <div>
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Official Tagline (Strict)
+                    Official Tagline (Strict Standard)
                   </label>
                   <input
                     type="text"
@@ -761,11 +1044,12 @@ export default function Settings({ defaultTab = 'team' }) {
                     onChange={e => setBrandForm({ ...brandForm, company_tagline: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-extrabold text-[#1E5338] outline-none focus:border-[#1E5338]"
                   />
+                  <span className="text-[10px] text-[#6B7280] mt-1 block">Strictly: "Plan Less, Explore More"</span>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Official Support Email
+                    Operations Support Email
                   </label>
                   <input
                     type="email"
@@ -777,7 +1061,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
                 <div>
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Customer Care / Booking Email
+                    Booking Dispatch Email
                   </label>
                   <input
                     type="email"
@@ -789,7 +1073,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Official Website
+                    Official Website URL
                   </label>
                   <input
                     type="url"
@@ -801,7 +1085,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
                 <div className="sm:col-span-2">
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Headquarters / Operational Base Address
+                    Headquarters / Basecamp Transit Address
                   </label>
                   <textarea
                     rows={2}
@@ -815,25 +1099,23 @@ export default function Settings({ defaultTab = 'team' }) {
 
             {/* Operational Transit Hubs Manager */}
             <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-base font-serif font-bold text-[#111827]">Operational Transit Hubs</h3>
-                  <p className="text-xs text-[#6B7280]">Base transit rendezvous points available in dossiers and invoices.</p>
-                </div>
+              <div>
+                <h3 className="text-base font-serif font-bold text-[#111827]">Operational Transit Ports &amp; Hubs</h3>
+                <p className="text-xs text-[#6B7280]">Centralized rendezvous transit hubs dynamically available in the Invoice Studio and Trip Inventory.</p>
               </div>
 
               {/* Hub Tags */}
-              <div className="flex flex-wrap gap-2 pt-2">
+              <div className="flex flex-wrap gap-2 pt-1">
                 {brandForm.transit_hubs.map(hub => (
                   <span 
                     key={hub}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#EAF3ED] border border-[#1E5338]/30 text-xs font-bold text-[#1E5338]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EAF3ED] border border-[#1E5338]/25 text-xs font-bold text-[#1E5338]"
                   >
                     <span>{hub}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveHub(hub)}
-                      className="hover:text-rose-600 transition-colors"
+                      className="hover:text-rose-600 transition-colors cursor-pointer"
                     >
                       <X size={12} />
                     </button>
@@ -847,15 +1129,15 @@ export default function Settings({ defaultTab = 'team' }) {
                   type="text"
                   value={newHubInput}
                   onChange={e => setNewHubInput(e.target.value)}
-                  placeholder="e.g. SANKRI / DEHRADUN"
-                  className="flex-1 px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs uppercase font-bold outline-none focus:border-[#1E5338]"
+                  placeholder="e.g. KARCHAM / SANGLA"
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs uppercase font-bold outline-none focus:border-[#1E5338]"
                 />
                 <button
                   type="button"
                   onClick={handleAddHub}
-                  className="px-4 py-2 rounded-xl bg-white border border-[#1E5338] text-[#1E5338] text-xs font-bold hover:bg-[#EAF3ED] transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-white border border-[#1E5338] text-[#1E5338] text-xs font-bold hover:bg-[#EAF3ED] transition-colors cursor-pointer shrink-0"
                 >
-                  + Add Hub
+                  + Add Transit Port
                 </button>
               </div>
             </div>
@@ -863,22 +1145,22 @@ export default function Settings({ defaultTab = 'team' }) {
             <button
               type="submit"
               disabled={isSavingBrand}
-              className="px-5 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
             >
               <Save size={14} />
               <span>{isSavingBrand ? 'Saving Brand...' : 'Save Brand Settings'}</span>
             </button>
           </div>
 
-          {/* Right Column (5 cols): Logo & Signature Preview */}
+          {/* Right Column (5 cols): Visual Asset Vault */}
           <div className="lg:col-span-5 space-y-6">
             <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4">
-              <h3 className="text-base font-serif font-bold text-[#111827]">Visual Assets</h3>
-              <p className="text-xs text-[#6B7280]">Official vector logo and director's signature for generated documents.</p>
+              <h3 className="text-base font-serif font-bold text-[#111827]">Visual Asset Vault</h3>
+              <p className="text-xs text-[#6B7280]">Official vector logo and authorized director signature used in invoices and emails.</p>
 
               <div>
                 <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                  Logo Image URL
+                  Logo Asset URL
                 </label>
                 <input
                   type="url"
@@ -887,16 +1169,41 @@ export default function Settings({ defaultTab = 'team' }) {
                   placeholder="https://.../logo.png"
                   className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
                 />
+                
+                {/* Logo Preview with Light/Dark Background Toggle */}
                 {brandForm.logo_url && (
-                  <div className="mt-2 p-3 bg-[#F8F9FA] rounded-xl border border-[#EBECEB] flex items-center justify-center">
-                    <img src={brandForm.logo_url} alt="Logo Preview" className="h-10 object-contain" />
+                  <div className="mt-3">
+                    <div className="flex items-center justify-between mb-1 text-[11px]">
+                      <span className="text-[#6B7280] font-semibold">Test Render Parity:</span>
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setLogoPreviewBg('light')}
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${logoPreviewBg === 'light' ? 'bg-[#111827] text-white' : 'bg-gray-100 text-gray-700'}`}
+                        >
+                          Light
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLogoPreviewBg('dark')}
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${logoPreviewBg === 'dark' ? 'bg-[#111827] text-white' : 'bg-gray-100 text-gray-700'}`}
+                        >
+                          Dark
+                        </button>
+                      </div>
+                    </div>
+                    <div className={`p-4 rounded-xl border border-[#EBECEB] flex items-center justify-center transition-colors ${
+                      logoPreviewBg === 'dark' ? 'bg-[#0E1512]' : 'bg-[#F8F9FA]'
+                    }`}>
+                      <img src={brandForm.logo_url} alt="Logo Preview" className="h-10 object-contain max-w-[200px]" />
+                    </div>
                   </div>
                 )}
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                  Director / Authorized Signature URL
+                  Executive Signature Asset URL
                 </label>
                 <input
                   type="url"
@@ -907,7 +1214,7 @@ export default function Settings({ defaultTab = 'team' }) {
                 />
                 {brandForm.signature_url && (
                   <div className="mt-2 p-3 bg-[#F8F9FA] rounded-xl border border-[#EBECEB] flex items-center justify-center">
-                    <img src={brandForm.signature_url} alt="Signature Preview" className="h-10 object-contain" />
+                    <img src={brandForm.signature_url} alt="Signature Preview" className="h-12 object-contain" />
                   </div>
                 )}
               </div>
@@ -917,20 +1224,22 @@ export default function Settings({ defaultTab = 'team' }) {
         </form>
       )}
 
-      {/* ── 5. TAB 3: REMITTANCE, INVOICING & PROTOCOLS ── */}
+      {/* ── 6. PILLAR 4: REMITTANCE, INVOICING & PROTOCOLS ── */}
       {activeTab === 'finance' && (
         <form onSubmit={handleSaveFinance} className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
-          {/* Left Column (7 cols): Bank Remittance & UPI ID */}
+          {/* Left Column (7 cols): Bank Remittance & UPI */}
           <div className="lg:col-span-7 space-y-6">
             <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4">
-              <h3 className="text-base font-serif font-bold text-[#111827]">Remittance &amp; Bank Account Details</h3>
-              <p className="text-xs text-[#6B7280]">These banking figures auto-populate onto generated tax invoices and payment vouchers.</p>
+              <div>
+                <h3 className="text-base font-serif font-bold text-[#111827]">Remittance &amp; Banking Ledger</h3>
+                <p className="text-xs text-[#6B7280]">Official bank details automatically rendered onto booking confirmations and A4 tax invoices.</p>
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Bank Name
+                    Bank Institution Name
                   </label>
                   <input
                     type="text"
@@ -943,7 +1252,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
                 <div>
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Account Beneficiary Name
+                    Beneficiary Account Name
                   </label>
                   <input
                     type="text"
@@ -969,7 +1278,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
                 <div>
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    IFSC Code
+                    IFSC Routing Code
                   </label>
                   <input
                     type="text"
@@ -982,7 +1291,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
                 <div>
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Official UPI ID (Instant Transfer)
+                    Official UPI ID (Instant VPA)
                   </label>
                   <input
                     type="text"
@@ -995,7 +1304,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
                 <div>
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    GSTIN / Tax Registration
+                    GSTIN / Tax Identification
                   </label>
                   <input
                     type="text"
@@ -1008,39 +1317,92 @@ export default function Settings({ defaultTab = 'team' }) {
               </div>
             </div>
 
-            {/* Mountain Protocols & Leave-No-Trace Clause */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4">
+            {/* Standard Legal Protocol & Terms */}
+            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-3">
               <div>
-                <h3 className="text-base font-serif font-bold text-[#111827]">Standard Mountain Operational Protocol</h3>
-                <p className="text-xs text-[#6B7280]">Default Leave-No-Trace and forest clearance terms printed on booking vouchers.</p>
+                <h3 className="text-base font-serif font-bold text-[#111827]">Mountain Operational Protocols &amp; Legal Terms</h3>
+                <p className="text-xs text-[#6B7280]">Default forest clearance, park regulations, and Leave-No-Trace conditions printed on vouchers.</p>
               </div>
 
-              <div>
-                <textarea
-                  rows={4}
-                  value={financeForm.terms_text}
-                  onChange={e => setFinanceForm({ ...financeForm, terms_text: e.target.value })}
-                  className="w-full p-3 rounded-xl border border-[#D1D5DB] text-xs text-[#374151] leading-relaxed outline-none focus:border-[#1E5338]"
-                />
-              </div>
+              <textarea
+                rows={4}
+                value={financeForm.terms_text}
+                onChange={e => setFinanceForm({ ...financeForm, terms_text: e.target.value })}
+                className="w-full p-3.5 rounded-xl border border-[#D1D5DB] text-xs text-[#374151] leading-relaxed outline-none focus:border-[#1E5338]"
+              />
             </div>
 
             <button
               type="submit"
               disabled={isSavingFinance}
-              className="px-5 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
             >
               <Save size={14} />
               <span>{isSavingFinance ? 'Saving...' : 'Save Remittance Standards'}</span>
             </button>
           </div>
 
-          {/* Right Column (5 cols): Default Policies */}
+          {/* Right Column (5 cols): Dynamic Live UPI QR Code Generator */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4 text-xs">
-              <h3 className="text-base font-serif font-bold text-[#111827]">Settlement Standards</h3>
-              <p className="text-xs text-[#6B7280]">Rules governing advance deposits and Day 01 rendezvous balances.</p>
+            
+            {/* Live Interactive UPI QR Card */}
+            <div className="p-6 rounded-2xl bg-gradient-to-b from-[#0E1512] to-[#070B09] border border-[#1A2922] text-white shadow-xl text-xs space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-white/10">
+                <div className="flex items-center gap-2">
+                  <QrCode size={16} className="text-[#34D399]" />
+                  <span className="font-bold text-sm tracking-tight">Live Dynamic UPI QR</span>
+                </div>
+                <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-800/60 uppercase">
+                  NPCI Standard
+                </span>
+              </div>
 
+              {/* QR Code Container */}
+              <div className="bg-white p-3.5 rounded-2xl mx-auto w-fit shadow-2xl">
+                <img 
+                  src={upiDetails.qrImageUrl} 
+                  alt="UPI QR Code" 
+                  className="w-44 h-44 object-contain block mx-auto rounded-lg"
+                />
+              </div>
+
+              {/* Scannable Details */}
+              <div className="space-y-1.5 text-center text-[11px] text-[#94A3B8]">
+                <div className="text-white font-bold text-xs">{upiDetails.cleanName}</div>
+                <div className="font-mono text-[#34D399] font-bold">{upiDetails.cleanUpi}</div>
+                <p className="text-[10px] text-[#64748B] pt-1">
+                  Scannable by PhonePe, Google Pay, Paytm, or BHIM for direct advance settlements.
+                </p>
+              </div>
+
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(upiDetails.cleanUpi);
+                    setCopiedUpi(true);
+                    setTimeout(() => setCopiedUpi(false), 2500);
+                  }}
+                  className="flex-1 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  {copiedUpi ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                  <span>{copiedUpi ? 'Copied VPA!' : 'Copy UPI ID'}</span>
+                </button>
+
+                <a
+                  href={upiDetails.upiUrl}
+                  className="px-3.5 py-2 rounded-xl bg-[#054E2B] hover:bg-[#03381F] text-xs font-bold text-[#34D399] flex items-center justify-center gap-1 transition-colors"
+                >
+                  <Smartphone size={13} />
+                  <span>Launch</span>
+                </a>
+              </div>
+            </div>
+
+            {/* Advance Booking Defaults */}
+            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-3.5 text-xs">
+              <h3 className="text-base font-serif font-bold text-[#111827]">Settlement Standards</h3>
+              
               <div>
                 <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
                   Default Advance Booking Deposit (₹ INR)
@@ -1067,17 +1429,14 @@ export default function Settings({ defaultTab = 'team' }) {
                   className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] outline-none focus:border-[#1E5338]"
                 />
               </div>
-
-              <div className="p-3 bg-[#EAF3ED] border border-[#1E5338]/20 rounded-xl text-[11px] text-[#1E5338] leading-relaxed">
-                <strong>Live Operational Effect:</strong> When creating or updating a customer dossier, these default parameters ensure zero calculations reset on page reload.
-              </div>
             </div>
+
           </div>
 
         </form>
       )}
 
-      {/* ── 6. TAB 4: CONNECTED SYSTEMS & META GRAPH API ── */}
+      {/* ── 7. PILLAR 5: CONNECTED SYSTEMS & COMMUNICATIONS ── */}
       {activeTab === 'integrations' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           
@@ -1087,21 +1446,21 @@ export default function Settings({ defaultTab = 'team' }) {
             {/* Meta Graph API Card */}
             <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white flex items-center justify-center">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white flex items-center justify-center shadow-xs">
                     <InstagramIcon size={16} />
                   </div>
                   <div>
-                    <h3 className="text-base font-serif font-bold text-[#111827]">Meta Graph API (Instagram Tracker)</h3>
-                    <p className="text-xs text-[#6B7280]">Official Meta API connection for automated likes, comments, and reach polling.</p>
+                    <h3 className="text-base font-serif font-bold text-[#111827]">Meta Graph API (Instagram Social Tracker)</h3>
+                    <p className="text-xs text-[#6B7280]">Official Meta API connection for automated likes, comments, and reach analytics.</p>
                   </div>
                 </div>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/20">
-                  @olixora_travels
+                  @{metaForm.ig_handle || 'olixora_travels'}
                 </span>
               </div>
 
-              <form onSubmit={handleSaveMeta} className="space-y-4 text-xs pt-2">
+              <form onSubmit={handleSaveMeta} className="space-y-3.5 text-xs pt-1">
                 <div>
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
                     Instagram Account Handle
@@ -1122,7 +1481,7 @@ export default function Settings({ defaultTab = 'team' }) {
                     <button
                       type="button"
                       onClick={() => setShowMetaToken(!showMetaToken)}
-                      className="text-[11px] font-bold text-[#1E5338] flex items-center gap-1"
+                      className="text-[11px] font-bold text-[#1E5338] flex items-center gap-1 cursor-pointer"
                     >
                       {showMetaToken ? <EyeOff size={12} /> : <Eye size={12} />}
                       <span>{showMetaToken ? 'Hide' : 'Reveal'}</span>
@@ -1151,10 +1510,10 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 {/* 24h Background Polling Toggle */}
-                <div className="flex items-center justify-between p-3 rounded-xl bg-[#F8FAF9] border border-[#EBECEB]">
+                <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#F8FAF9] border border-[#EBECEB]">
                   <div>
                     <span className="text-xs font-bold text-[#111827] block">Daily 24-Hour Automated Refresh</span>
-                    <span className="text-[11px] text-[#6B7280]">Silently updates likes and comments across published reels at midnight.</span>
+                    <span className="text-[11px] text-[#6B7280]">Silently polls published reels for reach, engagement, and follower growth.</span>
                   </div>
                   <input
                     type="checkbox"
@@ -1189,14 +1548,14 @@ export default function Settings({ defaultTab = 'team' }) {
 
               {/* Test Result Display */}
               {metaTestResult && (
-                <div className={`p-3 rounded-xl border text-xs leading-relaxed ${
+                <div className={`p-3.5 rounded-xl border text-xs leading-relaxed ${
                   metaTestResult.success 
                     ? 'bg-emerald-50 border-emerald-200 text-emerald-800' 
                     : 'bg-rose-50 border-rose-200 text-rose-800'
                 }`}>
                   {metaTestResult.success ? (
                     <div>
-                      <strong>Connected to:</strong> {metaTestResult.accountName} (ID: {metaTestResult.accountId})
+                      <strong>Verified:</strong> Connected to {metaTestResult.accountName} (ID: {metaTestResult.accountId})
                       <p className="text-[11px] mt-0.5">Automated sync will poll official Meta metrics seamlessly.</p>
                     </div>
                   ) : (
@@ -1208,52 +1567,93 @@ export default function Settings({ defaultTab = 'team' }) {
               )}
             </div>
 
-            {/* Step-by-Step Meta Token Guidance Box */}
-            <div className="p-5 rounded-2xl bg-[#F8F9FA] border border-[#EBECEB] text-xs space-y-2.5">
-              <h4 className="font-serif font-bold text-[#111827] flex items-center gap-1.5">
-                <Sparkles size={14} className="text-[#1E5338]" />
-                <span>How to Get Your Official Meta Graph Token in 3 Minutes</span>
-              </h4>
-              <ol className="list-decimal pl-4 space-y-1.5 text-[11px] text-[#4B5563] leading-relaxed">
-                <li>Log in to <strong><a href="https://developers.facebook.com" target="_blank" rel="noreferrer" className="text-[#1E5338] underline">developers.facebook.com</a></strong> with the Facebook account managing @olixora_travels.</li>
-                <li>Go to <strong>Tools $\rightarrow$ Graph API Explorer</strong>.</li>
-                <li>Select your Meta App and add permissions: <code>instagram_basic</code>, <code>pages_show_list</code>.</li>
-                <li>Click <strong>Generate Access Token</strong> $\rightarrow$ copy and paste above.</li>
-              </ol>
+            {/* SQL Migration Script Notice Card */}
+            <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-50/80 to-teal-50/60 border border-emerald-200/80 text-xs space-y-2">
+              <div className="flex items-center gap-2">
+                <FileCode2 size={16} className="text-[#054E2B]" />
+                <h4 className="font-serif font-bold text-sm text-[#054E2B]">Database Migration Script Available</h4>
+              </div>
+              <p className="text-[#334155] text-[11.5px] leading-relaxed">
+                An enterprise database migration script is prepared at <code className="bg-white/80 px-1.5 py-0.5 rounded border border-emerald-200 font-mono text-[11px]">supabase/organization_schema.sql</code> to create the dedicated <code className="font-mono font-bold">mountain_guides</code> table and extend <code className="font-mono font-bold">company_settings</code>.
+              </p>
             </div>
 
           </div>
 
-          {/* Right Column (5 cols): Hostinger & Supabase Status Cards */}
+          {/* Right Column (5 cols): Hostinger SMTP Diagnostics & Cloud Backend */}
           <div className="lg:col-span-5 space-y-6">
             
-            {/* Hostinger SMTP Relay Card */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-3 text-xs">
+            {/* Hostinger SMTP Relay Card with Live Test Ping */}
+            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4 text-xs">
               <div className="flex items-center justify-between pb-2 border-b border-[#EBECEB]">
-                <span className="text-[11px] font-bold text-[#8B98A5] uppercase tracking-wider">DOMAIN EMAIL (SMTP)</span>
+                <div className="flex items-center gap-1.5">
+                  <Mail size={15} className="text-[#1E5338]" />
+                  <span className="text-[11px] font-bold text-[#111827] uppercase tracking-wider">Hostinger Mailbox Relay</span>
+                </div>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF3ED] text-[#1E5338]">
-                  Active Relay
+                  Port 465 (SSL)
                 </span>
               </div>
 
               <div>
-                <span className="font-bold text-sm text-[#111827] block">Hostinger Mailbox Relay</span>
-                <span className="text-[11px] text-[#6B7280]">smtp.hostinger.com:465 (SSL)</span>
+                <span className="font-bold text-sm text-[#111827] block">smtp.hostinger.com</span>
+                <span className="text-[11px] text-[#6B7280]">Sender: bookings@olixoratravels.com</span>
               </div>
 
-              <div className="space-y-1.5 pt-2 text-[11px] text-[#4B5563]">
-                <div className="flex justify-between">
-                  <span>Sender Account:</span>
-                  <span className="font-bold text-[#111827]">customercare@olixoratravels.com</span>
-                </div>
+              <div className="space-y-1.5 pt-1 text-[11px] text-[#4B5563]">
                 <div className="flex justify-between">
                   <span>Auto-BCC Archive:</span>
-                  <span className="font-bold text-[#1E5338]">Enabled (Direct to Sent)</span>
+                  <span className="font-bold text-[#1E5338]">info@olixoratravels.com</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Delivery Security:</span>
                   <span className="font-bold text-[#111827]">SSL / TLS Enforced</span>
                 </div>
+              </div>
+
+              {/* Live SMTP Diagnostic Test Ping */}
+              <div className="pt-3 border-t border-[#EBECEB] space-y-2">
+                <label className="text-[11px] font-bold text-[#374151] block uppercase tracking-wider">
+                  Test SMTP Connection
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    value={testRecipientEmail}
+                    onChange={e => setTestRecipientEmail(e.target.value)}
+                    placeholder="operator@example.com"
+                    className="flex-1 px-3 py-1.5 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                  />
+                  <button
+                    type="button"
+                    disabled={isSendingTestEmail}
+                    onClick={handleSendTestSmtpPing}
+                    className="px-3.5 py-1.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center gap-1 shadow-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                  >
+                    {isSendingTestEmail ? <RefreshCw size={12} className="animate-spin" /> : <Send size={12} />}
+                    <span>{isSendingTestEmail ? 'Sending...' : 'Send Ping'}</span>
+                  </button>
+                </div>
+
+                {smtpTestResult && (
+                  <div className={`p-2.5 rounded-xl text-[11px] leading-relaxed mt-2 ${
+                    smtpTestResult.success 
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
+                      : 'bg-amber-50 text-amber-900 border border-amber-200'
+                  }`}>
+                    {smtpTestResult.success ? (
+                      <div className="flex items-center gap-1.5">
+                        <CheckCircle2 size={13} className="text-emerald-700 shrink-0" />
+                        <span>{smtpTestResult.message}</span>
+                      </div>
+                    ) : (
+                      <div className="flex items-start gap-1.5">
+                        <AlertCircle size={13} className="text-amber-700 shrink-0 mt-0.5" />
+                        <span>{smtpTestResult.error}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1281,7 +1681,7 @@ export default function Settings({ defaultTab = 'team' }) {
                   <span className="font-bold text-[#1E5338]">sync-instagram-metrics</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Storage Buckets:</span>
+                  <span>Active Storage:</span>
                   <span className="font-bold text-[#111827]">avatars, invoices</span>
                 </div>
               </div>
@@ -1292,22 +1692,27 @@ export default function Settings({ defaultTab = 'team' }) {
         </div>
       )}
 
-      {/* ── 7. REGISTER MOUNTAIN GUIDE MODAL ── */}
+      {/* ── 8. REGISTER / EDIT MOUNTAIN GUIDE MODAL ── */}
       {isGuideModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-[#EBECEB]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
+          <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border border-[#EBECEB]">
             <div className="px-6 py-4 border-b border-[#EBECEB] flex items-center justify-between bg-[#F8F9FA]">
-              <h3 className="text-base font-serif font-bold text-[#111827]">Register Mountain Guide / Instructor</h3>
+              <div className="flex items-center gap-2">
+                <Award size={16} className="text-[#1E5338]" />
+                <h3 className="text-base font-serif font-bold text-[#111827]">
+                  {editingGuideId ? 'Edit Mountain Leader Profile' : 'Register Mountain Guide / Instructor'}
+                </h3>
+              </div>
               <button
                 type="button"
                 onClick={() => setIsGuideModalOpen(false)}
-                className="text-[#9CA3AF] hover:text-[#111827]"
+                className="text-[#9CA3AF] hover:text-[#111827] p-1 rounded-lg cursor-pointer"
               >
                 <X size={16} />
               </button>
             </div>
 
-            <form onSubmit={handleSaveGuide} className="p-6 space-y-4 text-xs">
+            <form onSubmit={handleSaveGuideSubmit} className="p-6 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
@@ -1340,22 +1745,23 @@ export default function Settings({ defaultTab = 'team' }) {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Field Role
+                    Field Operational Role
                   </label>
                   <select
                     value={guideFormData.role}
                     onChange={e => setGuideFormData({ ...guideFormData, role: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] bg-white outline-none focus:border-[#1E5338] cursor-pointer"
                   >
-                    <option value="High-Altitude Expedition Leader">High-Altitude Expedition Leader</option>
+                    <option value="Senior High-Altitude Trek Leader">Senior High-Altitude Trek Leader</option>
                     <option value="Lead Alpine Ski & Avalanche Instructor">Lead Ski & Avalanche Instructor</option>
                     <option value="Senior Technical Route Marshal">Senior Technical Route Marshal</option>
+                    <option value="Wilderness First Responder">Wilderness First Responder</option>
                     <option value="Base Camp Logistics Director">Base Camp Logistics Director</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Operational Base Hub
+                    Base Transit Hub
                   </label>
                   <input
                     type="text"
@@ -1380,6 +1786,35 @@ export default function Settings({ defaultTab = 'team' }) {
                 />
               </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                    Emergency Base Contact
+                  </label>
+                  <input
+                    type="tel"
+                    value={guideFormData.emergency_contact}
+                    onChange={e => setGuideFormData({ ...guideFormData, emergency_contact: e.target.value })}
+                    placeholder="+91 98765 00000"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                    Operational Status
+                  </label>
+                  <select
+                    value={guideFormData.status}
+                    onChange={e => setGuideFormData({ ...guideFormData, status: e.target.value })}
+                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] bg-white outline-none focus:border-[#1E5338] cursor-pointer"
+                  >
+                    <option value="Active">Active</option>
+                    <option value="On-Expedition">On-Expedition</option>
+                    <option value="Off-Duty">Off-Duty</option>
+                  </select>
+                </div>
+              </div>
+
               <div>
                 <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
                   Assigned Routes / Specialties
@@ -1388,12 +1823,12 @@ export default function Settings({ defaultTab = 'team' }) {
                   type="text"
                   value={guideFormData.assigned_routes}
                   onChange={e => setGuideFormData({ ...guideFormData, assigned_routes: e.target.value })}
-                  placeholder="Kedarkantha, Pangarchula, Gulmarg Powder"
+                  placeholder="Kedarkantha, Pangarchulla Peak, Gulmarg Powder"
                   className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-4 border-t border-[#EBECEB]">
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#EBECEB]">
                 <button
                   type="button"
                   onClick={() => setIsGuideModalOpen(false)}
@@ -1403,9 +1838,9 @@ export default function Settings({ defaultTab = 'team' }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
                 >
-                  Register Guide
+                  {editingGuideId ? 'Update Guide' : 'Register Guide'}
                 </button>
               </div>
             </form>

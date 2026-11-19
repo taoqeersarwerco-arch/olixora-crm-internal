@@ -1978,11 +1978,23 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Pickup / Transit Hub</label>
                 <input
                   type="text"
+                  list="transit-hubs-options"
                   value={formData.pickupLocation}
                   onChange={e => setFormData({ ...formData, pickupLocation: e.target.value })}
                   placeholder="e.g. DEHRADUN / DEHRADUN"
                   className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
                 />
+                <datalist id="transit-hubs-options">
+                  {(settings?.transit_hubs || [
+                    'DEHRADUN / DEHRADUN',
+                    'RISHIKESH / HARIDWAR',
+                    'SRINAGAR / GULMARG',
+                    'MANALI / KULLU',
+                    'CHANDIGARH'
+                  ]).map((hub, idx) => (
+                    <option key={idx} value={hub} />
+                  ))}
+                </datalist>
               </div>
 
               {/* Rendezvous Date & Due Date Synchronization */}
