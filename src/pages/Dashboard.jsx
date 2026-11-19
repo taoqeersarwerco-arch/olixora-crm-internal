@@ -460,7 +460,7 @@ export default function Dashboard() {
         {/* Card 1: Active Leads */}
         <div 
           onClick={() => navigate('/enquiries')}
-          className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] transition-all shadow-2xs cursor-pointer flex flex-col justify-between min-h-[145px]"
+          className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 active:scale-[0.985] shadow-2xs cursor-pointer flex flex-col justify-between min-h-[145px]"
         >
           <span className="text-xs text-[#6B7280] font-normal">Active leads</span>
           <div>
@@ -477,7 +477,7 @@ export default function Dashboard() {
         {/* Card 2: Confirmed Travelers */}
         <div 
           onClick={() => navigate('/confirmed')}
-          className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] transition-all shadow-2xs cursor-pointer flex flex-col justify-between min-h-[145px]"
+          className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 active:scale-[0.985] shadow-2xs cursor-pointer flex flex-col justify-between min-h-[145px]"
         >
           <span className="text-xs text-[#6B7280] font-normal">Confirmed bookings</span>
           <div>
@@ -492,7 +492,7 @@ export default function Dashboard() {
         </div>
 
         {/* Card 3: Total Booking Revenue (INR ₹) */}
-        <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] transition-all shadow-2xs flex flex-col justify-between min-h-[145px]">
+        <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 shadow-2xs flex flex-col justify-between min-h-[145px]">
           <span className="text-xs text-[#6B7280] font-normal">Total Pipeline Revenue</span>
           <div>
             <h3 className="text-3xl font-serif text-[#111827] tracking-tight">
@@ -508,7 +508,7 @@ export default function Dashboard() {
         {/* Card 4: Pipeline Pax / Expeditions */}
         <div 
           onClick={() => navigate('/experiences')}
-          className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] transition-all shadow-2xs cursor-pointer flex flex-col justify-between min-h-[145px]"
+          className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 active:scale-[0.985] shadow-2xs cursor-pointer flex flex-col justify-between min-h-[145px]"
         >
           <span className="text-xs text-[#6B7280] font-normal">Total Pax / Capacity</span>
           <div>

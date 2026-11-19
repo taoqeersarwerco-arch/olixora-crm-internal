@@ -1653,12 +1653,12 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 overflow-hidden animate-fadeIn">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 overflow-hidden">
       {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-fade" onClick={onClose} />
 
       {/* Main Studio Container */}
-      <div className="relative w-full max-w-7xl h-[95vh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col z-10">
+      <div className="relative w-full max-w-7xl h-[95vh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col z-10 animate-modal">
         
         {/* ─── 1. TOP APP BAR ─── */}
         <div className="flex items-center justify-between px-6 py-3.5 border-b border-[#EBECEB] bg-[#FAFBFA] shrink-0">

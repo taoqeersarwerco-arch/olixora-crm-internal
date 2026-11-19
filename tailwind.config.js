@@ -74,6 +74,30 @@ export default {
         'normal':  '220ms',
         'slow':    '350ms',
       },
+      keyframes: {
+        modalIn: {
+          '0%': { opacity: '0', transform: 'scale(0.96) translateY(8px)' },
+          '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+        },
+        dropdownIn: {
+          '0%': { opacity: '0', transform: 'scale(0.96) translateY(-4px)' },
+          '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+        },
+        fadeIn: {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        slideUp: {
+          '0%': { opacity: '0', transform: 'translateY(8px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        }
+      },
+      animation: {
+        'modal': 'modalIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'dropdown': 'dropdownIn 150ms cubic-bezier(0.23, 1, 0.32, 1) forwards',
+        'fade': 'fadeIn 140ms ease-out forwards',
+        'slide-up': 'slideUp 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
+      },
     },
   },
   plugins: [],

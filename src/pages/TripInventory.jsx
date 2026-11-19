@@ -1079,8 +1079,8 @@ export default function TripInventory() {
       {/* ─── ADD / EDIT EXPERIENCE MODAL (SHARED AT ROOT LEVEL) ─── */}
       {isModalOpen && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-[#EBECEB] p-6 flex flex-col gap-4 z-10 animate-fadeIn my-auto">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-fade" onClick={() => setIsModalOpen(false)} />
+          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-[#EBECEB] p-6 flex flex-col gap-4 z-10 animate-modal my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
               <h3 className="text-xl font-serif text-[#111827]">
                 {editingTrip ? 'Edit Experience' : 'Add New Experience'}

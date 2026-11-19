@@ -345,7 +345,7 @@ export default function Layout() {
           <button
             type="button"
             onClick={() => setIsCommandOpen(true)}
-            className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs text-[#6B7280] hover:text-[#111827] transition-all shadow-2xs group cursor-pointer"
+            className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs text-[#6B7280] hover:text-[#111827] transition-all duration-fast active:scale-[0.97] shadow-2xs group cursor-pointer"
           >
             <Search size={14} className="text-[#9CA3AF] group-hover:text-[#4B5563]" />
             <span className="hidden sm:inline">Search anything...</span>
@@ -362,7 +362,7 @@ export default function Layout() {
                 setNotifOpen(!notifOpen);
                 setUserMenuOpen(false);
               }}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-white border border-transparent hover:border-[#EBECEB] transition-colors relative cursor-pointer"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-white border border-transparent hover:border-[#EBECEB] transition-all duration-fast active:scale-[0.92] relative cursor-pointer"
               title="Notifications"
             >
               <Bell size={16} />
@@ -375,7 +375,7 @@ export default function Layout() {
             {notifOpen && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-[#EBECEB] rounded-2xl shadow-xl p-4 z-50 animate-scaleUp">
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white border border-[#EBECEB] rounded-2xl shadow-xl p-4 z-50 animate-dropdown origin-top-right">
                   
                   {/* Header */}
                   <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
@@ -568,10 +568,10 @@ export default function Layout() {
 
       {/* ─── GLOBAL COMMAND PALETTE MODAL (⌘K) ─── */}
       {isCommandOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-start justify-center pt-20 p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
+        <div className="fixed inset-0 z-[100] flex items-start justify-center pt-20 p-4 bg-black/40 backdrop-blur-xs animate-fade">
           <div className="fixed inset-0" onClick={() => setIsCommandOpen(false)} />
           
-          <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col max-h-[75vh] animate-scaleUp">
+          <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col max-h-[75vh] animate-modal">
             
             {/* Search Input */}
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#EBECEB] bg-[#F8F9FA]">

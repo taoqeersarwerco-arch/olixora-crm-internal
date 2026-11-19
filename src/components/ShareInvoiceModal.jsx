@@ -202,15 +202,15 @@ export default function ShareInvoiceModal({
   const whatsAppUrl = createWhatsAppConfirmationUrl(invoiceData.customerPhone, plainText);
 
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-2 sm:p-5 overflow-hidden animate-fadeIn">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-2 sm:p-5 overflow-hidden">
       {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-black/70 backdrop-blur-xs" 
+        className="fixed inset-0 bg-black/70 backdrop-blur-xs animate-fade" 
         onClick={onClose} 
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-5xl max-h-[94vh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden flex flex-col z-10">
+      <div className="relative w-full max-w-5xl max-h-[94vh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden flex flex-col z-10 animate-modal">
         
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#EBECEB] bg-[#FAFBFA]">

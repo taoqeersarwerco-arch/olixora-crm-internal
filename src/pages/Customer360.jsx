@@ -479,7 +479,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         <button
           type="button"
           onClick={() => { setActiveTab('enquiries'); navigate('/enquiries'); }}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-fast active:scale-[0.97] cursor-pointer ${
             activeTab === 'enquiries'
               ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
@@ -497,7 +497,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         <button
           type="button"
           onClick={() => { setActiveTab('confirmed'); navigate('/confirmed'); }}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-fast active:scale-[0.97] cursor-pointer ${
             activeTab === 'confirmed'
               ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
@@ -515,7 +515,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         <button
           type="button"
           onClick={() => { setActiveTab('past'); navigate('/past-travelers'); }}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-fast active:scale-[0.97] cursor-pointer ${
             activeTab === 'past'
               ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
@@ -851,7 +851,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
 
         {/* ─── 6. SLIDE-OVER DETAIL DRAWER ─── */}
         {selectedEnquiry && (
-          <div className="w-[360px] bg-white border border-[#EBECEB] rounded-2xl shadow-lg p-6 flex flex-col justify-between shrink-0 animate-fadeIn">
+          <div className="w-[360px] bg-white border border-[#EBECEB] rounded-2xl shadow-xl p-6 flex flex-col justify-between shrink-0 animate-slide-up transition-all duration-fast">
             
             <div className="flex flex-col gap-5">
               
@@ -1032,12 +1032,12 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
           {/* Backdrop */}
           <div 
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" 
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-fade" 
             onClick={() => setIsModalOpen(false)} 
           />
           
           {/* Modal Container */}
-          <div className="relative w-full max-w-3xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col max-h-[92vh] z-10 my-auto animate-fadeIn">
+          <div className="relative w-full max-w-3xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col max-h-[92vh] z-10 my-auto animate-modal">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between px-7 sm:px-8 py-5 border-b border-[#EBECEB] bg-[#FAFBFA]">
