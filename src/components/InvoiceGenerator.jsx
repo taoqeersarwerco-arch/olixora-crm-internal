@@ -1426,120 +1426,58 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     customLogoUrl: settings?.logo_url || null
   };
 
-  // Dedicated helper to render the pixel-perfect A4 invoice to PDF via an isolated high-z-index sandbox
+  // Dedicated helper to render pixel-perfect A4 invoice to PDF with 100% Preview === PDF parity
   const renderInvoiceToPdf = async (htmlContent, filename = 'Invoice.pdf', returnBase64 = false) => {
     if (!window.html2pdf) {
       console.error('html2pdf library is not loaded');
       return null;
     }
 
-    // 1. Inject global CSS fix for html2pdf's container to prevent margin:auto centering and viewport drift
-    let styleOverride = document.getElementById('olixora-html2pdf-position-fix');
-    if (!styleOverride) {
-      styleOverride = document.createElement('style');
-      styleOverride.id = 'olixora-html2pdf-position-fix';
-      styleOverride.innerHTML = `
-        .html2pdf__overlay {
-          position: fixed !important;
-          left: 0 !important;
-          top: 0 !important;
-          width: 100vw !important;
-          height: 100vh !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          z-index: 99999999 !important;
-          background: rgba(255, 255, 255, 0.99) !important;
-        }
-        .html2pdf__container {
-          position: fixed !important;
-          left: 0 !important;
-          top: 0 !important;
-          right: auto !important;
-          bottom: auto !important;
-          margin: 0 !important;
-          padding: 0 !important;
-          width: 210mm !important;
-          height: 296mm !important;
-          min-height: 296mm !important;
-          max-height: 296mm !important;
-          background: #ffffff !important;
-          box-sizing: border-box !important;
-          overflow: hidden !important;
-          transform: none !important;
-        }
-      `;
-      document.head.appendChild(styleOverride);
+    // 1. Clean up any legacy or lingering position-fix style overrides that force position:fixed on .html2pdf__container
+    const legacyOverride = document.getElementById('olixora-html2pdf-position-fix');
+    if (legacyOverride) {
+      legacyOverride.remove();
     }
 
-    // 2. Create a pristine rendering sandbox attached to document.body
-    const sandbox = document.createElement('div');
-    sandbox.id = 'olixora-pdf-render-sandbox';
-    sandbox.style.position = 'fixed';
-    sandbox.style.left = '0';
-    sandbox.style.top = '0';
-    sandbox.style.width = '210mm';
-    sandbox.style.height = '296mm';
-    sandbox.style.minHeight = '296mm';
-    sandbox.style.maxHeight = '296mm';
-    sandbox.style.zIndex = '99999998';
-    sandbox.style.backgroundColor = '#ffffff';
-    sandbox.style.pointerEvents = 'none';
-    sandbox.style.overflow = 'hidden';
-    sandbox.style.margin = '0';
-    sandbox.style.padding = '0';
+    let targetElement = null;
+    let tempIframe = null;
 
-    // 3. Parse isolated #invoice node (with #invoice-scoped CSS only) so host CRM DOM/body is never altered
-    try {
-      const parser = new DOMParser();
-      const parsedDoc = parser.parseFromString(htmlContent, 'text/html');
-      const invoiceNode = parsedDoc.querySelector('#invoice');
-      if (invoiceNode) {
-        sandbox.appendChild(document.importNode(invoiceNode, true));
-      } else {
-        sandbox.innerHTML = htmlContent;
-      }
-    } catch (_parseErr) {
-      sandbox.innerHTML = htmlContent;
+    // 2. Prefer rendering from the live preview iframe where fonts, SVG vectors, and styles are already 100% computed
+    if (iframeRef.current && iframeRef.current.contentDocument) {
+      targetElement = iframeRef.current.contentDocument.getElementById('invoice');
     }
-    document.body.appendChild(sandbox);
+
+    // 3. Fallback: If live preview iframe is not mounted or not ready, render into a clean isolated offscreen iframe
+    if (!targetElement) {
+      tempIframe = document.createElement('iframe');
+      tempIframe.style.position = 'fixed';
+      tempIframe.style.left = '-9999px';
+      tempIframe.style.top = '0';
+      tempIframe.style.width = '794px';
+      tempIframe.style.height = '1123px';
+      tempIframe.style.opacity = '0';
+      tempIframe.style.pointerEvents = 'none';
+      tempIframe.style.border = 'none';
+      document.body.appendChild(tempIframe);
+      tempIframe.srcdoc = htmlContent;
+
+      await new Promise(resolve => {
+        tempIframe.onload = resolve;
+      });
+      await new Promise(resolve => setTimeout(resolve, 350));
+      targetElement = tempIframe.contentDocument?.getElementById('invoice');
+    }
+
+    if (!targetElement) {
+      throw new Error('Could not find #invoice element for PDF generation');
+    }
 
     try {
-      // 4. Wait for Google Fonts (Poppins + Roboto Mono) to be explicitly loaded for 1:1 Preview === PDF parity
-      if (document.fonts) {
-        try {
-          await Promise.all([
-            document.fonts.load('400 12px Poppins'),
-            document.fonts.load('600 16px Poppins'),
-            document.fonts.load('700 22px Poppins'),
-            document.fonts.load('500 11px "Roboto Mono"'),
-            document.fonts.load('600 11px "Roboto Mono"'),
-            document.fonts.ready
-          ]);
-        } catch (fontErr) {
-          console.warn('Font loading wait warning:', fontErr);
-        }
-      }
-
-      // 5. Ensure all embedded and remote images are fully loaded
-      const images = Array.from(sandbox.querySelectorAll('img'));
-      await Promise.all(images.map(img => {
-        if (img.complete) return Promise.resolve();
-        return new Promise(resolve => {
-          img.onload = resolve;
-          img.onerror = resolve;
-        });
-      }));
-
-      // Short pause for browser layout settle
-      await new Promise(resolve => setTimeout(resolve, 250));
-
-      const targetElement = sandbox.querySelector('#invoice') || sandbox;
-
-      // Calibrated options:
-      // scale: 1.65 gives razor-sharp vector lines, fonts and badges matching the live iframe preview
-      // quality: 0.86 gives crisp JPEG fidelity while staying comfortably within the ~300 KB budget
-      // compress: true applies native PDF stream Deflate compression
-      // pagebreak: mode 'css' without 'avoid-all' guarantees single-page rendering without premature page breaks
+      // 4. Calibrated A4 PDF Options:
+      // - width: 794, height: 1122 prevents the 1-pixel rounding overflow (1853 > 1852) that triggers 2nd page splits
+      // - scrollX: 0, scrollY: 0, x: 0, y: 0 eliminates all parent scroll drift (fixes top empty gap & bottom cutoff)
+      // - scale: 1.65 gives razor-sharp lines and text matching live preview while staying under ~180 KB
+      // - quality: 0.86 keeps the file safely within the <= 300 KB budget
       const opt = {
         margin: 0,
         filename: filename,
@@ -1549,14 +1487,24 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           useCORS: true,
           logging: false,
           letterRendering: true,
-          backgroundColor: '#ffffff'
+          backgroundColor: '#ffffff',
+          scrollX: 0,
+          scrollY: 0,
+          x: 0,
+          y: 0,
+          width: 794,
+          height: 1122,
+          windowWidth: 794,
+          windowHeight: 1122
         },
         jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true },
         pagebreak: { mode: 'css' }
       };
 
+      const worker = window.html2pdf().set(opt).from(targetElement);
+
       if (returnBase64) {
-        const pdfUri = await window.html2pdf().set(opt).from(targetElement).outputPdf('datauristring');
+        const pdfUri = await worker.outputPdf('datauristring');
         if (pdfUri && pdfUri.includes(',')) {
           const base64Data = pdfUri.split(',')[1];
           const estimatedKb = Math.round((base64Data.length * 3) / 4 / 1024);
@@ -1565,15 +1513,15 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         }
         return null;
       } else {
-        await window.html2pdf().set(opt).from(targetElement).save();
+        await worker.save();
         return true;
       }
     } catch (err) {
       console.error('renderInvoiceToPdf failed:', err);
       throw err;
     } finally {
-      if (sandbox.parentNode) {
-        sandbox.parentNode.removeChild(sandbox);
+      if (tempIframe && tempIframe.parentNode) {
+        tempIframe.parentNode.removeChild(tempIframe);
       }
     }
   };
