@@ -9,21 +9,28 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 const customStorage = {
   getItem: (key) => {
-    if (window.localStorage.getItem('olixora_remember_me') === 'false') {
-      return window.sessionStorage.getItem(key);
+    if (typeof window !== 'undefined') {
+      if (window.localStorage.getItem('olixora_remember_me') === 'false') {
+        return window.sessionStorage.getItem(key);
+      }
+      return window.localStorage.getItem(key);
     }
-    return window.localStorage.getItem(key);
+    return null;
   },
   setItem: (key, value) => {
-    if (window.localStorage.getItem('olixora_remember_me') === 'false') {
-      window.sessionStorage.setItem(key, value);
-    } else {
-      window.localStorage.setItem(key, value);
+    if (typeof window !== 'undefined') {
+      if (window.localStorage.getItem('olixora_remember_me') === 'false') {
+        window.sessionStorage.setItem(key, value);
+      } else {
+        window.localStorage.setItem(key, value);
+      }
     }
   },
   removeItem: (key) => {
-    window.localStorage.removeItem(key);
-    window.sessionStorage.removeItem(key);
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(key);
+      window.sessionStorage.removeItem(key);
+    }
   }
 };
 

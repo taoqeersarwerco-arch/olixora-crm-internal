@@ -1,65 +1,52 @@
 /**
- * Olixora CRM - Experience-Adaptive Email Template Engine
+ * Olixora CRM - Executive Landing-Page Email Engine
  * 
- * Generates tailored HTML and plain-text booking confirmation emails
- * adapted to specific Himalayan expeditions, custom itineraries, and tier capsules.
+ * Generates ultra-modern, high-prestige booking confirmation emails
+ * structured as an executive Bento-grid landing page (inspired by Linear, Apple Pro, Arc'teryx).
  * 
- * KEY UI/UX UPGRADES:
- * 1. Accurate tripName data binding (e.g. "Kedarkantha Trek" instead of generic fallback).
- * 2. Explicit support for Customized Itineraries (bespoke badge, tailored routing clauses).
- * 3. Tagline directly below logo is strictly: "Plan Less, Explore More".
- * 4. Unconfined, breathable mobile layout (zero claustrophobic nested borders/padding).
- * 5. 100% INLINED CSS directly on all HTML elements for Outlook & Hostinger Webmail.
- * 6. High-end modern UI/UX design matching elite outdoor/alpine brands.
+ * CORE ARCHITECTURAL PRINCIPLES:
+ * 1. 100% INLINED STYLES: Universal compatibility across Outlook, Gmail, Apple Mail, and Hostinger Webmail.
+ * 2. TABLE-BASED BENTO GRID: Bulletproof tabular layout with fixed vertical alignment to eliminate layout drift.
+ * 3. TOTAL GEAR CHECKLIST REMOVAL: Replaced with non-factual, legally-safe "Alpine Ethos & Mountain Advisory".
+ * 4. BESPOKE INCLUSIONS CARD: Dynamic card for custom add-ons (crampons, private porter, luggage hold). Collapses to 0px if empty.
+ * 5. BULLETPROOF ATTACHMENT CAPSULE: Table-based card with centered icon, metadata, and attachment pill (0 alignment flaws).
+ * 6. BRAND PURITY: Official Canva logo + centered uppercase tagline: "Plan Less, Explore More".
  */
 
 import { CANVA_LOGO_B64 } from '../assets/embedded_assets.js';
 
 export const EXPERIENCE_PRESETS = {
+  WINTER_TREK: {
+    id: 'WINTER_TREK',
+    label: '🏔️ Winter Summit Trek (Kedarkantha / Pangarchulla)',
+    tag: 'WINTER SUMMIT EXPEDITION',
+    accentColor: '#34D399',
+    badgeBg: 'rgba(5, 78, 43, 0.45)',
+    borderTone: 'rgba(52, 211, 153, 0.25)'
+  },
   SKI: {
     id: 'SKI',
     label: '⛷️ Alpine Ski Program (Gulmarg)',
-    themeColor: '#054E2B',
-    accentColor: '#D1FAE5',
-    gearChecklist: [
-      'Mandatory ski boot sizing submission (EU/UK sizes)',
-      'UV Category 3/4 ski goggles & thermal base layers',
-      'Waterproof ski gloves & moisture-wicking ski socks'
-    ]
-  },
-  WINTER_TREK: {
-    id: 'WINTER_TREK',
-    label: '🏔️ Winter Summit Trek (Kedarkantha / Pangarchula)',
-    themeColor: '#054E2B',
-    accentColor: '#EAF3ED',
-    gearChecklist: [
-      'Sturdy waterproof high-ankle trekking boots (tested for snow/ice)',
-      '-10°C rated down feather jacket & thermal inner wear',
-      'Microspikes / crampons (provided by Olixora on trail)',
-      'Headlamp with extra lithium batteries (cold resistant)'
-    ]
+    tag: 'ALPINE SKI & FREERIDE',
+    accentColor: '#60A5FA',
+    badgeBg: 'rgba(30, 58, 138, 0.45)',
+    borderTone: 'rgba(96, 165, 250, 0.25)'
   },
   PASS_CROSSING: {
     id: 'PASS_CROSSING',
     label: '🌄 Alpine Pass Crossing (Hampta / Kuari / Pin Bhaba)',
-    themeColor: '#054E2B',
-    accentColor: '#FEF3C7',
-    gearChecklist: [
-      'Waterproof rain ponchos & dry bags for electronics',
-      'High-ankle trekking shoes & quick-dry trek pants',
-      'Electrolytes, personal medical kit & UV protection'
-    ]
+    tag: 'ALPINE PASS CROSSING',
+    accentColor: '#F59E0B',
+    badgeBg: 'rgba(120, 53, 15, 0.45)',
+    borderTone: 'rgba(245, 158, 11, 0.25)'
   },
   SIGNATURE: {
     id: 'SIGNATURE',
     label: '🌲 Signature Himalayan Expedition',
-    themeColor: '#054E2B',
-    accentColor: '#EAF3ED',
-    gearChecklist: [
-      'Comfortable trekking boots & thermal layering system',
-      'Water bottle / hydration bladder (minimum 2L capacity)',
-      'Sun hat, sunscreen (SPF 50+) & polarized sunglasses'
-    ]
+    tag: 'SIGNATURE HIMALAYAN EXPEDITION',
+    accentColor: '#34D399',
+    badgeBg: 'rgba(5, 78, 43, 0.45)',
+    borderTone: 'rgba(52, 211, 153, 0.25)'
   }
 };
 
@@ -71,13 +58,21 @@ export function detectExperiencePreset(tripName = '') {
   if (name.includes('ski') || name.includes('gulmarg') || name.includes('snowboard') || name.includes('alpine ski')) {
     return 'SKI';
   }
-  if (name.includes('kedarkantha') || name.includes('pangarchula') || name.includes('winter') || name.includes('summit') || name.includes('chadar')) {
+  if (name.includes('kedarkantha') || name.includes('pangarchulla') || name.includes('pangarchula') || name.includes('winter') || name.includes('summit') || name.includes('chadar')) {
     return 'WINTER_TREK';
   }
   if (name.includes('pass') || name.includes('hampta') || name.includes('kuari') || name.includes('pin bhaba') || name.includes('roopkund')) {
     return 'PASS_CROSSING';
   }
   return 'SIGNATURE';
+}
+
+/**
+ * Formats a number in Indian Rupee format (e.g. 6,000)
+ */
+function formatINR(val) {
+  const num = Number(val) || 0;
+  return num.toLocaleString('en-IN');
 }
 
 /**
@@ -90,20 +85,12 @@ export function getPresetEmailSubject(tripName, invoiceId) {
 }
 
 /**
- * Formats a number in Indian Rupee format (e.g. 6,000)
- */
-function formatINR(val) {
-  const num = Number(val) || 0;
-  return num.toLocaleString('en-IN');
-}
-
-/**
- * Generates the full branded HTML email content with 100% INLINE styles,
- * unconfined mobile-friendly typography, and official logo + "Plan Less, Explore More".
+ * Generates the full landing-page Bento email HTML.
+ * Supports both 'dark' (Obsidian Summit) and 'light' (Alabaster Atelier) themes.
  */
 export function generateBookingEmailHtml({
   customerName = 'Traveler',
-  invoiceId = 'INV-250411',
+  invoiceId = 'INV-250417',
   tripName = '',
   duration = '5D|4N',
   bookingType = 'GENERAL',
@@ -116,239 +103,413 @@ export function generateBookingEmailHtml({
   advancePaid = 0,
   remainingDue = 0,
   operationalNote = '',
+  customInclusions = '',
   presetKey = null,
   invoicePdfUrl = '',
-  customLogoUrl = null
+  customLogoUrl = null,
+  theme = 'dark' // 'dark' | 'light'
 }) {
-  // Accurate Trip Name Resolution: Never default to generic "Himalayan Expedition" if actual trip exists!
   const resolvedTripName = tripName && tripName.trim() ? tripName.trim() : 'Kedarkantha Trek';
-
   const chosenKey = presetKey || detectExperiencePreset(resolvedTripName);
   const preset = EXPERIENCE_PRESETS[chosenKey] || EXPERIENCE_PRESETS.SIGNATURE;
 
   const isCustomized = bookingType === 'CUSTOMIZED' || bookingType === 'PRIVATE BATCH';
   const hasTier = courseTier && courseTier !== 'None';
   const logoSrc = customLogoUrl || CANVA_LOGO_B64;
+  const cleanInclusions = (customInclusions || '').trim();
 
   // Tier color styling
-  const tierColors = {
+  const tierColorsDark = {
+    Bronze: { bg: '#2A1E0E', text: '#FCD34D', border: '#78350F' },
+    Silver: { bg: '#1E293B', text: '#E2E8F0', border: '#475569' },
+    Gold: { bg: '#2D2006', text: '#FBBF24', border: '#B45309' },
+    Diamond: { bg: '#0B213F', text: '#93C5FD', border: '#1D4ED8' },
+    Platinum: { bg: '#251338', text: '#E9D5FF', border: '#7E22CE' }
+  };
+
+  const tierColorsLight = {
     Bronze: { bg: '#FEF3C7', text: '#92400E', border: '#F59E0B' },
     Silver: { bg: '#F1F5F9', text: '#334155', border: '#94A3B8' },
     Gold: { bg: '#FEF3C7', text: '#B45309', border: '#F59E0B' },
     Diamond: { bg: '#EFF6FF', text: '#1D4ED8', border: '#60A5FA' },
     Platinum: { bg: '#FAF5FF', text: '#6B21A8', border: '#C084FC' }
   };
-  const tierStyle = tierColors[courseTier] || { bg: '#FEF3C7', text: '#054E2B', border: '#10B981' };
 
-  return `<!-- OLIXORA BRANDED BOOKING CONFIRMATION (RESPONSIVE & UNCONFINED) -->
-<table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #FFFFFF; width: 100% !important; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased;">
-  <tr>
-    <td align="center" style="padding: 12px 0 32px 0;">
-      
-      <!-- MAIN CONTAINER (FLUID, COMFORTABLE 560PX MAX-WIDTH) -->
-      <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 560px; width: 100%; margin: 0 auto; background-color: #FFFFFF;">
+  const isDark = theme !== 'light';
+
+  // Theme palettes
+  const t = isDark ? {
+    bodyBg: '#080C0A',
+    cardBg: '#0E1512',
+    cardBorder: '#1A2922',
+    textPrimary: '#F1F5F9',
+    textSecondary: '#94A3B8',
+    textMuted: '#64748B',
+    accentEmerald: '#34D399',
+    accentEmeraldDark: '#054E2B',
+    accentEmeraldDeep: '#062617',
+    taglineColor: '#34D399',
+    heroSubtitle: '#CBD5E1',
+    innerBoxBg: '#131D18',
+    innerBoxBorder: '#1F3328',
+    tableBorder: '#1A2821',
+    tableLabel: '#94A3B8',
+    tableValue: '#F8FAFC',
+    dueCardBg: '#054E2B',
+    dueCardText: '#FFFFFF',
+    dueCardSub: '#D1FAE5',
+    advisoryBg: '#0B130F',
+    advisoryBorder: '#182B21',
+    advisoryText: '#94A3B8',
+    attachmentBg: '#09140E',
+    attachmentBorder: '#183324',
+    footerBg: '#060A08',
+    footerText: '#64748B',
+    footerSubText: '#475569',
+    dividerColor: '#17241D',
+    tierStyle: tierColorsDark[courseTier] || { bg: '#131D18', text: '#34D399', border: '#1F3328' }
+  } : {
+    bodyBg: '#F8FAFC',
+    cardBg: '#FFFFFF',
+    cardBorder: '#E2E8F0',
+    textPrimary: '#0F172A',
+    textSecondary: '#475569',
+    textMuted: '#94A3B8',
+    accentEmerald: '#054E2B',
+    accentEmeraldDark: '#03381F',
+    accentEmeraldDeep: '#EAF3ED',
+    taglineColor: '#054E2B',
+    heroSubtitle: '#475569',
+    innerBoxBg: '#F8FAF9',
+    innerBoxBorder: '#E2E8F0',
+    tableBorder: '#E9EFEA',
+    tableLabel: '#64748B',
+    tableValue: '#0F172A',
+    dueCardBg: '#054E2B',
+    dueCardText: '#FFFFFF',
+    dueCardSub: '#D1FAE5',
+    advisoryBg: '#F8FAF9',
+    advisoryBorder: '#E2E8F0',
+    advisoryText: '#475569',
+    attachmentBg: '#F0FDF4',
+    attachmentBorder: '#BBF7D0',
+    footerBg: '#F1F5F9',
+    footerText: '#64748B',
+    footerSubText: '#94A3B8',
+    dividerColor: '#F1F5F9',
+    tierStyle: tierColorsLight[courseTier] || { bg: '#EAF3ED', text: '#054E2B', border: '#10B981' }
+  };
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Confirmed: ${resolvedTripName} (#${invoiceId})</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: ${t.bodyBg}; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;">
+  
+  <!-- OUTER WRAPPER TABLE -->
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: ${t.bodyBg}; width: 100% !important; margin: 0; padding: 0;">
+    <tr>
+      <td align="center" style="padding: 16px 8px 36px 8px;">
         
-        <!-- 1. TOP BRAND ACCENT BAR -->
-        <tr>
-          <td style="padding: 0 16px;">
-            <div style="background-color: #054E2B; height: 4px; border-radius: 4px; width: 100%;"></div>
-          </td>
-        </tr>
+        <!-- BENTO CONTAINER (MAX 600PX) -->
+        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; width: 100%; margin: 0 auto; background-color: ${t.cardBg}; border: 1px solid ${t.cardBorder}; border-radius: 20px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,${isDark ? '0.5' : '0.06'});">
+          
+          <!-- TOP EMERALD ACCENT BEAM -->
+          <tr>
+            <td style="height: 4px; background: linear-gradient(90deg, #054E2B 0%, #34D399 50%, #054E2B 100%); line-height: 4px; font-size: 1px;">
+              &nbsp;
+            </td>
+          </tr>
 
-        <!-- 2. BRAND LOGO & TAGLINE HEADER -->
-        <tr>
-          <td align="center" style="padding: 24px 16px 16px 16px; text-align: center;">
-            <a href="https://olixoratravels.com" target="_blank" style="text-decoration: none; display: inline-block;">
-              <img src="${logoSrc}" alt="Olixora" style="height: 48px; max-height: 52px; width: auto; max-width: 190px; display: block; margin: 0 auto; border: 0;" />
-            </a>
-            
-            <!-- TAGLINE DIRECTLY UNDER LOGO (PLAN LESS, EXPLORE MORE) -->
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: #1E5338; margin-top: 8px; text-align: center;">
-              Plan Less, Explore More
-            </div>
-
-            <!-- Crisp Clean Hairline Divider -->
-            <div style="height: 1px; background-color: #F1F5F9; margin-top: 18px; width: 100%;"></div>
-          </td>
-        </tr>
-
-        <!-- 3. HERO CONFIRMATION & GREETING -->
-        <tr>
-          <td style="padding: 4px 16px 18px 16px;">
-            
-            <!-- Compact Eyebrow Pill -->
-            <div style="margin-bottom: 8px;">
-              <span style="display: inline-block; padding: 4px 10px; border-radius: 9999px; background-color: #EAF3ED; color: #054E2B; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; border: 1px solid rgba(5, 78, 43, 0.2);">
-                ● Confirmed Voucher · #${invoiceId}
-              </span>
-            </div>
-
-            <h1 style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 22px; font-weight: 900; color: #0F172A; margin: 0 0 10px 0; letter-spacing: -0.3px; line-height: 1.25;">
-              Booking Confirmed, ${customerName}!
-            </h1>
-            
-            <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13.5px; line-height: 1.6; color: #475569; margin: 0;">
-              We are thrilled to welcome you to the mountains. Your slot for <strong style="color: #0F172A;">${resolvedTripName}</strong> is officially registered with Team Olixora. Below is your expedition summary, financial ledger, and operational schedule.
-            </p>
-
-          </td>
-        </tr>
-
-        <!-- 4. EXPEDITION PASSPORT SUMMARY CARD (UNCONFINED & AIRY) -->
-        <tr>
-          <td style="padding: 0 16px 16px 16px;">
-            <div style="background-color: #F8FAF9; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px 16px;">
+          <!-- 1. BRAND HEADER & TAGLINE (CENTERED & BALANCED) -->
+          <tr>
+            <td align="center" style="padding: 28px 24px 20px 24px; text-align: center;">
+              <a href="https://olixoratravels.com" target="_blank" style="text-decoration: none; display: inline-block;">
+                <img src="${logoSrc}" alt="Olixora" style="height: 46px; max-height: 50px; width: auto; max-width: 190px; display: block; margin: 0 auto; border: 0;" />
+              </a>
               
-              <!-- Badges Row -->
-              <div style="margin-bottom: 10px;">
-                ${isCustomized ? `
-                <span style="display: inline-block; padding: 3.5px 10px; border-radius: 9999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background-color: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; vertical-align: middle; margin-right: 5px; margin-bottom: 3px;">
-                  ● CUSTOMIZED ITINERARY
-                </span>` : `
-                <span style="display: inline-block; padding: 3.5px 10px; border-radius: 9999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background-color: #EAF3ED; color: #054E2B; border: 1px solid rgba(5, 78, 43, 0.2); vertical-align: middle; margin-right: 5px; margin-bottom: 3px;">
-                  ● FIXED DEPARTURE
-                </span>`}
-                
-                ${hasTier ? `
-                <span style="display: inline-block; padding: 3.5px 10px; border-radius: 9999px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background-color: ${tierStyle.bg}; color: ${tierStyle.text}; border: 1px solid ${tierStyle.border}; vertical-align: middle; margin-right: 5px; margin-bottom: 3px;">
-                  ● ${courseTier} Tier
-                </span>` : ''}
-
-                <span style="display: inline-block; background-color: #054E2B; color: #ffffff; font-weight: 800; padding: 3.5px 10px; border-radius: 6px; font-size: 10.5px; letter-spacing: 0.5px; vertical-align: middle; margin-bottom: 3px;">
-                  ${duration}
-                </span>
+              <!-- STRICT TAGLINE: Plan Less, Explore More -->
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 2.2px; text-transform: uppercase; color: ${t.taglineColor}; margin-top: 10px; text-align: center;">
+                Plan Less, Explore More
               </div>
 
-              <!-- Expedition Title (Accurate to the Specific Expedition!) -->
-              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 19px; font-weight: 900; color: #0F172A; margin: 0 0 4px 0; letter-spacing: -0.2px;">
-                ${resolvedTripName}
-              </div>
-              
-              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; color: #64748B; font-weight: 600; margin-bottom: 14px;">
-                Party Size: ${pax} ${pax === 1 ? 'Person (Solo)' : 'Persons (Group)'} • Ref: #${invoiceId}
-              </div>
+              <!-- Hairline Divider -->
+              <div style="height: 1px; background-color: ${t.dividerColor}; margin-top: 18px; width: 100%;"></div>
+            </td>
+          </tr>
 
-              <!-- Details Table (Comfortable width distribution) -->
-              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+          <!-- 2. HERO GREETING & CONFIRMATION -->
+          <tr>
+            <td style="padding: 0 24px 20px 24px;">
+              <!-- Eyebrow Pill -->
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: 12px;">
                 <tr>
-                  <td style="padding: 7px 0; border-bottom: 1px solid #E9EFEA; color: #64748B; font-weight: 600; width: 34%;">Rendezvous:</td>
-                  <td style="padding: 7px 0; border-bottom: 1px solid #E9EFEA; text-align: right; font-weight: 700; color: #0F172A;">${rendezvousDate} (Day 01)</td>
-                </tr>
-                <tr>
-                  <td style="padding: 7px 0; border-bottom: 1px solid #E9EFEA; color: #64748B; font-weight: 600;">Transit Hub:</td>
-                  <td style="padding: 7px 0; border-bottom: 1px solid #E9EFEA; text-align: right; font-weight: 700; color: #0F172A;">${pickupLocation}</td>
-                </tr>
-                <tr>
-                  <td style="padding: 7px 0; border-bottom: 1px solid #E9EFEA; color: #64748B; font-weight: 600;">Package Fee:</td>
-                  <td style="padding: 7px 0; border-bottom: 1px solid #E9EFEA; text-align: right; font-weight: 700; color: #0F172A;">₹${formatINR(totalAmount)}</td>
-                </tr>
-                ${discount > 0 ? `
-                <tr>
-                  <td style="padding: 7px 0; border-bottom: 1px solid #E9EFEA; color: #64748B; font-weight: 600;">Discount:</td>
-                  <td style="padding: 7px 0; border-bottom: 1px solid #E9EFEA; text-align: right; font-weight: 700; color: #059669;">- ₹${formatINR(discount)}</td>
-                </tr>` : ''}
-                <tr>
-                  <td style="padding: 7px 0; color: #64748B; font-weight: 600;">Advance Paid:</td>
-                  <td style="padding: 7px 0; text-align: right; font-weight: 700; color: #059669;">- ₹${formatINR(advancePaid)}</td>
+                  <td style="padding: 4px 12px; border-radius: 9999px; background-color: ${isDark ? 'rgba(52, 211, 153, 0.12)' : '#EAF3ED'}; border: 1px solid ${isDark ? 'rgba(52, 211, 153, 0.3)' : 'rgba(5, 78, 43, 0.25)'}; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: ${t.accentEmerald};">
+                    ● CONFIRMED EXPEDITION VOUCHER · #${invoiceId}
+                  </td>
                 </tr>
               </table>
 
-            </div>
-          </td>
-        </tr>
+              <h1 style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 24px; font-weight: 900; color: ${t.textPrimary}; margin: 0 0 10px 0; letter-spacing: -0.4px; line-height: 1.25;">
+                Booking Confirmed, ${customerName}!
+              </h1>
+              
+              <p style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13.5px; line-height: 1.6; color: ${t.heroSubtitle}; margin: 0;">
+                We are thrilled to welcome you to the mountains. Your slot for <strong style="color: ${t.textPrimary};">${resolvedTripName}</strong> is officially registered with Team Olixora. Below is your expedition summary, financial ledger, and operational schedule.
+              </p>
+            </td>
+          </tr>
 
-        <!-- 5. FINANCIAL DUE CARD (HERO EMERALD BANNER) -->
-        <tr>
-          <td style="padding: 0 16px 16px 16px;">
-            <div style="background-color: #054E2B; border-radius: 14px; padding: 18px 16px; color: #FFFFFF;">
-              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 1.4px; color: #A7F3D0; font-weight: 800; margin: 0;">
-                ${remainingDue === 0 ? 'PAYMENT STATUS' : 'REMAINING BALANCE PAYABLE ON RENDEZVOUS'}
+          <!-- 3. EXPEDITION SUMMARY CARD (BENTO BLOCK) -->
+          <tr>
+            <td style="padding: 0 24px 16px 24px;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; background-color: ${t.innerBoxBg}; border: 1px solid ${t.innerBoxBorder}; border-radius: 14px; overflow: hidden;">
+                <tr>
+                  <td style="padding: 18px 20px;">
+                    
+                    <!-- Badges Row -->
+                    <div style="margin-bottom: 12px;">
+                      ${isCustomized ? `
+                      <span style="display: inline-block; padding: 3px 9px; border-radius: 9999px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background-color: ${isDark ? '#2A1E0E' : '#FEF3C7'}; color: ${isDark ? '#FCD34D' : '#92400E'}; border: 1px solid ${isDark ? '#78350F' : '#F59E0B'}; vertical-align: middle; margin-right: 6px; margin-bottom: 4px;">
+                        ● CUSTOMIZED ITINERARY
+                      </span>` : `
+                      <span style="display: inline-block; padding: 3px 9px; border-radius: 9999px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background-color: ${isDark ? 'rgba(52, 211, 153, 0.12)' : '#EAF3ED'}; color: ${t.accentEmerald}; border: 1px solid ${isDark ? 'rgba(52, 211, 153, 0.3)' : 'rgba(5, 78, 43, 0.2)'}; vertical-align: middle; margin-right: 6px; margin-bottom: 4px;">
+                        ● FIXED DEPARTURE
+                      </span>`}
+                      
+                      ${hasTier ? `
+                      <span style="display: inline-block; padding: 3px 9px; border-radius: 9999px; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; background-color: ${t.tierStyle.bg}; color: ${t.tierStyle.text}; border: 1px solid ${t.tierStyle.border}; vertical-align: middle; margin-right: 6px; margin-bottom: 4px;">
+                        ● ${courseTier} Tier
+                      </span>` : ''}
+
+                      <span style="display: inline-block; background-color: ${t.accentEmeraldDark}; color: #FFFFFF; font-weight: 800; padding: 3px 9px; border-radius: 6px; font-size: 10px; letter-spacing: 0.6px; vertical-align: middle; margin-bottom: 4px;">
+                        ${duration}
+                      </span>
+                    </div>
+
+                    <!-- Expedition Name -->
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 19px; font-weight: 900; color: ${t.textPrimary}; margin: 0 0 4px 0; letter-spacing: -0.3px; line-height: 1.3;">
+                      ${resolvedTripName}
+                    </div>
+                    
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11.5px; color: ${t.textMuted}; font-weight: 600; margin-bottom: 14px;">
+                      Party Size: ${pax} ${pax === 1 ? 'Person (Solo)' : 'Persons (Group)'} • Ref: #${invoiceId}
+                    </div>
+
+                    <!-- Structured Ledger Table -->
+                    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                      <tr>
+                        <td style="padding: 7px 0; border-bottom: 1px solid ${t.tableBorder}; color: ${t.tableLabel}; font-weight: 600; width: 34%;">Rendezvous:</td>
+                        <td style="padding: 7px 0; border-bottom: 1px solid ${t.tableBorder}; text-align: right; font-weight: 700; color: ${t.tableValue};">${rendezvousDate} (Day 01)</td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 7px 0; border-bottom: 1px solid ${t.tableBorder}; color: ${t.tableLabel}; font-weight: 600;">Transit Hub:</td>
+                        <td style="padding: 7px 0; border-bottom: 1px solid ${t.tableBorder}; text-align: right; font-weight: 700; color: ${t.tableValue};">${pickupLocation}</td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 7px 0; border-bottom: 1px solid ${t.tableBorder}; color: ${t.tableLabel}; font-weight: 600;">Package Fee:</td>
+                        <td style="padding: 7px 0; border-bottom: 1px solid ${t.tableBorder}; text-align: right; font-weight: 700; color: ${t.tableValue};">₹${formatINR(totalAmount)}</td>
+                      </tr>
+                      ${discount > 0 ? `
+                      <tr>
+                        <td style="padding: 7px 0; border-bottom: 1px solid ${t.tableBorder}; color: ${t.tableLabel}; font-weight: 600;">Discount:</td>
+                        <td style="padding: 7px 0; border-bottom: 1px solid ${t.tableBorder}; text-align: right; font-weight: 700; color: ${t.accentEmerald};">- ₹${formatINR(discount)}</td>
+                      </tr>` : ''}
+                      <tr>
+                        <td style="padding: 7px 0; color: ${t.tableLabel}; font-weight: 600;">Advance Paid:</td>
+                        <td style="padding: 7px 0; text-align: right; font-weight: 700; color: ${t.accentEmerald};">- ₹${formatINR(advancePaid)}</td>
+                      </tr>
+                    </table>
+
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 4. HERO FINANCIAL DUE CARD -->
+          <tr>
+            <td style="padding: 0 24px 16px 24px;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; background-color: ${t.dueCardBg}; border-radius: 14px; overflow: hidden;">
+                <tr>
+                  <td style="padding: 20px 20px; color: ${t.dueCardText};">
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 1.4px; color: #A7F3D0; font-weight: 800; margin: 0;">
+                      ${remainingDue === 0 ? 'PAYMENT STATUS' : 'REMAINING BALANCE PAYABLE ON RENDEZVOUS'}
+                    </div>
+                    
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 30px; font-weight: 900; color: #FFFFFF; margin: 4px 0 3px 0; letter-spacing: -0.6px; line-height: 1.2;">
+                      ${remainingDue === 0 ? 'PAID IN FULL · ₹0 DUE' : `₹${formatINR(remainingDue)}`}
+                    </div>
+                    
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12px; color: ${t.dueCardSub}; line-height: 1.4;">
+                      ${remainingDue === 0 
+                        ? 'All dues settled. Zero payment required at rendezvous arrival.' 
+                        : `Settlement Due: <strong>${rendezvousDate}</strong> (Payable upon Day 01 arrival via UPI / Cash)`}
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 5. BESPOKE INCLUSIONS CARD (DYNAMIC: RENDERS ONLY IF PRESENT; COLLAPSES TO 0PX IF EMPTY) -->
+          ${cleanInclusions ? `
+          <tr>
+            <td style="padding: 0 24px 16px 24px;">
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: ${t.accentEmerald}; margin-bottom: 8px;">
+                ✦ BESPOKE PACKAGE INCLUSIONS &amp; ADD-ONS
+              </div>
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; background-color: ${isDark ? '#0C1C14' : '#F0FDF4'}; border: 1px solid ${isDark ? '#1C402E' : '#BBF7D0'}; border-left: 4px solid ${t.accentEmerald}; border-radius: 4px 12px 12px 4px;">
+                <tr>
+                  <td style="padding: 14px 18px;">
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 13px; line-height: 1.6; color: ${isDark ? '#E2E8F0' : '#14532D'}; font-weight: 500;">
+                      ${cleanInclusions}
+                    </div>
+                    <div style="font-size: 10.5px; color: ${isDark ? '#94A3B8' : '#166534'}; margin-top: 6px; font-style: italic;">
+                      Confirmed bespoke add-on items itemized in your expedition file.
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>` : ''}
+
+          <!-- 6. OPERATIONAL SCHEDULE & ROUTE PROTOCOL -->
+          <tr>
+            <td style="padding: 0 24px 16px 24px;">
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: ${t.textSecondary}; margin-bottom: 8px;">
+                Expedition &amp; Operational Schedule
               </div>
               
-              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 28px; font-weight: 900; color: #FFFFFF; margin: 5px 0 2px 0; letter-spacing: -0.6px;">
-                ${remainingDue === 0 ? 'PAID IN FULL · ₹0 DUE' : `₹${formatINR(remainingDue)}`}
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; background-color: ${t.innerBoxBg}; border: 1px solid ${t.innerBoxBorder}; border-left: 4px solid ${t.accentEmeraldDark}; border-radius: 4px 12px 12px 4px;">
+                <tr>
+                  <td style="padding: 14px 16px; font-size: 12.5px; line-height: 1.6; color: ${t.textSecondary};">
+                    <strong style="color: ${t.textPrimary};">${isCustomized ? 'Bespoke Itinerary & Custom Route Protocol:' : 'Standard Route & Forest Protocol:'}</strong><br>
+                    ${operationalNote || 'Standard mountain protocol operating under regional forest clearance and national park guidelines. Includes designated campsite allocations and strict Leave-No-Trace rules.'}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 7. ALPINE ETHOS & MOUNTAIN ADVISORY (DISPUTE-PROOF; NO GEAR CHECKLIST CONFUSION) -->
+          <tr>
+            <td style="padding: 0 24px 16px 24px;">
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: ${t.textSecondary}; margin-bottom: 8px;">
+                Alpine Ethos &amp; Mountain Advisory
               </div>
               
-              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11.5px; color: #D1FAE5; opacity: 0.95; line-height: 1.4;">
-                ${remainingDue === 0 
-                  ? 'All dues settled. Zero payment required at rendezvous arrival.' 
-                  : `Settlement Due: <strong>${rendezvousDate}</strong> (Payable upon Day 01 arrival via UPI / Cash)`}
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; background-color: ${t.advisoryBg}; border: 1px solid ${t.advisoryBorder}; border-radius: 12px;">
+                <tr>
+                  <td style="padding: 16px 18px;">
+                    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+                      <tr>
+                        <td style="padding: 4px 0; font-size: 12px; line-height: 1.6; color: ${t.advisoryText};">
+                          <strong style="color: ${t.textPrimary};">✦ Respect Mountain Pacing:</strong> High-altitude trekking demands acclimatization, conscious pacing, and collective trail discipline. Follow expedition leader guidance at all times.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 6px 0; font-size: 12px; line-height: 1.6; color: ${t.advisoryText};">
+                          <strong style="color: ${t.textPrimary};">✦ Alpine Flexibility:</strong> Himalayan weather is inherently dynamic. Routes, staging camps, and daily summits prioritize life safety above all strict timetables.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 4px 0; font-size: 12px; line-height: 1.6; color: ${t.advisoryText};">
+                          <strong style="color: ${t.textPrimary};">✦ Leave-No-Trace Heritage:</strong> We operate strictly under pristine sanctuary conservation guidelines. All non-biodegradable material is carried back to transit base.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="padding: 4px 0; font-size: 11px; line-height: 1.5; color: ${t.textMuted}; font-style: italic;">
+                          Note: All personal clothing, mountain footwear, and individual trekking items remain traveler responsibility unless explicitly confirmed in your bespoke package inclusions above.
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 8. TERMS & CONDITIONS (COMPACT & CLEAR) -->
+          <tr>
+            <td style="padding: 0 24px 16px 24px;">
+              <div style="font-size: 11px; line-height: 1.5; color: ${t.textMuted};">
+                <strong style="color: ${t.textSecondary};">Terms &amp; Conditions:</strong> Full settlement is required on Day 01 at the pickup hub. Team Olixora operates under strict mountain safety protocols and does not compensate for route alterations resulting from extreme weather, natural phenomena, or regional road closures.
               </div>
-            </div>
-          </td>
-        </tr>
+            </td>
+          </tr>
 
-        <!-- 6. OPERATIONAL SCHEDULE & BESPOKE ITINERARY CLAUSE -->
-        <tr>
-          <td style="padding: 0 16px 16px 16px;">
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #334155; margin-bottom: 7px;">
-              Expedition &amp; Operational Schedule
-            </div>
-            
-            <div style="background-color: #F8FAF9; border-left: 4px solid #054E2B; border-radius: 4px 10px 10px 4px; padding: 13px 15px; font-size: 12.5px; line-height: 1.6; color: #334155;">
-              <strong style="color: #0F172A;">${isCustomized ? 'Bespoke Itinerary & Custom Route Protocol:' : 'Standard Route & Forest Protocol:'}</strong><br>
-              ${operationalNote || 'Standard mountain protocol operating under regional forest clearance and national park guidelines. Includes designated campsite allocations and strict Leave-No-Trace rules.'}
-            </div>
-          </td>
-        </tr>
+          <!-- 9. OFFICIAL ATTACHMENT CAPSULE (BULLETPROOF TABLE ARCHITECTURE · ZERO LAYOUT DRIFT) -->
+          <tr>
+            <td style="padding: 4px 24px 22px 24px;">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; border-collapse: separate; background-color: ${t.attachmentBg}; border: 1px solid ${t.attachmentBorder}; border-radius: 12px;">
+                <tr>
+                  <!-- Left: Icon Box (Fixed 44px Width) -->
+                  <td width="44" align="center" valign="middle" style="padding: 12px 0 12px 14px; width: 44px; vertical-align: middle;">
+                    <div style="width: 34px; height: 34px; line-height: 34px; background-color: ${t.accentEmeraldDark}; border-radius: 8px; text-align: center; color: #34D399; font-size: 16px;">
+                      📄
+                    </div>
+                  </td>
+                  
+                  <!-- Center: Document Details (Left-Aligned) -->
+                  <td valign="middle" style="padding: 12px 12px 12px 12px; vertical-align: middle; text-align: left;">
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 12.5px; font-weight: 700; color: ${t.textPrimary}; letter-spacing: -0.2px; line-height: 1.3;">
+                      Official Expedition Voucher &amp; Tax Invoice
+                    </div>
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11px; color: ${t.textSecondary}; margin-top: 2px; line-height: 1.3;">
+                      <span style="font-family: 'Roboto Mono', monospace; color: ${t.accentEmerald}; font-weight: 700;">${invoiceId}.pdf</span> · Single-Page A4 · Attached to this email
+                    </div>
+                  </td>
 
-        <!-- 7. GEAR & PREPARATION ADVISORY -->
-        <tr>
-          <td style="padding: 0 16px 16px 16px;">
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: #334155; margin-bottom: 7px;">
-              Essential Gear &amp; Preparation Advisory
-            </div>
-            
-            <div style="background-color: #F8FAF9; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 16px;">
-              <ul style="margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.8; color: #475569;">
-                ${preset.gearChecklist.map(item => `<li>${item}</li>`).join('')}
-              </ul>
-            </div>
-          </td>
-        </tr>
+                  <!-- Right: Status Pill Badge (Fixed 88px Width) -->
+                  <td width="88" align="right" valign="middle" style="padding: 12px 14px 12px 0; width: 88px; vertical-align: middle; text-align: right;">
+                    <span style="display: inline-block; padding: 4px 9px; background-color: ${isDark ? 'rgba(52, 211, 153, 0.15)' : '#DCFCE7'}; border: 1px solid ${isDark ? 'rgba(52, 211, 153, 0.35)' : '#86EFAC'}; border-radius: 9999px; font-size: 9.5px; font-weight: 800; color: ${t.accentEmerald}; text-transform: uppercase; letter-spacing: 0.6px; white-space: nowrap;">
+                      📎 ATTACHED
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
 
-        <!-- 8. TERMS & CONDITIONS -->
-        <tr>
-          <td style="padding: 0 16px 16px 16px;">
-            <div style="font-size: 11px; line-height: 1.5; color: #94A3B8;">
-              <strong style="color: #64748B;">Terms &amp; Conditions:</strong> Full settlement is required on Day 01 at the pickup hub. Team Olixora operates under strict mountain safety protocols and does not compensate for route alterations resulting from extreme weather, natural phenomena, or regional road closures.
-            </div>
-          </td>
-        </tr>
+          ${invoicePdfUrl ? `
+          <!-- OPTIONAL CLOUD MIRROR LINK -->
+          <tr>
+            <td align="center" style="padding: 0 24px 20px 24px;">
+              <a href="${invoicePdfUrl}" target="_blank" style="background-color: ${t.accentEmeraldDark}; color: #FFFFFF !important; text-decoration: none; padding: 11px 22px; border-radius: 9999px; font-size: 12px; font-weight: 700; letter-spacing: 0.4px; display: inline-block;">
+                ☁️ View Cloud Invoice Backup
+              </a>
+            </td>
+          </tr>` : ''}
 
-        <!-- 9. DOWNLOAD INVOICE PDF CTA (IF URL AVAILABLE) -->
-        ${invoicePdfUrl ? `
-        <tr>
-          <td align="center" style="padding: 4px 16px 20px 16px;">
-            <a href="${invoicePdfUrl}" target="_blank" style="background-color: #054E2B; color: #FFFFFF !important; text-decoration: none; padding: 12px 24px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; letter-spacing: 0.4px; display: inline-block; box-shadow: 0 3px 10px rgba(5, 78, 43, 0.2);">
-              📄 View &amp; Download Invoice PDF
-            </a>
-          </td>
-        </tr>` : ''}
+          <!-- 10. BRAND SIGNATURE FOOTER -->
+          <tr>
+            <td style="background-color: ${t.footerBg}; padding: 22px 24px; text-align: center; border-top: 1px solid ${t.cardBorder}; border-radius: 0 0 19px 19px;">
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11.5px; font-weight: 700; color: ${t.footerText};">
+                Team Olixora • Giridih, Jharkhand – 815301
+              </div>
+              
+              <div style="font-size: 11px; color: ${t.footerSubText}; margin-top: 5px;">
+                Support &amp; Operations: <a href="mailto:info@olixoratravels.com" style="color: ${t.accentEmerald}; text-decoration: none; font-weight: 600;">info@olixoratravels.com</a> | <a href="https://olixoratravels.com" target="_blank" style="color: ${t.accentEmerald}; text-decoration: none; font-weight: 600;">olixoratravels.com</a>
+              </div>
 
-        <!-- 10. BRAND SIGNATURE FOOTER -->
-        <tr>
-          <td style="background-color: #F8FAFC; padding: 20px 16px; text-align: center; border-top: 1px solid #E2E8F0; border-radius: 0 0 16px 16px;">
-            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 11.5px; font-weight: 700; color: #334155;">
-              Team Olixora • Giridih, Jharkhand – 815301
-            </div>
-            
-            <div style="font-size: 11px; color: #64748B; margin-top: 4px;">
-              Support &amp; Operations: <a href="mailto:info@olixoratravels.com" style="color: #054E2B; text-decoration: none; font-weight: 600;">info@olixoratravels.com</a> | <a href="https://olixoratravels.com" target="_blank" style="color: #054E2B; text-decoration: none; font-weight: 600;">olixoratravels.com</a>
-            </div>
+              <div style="font-size: 10px; color: ${t.footerSubText}; margin-top: 9px; letter-spacing: 0.3px;">
+                Plan Less, Explore More. • High-Altitude Alpine Operations • &copy; ${new Date().getFullYear()} Olixora
+              </div>
+            </td>
+          </tr>
 
-            <div style="font-size: 10px; color: #94A3B8; margin-top: 8px;">
-              Plan Less, Explore More. • High-Altitude Alpine Operations • © ${new Date().getFullYear()} Olixora
-            </div>
-          </td>
-        </tr>
+        </table>
+        <!-- /BENTO CONTAINER -->
 
-      </table>
-      <!-- /MAIN CONTAINER -->
-
-    </td>
-  </tr>
-</table>`;
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
 }
 
 /**
@@ -356,7 +517,7 @@ export function generateBookingEmailHtml({
  */
 export function generateBookingEmailPlainText({
   customerName = 'Traveler',
-  invoiceId = 'INV-250411',
+  invoiceId = 'INV-250417',
   tripName = 'Kedarkantha Trek',
   duration = '5D|4N',
   bookingType = 'GENERAL',
@@ -368,11 +529,13 @@ export function generateBookingEmailPlainText({
   discount = 0,
   advancePaid = 0,
   remainingDue = 0,
-  operationalNote = ''
+  operationalNote = '',
+  customInclusions = ''
 }) {
   const resolvedTripName = tripName && tripName.trim() ? tripName.trim() : 'Kedarkantha Trek';
   const hasTier = courseTier && courseTier !== 'None';
   const tierText = hasTier ? ` (${courseTier} Tier)` : '';
+  const cleanInclusions = (customInclusions || '').trim();
 
   return `Booking Confirmed: ${resolvedTripName}${tierText}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -380,28 +543,33 @@ Dear ${customerName},
 
 Your booking for ${resolvedTripName} is officially registered with Team Olixora!
 
-Booking Details:
+EXPEDITION DETAILS:
 • Invoice Reference: #${invoiceId}
 • Package Type: ${bookingType}${tierText}
 • Duration: ${duration}
 • Party Size: ${pax} Person(s)
-• Rendezvous Date: ${rendezvousDate}
+• Rendezvous Date: ${rendezvousDate} (Day 01)
 • Pickup / Transit Hub: ${pickupLocation}
 
-Financial Summary:
+FINANCIAL LEDGER:
 • Package Fee: ₹${formatINR(totalAmount)}
-${discount > 0 ? `• Discount: -₹${formatINR(discount)}\n` : ''}• Advance Paid: -₹${formatINR(advancePaid)}
-• Remaining Balance Due: ₹${formatINR(remainingDue)} (Due on ${rendezvousDate})
+${discount > 0 ? `• Discount Applied: -₹${formatINR(discount)}\n` : ''}• Advance Paid: -₹${formatINR(advancePaid)}
+• Remaining Balance Due: ₹${formatINR(remainingDue)} (Payable on ${rendezvousDate})
+${cleanInclusions ? `\nBESPOKE INCLUSIONS & ADD-ONS:\n• ${cleanInclusions}\n` : ''}
+EXPEDITION & OPERATIONAL PROTOCOL:
+${operationalNote || 'Standard mountain protocol operating under regional forest clearance and national park guidelines.'}
 
-Expedition & Operational Schedule:
-${operationalNote}
+ALPINE ETHOS ADVISORY:
+• Respect Mountain Pacing: Acclimatization and trail discipline guide our rhythm.
+• Alpine Flexibility: Himalayan weather is dynamic; safety takes priority over schedules.
+• Leave-No-Trace Heritage: We tread lightly and preserve mountain sanctuaries.
+• Note: Personal apparel/trekking gear remains traveler responsibility unless itemized above.
 
-Please find your official tax invoice attached with this email.
+OFFICIAL ATTACHMENT:
+Your official single-page A4 Tax Invoice (${invoiceId}.pdf) is attached with this email.
 
-For any queries, reach out to info@olixoratravels.com.
+For operations or queries: info@olixoratravels.com | olixoratravels.com
 
-Warm regards,
-Team Olixora
-Plan Less, Explore More
-High-Altitude Alpine Operations & Mountain Expeditions`;
+Plan Less, Explore More.
+Team Olixora • High-Altitude Alpine Operations`;
 }

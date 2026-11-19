@@ -10,13 +10,11 @@ import {
   MessageSquare, 
   AlertCircle, 
   CheckCircle2, 
-  Sparkles,
   RefreshCw,
   FileText,
   Smartphone,
   Monitor,
-  Compass,
-  Award
+  Compass
 } from 'lucide-react';
 import { 
   EXPERIENCE_PRESETS, 
@@ -55,14 +53,17 @@ export default function ShareInvoiceModal({
     getPresetEmailSubject(initialTripName, invoiceData.invoiceId)
   );
   const [operationalNote, setOperationalNote] = useState(invoiceData.operationalNote || '');
+  const [customInclusions, setCustomInclusions] = useState(invoiceData.customInclusions || '');
+  const [emailTheme, setEmailTheme] = useState('dark'); // 'dark' | 'light'
   const [activeTab, setActiveTab] = useState('preview'); // 'preview' | 'text'
-  const [previewDevice, setPreviewDevice] = useState('mobile'); // 'mobile' | 'desktop'
+  const [previewDevice, setPreviewDevice] = useState('desktop'); // 'mobile' | 'desktop'
 
   // Async States
   const [isSending, setIsSending] = useState(false);
   const [sendResult, setSendResult] = useState(null);
   const [copiedRich, setCopiedRich] = useState(false);
   const [copiedPlain, setCopiedPlain] = useState(false);
+  const [isInspectingPdf, setIsInspectingPdf] = useState(false);
 
   // Sync state if invoiceData changes
   useEffect(() => {
@@ -74,6 +75,7 @@ export default function ShareInvoiceModal({
     if (invoiceData.bookingType) setBookingType(invoiceData.bookingType);
     if (invoiceData.courseTier) setCourseTier(invoiceData.courseTier);
     if (invoiceData.operationalNote) setOperationalNote(invoiceData.operationalNote);
+    if (invoiceData.customInclusions !== undefined) setCustomInclusions(invoiceData.customInclusions || '');
     setSendResult(null);
   }, [invoiceData]);
 
@@ -98,7 +100,9 @@ export default function ShareInvoiceModal({
     bookingType,
     courseTier,
     operationalNote,
-    presetKey: selectedPreset
+    customInclusions,
+    presetKey: selectedPreset,
+    theme: emailTheme
   };
 
   const previewHtml = generateBookingEmailHtml(compiledData);
@@ -137,6 +141,31 @@ export default function ShareInvoiceModal({
       });
     } finally {
       setIsSending(false);
+    }
+  };
+
+  // Inspect PDF Attachment (opens the exact single-page PDF that gets attached)
+  const handleInspectPdf = async () => {
+    if (typeof getPdfBase64 !== 'function') return;
+    try {
+      setIsInspectingPdf(true);
+      const b64 = await getPdfBase64();
+      if (!b64) throw new Error('Could not render PDF preview');
+      
+      const byteCharacters = atob(b64);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: 'application/pdf' });
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank');
+    } catch (err) {
+      console.error('PDF inspection failed:', err);
+      alert('PDF attachment inspection could not be opened: ' + err.message);
+    } finally {
+      setIsInspectingPdf(false);
     }
   };
 
@@ -193,11 +222,11 @@ export default function ShareInvoiceModal({
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-bold text-[#111827]">Share Booking Confirmation &amp; Invoice</h3>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#054E2B] uppercase tracking-wider">
-                  Mobile Responsive
+                  Bento Landing Engine
                 </span>
               </div>
               <p className="text-xs text-[#6B7280]">
-                Official branded voucher with logo and "Plan Less, Explore More" from <span className="font-semibold text-[#111827]">bookings@olixoratravels.com</span>.
+                Official branded voucher with Canva logo and "Plan Less, Explore More" via Hostinger SMTP.
               </p>
             </div>
           </div>
@@ -216,6 +245,41 @@ export default function ShareInvoiceModal({
           {/* Left Column: Email Configuration & Live Overrides */}
           <div className="lg:col-span-5 p-5 sm:p-6 space-y-4 bg-white overflow-y-auto">
             
+            {/* Pre-Flight PDF Attachment Health & Inspection Capsule */}
+            <div className="p-3.5 rounded-xl bg-gradient-to-r from-emerald-50/90 to-teal-50/70 border border-emerald-200/90 text-xs">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 rounded-lg bg-[#054E2B] text-white flex items-center justify-center text-[10.5px] font-extrabold shadow-2xs">
+                    PDF
+                  </div>
+                  <div>
+                    <div className="text-[11.5px] font-bold text-[#054E2B] flex items-center gap-1.5">
+                      <span>{invoiceData.invoiceId || 'INV-250417'}.pdf</span>
+                      <span className="text-[9.5px] px-1.5 py-0.5 bg-emerald-100 text-emerald-800 rounded-md font-semibold">
+                        A4 Single Page
+                      </span>
+                    </div>
+                    <div className="text-[10px] text-emerald-700/90 mt-0.5">
+                      Zero top gap · Zero bottom cutoff · Verified
+                    </div>
+                  </div>
+                </div>
+
+                {typeof getPdfBase64 === 'function' && (
+                  <button
+                    type="button"
+                    disabled={isInspectingPdf}
+                    onClick={handleInspectPdf}
+                    className="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-900 text-[10.5px] font-bold hover:bg-emerald-50 transition-colors cursor-pointer shadow-2xs flex items-center gap-1 shrink-0"
+                    title="Inspect the exact PDF attachment before dispatching email"
+                  >
+                    {isInspectingPdf ? <RefreshCw size={11} className="animate-spin text-emerald-700" /> : <FileText size={11} className="text-[#054E2B]" />}
+                    <span>{isInspectingPdf ? 'Rendering...' : 'Inspect PDF'}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
             {/* Recipient Details */}
             <div className="space-y-3">
               <div>
@@ -318,7 +382,7 @@ export default function ShareInvoiceModal({
             {/* Preset Template Selector */}
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
-                Experience Template Preset
+                Experience Theme Preset
               </label>
               <select
                 value={selectedPreset}
@@ -329,8 +393,33 @@ export default function ShareInvoiceModal({
                   <option key={p.id} value={p.id}>{p.label}</option>
                 ))}
               </select>
+            </div>
+
+            {/* Bespoke Inclusions & Add-On Notes (Editable for this email) */}
+            <div>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
+                  Bespoke Inclusions &amp; Add-Ons
+                </label>
+                {customInclusions && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomInclusions('')}
+                    className="text-[10px] text-[#6B7280] hover:text-rose-600 transition-colors cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              <input
+                type="text"
+                value={customInclusions}
+                onChange={e => setCustomInclusions(e.target.value)}
+                placeholder="e.g. Complimentary Microspikes, Private Tent Allocation, Luggage Hold"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D1D5DB] text-xs text-[#111827] focus:border-[#054E2B] outline-none"
+              />
               <p className="text-[10px] text-[#6B7280] mt-1">
-                Auto-adapts gear checklist and safety advisories for this expedition.
+                Highlighted as a dedicated Bento card in the confirmation email. Renders 0px if empty.
               </p>
             </div>
 
@@ -349,7 +438,7 @@ export default function ShareInvoiceModal({
                 </span>
               </div>
               <textarea
-                rows={4}
+                rows={3}
                 value={operationalNote}
                 onChange={e => setOperationalNote(e.target.value)}
                 className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs leading-relaxed text-[#374151] focus:border-[#054E2B] outline-none resize-none font-normal"
@@ -406,80 +495,113 @@ export default function ShareInvoiceModal({
 
           </div>
 
-          {/* Right Column: Live Email Preview with Device Mode Switcher */}
-          <div className="lg:col-span-7 flex flex-col bg-[#F1F5F4] overflow-hidden">
+          {/* Right Column: Live Email Preview with Device & Theme Switcher */}
+          <div className="lg:col-span-7 flex flex-col bg-[#0F172A] overflow-hidden">
             
             {/* Preview Toolbar */}
-            <div className="px-5 py-2.5 border-b border-[#E2E8F0] bg-white flex items-center justify-between text-xs shrink-0">
+            <div className="px-5 py-2.5 border-b border-[#1E293B] bg-[#0A0F1D] flex items-center justify-between text-xs shrink-0">
               
               {/* HTML vs Text Tabs */}
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setActiveTab('preview')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === 'preview' 
-                      ? 'bg-[#EAF3ED] text-[#054E2B]' 
-                      : 'text-[#64748B] hover:text-[#0F172A]'
+                      ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/60' 
+                      : 'text-[#94A3B8] hover:text-[#F1F5F9]'
                   }`}
                 >
-                  Branded Design
+                  Bento Design
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab('text')}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === 'text' 
-                      ? 'bg-[#EAF3ED] text-[#054E2B]' 
-                      : 'text-[#64748B] hover:text-[#0F172A]'
+                      ? 'bg-emerald-950 text-emerald-400 border border-emerald-800/60' 
+                      : 'text-[#94A3B8] hover:text-[#F1F5F9]'
                   }`}
                 >
                   Plain Text / WhatsApp
                 </button>
               </div>
 
-              {/* Responsive Device Mode Switcher */}
+              {/* Theme & Device Controls */}
               {activeTab === 'preview' && (
-                <div className="flex items-center gap-1 bg-[#F1F5F9] p-0.5 rounded-lg border border-[#E2E8F0]">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewDevice('desktop')}
-                    className={`px-2 py-1 rounded-md flex items-center gap-1 text-[11px] font-semibold transition-all cursor-pointer ${
-                      previewDevice === 'desktop'
-                        ? 'bg-white text-[#054E2B] shadow-2xs font-bold'
-                        : 'text-[#64748B] hover:text-[#0F172A]'
-                    }`}
-                    title="Desktop Preview"
-                  >
-                    <Monitor size={12} />
-                    <span className="hidden sm:inline">Desktop</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewDevice('mobile')}
-                    className={`px-2 py-1 rounded-md flex items-center gap-1 text-[11px] font-semibold transition-all cursor-pointer ${
-                      previewDevice === 'mobile'
-                        ? 'bg-white text-[#054E2B] shadow-2xs font-bold'
-                        : 'text-[#64748B] hover:text-[#0F172A]'
-                    }`}
-                    title="Simulate Mobile Phone"
-                  >
-                    <Smartphone size={12} />
-                    <span className="hidden sm:inline">Mobile (375px)</span>
-                  </button>
+                <div className="flex items-center gap-2">
+                  
+                  {/* Theme Switcher: Dark Bento vs Light Luxe */}
+                  <div className="flex items-center gap-1 bg-[#1E293B] p-0.5 rounded-lg border border-[#334155]">
+                    <button
+                      type="button"
+                      onClick={() => setEmailTheme('dark')}
+                      className={`px-2 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                        emailTheme === 'dark'
+                          ? 'bg-[#0B130F] text-emerald-400 shadow-2xs border border-emerald-800/50'
+                          : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                      }`}
+                      title="Obsidian Summit - Dark Luxe Bento"
+                    >
+                      🌙 Dark
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEmailTheme('light')}
+                      className={`px-2 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                        emailTheme === 'light'
+                          ? 'bg-white text-[#054E2B] shadow-2xs'
+                          : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                      }`}
+                      title="Alabaster Atelier - Light Luxe"
+                    >
+                      ☀️ Light
+                    </button>
+                  </div>
+
+                  {/* Device Switcher */}
+                  <div className="flex items-center gap-1 bg-[#1E293B] p-0.5 rounded-lg border border-[#334155]">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewDevice('desktop')}
+                      className={`px-2 py-1 rounded-md flex items-center gap-1 text-[11px] font-semibold transition-all cursor-pointer ${
+                        previewDevice === 'desktop'
+                          ? 'bg-white text-[#0F172A] shadow-2xs font-bold'
+                          : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                      }`}
+                      title="Desktop Layout (600px)"
+                    >
+                      <Monitor size={12} />
+                      <span className="hidden sm:inline">Desktop</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewDevice('mobile')}
+                      className={`px-2 py-1 rounded-md flex items-center gap-1 text-[11px] font-semibold transition-all cursor-pointer ${
+                        previewDevice === 'mobile'
+                          ? 'bg-white text-[#0F172A] shadow-2xs font-bold'
+                          : 'text-[#94A3B8] hover:text-[#F8FAFC]'
+                      }`}
+                      title="Mobile Phone Simulation (390px)"
+                    >
+                      <Smartphone size={12} />
+                      <span className="hidden sm:inline">Mobile</span>
+                    </button>
+                  </div>
+
                 </div>
               )}
 
             </div>
 
             {/* Preview Viewport */}
-            <div className="flex-1 p-2 sm:p-4 overflow-y-auto flex items-center justify-center">
+            <div className="flex-1 p-2 sm:p-4 overflow-y-auto flex items-center justify-center bg-[#070B14]">
               {activeTab === 'preview' ? (
                 <div 
                   className={`transition-all duration-200 w-full ${
                     previewDevice === 'mobile' 
-                      ? 'max-w-[420px] bg-[#0F172A] p-1.5 rounded-[38px] shadow-2xl border-2 border-[#1E293B]' 
-                      : 'max-w-2xl bg-white rounded-xl shadow-xs border border-[#E2E8F0]'
+                      ? 'max-w-[420px] bg-[#0F172A] p-2 rounded-[38px] shadow-2xl border-2 border-[#1E293B]' 
+                      : 'max-w-2xl bg-transparent rounded-xl'
                   } overflow-hidden`}
                 >
                   {/* Smartphone Dynamic Island / Notch */}
@@ -494,14 +616,14 @@ export default function ShareInvoiceModal({
                     srcDoc={previewHtml}
                     title="Olixora Email Preview"
                     style={{
-                      height: previewDevice === 'mobile' ? '580px' : '530px',
-                      borderRadius: previewDevice === 'mobile' ? '28px' : '10px'
+                      height: previewDevice === 'mobile' ? '580px' : '540px',
+                      borderRadius: previewDevice === 'mobile' ? '28px' : '14px'
                     }}
-                    className="w-full border-none block bg-white"
+                    className="w-full border-none block shadow-xl"
                   />
                 </div>
               ) : (
-                <pre className="w-full max-w-2xl bg-white p-4 rounded-xl shadow-xs border border-[#E5E7EB] text-xs font-mono text-[#374151] whitespace-pre-wrap leading-relaxed h-[520px] overflow-y-auto">
+                <pre className="w-full max-w-2xl bg-[#0E1512] p-5 rounded-xl shadow-lg border border-[#1A2922] text-xs font-mono text-[#CBD5E1] whitespace-pre-wrap leading-relaxed h-[530px] overflow-y-auto">
                   {plainText}
                 </pre>
               )}

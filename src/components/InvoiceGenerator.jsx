@@ -145,7 +145,8 @@ const DEFAULT_CANVA_SAMPLE = {
   rendezvousDate: '30th Nov, 2026.',
   rendezvousTbc: false,
   invoiceId: 'INV-TEST-250410',
-  invoiceDate: '15/11/2026'
+  invoiceDate: '15/11/2026',
+  customInclusions: ''
 };
 
 /**
@@ -590,6 +591,26 @@ export function getInvoiceCss() {
     letter-spacing: 0.6px;
   }
 
+  #invoice .custom-inclusions-line {
+    font-family: 'Poppins', sans-serif;
+    font-size: 8px;
+    line-height: 1.3;
+    color: #054E2B;
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    border-radius: 4px;
+    padding: 2.5px 7px;
+    margin-top: 2px;
+    display: inline-block;
+    max-width: fit-content;
+  }
+
+  #invoice .custom-inclusions-line .inclusions-bullet {
+    color: #054E2B;
+    font-weight: 700;
+    margin-right: 2px;
+  }
+
   #invoice .cell-pax {
     font-family: 'Roboto Mono', monospace;
     text-align: center;
@@ -942,7 +963,7 @@ export function getInvoiceCss() {
  * The Canva HTML Template String with exact visual tokens, extracted authentic assets,
  * and precise A4 proportions (210mm x 297mm) ensuring signature & footer are never cut off.
  */
-function buildCanvaHtml(data, settings) {
+export function buildCanvaHtml(data, settings) {
   const companyLogo = settings?.logo_url || CANVA_LOGO_B64;
   const companySignature = settings?.signature_url || CANVA_SIGNATURE_B64;
 
@@ -1098,6 +1119,10 @@ ${invoiceCss}
               <div class="package-title-cell">
                 <span class="package-name ${pkgSizeClass}">${data.packageDesc}</span>
                 <span class="package-badge">${data.durationBadge} ${tableTierBadge}</span>
+                ${data.customInclusions ? `
+                <div class="custom-inclusions-line">
+                  <span class="inclusions-bullet">✦</span> <strong>INCLUDED ADD-ONS:</strong> ${data.customInclusions}
+                </div>` : ''}
               </div>
             </td>
             <td class="cell-pax">${data.pax}</td>
@@ -1290,7 +1315,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         rendezvousDate: rDate,
         rendezvousTbc: rTbc,
         invoiceId: initialInvId,
-        invoiceDate: new Date().toLocaleDateString('en-GB')
+        invoiceDate: new Date().toLocaleDateString('en-GB'),
+        customInclusions: customer.custom_inclusions || savedSettings.customInclusions || ''
       };
     }
     return { ...DEFAULT_CANVA_SAMPLE };
@@ -1367,7 +1393,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       rendezvousDate: rDate,
       rendezvousTbc: rTbc,
       invoiceId: invId,
-      invoiceDate: new Date().toLocaleDateString('en-GB')
+      invoiceDate: new Date().toLocaleDateString('en-GB'),
+      customInclusions: c.custom_inclusions || savedSettings.customInclusions || ''
     });
   };
 
@@ -1422,6 +1449,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
     advancePaid: formData.advancePaid,
     remainingDue: remainingDue,
     operationalNote: formData.operationalSchedule,
+    customInclusions: formData.customInclusions || '',
     invoicePdfUrl: customer?.invoice_file_url || customer?.invoice_pdf_url || '',
     customLogoUrl: settings?.logo_url || null
   };
@@ -1566,7 +1594,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             pickupLocation: formData.pickupLocation,
             packageDesc: formData.packageDesc,
             operationalSchedule: formData.operationalSchedule,
-            termsConditions: formData.termsConditions
+            termsConditions: formData.termsConditions,
+            customInclusions: formData.customInclusions || ''
           });
 
           // Notify parent Customer360 to refresh table
@@ -2151,6 +2180,34 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none leading-relaxed resize-y"
                   placeholder="Operational schedule note..."
                 />
+              </div>
+
+              {/* Bespoke Inclusions / Add-Ons (Optional) */}
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4B5563]">
+                    Bespoke Inclusions &amp; Add-On Notes (Optional)
+                  </label>
+                  {formData.customInclusions && (
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, customInclusions: '' })}
+                      className="text-[10px] text-[#6B7280] hover:text-rose-600 transition-colors cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  value={formData.customInclusions || ''}
+                  onChange={e => setFormData({ ...formData, customInclusions: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                  placeholder="e.g. Complimentary Microspikes, Private Tent Allocation, Luggage Hold in Dehradun"
+                />
+                <p className="text-[10.5px] text-[#6B7280] mt-1 leading-normal">
+                  Itemized add-ons highlighted on booking confirmation email and noted on tax invoice. Leave empty if standard.
+                </p>
               </div>
 
               {/* Terms & Conditions Textarea */}
