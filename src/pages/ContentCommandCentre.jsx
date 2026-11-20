@@ -650,7 +650,7 @@ export default function ContentCommandCentre() {
         </div>
 
         {/* Top Actions */}
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
           <input 
             type="file" 
             accept=".xlsx" 
@@ -662,20 +662,21 @@ export default function ContentCommandCentre() {
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="px-3.5 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer hover:shadow-md"
+            className="p-2 sm:px-3.5 sm:py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer hover:shadow-md active:scale-95"
+            title="New Post"
           >
-            <Plus size={14} />
-            <span>New Post</span>
+            <Plus size={16} strokeWidth={2.4} />
+            <span className="hidden sm:inline">New Post</span>
           </button>
 
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={loading}
-            className="px-3.5 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer disabled:opacity-50"
+            className="p-2 sm:px-3.5 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all cursor-pointer disabled:opacity-50 active:scale-95"
             title="Upload Master XLSX Content Calendar"
           >
-            <UploadCloud size={14} className="text-[#1E5338]" />
+            <UploadCloud size={15} className="text-[#1E5338]" />
             <span className="hidden sm:inline">Import .XLSX</span>
           </button>
 
@@ -683,9 +684,10 @@ export default function ContentCommandCentre() {
             type="button"
             onClick={handleSyncMoments}
             disabled={isSyncingMoments}
-            className="px-3 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer disabled:opacity-50"
+            className="p-2 sm:px-3 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all cursor-pointer disabled:opacity-50 active:scale-95"
+            title="Sync Yearly Cultural Moments"
           >
-            <Calendar size={13} className={isSyncingMoments ? "animate-spin text-[#1E5338]" : "text-[#1E5338]"} />
+            <Calendar size={14} className={isSyncingMoments ? "animate-spin text-[#1E5338]" : "text-[#1E5338]"} />
             <span className="hidden sm:inline">{isSyncingMoments ? "Syncing..." : "Sync Moments"}</span>
           </button>
 
@@ -693,11 +695,11 @@ export default function ContentCommandCentre() {
             type="button"
             onClick={handleSyncAllInstagramPosts}
             disabled={isSyncingAllIg || loading}
-            className="px-3.5 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer disabled:opacity-50"
+            className="p-2 sm:px-3.5 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all cursor-pointer disabled:opacity-50 active:scale-95"
             title="Batch sync real metrics for all Instagram posts in 1 click via Meta Graph API"
           >
-            <RefreshCw size={12} className={isSyncingAllIg ? "animate-spin text-[#E1306C]" : "text-[#E1306C]"} />
-            <InstagramIcon size={13} className="text-[#E1306C]" />
+            <RefreshCw size={13} className={isSyncingAllIg ? "animate-spin text-[#E1306C]" : "text-[#E1306C]"} />
+            <InstagramIcon size={14} className="text-[#E1306C]" />
             <span className="hidden sm:inline">{isSyncingAllIg ? "Syncing Meta..." : "Sync Live (All)"}</span>
           </button>
         </div>

@@ -391,24 +391,26 @@ export default function Dashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={handleExport}
             disabled={exporting}
-            className="px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer"
+            className="p-2 sm:px-4 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all active:scale-95 cursor-pointer"
+            title="Export report"
           >
-            <span>↗</span>
-            <span>{exporting ? 'Exporting...' : 'Export report'}</span>
+            <span className="text-sm leading-none">↗</span>
+            <span className="hidden sm:inline">{exporting ? 'Exporting...' : 'Export report'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => navigate('/enquiries?new=true')}
-            className="px-4 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-medium flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+            className="p-2 sm:px-4 sm:py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+            title="New enquiry"
           >
-            <Plus size={14} />
-            <span>New enquiry</span>
+            <Plus size={16} strokeWidth={2.4} />
+            <span className="hidden sm:inline">New enquiry</span>
           </button>
         </div>
       </div>
@@ -454,22 +456,21 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* ─── 3. FOUR TOP KPI METRIC CARDS (100% REAL DATABASE VALUES & INR) ─── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* ─── 3. FOUR TOP KPI METRIC CARDS (COMPACT 2x2 ON MOBILE, 4-COL ON DESKTOP) ─── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         
         {/* Card 1: Active Leads */}
         <div 
           onClick={() => navigate('/enquiries')}
-          className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 active:scale-[0.985] shadow-2xs cursor-pointer flex flex-col justify-between min-h-[145px]"
+          className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 active:scale-[0.985] shadow-2xs cursor-pointer flex flex-col justify-between min-h-[105px] sm:min-h-[145px]"
         >
-          <span className="text-xs text-[#6B7280] font-normal">Active leads</span>
+          <span className="text-[11px] sm:text-xs text-[#6B7280] font-normal">Active leads</span>
           <div>
-            <h3 className="text-3xl font-serif text-[#111827] tracking-tight">
+            <h3 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight">
               <AnimatedNumber value={leads} />
             </h3>
-            <div className="flex items-center gap-1 text-[11px] text-[#1E5338] mt-1 font-medium">
+            <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-[#1E5338] mt-1 font-medium truncate">
               <span>{leads > 0 ? `+${leads} in pipeline` : 'Queue cleared'}</span>
-              <span className="text-[#9CA3AF]">· live status</span>
             </div>
           </div>
         </div>
@@ -477,30 +478,28 @@ export default function Dashboard() {
         {/* Card 2: Confirmed Travelers */}
         <div 
           onClick={() => navigate('/confirmed')}
-          className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 active:scale-[0.985] shadow-2xs cursor-pointer flex flex-col justify-between min-h-[145px]"
+          className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 active:scale-[0.985] shadow-2xs cursor-pointer flex flex-col justify-between min-h-[105px] sm:min-h-[145px]"
         >
-          <span className="text-xs text-[#6B7280] font-normal">Confirmed bookings</span>
+          <span className="text-[11px] sm:text-xs text-[#6B7280] font-normal">Confirmed bookings</span>
           <div>
-            <h3 className="text-3xl font-serif text-[#111827] tracking-tight">
+            <h3 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight">
               <AnimatedNumber value={confirmed} />
             </h3>
-            <div className="flex items-center gap-1 text-[11px] text-[#1E5338] mt-1 font-medium">
+            <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-[#1E5338] mt-1 font-medium truncate">
               <span>↗ {conversionRate}% conversion</span>
-              <span className="text-[#9CA3AF]">· confirmed</span>
             </div>
           </div>
         </div>
 
         {/* Card 3: Total Booking Revenue (INR ₹) */}
-        <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 shadow-2xs flex flex-col justify-between min-h-[145px]">
-          <span className="text-xs text-[#6B7280] font-normal">Total Pipeline Revenue</span>
+        <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 shadow-2xs flex flex-col justify-between min-h-[105px] sm:min-h-[145px]">
+          <span className="text-[11px] sm:text-xs text-[#6B7280] font-normal">Pipeline Revenue</span>
           <div>
-            <h3 className="text-3xl font-serif text-[#111827] tracking-tight">
+            <h3 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight">
               ₹{totalRevenue.toLocaleString('en-IN')}
             </h3>
-            <div className="flex items-center gap-1 text-[11px] text-[#1E5338] mt-1 font-medium">
+            <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-[#1E5338] mt-1 font-medium truncate">
               <span>₹{(totalRevenue / 100000).toFixed(2)} Lakhs</span>
-              <span className="text-[#9CA3AF]">collected volume</span>
             </div>
           </div>
         </div>
@@ -508,17 +507,16 @@ export default function Dashboard() {
         {/* Card 4: Pipeline Pax / Expeditions */}
         <div 
           onClick={() => navigate('/experiences')}
-          className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 active:scale-[0.985] shadow-2xs cursor-pointer flex flex-col justify-between min-h-[145px]"
+          className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 active:scale-[0.985] shadow-2xs cursor-pointer flex flex-col justify-between min-h-[105px] sm:min-h-[145px]"
         >
-          <span className="text-xs text-[#6B7280] font-normal">Total Pax / Capacity</span>
+          <span className="text-[11px] sm:text-xs text-[#6B7280] font-normal">Total Pax / Capacity</span>
           <div>
-            <h3 className="text-3xl font-serif text-[#111827] tracking-tight">
+            <h3 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight">
               <AnimatedNumber value={totalPax} />
             </h3>
-            <div className="flex items-center gap-1.5 text-[11px] text-[#6B7280] mt-1">
-              <span className="text-[#111827] font-medium">{pastTravelers} past travelers</span>
-              <span>·</span>
-              <span>across {trips.length} routes</span>
+            <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-[#6B7280] mt-1 truncate">
+              <span className="text-[#111827] font-medium">{pastTravelers} past</span>
+              <span>· {trips.length} routes</span>
             </div>
           </div>
         </div>

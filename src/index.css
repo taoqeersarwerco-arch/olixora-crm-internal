@@ -68,6 +68,14 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
+  .touch-momentum {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .gpu-layer {
+    transform: translate3d(0, 0, 0);
+    will-change: transform, opacity;
+  }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif text-ink tracking-tight;

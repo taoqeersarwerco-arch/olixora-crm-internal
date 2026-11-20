@@ -549,19 +549,19 @@ export default function Customer360({ defaultView = 'confirmed' }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar pb-1 w-full sm:w-auto">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={() => {
               setInvoiceStudioCustomer(null);
               setIsInvoiceStudioOpen(true);
             }}
-            className="shrink-0 px-3 sm:px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center gap-1.5 sm:gap-2 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer group"
+            className="p-2 sm:px-4 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all active:scale-95 cursor-pointer group"
             title="Open Automated Invoice Studio in Test Sandbox Mode"
           >
-            <FileText size={14} className="text-[#1E5338] group-hover:scale-110 transition-transform" />
-            <span>Invoice Studio</span>
-            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800">TEST</span>
+            <FileText size={15} className="text-[#1E5338] group-hover:scale-110 transition-transform" />
+            <span className="hidden sm:inline">Invoice Studio</span>
+            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 hidden md:inline">TEST</span>
           </button>
 
           <button
@@ -575,19 +575,21 @@ export default function Customer360({ defaultView = 'confirmed' }) {
               downloadAnchor.click();
               downloadAnchor.remove();
             }}
-            className="shrink-0 px-3 sm:px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer"
+            className="p-2 sm:px-4 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all active:scale-95 cursor-pointer"
+            title="Export JSON report"
           >
-            <span>↓</span>
-            <span>Export</span>
+            <span className="text-sm leading-none">↓</span>
+            <span className="hidden sm:inline">Export</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="shrink-0 px-3 sm:px-4 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-medium flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+            className="p-2 sm:px-4 sm:py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+            title={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
           >
-            <Plus size={14} />
-            <span>
+            <Plus size={16} strokeWidth={2.4} />
+            <span className="hidden sm:inline">
               {activeTab === 'enquiries' && 'New enquiry'}
               {activeTab === 'confirmed' && 'Add booking'}
               {activeTab === 'past' && 'Add traveler'}
@@ -596,68 +598,68 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         </div>
       </div>
 
-      {/* ─── 3. TOP 4 METRICS CARDS (STRICTLY REAL DB NUMBERS & INR) ─── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* ─── 3. TOP 4 METRICS CARDS (COMPACT 2x2 ON MOBILE, 4-COL ON DESKTOP) ─── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         
         {activeTab === 'enquiries' && (
           <>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">{activeEnquiriesCount}</h3>
-              <span className="text-xs text-[#6B7280]">Active enquiries in DB</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">{activeEnquiriesCount}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Active enquiries</span>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">₹{pipelineValue.toLocaleString('en-IN')}</h3>
-              <span className="text-xs text-[#6B7280]">Estimated lead value</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">₹{pipelineValue.toLocaleString('en-IN')}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Estimated lead value</span>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">{trips.length}</h3>
-              <span className="text-xs text-[#6B7280]">Expedition destinations</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">{trips.length}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Expeditions</span>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">100%</h3>
-              <span className="text-xs text-[#6B7280]">Response coverage</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">100%</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Response rate</span>
             </div>
           </>
         )}
 
         {activeTab === 'confirmed' && (
           <>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">{confirmedCount}</h3>
-              <span className="text-xs text-[#6B7280]">Confirmed travelers</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">{confirmedCount}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Confirmed travelers</span>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">{trips.length}</h3>
-              <span className="text-xs text-[#6B7280]">Active expedition routes</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">{trips.length}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Expedition routes</span>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">₹{outstandingBalance.toLocaleString('en-IN')}</h3>
-              <span className="text-xs text-[#6B7280]">Outstanding balance</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">₹{outstandingBalance.toLocaleString('en-IN')}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Outstanding due</span>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">{missingDocsCount}</h3>
-              <span className="text-xs text-[#6B7280]">Documents to collect</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">{missingDocsCount}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Missing documents</span>
             </div>
           </>
         )}
 
         {activeTab === 'past' && (
           <>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">{pastCount}</h3>
-              <span className="text-xs text-[#6B7280]">Past completed travelers</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">{pastCount}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Past completed</span>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">{customers.length}</h3>
-              <span className="text-xs text-[#6B7280]">Total lifetime travelers</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">{customers.length}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Lifetime travelers</span>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">584</h3>
-              <span className="text-xs text-[#6B7280]">Total Pax moved</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">584</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Total Pax moved</span>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">₹{lifetimeValue.toLocaleString('en-IN')}</h3>
-              <span className="text-xs text-[#6B7280]">Total collected revenue</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">₹{lifetimeValue.toLocaleString('en-IN')}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Total revenue</span>
             </div>
           </>
         )}
@@ -1582,6 +1584,17 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         trips={trips}
         onInvoiceSaved={() => loadData()}
       />
+
+      {/* ─── 9. FLOATING QUICK ACTION BUTTON (MOBILE-ONLY FOR SMOOTH ZERO-SCROLL CREATION) ─── */}
+      <button
+        type="button"
+        onClick={() => handleOpenCreateModal()}
+        className="lg:hidden fixed bottom-20 right-4 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-[#1E5338] via-[#16442C] to-[#0A2618] text-white flex items-center justify-center shadow-[0_6px_20px_rgba(30,83,56,0.4)] active:scale-90 transition-all cursor-pointer border border-white/20 ring-1 ring-black/10"
+        title={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
+        aria-label="Add new record"
+      >
+        <Plus size={22} strokeWidth={2.6} />
+      </button>
 
     </div>
   );

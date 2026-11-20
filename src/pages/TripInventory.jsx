@@ -346,16 +346,17 @@ export default function TripInventory() {
             </div>
 
             <div className="flex items-center gap-2.5">
-              <span className="px-3 py-1 rounded-full bg-[#EAF3ED] text-[#1E5338] text-xs font-semibold">
+              <span className="px-2.5 py-1 rounded-full bg-[#EAF3ED] text-[#1E5338] text-xs font-semibold">
                 Published
               </span>
               <button
                 type="button"
                 onClick={() => handleOpenEditModal(selectedExperience)}
-                className="px-4 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold shadow-xs flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                className="p-2 sm:px-4 sm:py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95"
+                title="Edit experience"
               >
                 <Edit3 size={13} />
-                <span>Edit experience</span>
+                <span className="hidden sm:inline">Edit experience</span>
               </button>
             </div>
           </div>
@@ -931,35 +932,36 @@ export default function TripInventory() {
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={handleOpenAddModal}
-                className="px-4 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer active:scale-95"
+                className="p-2 sm:px-4 sm:py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer active:scale-95"
+                title="Add experience"
               >
-                <Plus size={14} />
-                <span>Add experience</span>
+                <Plus size={16} strokeWidth={2.4} />
+                <span className="hidden sm:inline">Add experience</span>
               </button>
             </div>
           </div>
 
-          {/* 2. TOP 4 METRICS CARDS */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">{trips.length}</h3>
-              <span className="text-xs text-[#6B7280]">Total experiences in DB</span>
+          {/* 2. TOP 4 METRICS CARDS (COMPACT 2x2 ON MOBILE, 4-COL ON DESKTOP) */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">{trips.length}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Total routes</span>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#111827]">{totalBookedPax}</h3>
-              <span className="text-xs text-[#6B7280]">Booked passengers (pax)</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">{totalBookedPax}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Booked pax</span>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-[#1E5338]">₹{totalCatalogCollected.toLocaleString('en-IN')}</h3>
-              <span className="text-xs text-[#6B7280]">Total revenue collected</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#1E5338]">₹{totalCatalogCollected.toLocaleString('en-IN')}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Revenue collected</span>
             </div>
-            <div className="p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[110px]">
-              <h3 className="text-3xl font-serif text-amber-700">₹{totalCatalogBalanceDue.toLocaleString('en-IN')}</h3>
-              <span className="text-xs text-[#6B7280]">Outstanding balance due</span>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-amber-700">₹{totalCatalogBalanceDue.toLocaleString('en-IN')}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Balance due</span>
             </div>
           </div>
 
