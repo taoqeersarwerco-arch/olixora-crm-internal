@@ -475,19 +475,20 @@ export default function Customer360({ defaultView = 'confirmed' }) {
     <div className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-16 font-sans">
       
       {/* ─── 1. TOP VIEW SWITCHER TABS ─── */}
-      <div className="flex items-center gap-1 p-1 bg-white border border-[#EBECEB] rounded-xl w-fit shadow-2xs">
+      <div className="flex items-center gap-1 p-1 bg-white border border-[#EBECEB] rounded-xl w-full sm:w-fit overflow-x-auto no-scrollbar shadow-2xs">
         <button
           type="button"
           onClick={() => { setActiveTab('enquiries'); navigate('/enquiries'); }}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-fast active:scale-[0.97] cursor-pointer ${
+          className={`shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium transition-all duration-fast active:scale-[0.97] cursor-pointer ${
             activeTab === 'enquiries'
               ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
           }`}
         >
-          <Mail size={14} />
-          <span>Enquiries</span>
-          <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+          <Mail size={14} className="shrink-0" />
+          <span className="hidden sm:inline">Enquiries</span>
+          <span className="sm:hidden">Leads</span>
+          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
             activeTab === 'enquiries' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
           }`}>
             {activeEnquiriesCount}
@@ -497,15 +498,16 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         <button
           type="button"
           onClick={() => { setActiveTab('confirmed'); navigate('/confirmed'); }}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-fast active:scale-[0.97] cursor-pointer ${
+          className={`shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium transition-all duration-fast active:scale-[0.97] cursor-pointer ${
             activeTab === 'confirmed'
               ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
           }`}
         >
-          <UserCheck size={14} />
-          <span>Confirmed travelers</span>
-          <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+          <UserCheck size={14} className="shrink-0" />
+          <span className="hidden sm:inline">Confirmed travelers</span>
+          <span className="sm:hidden">Confirmed</span>
+          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
             activeTab === 'confirmed' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
           }`}>
             {confirmedCount}
@@ -515,15 +517,16 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         <button
           type="button"
           onClick={() => { setActiveTab('past'); navigate('/past-travelers'); }}
-          className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-fast active:scale-[0.97] cursor-pointer ${
+          className={`shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium transition-all duration-fast active:scale-[0.97] cursor-pointer ${
             activeTab === 'past'
               ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
           }`}
         >
-          <RotateCcw size={14} />
-          <span>Past travelers</span>
-          <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+          <RotateCcw size={14} className="shrink-0" />
+          <span className="hidden sm:inline">Past travelers</span>
+          <span className="sm:hidden">Past</span>
+          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
             activeTab === 'past' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
           }`}>
             {pastCount}
@@ -546,14 +549,14 @@ export default function Customer360({ defaultView = 'confirmed' }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar pb-1 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => {
               setInvoiceStudioCustomer(null);
               setIsInvoiceStudioOpen(true);
             }}
-            className="px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center gap-2 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer group"
+            className="shrink-0 px-3 sm:px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center gap-1.5 sm:gap-2 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer group"
             title="Open Automated Invoice Studio in Test Sandbox Mode"
           >
             <FileText size={14} className="text-[#1E5338] group-hover:scale-110 transition-transform" />
@@ -572,7 +575,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
               downloadAnchor.click();
               downloadAnchor.remove();
             }}
-            className="px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer"
+            className="shrink-0 px-3 sm:px-4 py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-colors cursor-pointer"
           >
             <span>↓</span>
             <span>Export</span>
@@ -581,7 +584,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="px-4 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-medium flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+            className="shrink-0 px-3 sm:px-4 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-medium flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
           >
             <Plus size={14} />
             <span>
@@ -671,22 +674,22 @@ export default function Customer360({ defaultView = 'confirmed' }) {
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="relative">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-none">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search traveler name, phone, email"
-              className="pl-8 pr-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#1E5338] shadow-2xs w-56 sm:w-64"
+              placeholder="Search traveler name, phone, email..."
+              className="pl-8 pr-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#1E5338] shadow-2xs w-full sm:w-64"
             />
           </div>
 
           <select
             value={experienceFilter}
             onChange={e => setExperienceFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#4B5563] shadow-2xs focus:outline-none"
+            className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] text-xs text-[#4B5563] shadow-2xs focus:outline-none max-w-[140px] sm:max-w-none truncate shrink-0"
           >
             <option value="All">All expeditions</option>
             {trips.map(t => (
@@ -700,8 +703,8 @@ export default function Customer360({ defaultView = 'confirmed' }) {
       <div className="flex items-start gap-6 relative">
         
         <div className="flex-1 bg-white border border-[#EBECEB] rounded-2xl shadow-2xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto touch-pan-x no-scrollbar sm:no-scrollbar-none">
+            <table className="w-full text-left text-xs min-w-[680px]">
               
               <thead>
                 <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider bg-[#F8F9FA]">
@@ -1029,7 +1032,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
 
       {/* ─── 7. UNIVERSAL TRAVELER MODAL (MODERN & SPACIOUS) ─── */}
       {isModalOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-0 sm:p-6 overflow-hidden">
           {/* Backdrop */}
           <div 
             className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-fade" 
@@ -1037,16 +1040,16 @@ export default function Customer360({ defaultView = 'confirmed' }) {
           />
           
           {/* Modal Container */}
-          <div className="relative w-full max-w-3xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col max-h-[92vh] z-10 my-auto animate-modal">
+          <div className="relative w-full max-w-3xl bg-white rounded-none sm:rounded-3xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col h-[100dvh] sm:h-auto sm:max-h-[92vh] z-10 animate-modal">
             
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-7 sm:px-8 py-5 border-b border-[#EBECEB] bg-[#FAFBFA]">
+            <div className="flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5 border-b border-[#EBECEB] bg-[#FAFBFA] shrink-0">
               <div>
-                <h3 className="text-2xl font-serif text-[#111827] tracking-tight">
+                <h3 className="text-xl sm:text-2xl font-serif text-[#111827] tracking-tight">
                   {editingCustomer ? 'Edit Traveler Dossier' : 'New Traveler Dossier'}
                 </h3>
-                <p className="text-xs text-[#6B7280] mt-1 font-normal">
-                  Manage traveler identity, schedule confirmation, discounts, and payment records in Indian Rupees (₹).
+                <p className="text-xs text-[#6B7280] mt-0.5 font-normal">
+                  Manage traveler identity, schedule confirmation, discounts, and payments in Indian Rupees (₹).
                 </p>
               </div>
               <button 
@@ -1059,7 +1062,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
             </div>
 
             {/* Modal Form */}
-            <form onSubmit={handleSaveCustomer} className="p-7 sm:p-8 overflow-y-auto space-y-7">
+            <form onSubmit={handleSaveCustomer} className="p-5 sm:p-8 overflow-y-auto space-y-6 sm:space-y-7 pb-10 sm:pb-8">
               
               {/* SECTION 1: Personal Contact & Identity */}
               <div className="space-y-4">

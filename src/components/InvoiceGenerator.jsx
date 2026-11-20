@@ -1266,7 +1266,15 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [previewZoom, setPreviewZoom] = useState(0.72); // Default to 72% so entire A4 fits without scrolling
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [mobileStudioTab, setMobileStudioTab] = useState('edit'); // 'edit' | 'preview' on smaller devices
   const iframeRef = useRef(null);
+
+  // Auto-calibrate zoom on smaller screens so document fits without clipping
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setPreviewZoom(0.44);
+    }
+  }, []);
 
   // Form State initialized with either passed customer or Canva Default Test Data
   const [selectedCustomerId, setSelectedCustomerId] = useState(customer?.id || 'sample_canva');
@@ -1653,27 +1661,27 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-0 sm:p-4 overflow-hidden">
       {/* Backdrop */}
       <div className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-fade" onClick={onClose} />
 
       {/* Main Studio Container */}
-      <div className="relative w-full max-w-7xl h-[95vh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col z-10 animate-modal">
+      <div className="relative w-full max-w-7xl h-[100dvh] sm:h-[95vh] bg-white rounded-none sm:rounded-3xl shadow-2xl border-0 sm:border border-[#EBECEB] overflow-hidden flex flex-col z-10 animate-modal">
         
         {/* ─── 1. TOP APP BAR ─── */}
-        <div className="flex items-center justify-between px-6 py-3.5 border-b border-[#EBECEB] bg-[#FAFBFA] shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-[#1E5338] text-white flex items-center justify-center shadow-xs">
-              <FileText size={17} />
+        <div className="flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-[#EBECEB] bg-[#FAFBFA] shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#1E5338] text-white flex items-center justify-center shadow-xs shrink-0">
+              <FileText size={16} />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-bold text-[#111827]">Olixora Invoice Studio</h2>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338] uppercase tracking-wider">
-                  Canva Replica Engine
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                <h2 className="text-sm sm:text-base font-bold text-[#111827]">Invoice Studio</h2>
+                <span className="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338] uppercase tracking-wider">
+                  Canva Engine
                 </span>
               </div>
-              <p className="text-[11px] text-[#6B7280]">
+              <p className="text-[11px] text-[#6B7280] hidden md:block">
                 Pixel-matched vector recreation with official brand logo, digital signature, and automated settlement.
               </p>
             </div>
@@ -1725,7 +1733,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-[#9CA3AF] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-xl text-[#9CA3AF] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
             title="Close Invoice Studio"
           >
             <X size={18} />
@@ -1734,38 +1742,69 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
         {/* ─── 2. SANDBOX / LIVE ALERT BANNER ─── */}
         {activeMode === 'test' ? (
-          <div className="px-6 py-2 bg-amber-50/80 border-b border-amber-200/80 text-[11.5px] text-amber-900 flex items-center justify-between shrink-0">
+          <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-amber-50/80 border-b border-amber-200/80 text-[11px] sm:text-[11.5px] text-amber-900 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-              <span className="font-semibold">Test Sandbox Active:</span>
-              <span>
-                Downloads are local. <strong>Zero database records</strong> will be modified in Supabase.
+              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+              <span className="font-semibold">Test Sandbox:</span>
+              <span className="truncate">
+                Downloads are local. Zero DB records modified.
               </span>
             </div>
-            <div className="text-[11px] font-mono text-amber-800 hidden md:block">
-              TEST ID: {formData.invoiceId}
+            <div className="text-[10px] sm:text-[11px] font-mono text-amber-800 hidden sm:block shrink-0">
+              ID: {formData.invoiceId}
             </div>
           </div>
         ) : (
-          <div className="px-6 py-2 bg-emerald-50/80 border-b border-emerald-200/80 text-[11.5px] text-emerald-900 flex items-center justify-between shrink-0">
+          <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-emerald-50/80 border-b border-emerald-200/80 text-[11px] sm:text-[11.5px] text-emerald-900 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-              <span className="font-semibold">Live CRM Mode:</span>
-              <span>
-                Generating invoice will associate and save <strong>{formData.invoiceId}</strong> directly with <strong>{formData.customerName}</strong> in Supabase.
+              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+              <span className="font-semibold">Live Mode:</span>
+              <span className="truncate">
+                Saves <strong>{formData.invoiceId}</strong> to <strong>{formData.customerName}</strong>.
               </span>
             </div>
-            <div className="text-[11px] font-mono text-emerald-800 font-semibold hidden md:block">
-              ACTIVE ID: {formData.invoiceId}
+            <div className="text-[10px] sm:text-[11px] font-mono text-emerald-800 font-semibold hidden sm:block shrink-0">
+              ID: {formData.invoiceId}
             </div>
           </div>
         )}
+
+        {/* Mobile Studio Mode Switcher (Major E-commerce & Mobile App Pattern) */}
+        <div className="lg:hidden px-3 py-2 bg-white border-b border-[#EBECEB] flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setMobileStudioTab('edit')}
+            className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              mobileStudioTab === 'edit'
+                ? 'bg-[#1E5338] text-white shadow-xs'
+                : 'bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827]'
+            }`}
+          >
+            <Sliders size={13} />
+            <span>Edit Details</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileStudioTab('preview')}
+            className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              mobileStudioTab === 'preview'
+                ? 'bg-[#1E5338] text-white shadow-xs'
+                : 'bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827]'
+            }`}
+          >
+            <Eye size={13} />
+            <span>A4 Preview</span>
+            <span className={`text-[9px] px-1.5 py-0.2 rounded font-mono ${mobileStudioTab === 'preview' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
+              Vector
+            </span>
+          </button>
+        </div>
 
         {/* ─── 3. SPLIT WORKSPACE: CONTROLS & LIVE PREVIEW ─── */}
         <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
           
           {/* LEFT: CONFIGURATION SIDEBAR */}
-          <div className="w-full lg:w-[390px] bg-[#FAFBFA] border-r border-[#EBECEB] overflow-y-auto p-4 sm:p-5 space-y-5 shrink-0">
+          <div className={`w-full lg:w-[390px] bg-[#FAFBFA] border-r border-[#EBECEB] overflow-y-auto p-4 sm:p-5 space-y-5 shrink-0 ${mobileStudioTab === 'edit' ? 'block' : 'hidden lg:block'}`}>
             
             {/* Quick Traveler Picker */}
             <div className="space-y-1.5">
@@ -2275,24 +2314,23 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           </div>
 
           {/* RIGHT: LIVE IFRAME PREVIEW CANVAS WITH DOCKED SUB-HEADER */}
-          <div className="flex-1 bg-[#EBECEB] flex flex-col overflow-hidden border-l border-[#E5E7EB]">
+          <div className={`flex-1 bg-[#EBECEB] flex flex-col overflow-hidden border-l border-[#E5E7EB] ${mobileStudioTab === 'preview' ? 'flex' : 'hidden lg:flex'}`}>
             
             {/* 1. Dedicated Top Control Bar (Never overlaps the invoice document) */}
-            <div className="px-5 py-2.5 bg-white border-b border-[#E5E7EB] flex items-center justify-between shrink-0 shadow-sm z-10">
-              <div className="flex items-center gap-2">
+            <div className="px-3 sm:px-5 py-2 sm:py-2.5 bg-white border-b border-[#E5E7EB] flex flex-wrap sm:flex-nowrap items-center justify-between shrink-0 shadow-sm z-10 gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <Eye size={15} className="text-[#1E5338]" />
-                <span className="text-xs font-bold text-[#111827] tracking-tight">Vector Invoice Preview</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#4B5563] font-mono border border-[#E5E7EB]">
-                  A4 · 210 × 297 mm
+                <span className="text-xs font-bold text-[#111827] tracking-tight">Invoice Preview</span>
+                <span className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#4B5563] font-mono border border-[#E5E7EB]">
+                  A4 Vector
                 </span>
               </div>
 
               {/* Zoom & View Controls */}
-              <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-[10.5px] font-bold text-[#6B7280] uppercase tracking-wider mr-1">Zoom:</span>
+              <div className="flex items-center gap-1 text-xs">
                 <button
                   type="button"
-                  onClick={() => setPreviewZoom(prev => Math.max(0.4, Number((prev - 0.08).toFixed(2))))}
+                  onClick={() => setPreviewZoom(prev => Math.max(0.3, Number((prev - 0.06).toFixed(2))))}
                   className="p-1 hover:bg-[#F3F4F6] rounded-md text-[#374151] border border-[#E5E7EB] transition-colors"
                   title="Zoom Out"
                 >
@@ -2300,8 +2338,20 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 </button>
                 <button
                   type="button"
+                  onClick={() => setPreviewZoom(0.44)}
+                  className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold border transition-all ${
+                    previewZoom === 0.44 
+                      ? 'bg-[#1E5338] text-white border-[#1E5338] shadow-sm' 
+                      : 'bg-white hover:bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]'
+                  }`}
+                  title="Fit to mobile/tablet screen"
+                >
+                  Fit Mobile
+                </button>
+                <button
+                  type="button"
                   onClick={() => setPreviewZoom(0.72)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-all ${
+                  className={`hidden sm:inline-block px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-all ${
                     previewZoom === 0.72 
                       ? 'bg-[#1E5338] text-white border-[#1E5338] shadow-sm' 
                       : 'bg-white hover:bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]'
@@ -2312,30 +2362,30 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 <button
                   type="button"
                   onClick={() => setPreviewZoom(1.0)}
-                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-all ${
+                  className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold border transition-all ${
                     previewZoom === 1.0 
                       ? 'bg-[#1E5338] text-white border-[#1E5338] shadow-sm' 
                       : 'bg-white hover:bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]'
                   }`}
                 >
-                  100% Print
+                  100%
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPreviewZoom(prev => Math.min(1.4, Number((prev + 0.08).toFixed(2))))}
+                  onClick={() => setPreviewZoom(prev => Math.min(1.4, Number((prev + 0.06).toFixed(2))))}
                   className="p-1 hover:bg-[#F3F4F6] rounded-md text-[#374151] border border-[#E5E7EB] transition-colors"
                   title="Zoom In"
                 >
                   <ZoomIn size={13} />
                 </button>
-                <span className="text-[11px] font-mono text-[#374151] min-w-[38px] text-right font-semibold ml-1">
+                <span className="text-[10px] sm:text-[11px] font-mono text-[#374151] min-w-[32px] text-right font-semibold">
                   {Math.round(previewZoom * 100)}%
                 </span>
               </div>
             </div>
 
-            {/* 2. Scrollable Canvas Viewport (Completely clean of floating buttons) */}
-            <div className="flex-1 overflow-auto p-4 sm:p-6 flex flex-col items-center justify-start">
+            {/* 2. Scrollable Canvas Viewport */}
+            <div className="flex-1 overflow-auto p-2 sm:p-6 flex flex-col items-center justify-start">
               <div 
                 style={{
                   width: '794px',
@@ -2359,47 +2409,47 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
         </div>
 
-        {/* ─── 4. BOTTOM ACTION TOOLBAR ─── */}
-        <div className="px-6 py-3.5 border-t border-[#EBECEB] bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3 text-xs">
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#F8F9FA] border border-[#EBECEB]">
-              <span className="text-[#6B7280]">Remaining:</span>
+        {/* ─── 4. BOTTOM ACTION TOOLBAR (MOBILE THUMB-OPTIMIZED WITH SAFE AREA) ─── */}
+        <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 border-t border-[#EBECEB] bg-white flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0 safe-bottom">
+          <div className="flex items-center justify-between w-full sm:w-auto gap-2 text-xs">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#EBECEB]">
+              <span className="text-[#6B7280]">Due:</span>
               <span className="font-bold text-[#054E2B]">{formatINRShort(remainingDue)}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#F8F9FA] border border-[#EBECEB]">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#EBECEB]">
               <span className="text-[#6B7280]">Status:</span>
-              <span className="font-bold text-emerald-800">{txStatus}</span>
+              <span className="font-bold text-emerald-800 truncate max-w-[140px]">{txStatus}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={handleNativePrint}
-              className="px-4 py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 py-2 sm:px-4 sm:py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-h-[42px]"
               title="Open browser print / Save as Vector PDF"
             >
-              <Printer size={15} />
-              <span>Print / Save PDF</span>
+              <Printer size={14} />
+              <span>Print / PDF</span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsShareModalOpen(true)}
-              className="px-4 py-2 rounded-xl border border-[#1E5338]/30 bg-[#EAF3ED]/70 hover:bg-[#EAF3ED] text-xs font-semibold text-[#1E5338] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="px-3 py-2 sm:px-4 sm:py-2 rounded-xl border border-[#1E5338]/30 bg-[#EAF3ED]/70 hover:bg-[#EAF3ED] text-xs font-semibold text-[#1E5338] flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-h-[42px]"
               title="Share Booking Confirmation & Invoice via Hostinger Domain Email"
             >
               <Send size={14} />
-              <span>Share Invoice</span>
+              <span>Share</span>
             </button>
 
             <button
               type="button"
               disabled={isGeneratingPdf}
               onClick={handleGenerateInvoice}
-              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs hover:shadow transition-all cursor-pointer"
+              className="col-span-2 sm:col-span-1 px-4 sm:px-5 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs hover:shadow transition-all cursor-pointer min-h-[42px]"
             >
-              <Download size={15} className={isGeneratingPdf ? 'animate-bounce' : ''} />
+              <Download size={14} className={isGeneratingPdf ? 'animate-bounce' : ''} />
               <span>
                 {isGeneratingPdf
                   ? 'Generating PDF...'

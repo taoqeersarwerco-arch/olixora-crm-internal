@@ -57,6 +57,7 @@ export default function ShareInvoiceModal({
   const [emailTheme, setEmailTheme] = useState('dark'); // 'dark' | 'light'
   const [activeTab, setActiveTab] = useState('preview'); // 'preview' | 'text'
   const [previewDevice, setPreviewDevice] = useState('desktop'); // 'mobile' | 'desktop'
+  const [mobileShareTab, setMobileShareTab] = useState('config'); // 'config' | 'preview'
 
   // Async States
   const [isSending, setIsSending] = useState(false);
@@ -202,7 +203,7 @@ export default function ShareInvoiceModal({
   const whatsAppUrl = createWhatsAppConfirmationUrl(invoiceData.customerPhone, plainText);
 
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-2 sm:p-5 overflow-hidden">
+    <div className="fixed inset-0 z-[120] flex items-center justify-center p-0 sm:p-5 overflow-hidden">
       {/* Backdrop */}
       <div 
         className="fixed inset-0 bg-black/70 backdrop-blur-xs animate-fade" 
@@ -210,40 +211,68 @@ export default function ShareInvoiceModal({
       />
 
       {/* Modal Dialog */}
-      <div className="relative w-full max-w-5xl max-h-[94vh] bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden flex flex-col z-10 animate-modal">
+      <div className="relative w-full max-w-5xl h-[100dvh] sm:h-auto sm:max-h-[94vh] bg-white rounded-none sm:rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden flex flex-col z-10 animate-modal">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#EBECEB] bg-[#FAFBFA]">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#054E2B] text-white flex items-center justify-center shadow-xs">
-              <Mail size={18} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-[#111827]">Share Booking Confirmation &amp; Invoice</h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#054E2B] uppercase tracking-wider">
-                  Bento Landing Engine
-                </span>
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#EBECEB] bg-[#FAFBFA] shrink-0">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#054E2B] text-white flex items-center justify-center shadow-xs shrink-0">
+                <Mail size={16} />
               </div>
-              <p className="text-xs text-[#6B7280]">
-                Official branded voucher with Canva logo and "Plan Less, Explore More" via Hostinger SMTP.
-              </p>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <h3 className="text-sm sm:text-base font-bold text-[#111827] truncate">Share Confirmation &amp; Invoice</h3>
+                  <span className="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#054E2B] uppercase tracking-wider shrink-0">
+                    Bento Engine
+                  </span>
+                </div>
+                <p className="text-[11px] sm:text-xs text-[#6B7280] truncate">
+                  Official branded voucher with "Plan Less, Explore More" via Hostinger SMTP.
+                </p>
+              </div>
             </div>
+            <button 
+              type="button"
+              onClick={onClose}
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer shrink-0"
+            >
+              <X size={18} />
+            </button>
           </div>
-          <button 
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-[#6B7280] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
-          >
-            <X size={18} />
-          </button>
+
+          {/* Mobile Segmented Mode Switcher */}
+          <div className="flex lg:hidden items-center p-1 bg-[#F3F4F6] border border-[#E5E7EB] rounded-xl mt-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileShareTab('config')}
+              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                mobileShareTab === 'config'
+                  ? 'bg-white text-[#054E2B] shadow-xs'
+                  : 'text-[#6B7280] hover:text-[#111827]'
+              }`}
+            >
+              ⚙️ Configure &amp; Dispatch
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileShareTab('preview')}
+              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                mobileShareTab === 'preview'
+                  ? 'bg-white text-[#054E2B] shadow-xs'
+                  : 'text-[#6B7280] hover:text-[#111827]'
+              }`}
+            >
+              👁️ Email Preview
+            </button>
+          </div>
         </div>
 
         {/* Content Body (2 Columns on large screens: Form Controls on Left, Live Preview on Right) */}
         <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#EBECEB]">
           
           {/* Left Column: Email Configuration & Live Overrides */}
-          <div className="lg:col-span-5 p-5 sm:p-6 space-y-4 bg-white overflow-y-auto">
+          <div className={`lg:col-span-5 p-4 sm:p-6 space-y-4 bg-white overflow-y-auto ${mobileShareTab === 'preview' ? 'hidden lg:block' : 'block'}`}>
             
             {/* Pre-Flight PDF Attachment Health & Inspection Capsule */}
             <div className="p-3.5 rounded-xl bg-gradient-to-r from-emerald-50/90 to-teal-50/70 border border-emerald-200/90 text-xs">
@@ -496,7 +525,7 @@ export default function ShareInvoiceModal({
           </div>
 
           {/* Right Column: Live Email Preview with Device & Theme Switcher */}
-          <div className="lg:col-span-7 flex flex-col bg-[#0F172A] overflow-hidden">
+          <div className={`lg:col-span-7 flex flex-col bg-[#0F172A] overflow-hidden ${mobileShareTab === 'config' ? 'hidden lg:flex' : 'flex'}`}>
             
             {/* Preview Toolbar */}
             <div className="px-5 py-2.5 border-b border-[#1E293B] bg-[#0A0F1D] flex items-center justify-between text-xs shrink-0">
@@ -634,10 +663,10 @@ export default function ShareInvoiceModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-3.5 border-t border-[#EBECEB] bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-6 py-3 sm:py-3.5 border-t border-[#EBECEB] bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 safe-bottom">
           
           {/* Left Actions: Copy Branded Design vs Plain Text vs WhatsApp */}
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
             
             {/* Primary Copy Button: Copies Rich HTML directly to clipboard with full inline styles */}
             <button

@@ -597,19 +597,20 @@ export default function Settings({ defaultTab = 'team' }) {
       </div>
 
       {/* ── 2. THE 5 OPERATIONAL PILLARS (NAVIGATION TABS) ── */}
-      <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs border-b border-[#EBECEB] pb-3">
+      <div className="flex items-center gap-2 sm:gap-3 text-xs border-b border-[#EBECEB] pb-3 overflow-x-auto no-scrollbar flex-nowrap w-full">
         <button
           type="button"
           onClick={() => setActiveTab('team')}
-          className={`px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-2 ${
+          className={`shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'team'
               ? 'bg-[#1E5338] text-white shadow-xs'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
           }`}
         >
-          <Users size={14} />
-          <span>Team &amp; Access</span>
-          <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+          <Users size={14} className="shrink-0" />
+          <span className="hidden sm:inline">Team &amp; Access</span>
+          <span className="sm:hidden">Team</span>
+          <span className={`text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full ${
             activeTab === 'team' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
           }`}>
             {allDisplayMembers.length}
@@ -619,15 +620,16 @@ export default function Settings({ defaultTab = 'team' }) {
         <button
           type="button"
           onClick={() => setActiveTab('guides')}
-          className={`px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-2 ${
+          className={`shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'guides'
               ? 'bg-[#1E5338] text-white shadow-xs'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
           }`}
         >
-          <Award size={14} />
-          <span>Mountain Guides</span>
-          <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
+          <Award size={14} className="shrink-0" />
+          <span className="hidden sm:inline">Mountain Guides</span>
+          <span className="sm:hidden">Guides</span>
+          <span className={`text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full ${
             activeTab === 'guides' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
           }`}>
             {mountainGuides.length}
@@ -637,40 +639,43 @@ export default function Settings({ defaultTab = 'team' }) {
         <button
           type="button"
           onClick={() => setActiveTab('brand')}
-          className={`px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-2 ${
+          className={`shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'brand'
               ? 'bg-[#1E5338] text-white shadow-xs'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
           }`}
         >
-          <Compass size={14} />
-          <span>Brand &amp; Basecamps</span>
+          <Compass size={14} className="shrink-0" />
+          <span className="hidden sm:inline">Brand &amp; Basecamps</span>
+          <span className="sm:hidden">Brand</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('finance')}
-          className={`px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-2 ${
+          className={`shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'finance'
               ? 'bg-[#1E5338] text-white shadow-xs'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
           }`}
         >
-          <CreditCard size={14} />
-          <span>Remittance &amp; UPI</span>
+          <CreditCard size={14} className="shrink-0" />
+          <span className="hidden sm:inline">Remittance &amp; UPI</span>
+          <span className="sm:hidden">Finance</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('integrations')}
-          className={`px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-2 ${
+          className={`shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'integrations'
               ? 'bg-[#1E5338] text-white shadow-xs'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
           }`}
         >
-          <Plug size={14} />
-          <span>Gateways &amp; APIs</span>
+          <Plug size={14} className="shrink-0" />
+          <span className="hidden sm:inline">Gateways &amp; APIs</span>
+          <span className="sm:hidden">Integrations</span>
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
         </button>
       </div>
