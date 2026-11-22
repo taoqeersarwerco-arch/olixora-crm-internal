@@ -640,8 +640,8 @@ export default function ContentCommandCentre() {
             <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
               Content &amp; Social Tracker
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/20">
-              Live Pipeline
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/20">
+              Live pipeline
             </span>
           </div>
           <p className="text-xs text-[#6B7280] mt-1 font-normal">
@@ -662,11 +662,11 @@ export default function ContentCommandCentre() {
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="p-2 sm:px-3.5 sm:py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer hover:shadow-md active:scale-95"
+            className="p-2 sm:px-3.5 sm:py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer active:scale-95"
             title="New Post"
           >
             <Plus size={16} strokeWidth={2.4} />
-            <span className="hidden sm:inline">New Post</span>
+            <span className="hidden sm:inline">New post</span>
           </button>
 
           <button
@@ -688,7 +688,7 @@ export default function ContentCommandCentre() {
             title="Sync Yearly Cultural Moments"
           >
             <Calendar size={14} className={isSyncingMoments ? "animate-spin text-[#1E5338]" : "text-[#1E5338]"} />
-            <span className="hidden sm:inline">{isSyncingMoments ? "Syncing..." : "Sync Moments"}</span>
+            <span className="hidden sm:inline">{isSyncingMoments ? "Syncing..." : "Sync moments"}</span>
           </button>
 
           <button
@@ -700,7 +700,7 @@ export default function ContentCommandCentre() {
           >
             <RefreshCw size={13} className={isSyncingAllIg ? "animate-spin text-[#E1306C]" : "text-[#E1306C]"} />
             <InstagramIcon size={14} className="text-[#E1306C]" />
-            <span className="hidden sm:inline">{isSyncingAllIg ? "Syncing Meta..." : "Sync Live (All)"}</span>
+            <span className="hidden sm:inline">{isSyncingAllIg ? "Syncing Meta..." : "Sync live (all)"}</span>
           </button>
         </div>
       </div>
@@ -713,13 +713,13 @@ export default function ContentCommandCentre() {
               <Sparkles size={14} />
             </div>
             <div>
-              <span className="text-xs font-bold text-[#111827] block">Active Season Expedition Pushes</span>
+              <span className="text-xs font-semibold text-[#111827] block">Active season expedition pushes</span>
               <p className="text-[11px] text-[#6B7280]">Campaign engagement tracks directly against incoming customer inquiries.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {activeCampaigns.map(t => (
-              <span key={t.id} className="text-[10px] font-bold bg-white text-[#1E5338] border border-[#1E5338]/30 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+              <span key={t.id} className="text-[10px] font-semibold bg-white text-[#1E5338] border border-[#1E5338]/30 px-2.5 py-0.5 rounded-full">
                 {t.name}
               </span>
             ))}
@@ -731,15 +731,15 @@ export default function ContentCommandCentre() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Card 1: Total Assets */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
-          <div className="flex items-center justify-between text-[#8B98A5] text-[11px] font-bold uppercase tracking-wider mb-2">
-            <span>EDITORIAL PIPELINE</span>
+          <div className="flex items-center justify-between text-[#6B7280] text-[11px] font-medium mb-2">
+            <span>Editorial pipeline</span>
             <Layers size={14} className="text-[#1E5338]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight font-semibold">
+          <div className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight font-semibold tabular-nums">
             {content.length} <span className="text-xs font-sans text-[#6B7280] font-normal">assets</span>
           </div>
-          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#6B7280]">
-            <span className="text-[#1E5338] font-bold">{publishedCount} published</span>
+          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#6B7280] tabular-nums">
+            <span className="text-[#1E5338] font-semibold">{publishedCount} published</span>
             <span>·</span>
             <span>{scheduledCount} scheduled</span>
           </div>
@@ -747,13 +747,13 @@ export default function ContentCommandCentre() {
 
         {/* Card 2: Tracked Likes */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
-          <div className="flex items-center justify-between text-[#8B98A5] text-[11px] font-bold uppercase tracking-wider mb-2">
-            <span>TOTAL LIKES</span>
+          <div className="flex items-center justify-between text-[#6B7280] text-[11px] font-medium mb-2">
+            <span>Total likes</span>
             <div className="w-5 h-5 rounded-md bg-rose-50 text-rose-600 flex items-center justify-center">
               <ThumbsUp size={12} />
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight font-semibold">
+          <div className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight font-semibold tabular-nums">
             {totalLikes.toLocaleString('en-IN')}
           </div>
           <p className="text-[11px] text-[#6B7280] mt-2">
@@ -763,14 +763,14 @@ export default function ContentCommandCentre() {
 
         {/* Card 3: Comments & Interactions */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
-          <div className="flex items-center justify-between text-[#8B98A5] text-[11px] font-bold uppercase tracking-wider mb-2">
-            <span>INTERACTIONS</span>
+          <div className="flex items-center justify-between text-[#6B7280] text-[11px] font-medium mb-2">
+            <span>Interactions</span>
             <MessageCircle size={14} className="text-blue-600" />
           </div>
-          <div className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight font-semibold">
+          <div className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight font-semibold tabular-nums">
             {(totalComments + totalShares).toLocaleString('en-IN')}
           </div>
-          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#6B7280]">
+          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#6B7280] tabular-nums">
             <span>{totalComments} comments</span>
             <span>·</span>
             <span>{totalShares} shares</span>
@@ -779,11 +779,11 @@ export default function ContentCommandCentre() {
 
         {/* Card 4: Avg Engagement Rate */}
         <div className="p-4 sm:p-5 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
-          <div className="flex items-center justify-between text-[#8B98A5] text-[11px] font-bold uppercase tracking-wider mb-2">
-            <span>ENGAGEMENT RATE</span>
+          <div className="flex items-center justify-between text-[#6B7280] text-[11px] font-medium mb-2">
+            <span>Engagement rate</span>
             <BarChart3 size={14} className="text-[#1E5338]" />
           </div>
-          <div className="text-2xl sm:text-3xl font-serif text-[#1E5338] tracking-tight font-semibold">
+          <div className="text-2xl sm:text-3xl font-serif text-[#1E5338] tracking-tight font-semibold tabular-nums">
             {avgEngagementRate}%
           </div>
           <p className="text-[11px] text-[#6B7280] mt-2">
@@ -958,7 +958,7 @@ export default function ContentCommandCentre() {
           {viewMode === 'grid' && (
             <div className="bg-white border border-[#EBECEB] rounded-2xl shadow-2xs overflow-hidden">
               {/* Day of Week Headers */}
-              <div className="grid grid-cols-7 border-b border-[#EBECEB] bg-[#F8F9FA] text-[11px] font-bold text-[#8B98A5] uppercase tracking-wider text-center py-2.5">
+              <div className="grid grid-cols-7 border-b border-[#EBECEB] bg-[#F8F9FA] text-[11px] font-semibold text-[#6B7280] text-center py-2.5">
                 <div>Mon</div>
                 <div>Tue</div>
                 <div>Wed</div>
@@ -979,13 +979,13 @@ export default function ContentCommandCentre() {
                       onClick={() => cell.isCurrentMonth && handleOpenCreateModal(cell.dateStr)}
                       className={`min-h-[125px] p-2 flex flex-col justify-between transition-colors relative group ${
                         cell.isCurrentMonth 
-                          ? 'bg-white hover:bg-[#FDFEFE] cursor-pointer' 
-                          : 'bg-[#F9FAFB]/60 text-[#D1D5DB]'
+                           ? 'bg-white hover:bg-[#FDFEFE] cursor-pointer' 
+                           : 'bg-[#F9FAFB]/60 text-[#D1D5DB]'
                       }`}
                     >
                       {/* Date Header */}
                       <div className="flex items-center justify-between mb-1">
-                        <span className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${
+                        <span className={`text-xs font-semibold w-6 h-6 rounded-full flex items-center justify-center tabular-nums ${
                           isToday 
                             ? 'bg-[#1E5338] text-white' 
                             : cell.isCurrentMonth ? 'text-[#374151]' : 'text-[#9CA3AF]'
@@ -994,7 +994,7 @@ export default function ContentCommandCentre() {
                         </span>
 
                         {cell.isCurrentMonth && (
-                          <span className="opacity-0 group-hover:opacity-100 text-[10px] text-[#1E5338] font-bold transition-opacity">
+                          <span className="opacity-0 group-hover:opacity-100 text-[10px] text-[#1E5338] font-semibold transition-opacity">
                             + Add
                           </span>
                         )}
@@ -1017,10 +1017,10 @@ export default function ContentCommandCentre() {
                               className={`p-1.5 rounded-lg border text-left transition-all hover:shadow-xs cursor-pointer ${pillarStyle.bg} ${pillarStyle.border}`}
                             >
                               <div className="flex items-center justify-between gap-1 mb-0.5">
-                                <span className="text-[9px] font-extrabold uppercase tracking-wider text-[#111827]">
+                                <span className="text-[9px] font-mono font-bold text-[#111827]">
                                   {post.post_id}
                                 </span>
-                                <span className="text-[9px] font-bold text-[#6B7280]">
+                                <span className="text-[9px] font-medium text-[#6B7280]">
                                   {post.post_type}
                                 </span>
                               </div>
@@ -1031,11 +1031,11 @@ export default function ContentCommandCentre() {
 
                               {/* Instagram Live Indicator */}
                               <div className="flex items-center justify-between mt-1 pt-1 border-t border-black/5 text-[9px]">
-                                <span className={`font-bold ${isPublished ? 'text-[#1E5338]' : 'text-blue-700'}`}>
+                                <span className={`font-semibold ${isPublished ? 'text-[#1E5338]' : 'text-blue-700'}`}>
                                   ● {post.status}
                                 </span>
                                 {hasIg && (
-                                  <span className="inline-flex items-center gap-0.5 font-bold text-[#111827]">
+                                  <span className="inline-flex items-center gap-0.5 font-semibold text-[#111827] tabular-nums">
                                     <InstagramIcon size={10} className="text-[#E1306C]" />
                                     <span>{post.likes_count || 0}</span>
                                   </span>
@@ -1069,7 +1069,7 @@ export default function ContentCommandCentre() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#EBECEB] text-[11px] font-bold text-[#8B98A5] uppercase tracking-wider bg-[#F8F9FA]">
+                      <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#6B7280] bg-[#F8F9FA]">
                         <th className="w-10 text-center pl-4 py-3">
                           <input 
                             type="checkbox" 
@@ -1078,12 +1078,12 @@ export default function ContentCommandCentre() {
                             className="rounded border-[#D1D5DB] text-[#1E5338] focus:ring-[#1E5338] cursor-pointer"
                           />
                         </th>
-                        <th className="py-3 px-4">POST / DATE</th>
-                        <th className="py-3 px-4">EXPEDITION &amp; PILLAR</th>
-                        <th className="py-3 px-4">CREATIVE HOOK</th>
-                        <th className="py-3 px-4">INSTAGRAM ENGAGEMENT</th>
-                        <th className="py-3 px-4">STATUS</th>
-                        <th className="py-3 px-4 text-right">ACTIONS</th>
+                        <th className="py-3 px-4">Post / Date</th>
+                        <th className="py-3 px-4">Expedition &amp; Pillar</th>
+                        <th className="py-3 px-4">Creative hook</th>
+                        <th className="py-3 px-4">Instagram engagement</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#EBECEB]">
@@ -1346,14 +1346,14 @@ export default function ContentCommandCentre() {
 
       {/* ── 6. INTERACTIVE POST CREATOR / EDITOR MODAL ── */}
       {isPostModalOpen && createPortal(
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-2xl max-w-xl w-full max-h-[90vh] shadow-2xl flex flex-col overflow-hidden border border-[#EBECEB]">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-xs animate-backdrop-fade">
+          <div className="bg-white rounded-t-2xl sm:rounded-2xl max-w-xl w-full max-h-[92vh] sm:max-h-[90vh] shadow-2xl flex flex-col overflow-hidden border border-[#EBECEB] animate-modal-sheet sm:animate-modal-desktop">
             
             {/* Modal Header */}
             <div className="px-6 py-4 border-b border-[#EBECEB] flex items-center justify-between bg-[#F8F9FA]">
               <div>
-                <h3 className="text-lg font-serif font-bold text-[#111827]">
-                  {editingPost ? `Edit Post · ${postFormData.post_id}` : 'Create Editorial Post'}
+                <h3 className="text-lg font-serif font-semibold text-[#111827]">
+                  {editingPost ? `Edit post · ${postFormData.post_id}` : 'Create editorial post'}
                 </h3>
                 <p className="text-xs text-[#6B7280]">
                   Configure content strategy, creative brief, and live Instagram engagement tracking.
@@ -1362,7 +1362,7 @@ export default function ContentCommandCentre() {
               <button
                 type="button"
                 onClick={() => setIsPostModalOpen(false)}
-                className="p-1 rounded-lg text-[#9CA3AF] hover:text-[#111827] transition-colors"
+                className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-[#111827] hover:bg-black/5 transition-colors cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -1374,7 +1374,7 @@ export default function ContentCommandCentre() {
               {/* Row 1: Post ID & Date */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
                     Post ID *
                   </label>
                   <input
@@ -1383,12 +1383,12 @@ export default function ContentCommandCentre() {
                     value={postFormData.post_id}
                     onChange={e => setPostFormData({ ...postFormData, post_id: e.target.value })}
                     placeholder="OLX-045"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-bold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold font-mono text-[#111827] outline-none focus:border-[#1E5338]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Scheduled Date
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Scheduled date
                   </label>
                   <input
                     type="date"
@@ -1402,8 +1402,8 @@ export default function ContentCommandCentre() {
               {/* Row 2: Linked Expedition & Content Pillar */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Linked Expedition
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Linked expedition
                   </label>
                   <select
                     value={postFormData.product}
@@ -1417,8 +1417,8 @@ export default function ContentCommandCentre() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Content Pillar
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Content pillar
                   </label>
                   <select
                     value={postFormData.content_pillar}
@@ -1437,8 +1437,8 @@ export default function ContentCommandCentre() {
               {/* Row 3: Format & Status */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Post Type / Format
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Post type / format
                   </label>
                   <select
                     value={postFormData.post_type}
@@ -1452,13 +1452,13 @@ export default function ContentCommandCentre() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Editorial Status
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Editorial status
                   </label>
                   <select
                     value={postFormData.status}
                     onChange={e => setPostFormData({ ...postFormData, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-bold text-[#111827] bg-white outline-none focus:border-[#1E5338] cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] bg-white outline-none focus:border-[#1E5338] cursor-pointer"
                   >
                     <option value="Idea">Idea</option>
                     <option value="Drafted">Drafted</option>
@@ -1470,8 +1470,8 @@ export default function ContentCommandCentre() {
 
               {/* Theme & Hook */}
               <div>
-                <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                  Creative Theme / Hook
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Creative theme / hook
                 </label>
                 <input
                   type="text"
@@ -1484,8 +1484,8 @@ export default function ContentCommandCentre() {
 
               {/* Visual Ideation Brief */}
               <div>
-                <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                  Visual Brief &amp; Execution Notes
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Visual brief &amp; execution notes
                 </label>
                 <textarea
                   rows={2}

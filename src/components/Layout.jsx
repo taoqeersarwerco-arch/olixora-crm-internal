@@ -218,7 +218,7 @@ export default function Layout() {
       
       {/* ─── DESKTOP FIXED LEFT SIDEBAR (FIGMA PROTOTYPE SPEC: 260px) ─── */}
       <aside 
-        className="hidden lg:flex flex-col justify-between w-[260px] fixed left-0 top-0 bottom-0 bg-[#FAFAFA] border-r border-[#EBECEB] z-40 p-3.5 overflow-y-auto custom-scrollbar select-none shadow-[1px_0_12px_rgba(0,0,0,0.015)]"
+        className="hidden lg:flex flex-col justify-between w-[260px] fixed left-0 top-0 bottom-0 bg-[#FAFAFA]/95 backdrop-blur-xl border-r border-[#EBECEB] z-40 p-3.5 overflow-y-auto custom-scrollbar select-none shadow-[1px_0_16px_rgba(0,0,0,0.02)]"
         aria-label="Sidebar Navigation"
       >
         <div className="flex flex-col gap-3.5">
@@ -226,8 +226,8 @@ export default function Layout() {
           {/* 1. Brand Logo */}
           <div className="flex items-center justify-between px-1 pt-0.5">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#1E5338] flex items-center justify-center text-white">
-                <Mountain size={18} strokeWidth={2.2} />
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1E5338] to-[#143B28] flex items-center justify-center text-white shadow-[0_2px_8px_rgba(30,83,56,0.25),inset_0_1px_1px_rgba(255,255,255,0.2)] ring-1 ring-[#1E5338]/25">
+                <Mountain size={17} strokeWidth={2.2} />
               </div>
               <div className="flex flex-col">
                 <span className="text-[17px] font-bold tracking-tight text-[#111827] leading-none font-sans">
@@ -238,12 +238,12 @@ export default function Layout() {
                 </span>
               </div>
             </div>
-            <span className="text-[10px] font-medium font-mono text-[#1E5338] bg-[#EAF3ED] px-1.5 py-0.5 rounded border border-[#1E5338]/15">
+            <span className="text-[10px] font-medium font-mono text-[#1E5338] bg-[#EAF3ED] px-2 py-0.5 rounded-full border border-[#1E5338]/15 shadow-2xs">
               Live
             </span>
           </div>
 
-          {/* 2. Workspace Selector */}
+          {/* 2. Workspace Selector (Double-Bezel Nested Architecture) */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between px-1">
               <span className="text-[11px] font-medium text-[#6B7280]">
@@ -255,29 +255,31 @@ export default function Layout() {
               </span>
             </div>
             
-            <div 
-              onClick={() => navigate('/organization')}
-              className="p-2.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 transition-colors cursor-pointer group"
-              title="Open Organization Settings"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-[#EAF3ED] text-[#1E5338] flex items-center justify-center font-bold text-xs shrink-0 border border-[#1E5338]/10">
-                    {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
+            <div className="p-1 rounded-2xl bg-black/[0.02] border border-black/[0.04]">
+              <div 
+                onClick={() => navigate('/organization')}
+                className="p-2.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 hover:shadow-xs transition-all duration-150 cursor-pointer group active:scale-[0.985]"
+                title="Open Organization Settings"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#EAF3ED] to-[#D5E8DC] text-[#1E5338] flex items-center justify-center font-bold text-xs shrink-0 border border-[#1E5338]/15 shadow-2xs">
+                      {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
+                    </div>
+                    <div className="flex flex-col text-left min-w-0">
+                      <span className="text-xs font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors truncate">
+                        {settings?.company_name || 'Olixora Adventures'}
+                      </span>
+                      <span className="text-[10px] text-[#6B7280] truncate flex items-center gap-1">
+                        <span>HQ Desk</span>
+                        <span className="text-[#D1D5DB]">·</span>
+                        <span className="text-[#1E5338]">Govind Pashu</span>
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-col text-left min-w-0">
-                    <span className="text-xs font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors truncate">
-                      {settings?.company_name || 'Olixora Adventures'}
-                    </span>
-                    <span className="text-[10px] text-[#6B7280] truncate flex items-center gap-1">
-                      <span>HQ Desk</span>
-                      <span className="text-[#D1D5DB]">·</span>
-                      <span className="text-[#1E5338]">Govind Pashu</span>
-                    </span>
+                  <div className="w-5 h-5 rounded bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-center text-[#9CA3AF] group-hover:text-[#1E5338] group-hover:border-[#1E5338]/30 group-hover:translate-y-0.5 transition-all duration-150 shrink-0 ml-1.5">
+                    <ChevronDown size={12} strokeWidth={2.2} />
                   </div>
-                </div>
-                <div className="w-5 h-5 rounded bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-center text-[#9CA3AF] group-hover:text-[#1E5338] group-hover:border-[#1E5338]/30 transition-colors shrink-0 ml-1.5">
-                  <ChevronDown size={12} strokeWidth={2.2} />
                 </div>
               </div>
             </div>
@@ -306,22 +308,22 @@ export default function Layout() {
                     key={item.to}
                     to={item.to}
                     end={item.end}
-                    className={`group relative flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors active:scale-[0.99] ${
+                    className={`group relative flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all duration-140 active:scale-[0.985] ${
                       isItemActive
-                        ? 'bg-[#EAF3ED] text-[#1E5338] font-semibold border border-[#1E5338]/15'
-                        : 'text-[#4B5563] hover:text-[#111827] hover:bg-white border border-transparent'
+                        ? 'bg-[#EAF3ED] text-[#1E5338] font-semibold border border-[#1E5338]/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8),0_1px_2px_rgba(30,83,56,0.04)]'
+                        : 'text-[#4B5563] hover:text-[#111827] hover:bg-black/[0.025] border border-transparent'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {/* Active indicator bar */}
                       {isItemActive && (
-                        <span className="absolute left-1 w-1 h-3.5 rounded-full bg-[#1E5338]" />
+                        <span className="absolute left-1.5 w-1 h-3.5 rounded-full bg-[#1E5338] shadow-[0_0_6px_rgba(30,83,56,0.35)]" />
                       )}
                       <Icon 
                         size={15} 
-                        strokeWidth={isItemActive ? 2.2 : 1.8} 
-                        className={`shrink-0 ${
-                          isItemActive ? 'text-[#1E5338]' : 'text-[#6B7280] group-hover:text-[#1E5338]'
+                        strokeWidth={isItemActive ? 2.1 : 1.75} 
+                        className={`shrink-0 transition-transform duration-140 ${
+                          isItemActive ? 'text-[#1E5338]' : 'text-[#6B7280] group-hover:text-[#1E5338] group-hover:scale-105'
                         }`} 
                       />
                       <span className="truncate">{item.label}</span>
@@ -329,9 +331,9 @@ export default function Layout() {
 
                     {/* Dynamic Badge Pill */}
                     {item.badge !== undefined && (
-                      <span className={`text-[10px] font-mono font-medium px-1.5 py-0.5 rounded transition-colors shrink-0 ${
+                      <span className={`text-[10px] font-mono font-medium px-1.5 py-0.5 rounded transition-colors shrink-0 tabular-nums ${
                         isItemActive
-                          ? 'bg-[#1E5338] text-white'
+                          ? 'bg-[#1E5338] text-white shadow-2xs'
                           : 'bg-[#F3F4F6] text-[#4B5563] group-hover:bg-[#E5E7EB]'
                       }`}>
                         {item.badge}
@@ -343,105 +345,111 @@ export default function Layout() {
             </nav>
           </div>
 
-          {/* 4. Live Expedition Telemetry Widget */}
-          <div className="p-3 rounded-xl bg-white border border-[#EBECEB] text-xs">
-            <div className="flex items-center justify-between mb-2.5">
-              <div className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#1E5338]" />
-                <span className="text-[11px] font-semibold text-[#111827]">
-                  Field telemetry
+          {/* 4. Live Expedition Telemetry Widget (Double-Bezel Architecture) */}
+          <div className="p-1 rounded-2xl bg-black/[0.02] border border-black/[0.04]">
+            <div className="p-3 rounded-xl bg-white border border-[#EBECEB] text-xs shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+              <div className="flex items-center justify-between mb-2.5">
+                <div className="flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#1E5338]" />
+                  <span className="text-[11px] font-semibold text-[#111827]">
+                    Field telemetry
+                  </span>
+                </div>
+                <span className="text-[10px] font-mono text-[#9CA3AF]">
+                  Live
                 </span>
               </div>
-              <span className="text-[10px] font-mono text-[#9CA3AF]">
-                Live
-              </span>
-            </div>
 
-            <div className="grid grid-cols-2 gap-1.5 text-left">
-              <div 
-                onClick={() => navigate('/experiences')}
-                className="p-2 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/60 border border-[#F3F4F6] hover:border-[#1E5338]/20 transition-colors cursor-pointer group"
-              >
-                <span className="text-[10px] text-[#6B7280] block">Routes</span>
-                <span className="text-xs font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors tabular-nums">
-                  {allData.trips?.length || 8} active
-                </span>
+              <div className="grid grid-cols-2 gap-1.5 text-left">
+                <div 
+                  onClick={() => navigate('/experiences')}
+                  className="p-2 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/60 border border-[#F3F4F6] hover:border-[#1E5338]/20 transition-colors cursor-pointer group active:scale-95"
+                >
+                  <span className="text-[10px] text-[#6B7280] block">Routes</span>
+                  <span className="text-xs font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors tabular-nums">
+                    {allData.trips?.length || 8} active
+                  </span>
+                </div>
+                <div 
+                  onClick={() => navigate('/confirmed')}
+                  className="p-2 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/60 border border-[#F3F4F6] hover:border-[#1E5338]/20 transition-colors cursor-pointer group active:scale-95"
+                >
+                  <span className="text-[10px] text-[#6B7280] block">Travelers</span>
+                  <span className="text-xs font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors tabular-nums">
+                    {allData.customers?.filter(c => (c.status || '').toLowerCase().includes('confirm')).length || allData.customers?.length || 0} pax
+                  </span>
+                </div>
               </div>
-              <div 
-                onClick={() => navigate('/confirmed')}
-                className="p-2 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/60 border border-[#F3F4F6] hover:border-[#1E5338]/20 transition-colors cursor-pointer group"
-              >
-                <span className="text-[10px] text-[#6B7280] block">Travelers</span>
-                <span className="text-xs font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors tabular-nums">
-                  {allData.customers?.filter(c => (c.status || '').toLowerCase().includes('confirm')).length || allData.customers?.length || 0} pax
-                </span>
-              </div>
-            </div>
 
-            <button
-              type="button"
-              onClick={() => setIsCommandOpen(true)}
-              className="mt-2.5 w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/50 border border-[#E5E7EB] hover:border-[#1E5338]/20 text-[11px] font-medium text-[#4B5563] hover:text-[#1E5338] transition-colors group cursor-pointer"
-            >
-              <span className="flex items-center gap-1.5">
-                <Search size={12} className="text-[#9CA3AF] group-hover:text-[#1E5338]" />
-                <span>Command menu</span>
-              </span>
-              <kbd className="text-[9px] font-mono bg-white border border-[#E5E7EB] px-1 rounded text-[#9CA3AF]">
-                ⌘K
-              </kbd>
-            </button>
+              <button
+                type="button"
+                onClick={() => setIsCommandOpen(true)}
+                className="mt-2.5 w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/50 border border-[#E5E7EB] hover:border-[#1E5338]/20 text-[11px] font-medium text-[#4B5563] hover:text-[#1E5338] transition-colors group cursor-pointer active:scale-[0.985]"
+              >
+                <span className="flex items-center gap-1.5">
+                  <Search size={12} className="text-[#9CA3AF] group-hover:text-[#1E5338]" />
+                  <span>Command menu</span>
+                </span>
+                <kbd className="text-[9px] font-mono bg-white border border-[#E5E7EB] px-1.5 py-0.5 rounded text-[#9CA3AF] shadow-2xs">
+                  ⌘K
+                </kbd>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* 5. Bottom Guidance & Operator Profile Dock */}
-        <div className="flex flex-col gap-2 pt-2.5 border-t border-[#E5E7EB]">
+        {/* 5. Bottom Guidance & Operator Profile Dock (Double-Bezel Architecture) */}
+        <div className="flex flex-col gap-2 pt-2.5 border-t border-[#EBECEB]">
           
           {/* Help Card */}
-          <div 
-            onClick={() => navigate('/manual')}
-            className="p-2.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 transition-colors cursor-pointer group"
-            title="Open Field Manual & Documentation"
-          >
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-[#EAF3ED] border border-[#1E5338]/10 flex items-center justify-center text-[#1E5338] shrink-0">
-                <HelpCircle size={13} strokeWidth={2} />
+          <div className="p-1 rounded-2xl bg-black/[0.02] border border-black/[0.04]">
+            <div 
+              onClick={() => navigate('/manual')}
+              className="p-2.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 hover:shadow-xs transition-all duration-150 cursor-pointer group active:scale-[0.985]"
+              title="Open Field Manual & Documentation"
+            >
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 rounded-lg bg-[#EAF3ED] border border-[#1E5338]/15 flex items-center justify-center text-[#1E5338] shrink-0 shadow-2xs">
+                  <HelpCircle size={13} strokeWidth={2} />
+                </div>
+                <div className="flex flex-col text-left min-w-0 flex-1">
+                  <span className="text-xs font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors truncate leading-tight">
+                    Field manual
+                  </span>
+                  <span className="text-[10px] text-[#6B7280] flex items-center gap-1 truncate">
+                    Guide &amp; docs
+                  </span>
+                </div>
+                <ArrowUpRight size={12} className="text-[#9CA3AF] group-hover:text-[#1E5338] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-150" />
               </div>
-              <div className="flex flex-col text-left min-w-0 flex-1">
-                <span className="text-xs font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors truncate leading-tight">
-                  Field manual
-                </span>
-                <span className="text-[10px] text-[#6B7280] flex items-center gap-1 truncate">
-                  Guide &amp; docs
-                </span>
-              </div>
-              <ArrowUpRight size={12} className="text-[#9CA3AF] group-hover:text-[#1E5338] transition-colors" />
             </div>
           </div>
 
           {/* Operator Profile Dock */}
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EBECEB]">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-[#1E5338] text-white flex items-center justify-center font-semibold text-xs shrink-0">
-                {displayName.charAt(0).toUpperCase()}
+          <div className="p-1 rounded-2xl bg-black/[0.02] border border-black/[0.04]">
+            <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EBECEB] shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#1E5338] to-[#143B28] text-white flex items-center justify-center font-semibold text-xs shrink-0 shadow-2xs ring-1 ring-[#1E5338]/20">
+                  {displayName.charAt(0).toUpperCase()}
+                </div>
+                <div className="flex flex-col min-w-0 text-left">
+                  <span className="text-xs font-semibold text-[#111827] truncate leading-tight">
+                    {displayName}
+                  </span>
+                  <span className="text-[10px] text-[#6B7280] truncate font-normal">
+                    Lead dispatcher
+                  </span>
+                </div>
               </div>
-              <div className="flex flex-col min-w-0 text-left">
-                <span className="text-xs font-semibold text-[#111827] truncate leading-tight">
-                  {displayName}
-                </span>
-                <span className="text-[10px] text-[#6B7280] truncate font-normal">
-                  Lead dispatcher
-                </span>
-              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Sign Out"
+                className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 cursor-pointer active:scale-90"
+              >
+                <LogOut size={13} strokeWidth={1.8} />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="Sign Out"
-              className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 cursor-pointer"
-            >
-              <LogOut size={13} strokeWidth={1.8} />
-            </button>
           </div>
         </div>
       </aside>
@@ -652,21 +660,23 @@ export default function Layout() {
                 </button>
               </div>
 
-              {/* Mobile Workspace Selector */}
-              <div 
-                onClick={() => { closeMenu(); navigate('/organization'); }}
-                className="p-2.5 rounded-xl bg-white border border-[#EBECEB] cursor-pointer"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-6 h-6 rounded-md bg-[#EAF3ED] text-[#1E5338] flex items-center justify-center font-bold text-xs shrink-0">
-                      {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
+              {/* Mobile Workspace Selector (Double-Bezel Architecture) */}
+              <div className="p-1 rounded-2xl bg-black/[0.02] border border-black/[0.04]">
+                <div 
+                  onClick={() => { closeMenu(); navigate('/organization'); }}
+                  className="p-2.5 rounded-xl bg-white border border-[#EBECEB] shadow-[0_1px_3px_rgba(0,0,0,0.03)] cursor-pointer active:scale-[0.985] transition-all"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-6 h-6 rounded-md bg-gradient-to-br from-[#EAF3ED] to-[#D5E8DC] text-[#1E5338] flex items-center justify-center font-bold text-xs shrink-0 border border-[#1E5338]/15 shadow-2xs">
+                        {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
+                      </div>
+                      <span className="text-xs font-semibold text-[#111827] truncate">
+                        {settings?.company_name || 'Olixora Adventures'}
+                      </span>
                     </div>
-                    <span className="text-xs font-semibold text-[#111827] truncate">
-                      {settings?.company_name || 'Olixora Adventures'}
-                    </span>
+                    <ChevronDown size={12} className="text-[#9CA3AF]" />
                   </div>
-                  <ChevronDown size={12} className="text-[#9CA3AF]" />
                 </div>
               </div>
 
@@ -684,22 +694,22 @@ export default function Layout() {
                       to={item.to}
                       end={item.end}
                       onClick={closeMenu}
-                      className={`group relative flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                      className={`group relative flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all active:scale-[0.985] ${
                         isItemActive 
-                          ? 'bg-[#EAF3ED] text-[#1E5338] font-semibold border border-[#1E5338]/15' 
-                          : 'text-[#4B5563] hover:text-[#111827] hover:bg-white'
+                          ? 'bg-[#EAF3ED] text-[#1E5338] font-semibold border border-[#1E5338]/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8),0_1px_2px_rgba(30,83,56,0.04)]' 
+                          : 'text-[#4B5563] hover:text-[#111827] hover:bg-black/[0.025]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         {isItemActive && (
-                          <span className="absolute left-1 w-1 h-3.5 rounded-full bg-[#1E5338]" />
+                          <span className="absolute left-1.5 w-1 h-3.5 rounded-full bg-[#1E5338] shadow-[0_0_6px_rgba(30,83,56,0.35)]" />
                         )}
-                        <Icon size={16} strokeWidth={isItemActive ? 2.2 : 1.8} className={isItemActive ? 'text-[#1E5338]' : 'text-[#6B7280]'} />
+                        <Icon size={16} strokeWidth={isItemActive ? 2.1 : 1.75} className={isItemActive ? 'text-[#1E5338]' : 'text-[#6B7280]'} />
                         <span className="truncate">{item.label}</span>
                       </div>
                       {item.badge !== undefined && (
-                        <span className={`text-[10px] font-mono font-medium px-1.5 py-0.5 rounded ${
-                          isItemActive ? 'bg-[#1E5338] text-white' : 'bg-[#F3F4F6] text-[#4B5563]'
+                        <span className={`text-[10px] font-mono font-medium px-1.5 py-0.5 rounded tabular-nums ${
+                          isItemActive ? 'bg-[#1E5338] text-white shadow-2xs' : 'bg-[#F3F4F6] text-[#4B5563]'
                         }`}>
                           {item.badge}
                         </span>
@@ -710,28 +720,30 @@ export default function Layout() {
               </nav>
             </div>
 
-            <div className="flex flex-col gap-2 pt-3 border-t border-[#E5E7EB]">
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EBECEB]">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-[#1E5338] text-white flex items-center justify-center font-bold text-xs shrink-0">
-                    {displayName.charAt(0).toUpperCase()}
+            <div className="flex flex-col gap-2 pt-3 border-t border-[#EBECEB]">
+              <div className="p-1 rounded-2xl bg-black/[0.02] border border-black/[0.04]">
+                <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EBECEB] shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#1E5338] to-[#143B28] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs ring-1 ring-[#1E5338]/20">
+                      {displayName.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="flex flex-col min-w-0 text-left">
+                      <span className="text-xs font-semibold text-[#111827] truncate">
+                        {displayName}
+                      </span>
+                      <span className="text-[10px] text-[#6B7280] truncate font-normal">
+                        Lead dispatcher
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-col min-w-0 text-left">
-                    <span className="text-xs font-semibold text-[#111827] truncate">
-                      {displayName}
-                    </span>
-                    <span className="text-[10px] text-[#6B7280] truncate font-normal">
-                      Lead dispatcher
-                    </span>
-                  </div>
+                  <button
+                    onClick={() => { closeMenu(); handleLogout(); }}
+                    className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-rose-600 hover:bg-rose-50 transition-colors active:scale-90"
+                    title="Sign Out"
+                  >
+                    <LogOut size={13} strokeWidth={1.8} />
+                  </button>
                 </div>
-                <button
-                  onClick={() => { closeMenu(); handleLogout(); }}
-                  className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                  title="Sign Out"
-                >
-                  <LogOut size={13} strokeWidth={1.8} />
-                </button>
               </div>
             </div>
           </div>
