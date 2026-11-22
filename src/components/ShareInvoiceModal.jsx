@@ -204,14 +204,14 @@ export default function ShareInvoiceModal({
 
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-center justify-center p-0 sm:p-5 overflow-hidden">
-      {/* Backdrop */}
+      {/* Backdrop with Frosted Glass Fade */}
       <div 
-        className="fixed inset-0 bg-black/70 backdrop-blur-xs animate-fade" 
+        className="fixed inset-0 bg-black/70 backdrop-blur-md animate-backdrop-fade" 
         onClick={onClose} 
       />
 
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-5xl h-[100dvh] sm:h-auto sm:max-h-[94vh] bg-white rounded-none sm:rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden flex flex-col z-10 animate-modal">
+      {/* Modal Dialog: Mobile Native Bottom-Sheet Slide Up / Desktop Spring Pop */}
+      <div className="relative w-full max-w-5xl h-[94dvh] sm:h-auto sm:max-h-[94vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#E5E7EB] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
         
         {/* Header */}
         <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#EBECEB] bg-[#FAFBFA] shrink-0">
@@ -246,7 +246,7 @@ export default function ShareInvoiceModal({
             <button
               type="button"
               onClick={() => setMobileShareTab('config')}
-              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`tab-pill flex-1 py-1.5 rounded-lg text-xs font-bold ${
                 mobileShareTab === 'config'
                   ? 'bg-white text-[#054E2B] shadow-xs'
                   : 'text-[#6B7280] hover:text-[#111827]'
@@ -257,7 +257,7 @@ export default function ShareInvoiceModal({
             <button
               type="button"
               onClick={() => setMobileShareTab('preview')}
-              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              className={`tab-pill flex-1 py-1.5 rounded-lg text-xs font-bold ${
                 mobileShareTab === 'preview'
                   ? 'bg-white text-[#054E2B] shadow-xs'
                   : 'text-[#6B7280] hover:text-[#111827]'
@@ -272,7 +272,7 @@ export default function ShareInvoiceModal({
         <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#EBECEB]">
           
           {/* Left Column: Email Configuration & Live Overrides */}
-          <div className={`lg:col-span-5 p-4 sm:p-6 space-y-4 bg-white overflow-y-auto ${mobileShareTab === 'preview' ? 'hidden lg:block' : 'block'}`}>
+          <div className={`lg:col-span-5 p-4 sm:p-6 space-y-4 bg-white overflow-y-auto ${mobileShareTab === 'preview' ? 'hidden lg:block' : 'block animate-tab-enter'}`}>
             
             {/* Pre-Flight PDF Attachment Health & Inspection Capsule */}
             <div className="p-3.5 rounded-xl bg-gradient-to-r from-emerald-50/90 to-teal-50/70 border border-emerald-200/90 text-xs">
@@ -525,7 +525,7 @@ export default function ShareInvoiceModal({
           </div>
 
           {/* Right Column: Live Email Preview with Device & Theme Switcher */}
-          <div className={`lg:col-span-7 flex flex-col bg-[#0F172A] overflow-hidden ${mobileShareTab === 'config' ? 'hidden lg:flex' : 'flex'}`}>
+          <div className={`lg:col-span-7 flex flex-col bg-[#0F172A] overflow-hidden ${mobileShareTab === 'config' ? 'hidden lg:flex' : 'flex animate-tab-enter'}`}>
             
             {/* Preview Toolbar */}
             <div className="px-5 py-2.5 border-b border-[#1E293B] bg-[#0A0F1D] flex items-center justify-between text-xs shrink-0">

@@ -1662,11 +1662,11 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-0 sm:p-4 overflow-hidden">
-      {/* Backdrop */}
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-fade" onClick={onClose} />
+      {/* Backdrop with Frosted Glass Fade */}
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-md animate-backdrop-fade" onClick={onClose} />
 
-      {/* Main Studio Container */}
-      <div className="relative w-full max-w-7xl h-[100dvh] sm:h-[95vh] bg-white rounded-none sm:rounded-3xl shadow-2xl border-0 sm:border border-[#EBECEB] overflow-hidden flex flex-col z-10 animate-modal">
+      {/* Main Studio Container: Mobile Native Bottom-Sheet Slide Up / Desktop Spring Pop */}
+      <div className="relative w-full max-w-7xl h-[94dvh] sm:h-[95vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border-0 sm:border border-[#EBECEB] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
         
         {/* ─── 1. TOP APP BAR ─── */}
         <div className="flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-[#EBECEB] bg-[#FAFBFA] shrink-0">
@@ -1774,7 +1774,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           <button
             type="button"
             onClick={() => setMobileStudioTab('edit')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`tab-pill flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
               mobileStudioTab === 'edit'
                 ? 'bg-[#1E5338] text-white shadow-xs'
                 : 'bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827]'
@@ -1786,7 +1786,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           <button
             type="button"
             onClick={() => setMobileStudioTab('preview')}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`tab-pill flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
               mobileStudioTab === 'preview'
                 ? 'bg-[#1E5338] text-white shadow-xs'
                 : 'bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827]'
@@ -1794,7 +1794,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           >
             <Eye size={13} />
             <span>A4 Preview</span>
-            <span className={`text-[9px] px-1.5 py-0.2 rounded font-mono ${mobileStudioTab === 'preview' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
+            <span className={`text-[9px] px-1.5 py-0.2 rounded font-mono transition-colors ${mobileStudioTab === 'preview' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
               Vector
             </span>
           </button>
@@ -1804,7 +1804,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
           
           {/* LEFT: CONFIGURATION SIDEBAR */}
-          <div className={`w-full lg:w-[390px] bg-[#FAFBFA] border-r border-[#EBECEB] overflow-y-auto p-4 sm:p-5 space-y-5 shrink-0 ${mobileStudioTab === 'edit' ? 'block' : 'hidden lg:block'}`}>
+          <div className={`w-full lg:w-[390px] bg-[#FAFBFA] border-r border-[#EBECEB] overflow-y-auto p-4 sm:p-5 space-y-5 shrink-0 ${mobileStudioTab === 'edit' ? 'block animate-tab-enter' : 'hidden lg:block'}`}>
             
             {/* Quick Traveler Picker */}
             <div className="space-y-1.5">
@@ -2314,7 +2314,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           </div>
 
           {/* RIGHT: LIVE IFRAME PREVIEW CANVAS WITH DOCKED SUB-HEADER */}
-          <div className={`flex-1 bg-[#EBECEB] flex flex-col overflow-hidden border-l border-[#E5E7EB] ${mobileStudioTab === 'preview' ? 'flex' : 'hidden lg:flex'}`}>
+          <div className={`flex-1 bg-[#EBECEB] flex flex-col overflow-hidden border-l border-[#E5E7EB] ${mobileStudioTab === 'preview' ? 'flex animate-tab-enter' : 'hidden lg:flex'}`}>
             
             {/* 1. Dedicated Top Control Bar (Never overlaps the invoice document) */}
             <div className="px-3 sm:px-5 py-2 sm:py-2.5 bg-white border-b border-[#E5E7EB] flex flex-wrap sm:flex-nowrap items-center justify-between shrink-0 shadow-sm z-10 gap-2">

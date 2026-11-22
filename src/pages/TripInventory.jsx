@@ -365,7 +365,7 @@ export default function TripInventory() {
           <div className="flex items-center gap-6 text-xs border-b border-[#EBECEB] pb-2">
             <button
               onClick={() => setDetailTab('overview')}
-              className={`font-semibold pb-1.5 transition-all cursor-pointer ${
+              className={`tab-pill font-semibold pb-1.5 cursor-pointer ${
                 detailTab === 'overview' 
                   ? 'border-b-2 border-[#1E5338] text-[#1E5338]' 
                   : 'text-[#6B7280] hover:text-[#111827]'
@@ -375,7 +375,7 @@ export default function TripInventory() {
             </button>
             <button
               onClick={() => setDetailTab('travelers')}
-              className={`font-semibold pb-1.5 transition-all cursor-pointer flex items-center gap-1.5 ${
+              className={`tab-pill font-semibold pb-1.5 cursor-pointer flex items-center gap-1.5 ${
                 detailTab === 'travelers' 
                   ? 'border-b-2 border-[#1E5338] text-[#1E5338]' 
                   : 'text-[#6B7280] hover:text-[#111827]'
@@ -388,7 +388,7 @@ export default function TripInventory() {
             </button>
             <button
               onClick={() => setDetailTab('logistics')}
-              className={`font-semibold pb-1.5 transition-all cursor-pointer ${
+              className={`tab-pill font-semibold pb-1.5 cursor-pointer ${
                 detailTab === 'logistics' 
                   ? 'border-b-2 border-[#1E5338] text-[#1E5338]' 
                   : 'text-[#6B7280] hover:text-[#111827]'
@@ -400,7 +400,7 @@ export default function TripInventory() {
 
           {/* ─── TAB 1: OVERVIEW ─── */}
           {detailTab === 'overview' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div key="overview" className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-tab-enter">
               
               {/* Left Column (8 cols = 66%) */}
               <div className="lg:col-span-8 flex flex-col gap-6">
@@ -625,7 +625,7 @@ export default function TripInventory() {
 
           {/* ─── TAB 2: TRAVELERS (FULL INTERACTIVE ROSTER) ─── */}
           {detailTab === 'travelers' && (
-            <div className="flex flex-col gap-4 bg-white p-6 rounded-2xl border border-[#EBECEB] shadow-2xs">
+            <div key="travelers" className="flex flex-col gap-4 bg-white p-6 rounded-2xl border border-[#EBECEB] shadow-2xs animate-tab-enter">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 className="text-base font-semibold text-[#111827]">
@@ -739,7 +739,7 @@ export default function TripInventory() {
                         const invNumber = cust.invoice_number || (cust.invoice_pdf_url?.match(/INV-\d+/i)?.[0]?.toUpperCase()) || `INV-${String(cust.id).slice(0, 5)}`;
 
                         return (
-                          <tr key={cust.id} className="hover:bg-[#F8F9FA] transition-colors">
+                          <tr key={cust.id} className="row-interactive hover:bg-[#F8F9FA] transition-all">
                             <td className="py-3.5 px-4">
                               <span 
                                 onClick={() => navigate('/travelers')}
@@ -841,7 +841,7 @@ export default function TripInventory() {
 
           {/* ─── TAB 3: LOGISTICS & INCLUSIONS ─── */}
           {detailTab === 'logistics' && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div key="logistics" className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-tab-enter">
               
               {/* Card 1: Equipment & Gear Inclusions */}
               <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col gap-4">
@@ -972,7 +972,7 @@ export default function TripInventory() {
                 <button
                   key={cat}
                   onClick={() => setCategoryFilter(cat)}
-                  className={`font-semibold pb-1 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
+                  className={`tab-pill font-semibold pb-1 border-b-2 cursor-pointer whitespace-nowrap ${
                     categoryFilter === cat 
                       ? 'border-[#1E5338] text-[#1E5338]' 
                       : 'border-transparent text-[#6B7280] hover:text-[#111827]'
@@ -1020,7 +1020,7 @@ export default function TripInventory() {
                       <tr 
                         key={exp.id}
                         onClick={() => handleSelectExperience(exp)}
-                        className="hover:bg-[#F8F9FA] transition-colors cursor-pointer group"
+                        className="row-interactive hover:bg-[#F8F9FA] transition-all cursor-pointer group"
                         title={`View ${exp.name} details & registered travelers`}
                       >
                         <td className="py-3.5 px-4">
@@ -1081,8 +1081,8 @@ export default function TripInventory() {
       {/* ─── ADD / EDIT EXPERIENCE MODAL (SHARED AT ROOT LEVEL) ─── */}
       {isModalOpen && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-fade" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-[#EBECEB] p-6 flex flex-col gap-4 z-10 animate-modal my-auto">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-md animate-backdrop-fade" onClick={() => setIsModalOpen(false)} />
+          <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-[#EBECEB] p-6 flex flex-col gap-4 z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
               <h3 className="text-xl font-serif text-[#111827]">
                 {editingTrip ? 'Edit Experience' : 'Add New Experience'}

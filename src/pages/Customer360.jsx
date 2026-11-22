@@ -479,7 +479,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         <button
           type="button"
           onClick={() => { setActiveTab('enquiries'); navigate('/enquiries'); }}
-          className={`shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium transition-all duration-fast active:scale-[0.97] cursor-pointer ${
+          className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer ${
             activeTab === 'enquiries'
               ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
@@ -488,7 +488,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
           <Mail size={14} className="shrink-0" />
           <span className="hidden sm:inline">Enquiries</span>
           <span className="sm:hidden">Leads</span>
-          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
+          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-all ${
             activeTab === 'enquiries' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
           }`}>
             {activeEnquiriesCount}
@@ -498,7 +498,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         <button
           type="button"
           onClick={() => { setActiveTab('confirmed'); navigate('/confirmed'); }}
-          className={`shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium transition-all duration-fast active:scale-[0.97] cursor-pointer ${
+          className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer ${
             activeTab === 'confirmed'
               ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
@@ -507,7 +507,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
           <UserCheck size={14} className="shrink-0" />
           <span className="hidden sm:inline">Confirmed travelers</span>
           <span className="sm:hidden">Confirmed</span>
-          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
+          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-all ${
             activeTab === 'confirmed' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
           }`}>
             {confirmedCount}
@@ -517,7 +517,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         <button
           type="button"
           onClick={() => { setActiveTab('past'); navigate('/past-travelers'); }}
-          className={`shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium transition-all duration-fast active:scale-[0.97] cursor-pointer ${
+          className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer ${
             activeTab === 'past'
               ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
@@ -526,13 +526,16 @@ export default function Customer360({ defaultView = 'confirmed' }) {
           <RotateCcw size={14} className="shrink-0" />
           <span className="hidden sm:inline">Past travelers</span>
           <span className="sm:hidden">Past</span>
-          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full ${
+          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-all ${
             activeTab === 'past' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
           }`}>
             {pastCount}
           </span>
         </button>
       </div>
+
+      {/* ─── DYNAMIC TAB CONTENT (SMOOTH FLUID CROSSFADE) ─── */}
+      <div key={activeTab} className="animate-tab-enter flex flex-col gap-6">
 
       {/* ─── 2. HERO TITLE & ACTIONS PER VIEW ─── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -736,11 +739,16 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                       <tr 
                         key={item.id}
                         onClick={() => setSelectedEnquiry(item)}
-                        className={`hover:bg-[#F8F9FA] transition-colors cursor-pointer ${
-                          isSelected ? 'bg-[#F4F8F5]' : ''
+                        className={`row-interactive cursor-pointer select-none relative ${
+                          isSelected 
+                            ? 'bg-gradient-to-r from-[#EAF3ED]/90 via-[#F3F8F5] to-white shadow-xs font-medium' 
+                            : 'hover:bg-[#F8F9FA] hover:translate-x-0.5'
                         }`}
                       >
-                        <td className="py-3.5 px-4">
+                        <td className="py-3.5 px-4 relative">
+                          {isSelected && (
+                            <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#1E5338] shadow-[0_0_8px_rgba(30,83,56,0.5)] transition-all" />
+                          )}
                           <span className="font-semibold text-[#111827] block">{item.name}</span>
                           <span className="text-[#6B7280] text-[11px]">
                             {item.email || item.phone || 'No direct contact'}
@@ -1032,17 +1040,19 @@ export default function Customer360({ defaultView = 'confirmed' }) {
 
       </div>
 
+      </div> {/* ─── END DYNAMIC TAB CONTENT ─── */}
+
       {/* ─── 7. UNIVERSAL TRAVELER MODAL (MODERN & SPACIOUS) ─── */}
       {isModalOpen && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-0 sm:p-6 overflow-hidden">
-          {/* Backdrop */}
+          {/* Backdrop with Frosted Glass Fade */}
           <div 
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs animate-fade" 
+            className="fixed inset-0 bg-black/60 backdrop-blur-md animate-backdrop-fade" 
             onClick={() => setIsModalOpen(false)} 
           />
           
-          {/* Modal Container */}
-          <div className="relative w-full max-w-3xl bg-white rounded-none sm:rounded-3xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col h-[100dvh] sm:h-auto sm:max-h-[92vh] z-10 animate-modal">
+          {/* Modal Container: Mobile Native Bottom-Sheet Slide Up / Desktop Spring Pop */}
+          <div className="relative w-full max-w-3xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#EBECEB] overflow-hidden flex flex-col h-[94dvh] sm:h-auto sm:max-h-[92vh] z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5 border-b border-[#EBECEB] bg-[#FAFBFA] shrink-0">

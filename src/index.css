@@ -715,6 +715,108 @@
 }
 
 /* ═══════════════════════════════════════════════════
+   PREMIUM MOTION & INTERACTION SUITE
+   ═══════════════════════════════════════════════════ */
+
+/* Smooth Tab Switching Animation */
+@keyframes tabEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-tab-enter {
+  animation: tabEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+/* Modal Backdrop Smooth Blur Fade */
+@keyframes backdropFadeIn {
+  0% {
+    opacity: 0;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+}
+
+.animate-backdrop-fade {
+  animation: backdropFadeIn 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, backdrop-filter;
+}
+
+/* Modal Desktop Spring Pop */
+@keyframes modalDesktopSpring {
+  0% {
+    opacity: 0;
+    transform: scale(0.94) translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-modal-desktop {
+  animation: modalDesktopSpring 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+/* Modal Mobile Bottom Sheet Slide Up */
+@keyframes modalSheetUp {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-modal-sheet {
+  animation: modalSheetUp 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity, transform;
+}
+
+/* Tactile List Selection & Row Polish */
+.row-interactive {
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+              transform 150ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: background-color, transform;
+}
+.row-interactive:active {
+  transform: scale(0.995);
+}
+
+/* Smooth Segmented Pill Transition */
+.tab-pill {
+  transition: all 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: background-color, color, transform, box-shadow;
+}
+.tab-pill:active {
+  transform: scale(0.96);
+}
+
+/* Input Smooth Focus Physics */
+.input-smooth {
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+              background-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ═══════════════════════════════════════════════════
    REDUCED MOTION
    ═══════════════════════════════════════════════════ */
 

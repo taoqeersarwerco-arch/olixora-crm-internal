@@ -601,7 +601,7 @@ export default function Settings({ defaultTab = 'team' }) {
         <button
           type="button"
           onClick={() => setActiveTab('team')}
-          className={`shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
+          className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'team'
               ? 'bg-[#1E5338] text-white shadow-xs'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
@@ -620,7 +620,7 @@ export default function Settings({ defaultTab = 'team' }) {
         <button
           type="button"
           onClick={() => setActiveTab('guides')}
-          className={`shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
+          className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'guides'
               ? 'bg-[#1E5338] text-white shadow-xs'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
@@ -639,7 +639,7 @@ export default function Settings({ defaultTab = 'team' }) {
         <button
           type="button"
           onClick={() => setActiveTab('brand')}
-          className={`shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
+          className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'brand'
               ? 'bg-[#1E5338] text-white shadow-xs'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
@@ -653,7 +653,7 @@ export default function Settings({ defaultTab = 'team' }) {
         <button
           type="button"
           onClick={() => setActiveTab('finance')}
-          className={`shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
+          className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'finance'
               ? 'bg-[#1E5338] text-white shadow-xs'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
@@ -667,7 +667,7 @@ export default function Settings({ defaultTab = 'team' }) {
         <button
           type="button"
           onClick={() => setActiveTab('integrations')}
-          className={`shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold transition-all duration-fast active:scale-[0.97] cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
+          className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'integrations'
               ? 'bg-[#1E5338] text-white shadow-xs'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
@@ -682,7 +682,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
       {/* ── 3. PILLAR 1: TEAM & ACCESS CONTROL ── */}
       {activeTab === 'team' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-slide-up">
+        <div key="team" className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-tab-enter">
           
           {/* Left Column (8 cols): Staff Directory */}
           <div className="lg:col-span-8 space-y-6">
@@ -877,7 +877,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
       {/* ── 4. PILLAR 2: MOUNTAIN GUIDES & FIELD LEADERS ── */}
       {activeTab === 'guides' && (
-        <div className="space-y-6 animate-slide-up">
+        <div key="guides" className="space-y-6 animate-tab-enter">
           
           {/* Top Filter & Register Bar */}
           <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1014,7 +1014,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
       {/* ── 5. PILLAR 3: BRAND IDENTITY & BASECAMPS ── */}
       {activeTab === 'brand' && (
-        <form onSubmit={handleSaveBrand} className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-slide-up">
+        <form key="brand" onSubmit={handleSaveBrand} className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-tab-enter">
           
           {/* Left Column (7 cols): Brand Profile & Tagline */}
           <div className="lg:col-span-7 space-y-6">
@@ -1231,7 +1231,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
       {/* ── 6. PILLAR 4: REMITTANCE, INVOICING & PROTOCOLS ── */}
       {activeTab === 'finance' && (
-        <form onSubmit={handleSaveFinance} className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-slide-up">
+        <form key="finance" onSubmit={handleSaveFinance} className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-tab-enter">
           
           {/* Left Column (7 cols): Bank Remittance & UPI */}
           <div className="lg:col-span-7 space-y-6">
@@ -1443,7 +1443,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
       {/* ── 7. PILLAR 5: CONNECTED SYSTEMS & COMMUNICATIONS ── */}
       {activeTab === 'integrations' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-slide-up">
+        <div key="integrations" className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-tab-enter">
           
           {/* Left Column (7 cols): Meta Graph API Integration */}
           <div className="lg:col-span-7 space-y-6">
@@ -1699,8 +1699,9 @@ export default function Settings({ defaultTab = 'team' }) {
 
       {/* ── 8. REGISTER / EDIT MOUNTAIN GUIDE MODAL ── */}
       {isGuideModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fadeIn">
-          <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border border-[#EBECEB]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-md animate-backdrop-fade" onClick={() => setIsGuideModalOpen(false)} />
+          <div className="relative bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border border-[#EBECEB] animate-modal-sheet sm:animate-modal-desktop z-10">
             <div className="px-6 py-4 border-b border-[#EBECEB] flex items-center justify-between bg-[#F8F9FA]">
               <div className="flex items-center gap-2">
                 <Award size={16} className="text-[#1E5338]" />

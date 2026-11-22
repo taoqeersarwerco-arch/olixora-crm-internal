@@ -40,8 +40,8 @@ export function CRMProvider({ children }) {
       {/* Alert Modal */}
       {alertConfig && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="modal-backdrop" onClick={closeAlert} />
-          <div className="modal-panel w-full max-w-sm">
+          <div className="modal-backdrop animate-backdrop-fade backdrop-blur-md" onClick={closeAlert} />
+          <div className="modal-panel animate-modal-desktop w-full max-w-sm">
             <div className="p-6">
               <div className="flex gap-4 items-start">
                 <div className={`shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm ${
@@ -72,8 +72,8 @@ export function CRMProvider({ children }) {
       {/* Confirm Modal */}
       {confirmConfig && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <div className="modal-backdrop" onClick={confirmConfig.onCancel} />
-          <div className="modal-panel w-full max-w-md">
+          <div className="modal-backdrop animate-backdrop-fade backdrop-blur-md" onClick={confirmConfig.onCancel} />
+          <div className="modal-panel animate-modal-desktop w-full max-w-md">
             <div className="p-6">
               <div className="flex gap-4 items-start">
                 <div className={`shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm ${
