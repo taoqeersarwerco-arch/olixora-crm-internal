@@ -20,6 +20,387 @@ import {
  * Modeled after the Bose Scope, Oura, and Apple minimalist layouts from the user references.
  */
 export const LUXURY_CODE_STARTERS = {
+  DARJEELING_QUEEN_OF_HILLS: {
+    id: 'DARJEELING_QUEEN_OF_HILLS',
+    name: '🚂 Darjeeling Queen (3D/2N @ ₹7,000)',
+    description: 'Premier destination marketing campaign with Kanchenjunga sunrise, UNESCO steam train, tea estates, 3-day itinerary & bento cards.',
+    defaultSubject: '🚂 Darjeeling Expedition Window Open | {{first_name}}, Sunrise over Mt. Kanchenjunga (3D/2N @ ₹7,000)',
+    code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Darjeeling: Queen of the Hills | Olixora Expeditions</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #050806; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; color: #111827;">
+  <center style="width: 100%; table-layout: fixed; background-color: #050806; padding: 24px 10px 48px 10px;">
+    
+    <!-- MASTER EMAIL CONTAINER (620px Max) -->
+    <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 620px; margin: 0 auto; background-color: #FFFFFF; border-radius: 20px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.35); border: 1px solid #1E2D23;">
+      
+      <!-- ─── 1. TOP BRAND BANNER (Dark Obsidian & Emerald) ─── -->
+      <tr>
+        <td style="background-color: #0A0F0C; padding: 20px 28px; border-bottom: 1px solid #16241B;">
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+              <td>
+                <span style="font-size: 13px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #FFFFFF;">
+                  OLIXORA <span style="color: #10B981;">EXPEDITIONS</span>
+                </span>
+                <span style="display: block; font-size: 9.5px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #64748B; margin-top: 2px;">
+                  EASTERN HIMALAYAS &bull; {{tagline}}
+                </span>
+              </td>
+              <td align="right">
+                <span style="display: inline-block; padding: 5px 12px; border-radius: 9999px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); font-size: 10px; font-weight: 700; color: #34D399; letter-spacing: 0.5px; text-transform: uppercase;">
+                  3D | 2N ALL-INCLUSIVE
+                </span>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- ─── 2. HERO SHOWCASE: KANCHENJUNGA SUNRISE ─── -->
+      <tr>
+        <td style="background-color: #0A0F0C; padding: 0; text-align: center; position: relative;">
+          <img 
+            src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80" 
+            alt="Sunrise over Mt. Kanchenjunga from Tiger Hill, Darjeeling" 
+            width="620" 
+            style="width: 100%; max-width: 620px; height: auto; display: block; border: 0;"
+          />
+        </td>
+      </tr>
+
+      <!-- ─── 3. HERO HEADLINE & PRICE ISLAND ─── -->
+      <tr>
+        <td style="background-color: #0A0F0C; padding: 32px 32px 28px 32px; text-align: center; border-bottom: 1px solid #1A271F;">
+          <div style="display: inline-block; padding: 4px 14px; border-radius: 9999px; background: #054E2B; color: #A7F3D0; font-size: 10px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px;">
+            AUTUMN &bull; WINTER EXPEDITION WINDOW
+          </div>
+          <h1 style="margin: 0 0 12px 0; font-size: 28px; line-height: 1.2; font-weight: 800; color: #FFFFFF; letter-spacing: -0.5px; text-transform: uppercase;">
+            DARJEELING:<br/><span style="color: #34D399;">THE QUEEN OF THE HILLS.</span>
+          </h1>
+          <p style="margin: 0 0 22px 0; font-size: 14px; line-height: 1.6; color: #94A3B8; max-width: 480px; margin-left: auto; margin-right: auto;">
+            Golden alpenglow over Mt. Kanchenjunga (8,586m), 1881 UNESCO steam-rail loops, and single-estate champagne teas &mdash; curated for true mountain lovers.
+          </p>
+
+          <!-- Price Callout Island -->
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" style="margin: 0 auto; background: #111A15; border: 1px solid #1E3326; border-radius: 14px; padding: 14px 24px;">
+            <tr>
+              <td align="center">
+                <span style="font-size: 11px; text-decoration: line-through; color: #64748B; font-weight: 600; margin-right: 8px;">
+                  REGULAR ₹9,500
+                </span>
+                <span style="font-size: 22px; font-weight: 900; color: #10B981; letter-spacing: -0.5px;">
+                  ₹7,000
+                </span>
+                <span style="font-size: 12px; font-weight: 700; color: #E2E8F0; text-transform: uppercase; letter-spacing: 0.5px;">
+                  / PERSON
+                </span>
+                <div style="font-size: 10.5px; color: #A7F3D0; margin-top: 4px; font-weight: 500;">
+                  ✨ Everything Covered: Boutique Stay + Dedicated SUV + Gourmet MAP Meals + Tiger Hill Passes
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- ─── 4. EDITORIAL LETTER TO TRAVELER ─── -->
+      <tr>
+        <td style="padding: 36px 32px 24px 32px; background-color: #FFFFFF;">
+          <h2 style="margin: 0 0 14px 0; font-size: 20px; font-weight: 800; color: #111827; letter-spacing: -0.3px;">
+            Hello {{first_name}}, the high mountain mist is calling.
+          </h2>
+          <p style="margin: 0 0 16px 0; font-size: 14.5px; line-height: 1.7; color: #4B5563;">
+            Most travelers who visit Darjeeling get caught in chaotic taxi syndicates, unverified mountain hotels, and 4:00 AM permit scrambles. At <strong>Olixora</strong>, we believe you should <em>Plan Less, and Explore More</em>.
+          </p>
+          <p style="margin: 0 0 24px 0; font-size: 14.5px; line-height: 1.7; color: #4B5563;">
+            We have handcrafted an all-inclusive <strong>3 Days / 2 Nights</strong> getaway departing from our regional transit base at <strong>{{transit_hub}}</strong> (Bagdogra Airport &bull; IXB / NJP Railway). With a private mountain SUV, handpicked boutique hillside lodge, and pre-cleared Tiger Hill sunrise tokens, every detail is engineered for effortless discovery.
+          </p>
+        </td>
+      </tr>
+
+      <!-- ─── 5. CURATED DESTINATION CARDS (THE BENTO GRID) ─── -->
+      <tr>
+        <td style="padding: 0 32px 24px 32px; background-color: #FFFFFF;">
+          
+          <div style="font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #054E2B; margin-bottom: 16px;">
+            CURATED DESTINATION HIGHLIGHTS
+          </div>
+
+          <!-- Card 1: Tiger Hill Sunrise Summit -->
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F8FAF9; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden; margin-bottom: 20px;">
+            <tr>
+              <td>
+                <img 
+                  src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80" 
+                  alt="Tiger Hill Sunrise over Mt Kanchenjunga" 
+                  width="556" 
+                  style="width: 100%; height: auto; max-height: 220px; object-fit: cover; display: block; border: 0;"
+                />
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 20px;">
+                <span style="display: inline-block; padding: 3px 10px; border-radius: 6px; background-color: #FEF3C7; color: #92400E; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
+                  ALTITUDE 8,500 FT &bull; 04:30 AM EXPEDITION
+                </span>
+                <h3 style="margin: 0 0 6px 0; font-size: 17px; font-weight: 800; color: #111827;">
+                  1. Tiger Hill: First Light over Mt. Kanchenjunga
+                </h3>
+                <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #4B5563;">
+                  Watch the snow peaks of Kanchenjunga (world's 3rd highest) and the Everest massif ignite in brilliant gold and coral before the valley below awakens. Pre-reserved tokens ensure zero waiting in pre-dawn chill.
+                </p>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Card 2: UNESCO Himalayan Toy Train & Batasia Loop -->
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F8FAF9; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden; margin-bottom: 20px;">
+            <tr>
+              <td>
+                <img 
+                  src="https://images.unsplash.com/photo-1528728329032-2972f65dfb3f?auto=format&fit=crop&w=800&q=80" 
+                  alt="UNESCO Darjeeling Himalayan Toy Train" 
+                  width="556" 
+                  style="width: 100%; height: auto; max-height: 220px; object-fit: cover; display: block; border: 0;"
+                />
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 20px;">
+                <span style="display: inline-block; padding: 3px 10px; border-radius: 6px; background-color: #E0E7FF; color: #3730A3; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
+                  UNESCO WORLD HERITAGE &bull; 1881 VINTAGE
+                </span>
+                <h3 style="margin: 0 0 6px 0; font-size: 17px; font-weight: 800; color: #111827;">
+                  2. Darjeeling Himalayan Railway &amp; Batasia Loop
+                </h3>
+                <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #4B5563;">
+                  The legendary narrow-gauge steam engine whistling through pine forests and spiraling 360-degrees around the Batasia Loop war memorial, framing the snow ridges in living history.
+                </p>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Card 3: 160-Year-Old Happy Valley Tea Estate -->
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F8FAF9; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden; margin-bottom: 20px;">
+            <tr>
+              <td>
+                <img 
+                  src="https://images.unsplash.com/photo-1544644181-1484b3fdfc62?auto=format&fit=crop&w=800&q=80" 
+                  alt="Happy Valley Tea Estate Terraces" 
+                  width="556" 
+                  style="width: 100%; height: auto; max-height: 220px; object-fit: cover; display: block; border: 0;"
+                />
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 20px;">
+                <span style="display: inline-block; padding: 3px 10px; border-radius: 6px; background-color: #DCFCE7; color: #166534; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
+                  SINGLE ESTATE TASTING &bull; PRIVATE HERITAGE WALK
+                </span>
+                <h3 style="margin: 0 0 6px 0; font-size: 17px; font-weight: 800; color: #111827;">
+                  3. Happy Valley Tea Estate &amp; Cupping Masterclass
+                </h3>
+                <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #4B5563;">
+                  Walk among rolling emerald hills established in 1854. Learn the delicate plucking technique of "two leaves and a bud" followed by an exclusive sommelier-guided tasting of Muscatel and First Flush teas.
+                </p>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Card 4: Himalayan Mountaineering Institute & Chowrasta Promenade -->
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F8FAF9; border: 1px solid #E2E8F0; border-radius: 14px; overflow: hidden;">
+            <tr>
+              <td>
+                <img 
+                  src="https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?auto=format&fit=crop&w=800&q=80" 
+                  alt="Himalayan Pine Forest and Chowrasta Mall" 
+                  width="556" 
+                  style="width: 100%; height: auto; max-height: 220px; object-fit: cover; display: block; border: 0;"
+                />
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 20px;">
+                <span style="display: inline-block; padding: 3px 10px; border-radius: 6px; background-color: #F1F5F9; color: #334155; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">
+                  COLONIAL HERITAGE &bull; TENZING NORGAY MEMORIAL
+                </span>
+                <h3 style="margin: 0 0 6px 0; font-size: 17px; font-weight: 800; color: #111827;">
+                  4. HMI, Padmaja Zoo &amp; Evening at Glenary’s
+                </h3>
+                <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #4B5563;">
+                  Visit the legendary mountaineering academy founded by Tenzing Norgay, encounter endangered Red Pandas, and spend a cozy evening along Chowrasta Mall savoring apple strudel and hot chocolate at 100-year-old Glenary's.
+                </p>
+              </td>
+            </tr>
+          </table>
+
+        </td>
+      </tr>
+
+      <!-- ─── 6. DAY-BY-DAY EXPEDITION BLUEPRINT (TIMELINE) ─── -->
+      <tr>
+        <td style="padding: 24px 32px 32px 32px; background-color: #F8FAF9; border-top: 1px solid #E5E7EB; border-bottom: 1px solid #E5E7EB;">
+          <div style="font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #054E2B; margin-bottom: 14px;">
+            THE 3D/2N EXPEDITION BLUEPRINT
+          </div>
+
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%">
+            <!-- Day 1 -->
+            <tr>
+              <td width="55" valign="top" style="padding-bottom: 18px;">
+                <div style="width: 44px; height: 44px; border-radius: 10px; background-color: #054E2B; color: #FFFFFF; font-weight: 900; font-size: 12px; line-height: 44px; text-align: center;">
+                  D-01
+                </div>
+              </td>
+              <td valign="top" style="padding-bottom: 18px; padding-left: 12px;">
+                <div style="font-size: 14px; font-weight: 800; color: #111827;">
+                  Bagdogra / NJP Arrival ➔ Rohini Ghats ➔ Mountain Lodge
+                </div>
+                <div style="font-size: 12.5px; line-height: 1.6; color: #4B5563; margin-top: 3px;">
+                  Private SUV pickup from Bagdogra (IXB) or NJP station. Climb through lush tea slopes along Rohini road. Check into boutique lodge with valley view. Evening colonial heritage walk around Chowrasta Mall.
+                </div>
+              </td>
+            </tr>
+
+            <!-- Day 2 -->
+            <tr>
+              <td width="55" valign="top" style="padding-bottom: 18px;">
+                <div style="width: 44px; height: 44px; border-radius: 10px; background-color: #054E2B; color: #FFFFFF; font-weight: 900; font-size: 12px; line-height: 44px; text-align: center;">
+                  D-02
+                </div>
+              </td>
+              <td valign="top" style="padding-bottom: 18px; padding-left: 12px;">
+                <div style="font-size: 14px; font-weight: 800; color: #111827;">
+                  Tiger Hill Sunrise ➔ UNESCO Steam Train ➔ Tea Cupping
+                </div>
+                <div style="font-size: 12.5px; line-height: 1.6; color: #4B5563; margin-top: 3px;">
+                  04:00 AM private drive to Tiger Hill for Kanchenjunga sunrise. Visit Ghoom Monastery and Batasia Loop. Afternoon HMI &amp; Padmaja Zoo expedition, followed by Happy Valley tea estate walk. Fireside dinner.
+                </div>
+              </td>
+            </tr>
+
+            <!-- Day 3 -->
+            <tr>
+              <td width="55" valign="top">
+                <div style="width: 44px; height: 44px; border-radius: 10px; background-color: #054E2B; color: #FFFFFF; font-weight: 900; font-size: 12px; line-height: 44px; text-align: center;">
+                  D-03
+                </div>
+              </td>
+              <td valign="top" style="padding-left: 12px;">
+                <div style="font-size: 14px; font-weight: 800; color: #111827;">
+                  Peace Pagoda ➔ Curio Markets ➔ Bagdogra Drop-Off
+                </div>
+                <div style="font-size: 12.5px; line-height: 1.6; color: #4B5563; margin-top: 3px;">
+                  Morning visit to Japanese Peace Pagoda. Authentic Darjeeling first-flush tea shopping. Seamless SUV descent back to Bagdogra Airport / NJP Railway Station for outbound connections.
+                </div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- ─── 7. THE ALL-INCLUSIVE BENTO MATRIX (WHAT'S COVERED) ─── -->
+      <tr>
+        <td style="padding: 32px; background-color: #FFFFFF;">
+          <div style="font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #054E2B; margin-bottom: 16px; text-align: center;">
+            WHAT’S INCLUDED IN YOUR ₹7,000 / PP EXPEDITION
+          </div>
+
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: #F8FAF9; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px 20px;">
+            <tr>
+              <td width="50%" style="padding: 10px 10px 10px 0; border-bottom: 1px solid #E5E7EB;">
+                <div style="font-size: 12.5px; font-weight: 700; color: #111827;">🏨 2 Nights Boutique Stay</div>
+                <div style="font-size: 11px; color: #64748B; margin-top: 2px;">Scenic view hillside resort (Twin sharing)</div>
+              </td>
+              <td width="50%" style="padding: 10px 0 10px 10px; border-bottom: 1px solid #E5E7EB;">
+                <div style="font-size: 12.5px; font-weight: 700; color: #111827;">🚙 Dedicated Mountain SUV</div>
+                <div style="font-size: 11px; color: #64748B; margin-top: 2px;">Innova/Scorpio/Bolero with driver for all 3 days</div>
+              </td>
+            </tr>
+            <tr>
+              <td width="50%" style="padding: 12px 10px 12px 0; border-bottom: 1px solid #E5E7EB;">
+                <div style="font-size: 12.5px; font-weight: 700; color: #111827;">🍳 MAP Gourmet Dining</div>
+                <div style="font-size: 11px; color: #64748B; margin-top: 2px;">Daily hot mountain breakfasts &amp; dinners</div>
+              </td>
+              <td width="50%" style="padding: 12px 0 12px 10px; border-bottom: 1px solid #E5E7EB;">
+                <div style="font-size: 12.5px; font-weight: 700; color: #111827;">🎫 Tiger Hill Passes</div>
+                <div style="font-size: 11px; color: #64748B; margin-top: 2px;">Pre-booked tokens &amp; GTA hill road permits</div>
+              </td>
+            </tr>
+            <tr>
+              <td width="50%" style="padding: 12px 10px 0 0;">
+                <div style="font-size: 12.5px; font-weight: 700; color: #111827;">🍃 Tea Garden Walk &amp; Tasting</div>
+                <div style="font-size: 11px; color: #64748B; margin-top: 2px;">Happy Valley estate guided masterclass</div>
+              </td>
+              <td width="50%" style="padding: 12px 0 0 10px;">
+                <div style="font-size: 12.5px; font-weight: 700; color: #111827;">🛡️ Dedicated Olixora Lead</div>
+                <div style="font-size: 11px; color: #64748B; margin-top: 2px;">Zero logistical drag &amp; 24/7 mountain care</div>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+
+      <!-- ─── 8. CALL TO ACTION & WHATSAPP CONCIERGE ─── -->
+      <tr>
+        <td style="padding: 0 32px 36px 32px; background-color: #FFFFFF; text-align: center;">
+          
+          <!-- Primary Pill Button -->
+          <table role="presentation" border="0" cellpadding="0" cellspacing="0" align="center" style="margin: 0 auto 16px auto;">
+            <tr>
+              <td align="center" style="border-radius: 9999px; background-color: #054E2B; box-shadow: 0 8px 20px rgba(5,78,43,0.3);">
+                <a href="https://olixoratravels.com" target="_blank" style="display: inline-block; padding: 16px 40px; font-size: 13.5px; font-weight: 800; color: #FFFFFF; text-decoration: none; border-radius: 9999px; letter-spacing: 0.5px; text-transform: uppercase;">
+                  RESERVE DARJEELING EXPEDITION (₹7,000) &rarr;
+                </a>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Secondary WhatsApp link -->
+          <div style="font-size: 12.5px; color: #4B5563;">
+            Prefer bespoke dates or traveling solo? 
+            <a href="https://wa.me/917889813589?text=Hi%20Olixora%2C%20I%20am%20interested%20in%20the%20Darjeeling%203D2N%20expedition%20at%20INR%207000" target="_blank" style="color: #054E2B; font-weight: 700; text-decoration: underline;">
+              WhatsApp our Expedition Leader &rarr;
+            </a>
+          </div>
+
+          <div style="margin-top: 18px; display: inline-block; padding: 6px 16px; border-radius: 8px; background-color: #F0FDF4; border: 1px solid #BBF7D0; font-size: 11px; color: #166534; font-weight: 600;">
+            🔒 Reserve with only ₹2,000 deposit &bull; Balance payable upon arrival &bull; Flexible cancellation
+          </div>
+        </td>
+      </tr>
+
+      <!-- ─── 9. PRESTIGE BRAND FOOTER ─── -->
+      <tr>
+        <td style="padding: 28px 32px; background-color: #0A0F0C; text-align: center; border-top: 1px solid #16241B;">
+          <div style="font-size: 12px; font-weight: 700; color: #FFFFFF; letter-spacing: 1px;">
+            OLIXORA EXPEDITIONS
+          </div>
+          <div style="font-size: 10px; color: #10B981; letter-spacing: 2px; text-transform: uppercase; margin-top: 4px;">
+            PLAN LESS, EXPLORE MORE
+          </div>
+          <div style="margin-top: 12px; font-size: 11px; color: #64748B; line-height: 1.6;">
+            Operations Base: Siliguri, Dehradun &amp; Srinagar<br/>
+            Direct Dispatch: <a href="mailto:bookings@olixoratravels.com" style="color: #34D399; text-decoration: none;">bookings@olixoratravels.com</a> &bull; +91 78898 13589
+          </div>
+          <div style="margin-top: 14px; font-size: 9.5px; color: #475569; letter-spacing: 0.5px; text-transform: uppercase;">
+            CONFIDENTIAL DISPATCH FOR {{name}} &bull; DOSSIER REF: #{{id}}
+          </div>
+        </td>
+      </tr>
+
+    </table>
+
+  </center>
+</body>
+</html>`
+  },
+
   SCOPE_EDITORIAL: {
     id: 'SCOPE_EDITORIAL',
     name: '🎧 Scope Editorial (Bose / Dark & Alabaster Hybrid)',

@@ -42,8 +42,8 @@ export default function CampaignComposerModal({
   if (!isOpen) return null;
 
   // Selected Starter Key & Code State
-  const [selectedStarterKey, setSelectedStarterKey] = useState('SCOPE_EDITORIAL');
-  const starter = LUXURY_CODE_STARTERS[selectedStarterKey] || LUXURY_CODE_STARTERS.SCOPE_EDITORIAL;
+  const [selectedStarterKey, setSelectedStarterKey] = useState('DARJEELING_QUEEN_OF_HILLS');
+  const starter = LUXURY_CODE_STARTERS[selectedStarterKey] || LUXURY_CODE_STARTERS.DARJEELING_QUEEN_OF_HILLS;
 
   // Subject line & Injected Code
   const [subject, setSubject] = useState(starter.defaultSubject);
@@ -348,7 +348,7 @@ export default function CampaignComposerModal({
                   Direct code templates ready to customize
                 </span>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
                 {Object.values(LUXURY_CODE_STARTERS).map(s => (
                   <button
                     key={s.id}
