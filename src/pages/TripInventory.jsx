@@ -477,12 +477,12 @@ export default function TripInventory() {
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
-                            <th className="pb-2.5">TRAVELER</th>
-                            <th className="pb-2.5">STATUS</th>
-                            <th className="pb-2.5">PAX</th>
-                            <th className="pb-2.5">PAID</th>
-                            <th className="pb-2.5 text-right">BALANCE DUE</th>
+                          <tr className="border-b border-[#EBECEB] text-[11px] font-medium text-[#6B7280]">
+                            <th className="pb-2.5 font-medium">Traveler</th>
+                            <th className="pb-2.5 font-medium">Status</th>
+                            <th className="pb-2.5 font-medium">Pax</th>
+                            <th className="pb-2.5 font-medium">Paid</th>
+                            <th className="pb-2.5 text-right font-medium">Balance due</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#EBECEB]">
@@ -538,11 +538,11 @@ export default function TripInventory() {
                 {/* Financial Volume Card */}
                 <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col gap-3.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold text-[#8B98A5] uppercase tracking-wider">
-                      FINANCIAL VOLUME (₹)
+                    <span className="text-[11px] font-medium text-[#6B7280]">
+                      Financial volume (₹)
                     </span>
-                    <span className="text-[10px] font-semibold text-[#1E5338] bg-[#EAF3ED] px-2 py-0.5 rounded-full">
-                      Live Synced
+                    <span className="text-[10px] font-semibold text-[#1E5338] bg-[#EAF3ED] px-2 py-0.5 rounded">
+                      Live synced
                     </span>
                   </div>
 
@@ -581,8 +581,8 @@ export default function TripInventory() {
                   {/* Occupancy */}
                   <div className="pt-2 border-t border-[#EBECEB]/80">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-semibold text-[#8B98A5] uppercase tracking-wider">
-                        BOOKED OCCUPANCY
+                      <span className="text-[10px] font-medium text-[#6B7280]">
+                        Booked occupancy
                       </span>
                       <span className="text-xs font-semibold text-[#1E5338]">
                         {Math.round((selectedExperience.bookedPax / selectedExperience.capacityMax) * 100)}%
@@ -713,13 +713,13 @@ export default function TripInventory() {
               <div className="overflow-x-auto border border-[#EBECEB] rounded-xl">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider bg-[#F8F9FA]">
-                      <th className="py-3 px-4 font-semibold">TRAVELER</th>
-                      <th className="py-3 px-4 font-semibold">STATUS</th>
-                      <th className="py-3 px-4 font-semibold">DATES</th>
-                      <th className="py-3 px-4 font-semibold">FINANCIAL SUMMARY</th>
-                      <th className="py-3 px-4 font-semibold">INVOICE</th>
-                      <th className="py-3 px-4 text-right">ACTIONS</th>
+                    <tr className="border-b border-[#EBECEB] text-[11px] font-medium text-[#6B7280] bg-[#F8F9FA]">
+                      <th className="py-2.5 px-4 font-medium">Traveler</th>
+                      <th className="py-2.5 px-4 font-medium">Status</th>
+                      <th className="py-2.5 px-4 font-medium">Dates</th>
+                      <th className="py-2.5 px-4 font-medium">Financial summary</th>
+                      <th className="py-2.5 px-4 font-medium">Invoice</th>
+                      <th className="py-2.5 px-4 text-right font-medium">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EBECEB]">
@@ -1002,14 +1002,14 @@ export default function TripInventory() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider bg-[#F8F9FA]">
-                    <th className="py-3 px-4 font-semibold">EXPEDITION ROUTE</th>
-                    <th className="py-3 px-4 font-semibold">CATEGORY</th>
-                    <th className="py-3 px-4 font-semibold">DURATION</th>
-                    <th className="py-3 px-4 font-semibold">CAPACITY BOOKED</th>
-                    <th className="py-3 px-4 font-semibold">COLLECTED (₹)</th>
-                    <th className="py-3 px-4 font-semibold">STATUS</th>
-                    <th className="py-3 px-4 w-10 text-right"></th>
+                  <tr className="border-b border-[#EBECEB] text-[11px] font-medium text-[#6B7280] bg-[#F8F9FA]">
+                    <th className="py-2.5 px-4 font-medium">Expedition route</th>
+                    <th className="py-2.5 px-4 font-medium">Category</th>
+                    <th className="py-2.5 px-4 font-medium">Duration</th>
+                    <th className="py-2.5 px-4 font-medium">Capacity booked</th>
+                    <th className="py-2.5 px-4 font-medium">Collected (₹)</th>
+                    <th className="py-2.5 px-4 font-medium">Status</th>
+                    <th className="py-2.5 px-4 w-10 text-right"></th>
                   </tr>
                 </thead>
 

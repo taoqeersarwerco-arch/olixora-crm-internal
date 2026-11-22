@@ -378,57 +378,57 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="flex flex-col gap-8 max-w-[1400px] mx-auto pb-12 font-sans">
+    <div className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-12 font-sans">
       
-      {/* ─── 1. HERO HEADER ROW (FIGMA STYLING, LIVE DATABASE LOGIC) ─── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+      {/* ─── 1. HERO HEADER ROW (OPERATIONAL CONTEXT) ─── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
-            Your next adventure starts here.
+          <h1 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight">
+            Expedition Operations — November 2026
           </h1>
           <p className="text-xs text-[#6B7280] mt-1 font-normal">
-            Real-time telemetry across your {totalCustomers} travelers and {trips.length} active expeditions.
+            Live logistics status across {totalCustomers} travelers and {trips.length} active routes.
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={handleExport}
             disabled={exporting}
-            className="p-2 sm:px-4 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all active:scale-95 cursor-pointer"
-            title="Export report"
+            className="px-3.5 py-2 rounded-lg bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.98]"
+            title="Export data"
           >
-            <span className="text-sm leading-none">↗</span>
-            <span className="hidden sm:inline">{exporting ? 'Exporting...' : 'Export report'}</span>
+            <span className="text-xs leading-none">↗</span>
+            <span className="hidden sm:inline">{exporting ? 'Exporting...' : 'Export data'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => navigate('/enquiries?new=true')}
-            className="p-2 sm:px-4 sm:py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
-            title="New enquiry"
+            className="px-3.5 py-2 rounded-lg bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.98]"
+            title="Add enquiry"
           >
-            <Plus size={16} strokeWidth={2.4} />
-            <span className="hidden sm:inline">New enquiry</span>
+            <Plus size={15} strokeWidth={2.2} />
+            <span className="hidden sm:inline">Add enquiry</span>
           </button>
         </div>
       </div>
 
       {/* ─── 2. SECTION SUB-HEADER & FILTER ROW ─── */}
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
-          OVERVIEW
+        <span className="text-xs font-semibold text-[#111827]">
+          Overview
         </span>
 
         <div className="relative">
           <button
             type="button"
             onClick={() => setIsTimeDropdownOpen(!isTimeDropdownOpen)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] shadow-2xs cursor-pointer transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] cursor-pointer transition-colors"
           >
             <span>{timeRange}</span>
-            <ChevronDown size={13} className={`text-[#9CA3AF] transition-transform ${isTimeDropdownOpen ? 'rotate-180' : ''}`} />
+            <ChevronDown size={12} className={`text-[#6B7280] transition-transform ${isTimeDropdownOpen ? 'rotate-180' : ''}`} />
           </button>
 
           {isTimeDropdownOpen && (
@@ -443,7 +443,7 @@ export default function Dashboard() {
                       setTimeRange(opt);
                       setIsTimeDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                    className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                       timeRange === opt ? 'bg-[#EAF3ED] text-[#1E5338] font-semibold' : 'text-[#4B5563] hover:bg-[#F8F9FA] hover:text-[#111827]'
                     }`}
                   >
@@ -456,21 +456,21 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* ─── 3. FOUR TOP KPI METRIC CARDS (COMPACT 2x2 ON MOBILE, 4-COL ON DESKTOP) ─── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+      {/* ─── 3. FOUR TOP KPI METRIC CARDS ─── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         
         {/* Card 1: Active Leads */}
         <div 
           onClick={() => navigate('/enquiries')}
-          className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 active:scale-[0.985] shadow-2xs cursor-pointer flex flex-col justify-between min-h-[105px] sm:min-h-[145px]"
+          className="p-4 sm:p-5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 transition-colors cursor-pointer flex flex-col justify-between"
         >
-          <span className="text-[11px] sm:text-xs text-[#6B7280] font-normal">Active leads</span>
-          <div>
-            <h3 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight">
+          <span className="text-xs text-[#6B7280]">Active leads</span>
+          <div className="mt-2">
+            <h3 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight tabular-nums">
               <AnimatedNumber value={leads} />
             </h3>
-            <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-[#1E5338] mt-1 font-medium truncate">
-              <span>{leads > 0 ? `+${leads} in pipeline` : 'Queue cleared'}</span>
+            <div className="text-[11px] text-[#1E5338] mt-1 font-medium truncate">
+              {leads > 0 ? `${leads} awaiting triage` : 'Queue cleared'}
             </div>
           </div>
         </div>
@@ -478,28 +478,28 @@ export default function Dashboard() {
         {/* Card 2: Confirmed Travelers */}
         <div 
           onClick={() => navigate('/confirmed')}
-          className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 active:scale-[0.985] shadow-2xs cursor-pointer flex flex-col justify-between min-h-[105px] sm:min-h-[145px]"
+          className="p-4 sm:p-5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 transition-colors cursor-pointer flex flex-col justify-between"
         >
-          <span className="text-[11px] sm:text-xs text-[#6B7280] font-normal">Confirmed bookings</span>
-          <div>
-            <h3 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight">
+          <span className="text-xs text-[#6B7280]">Confirmed bookings</span>
+          <div className="mt-2">
+            <h3 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight tabular-nums">
               <AnimatedNumber value={confirmed} />
             </h3>
-            <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-[#1E5338] mt-1 font-medium truncate">
-              <span>↗ {conversionRate}% conversion</span>
+            <div className="text-[11px] text-[#1E5338] mt-1 font-medium truncate">
+              {conversionRate}% conversion
             </div>
           </div>
         </div>
 
         {/* Card 3: Total Booking Revenue (INR ₹) */}
-        <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 shadow-2xs flex flex-col justify-between min-h-[105px] sm:min-h-[145px]">
-          <span className="text-[11px] sm:text-xs text-[#6B7280] font-normal">Pipeline Revenue</span>
-          <div>
-            <h3 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight">
+        <div className="p-4 sm:p-5 rounded-xl bg-white border border-[#EBECEB] flex flex-col justify-between">
+          <span className="text-xs text-[#6B7280]">Pipeline revenue</span>
+          <div className="mt-2">
+            <h3 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight tabular-nums">
               ₹{totalRevenue.toLocaleString('en-IN')}
             </h3>
-            <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-[#1E5338] mt-1 font-medium truncate">
-              <span>₹{(totalRevenue / 100000).toFixed(2)} Lakhs</span>
+            <div className="text-[11px] text-[#6B7280] mt-1 truncate">
+              ₹{(totalRevenue / 100000).toFixed(2)} Lakhs gross
             </div>
           </div>
         </div>
@@ -507,38 +507,37 @@ export default function Dashboard() {
         {/* Card 4: Pipeline Pax / Expeditions */}
         <div 
           onClick={() => navigate('/experiences')}
-          className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] hover:border-[#B0D3BF] transition-all duration-fast hover:-translate-y-0.5 active:scale-[0.985] shadow-2xs cursor-pointer flex flex-col justify-between min-h-[105px] sm:min-h-[145px]"
+          className="p-4 sm:p-5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 transition-colors cursor-pointer flex flex-col justify-between"
         >
-          <span className="text-[11px] sm:text-xs text-[#6B7280] font-normal">Total Pax / Capacity</span>
-          <div>
-            <h3 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight">
+          <span className="text-xs text-[#6B7280]">Travelers &amp; capacity</span>
+          <div className="mt-2">
+            <h3 className="text-2xl sm:text-3xl font-serif text-[#111827] tracking-tight tabular-nums">
               <AnimatedNumber value={totalPax} />
             </h3>
-            <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-[#6B7280] mt-1 truncate">
-              <span className="text-[#111827] font-medium">{pastTravelers} past</span>
-              <span>· {trips.length} routes</span>
+            <div className="text-[11px] text-[#6B7280] mt-1 truncate">
+              {pastTravelers} past · {trips.length} routes
             </div>
           </div>
         </div>
 
       </div>
 
-      {/* ─── 4. MIDDLE SECTION: REAL BOOKING PERFORMANCE & CONVERSION FUNNEL ─── */}
+      {/* ─── 4. MIDDLE SECTION: BOOKING PERFORMANCE & CONVERSION FUNNEL ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left: Booking Performance Bar Chart (65% width) */}
-        <div className="lg:col-span-8 p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between">
+        <div className="lg:col-span-8 p-5 sm:p-6 rounded-xl bg-white border border-[#EBECEB] flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-sm font-semibold text-[#111827]">Booking performance</h2>
-              <p className="text-xs text-[#6B7280] mt-0.5">Real revenue collected from confirmed customer bookings (₹)</p>
+              <p className="text-xs text-[#6B7280] mt-0.5">Revenue collected from confirmed bookings (₹)</p>
             </div>
             
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setIsChartDropdownOpen(!isChartDropdownOpen)}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#EBECEB] text-[11px] font-medium text-[#111827] hover:bg-[#F8F9FA] bg-white transition-colors cursor-pointer shadow-2xs"
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[#EBECEB] text-[11px] font-medium text-[#111827] hover:bg-[#F8F9FA] bg-white transition-colors cursor-pointer"
               >
                 <span>{chartTimeframe}</span>
                 <ChevronDown size={12} className={`text-[#6B7280] transition-transform ${isChartDropdownOpen ? 'rotate-180' : ''}`} />
@@ -547,7 +546,7 @@ export default function Dashboard() {
               {isChartDropdownOpen && (
                 <>
                   <div className="fixed inset-0 z-10" onClick={() => setIsChartDropdownOpen(false)} />
-                  <div className="absolute right-0 mt-1 w-36 bg-white border border-[#EBECEB] rounded-xl shadow-lg p-1 z-20 text-xs animate-scaleUp">
+                  <div className="absolute right-0 mt-1 w-36 bg-white border border-[#EBECEB] rounded-lg shadow-lg p-1 z-20 text-xs animate-scaleUp">
                     {['Past 3 months', 'Past 6 months', 'Past 12 months'].map(opt => (
                       <button
                         key={opt}
@@ -556,7 +555,7 @@ export default function Dashboard() {
                           setChartTimeframe(opt);
                           setIsChartDropdownOpen(false);
                         }}
-                        className={`w-full text-left px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                        className={`w-full text-left px-3 py-1.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${
                           chartTimeframe === opt ? 'bg-[#EAF3ED] text-[#1E5338] font-semibold' : 'text-[#4B5563] hover:bg-[#F8F9FA] hover:text-[#111827]'
                         }`}
                       >
@@ -569,12 +568,12 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Bar Chart Visualization with Real Monthly Data */}
-          <div className="pt-6 pb-2">
-            <div className="flex items-end justify-between h-48 border-b border-[#EBECEB] px-4 gap-4">
+          {/* Bar Chart Visualization */}
+          <div className="pt-4 pb-2">
+            <div className="flex items-end justify-between h-44 border-b border-[#EBECEB] px-3 gap-4">
               
               {/* Y-Axis Guidelines in INR */}
-              <div className="flex flex-col justify-between h-full text-[10px] text-[#9CA3AF] -ml-2 select-none">
+              <div className="flex flex-col justify-between h-full text-[10px] text-[#9CA3AF] -ml-2 select-none font-mono">
                 <span>₹10L</span>
                 <span>₹5L</span>
                 <span>₹2L</span>
@@ -585,23 +584,25 @@ export default function Dashboard() {
               {monthlyRevenue.map((item, index) => (
                 <div key={index} className="flex-1 flex flex-col items-center h-full justify-end group relative">
                   
-                  {/* Tooltip on Active/Hover Bar */}
-                  <div className="mb-2 px-2 py-0.5 rounded-md bg-[#1E5338] text-white text-[10px] font-semibold shadow-xs opacity-90">
+                  {/* Subtle figure on hover or active */}
+                  <div className={`mb-1.5 text-[10px] font-mono font-medium transition-opacity ${
+                    item.active ? 'text-[#1E5338] opacity-100 font-semibold' : 'text-[#6B7280] opacity-0 group-hover:opacity-100'
+                  }`}>
                     {item.value}
                   </div>
 
                   {/* The Bar */}
                   <div 
                     style={{ height: item.height }}
-                    className={`w-full max-w-[48px] rounded-t-lg transition-all duration-300 ${
+                    className={`w-full max-w-[40px] rounded-t transition-colors ${
                       item.active 
-                        ? 'bg-[#1E5338] shadow-sm' 
-                        : 'bg-[#C5DFCF] hover:bg-[#B0D3BF]'
+                        ? 'bg-[#1E5338]' 
+                        : 'bg-[#E5E7EB] hover:bg-[#D1D5DB]'
                     }`}
                   />
                   
                   {/* Month Label */}
-                  <span className="text-[11px] text-[#6B7280] mt-3 font-medium">
+                  <span className={`text-[11px] mt-2.5 font-medium ${item.active ? 'text-[#1E5338] font-semibold' : 'text-[#6B7280]'}`}>
                     {item.month}
                   </span>
                 </div>
@@ -610,37 +611,37 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Right: From Curious to Confirmed Funnel (Real Live Numbers) */}
-        <div className="lg:col-span-4 p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between">
+        {/* Right: Traveler Pipeline Breakdown */}
+        <div className="lg:col-span-4 p-5 sm:p-6 rounded-xl bg-white border border-[#EBECEB] flex flex-col justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-[#111827]">Traveler Pipeline Breakdown</h2>
-            <p className="text-xs text-[#6B7280] mt-0.5">Real distribution across active workspace</p>
+            <h2 className="text-sm font-semibold text-[#111827]">Traveler pipeline breakdown</h2>
+            <p className="text-xs text-[#6B7280] mt-0.5">Distribution across active workspace</p>
           </div>
 
           {/* Pipeline Funnel Bars */}
-          <div className="flex flex-col gap-5 my-auto py-4">
+          <div className="flex flex-col gap-4 my-auto py-3">
             
             {/* Total Travelers in DB */}
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#4B5563]">Total Workspace Records</span>
-                <span className="font-semibold text-[#111827]">{totalCustomers}</span>
+                <span className="text-[#6B7280]">Total workspace records</span>
+                <span className="font-semibold text-[#111827] tabular-nums">{totalCustomers}</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#EAF3ED] overflow-hidden">
-                <div className="h-full bg-[#B0D3BF] rounded-full w-full" />
+              <div className="w-full h-1.5 rounded-full bg-[#F3F4F6] overflow-hidden">
+                <div className="h-full bg-[#9CA3AF] rounded-full w-full" />
               </div>
             </div>
 
             {/* Past Completed Journeys */}
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#4B5563]">Past Completed Travelers</span>
-                <span className="font-semibold text-[#111827]">{pastTravelers}</span>
+                <span className="text-[#6B7280]">Completed travelers</span>
+                <span className="font-semibold text-[#111827] tabular-nums">{pastTravelers}</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#EAF3ED] overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-[#F3F4F6] overflow-hidden">
                 <div 
                   style={{ width: `${Math.round((pastTravelers / (totalCustomers || 1)) * 100)}%` }}
-                  className="h-full bg-[#88B89C] rounded-full" 
+                  className="h-full bg-[#6B7280] rounded-full" 
                 />
               </div>
             </div>
@@ -648,10 +649,10 @@ export default function Dashboard() {
             {/* Confirmed Bookings */}
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#4B5563]">Confirmed Active Bookings</span>
-                <span className="font-semibold text-[#111827]">{confirmed}</span>
+                <span className="text-[#6B7280]">Confirmed bookings</span>
+                <span className="font-semibold text-[#111827] tabular-nums">{confirmed}</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#EAF3ED] overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-[#EAF3ED] overflow-hidden">
                 <div 
                   style={{ width: `${Math.round((confirmed / (totalCustomers || 1)) * 100)}%` }}
                   className="h-full bg-[#1E5338] rounded-full" 
@@ -662,10 +663,10 @@ export default function Dashboard() {
             {/* Active Inquiries / Leads */}
             <div className="flex flex-col gap-1.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#4B5563] font-medium">Prospective Leads</span>
-                <span className="font-semibold text-[#111827]">{leads}</span>
+                <span className="text-[#6B7280]">Prospective leads</span>
+                <span className="font-semibold text-[#111827] tabular-nums">{leads}</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-[#EAF3ED] overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-[#EAF3ED] overflow-hidden">
                 <div 
                   style={{ width: `${Math.max(5, Math.round((leads / (totalCustomers || 1)) * 100))}%` }}
                   className="h-full bg-[#528A6D] rounded-full" 
@@ -675,8 +676,8 @@ export default function Dashboard() {
 
           </div>
 
-          <div className="pt-2 border-t border-[#EBECEB] flex items-center justify-between text-[11px] text-[#6B7280]">
-            <span>Conversion rate: {conversionRate}%</span>
+          <div className="pt-2.5 border-t border-[#EBECEB] flex items-center justify-between text-[11px] text-[#6B7280]">
+            <span>Conversion rate: <strong className="text-[#111827] font-semibold">{conversionRate}%</strong></span>
             <span className="text-[#1E5338] font-medium cursor-pointer hover:underline" onClick={() => navigate('/confirmed')}>
               View confirmed →
             </span>
@@ -685,15 +686,15 @@ export default function Dashboard() {
 
       </div>
 
-      {/* ─── 5. BOTTOM SECTION: REAL DATABASE EXPEDITIONS & FOLLOW-THROUGH ─── */}
+      {/* ─── 5. BOTTOM SECTION: ACTIVE EXPEDITIONS & OPERATIONS ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        {/* Left: Active Expeditions from Supabase (65% width) */}
-        <div className="lg:col-span-8 p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
+        {/* Left: Active Expeditions (65% width) */}
+        <div className="lg:col-span-8 p-5 sm:p-6 rounded-xl bg-white border border-[#EBECEB]">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-sm font-semibold text-[#111827]">Active Expeditions & Deployments</h2>
-              <p className="text-xs text-[#6B7280] mt-0.5">Live routes from your expedition inventory</p>
+              <h2 className="text-sm font-semibold text-[#111827]">Active expeditions</h2>
+              <p className="text-xs text-[#6B7280] mt-0.5">Live routes from inventory</p>
             </div>
 
             <button
@@ -710,11 +711,11 @@ export default function Dashboard() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
-                  <th className="pb-3 font-semibold">EXPERIENCE</th>
-                  <th className="pb-3 font-semibold">DEPARTURE</th>
-                  <th className="pb-3 font-semibold">TRAVELERS</th>
-                  <th className="pb-3 font-semibold">READINESS</th>
+                <tr className="border-b border-[#EBECEB] text-[11px] font-medium text-[#6B7280]">
+                  <th className="pb-2.5 font-medium">Expedition</th>
+                  <th className="pb-2.5 font-medium">Departure</th>
+                  <th className="pb-2.5 font-medium">Travelers</th>
+                  <th className="pb-2.5 font-medium">Readiness</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EBECEB]">
@@ -722,27 +723,27 @@ export default function Dashboard() {
                   <tr 
                     key={item.id} 
                     onClick={() => navigate(item.id ? `/experiences?id=${item.id}` : '/experiences')}
-                    className="hover:bg-[#F4F8F5] transition-colors cursor-pointer group"
+                    className="hover:bg-[#F8F9FA] transition-colors cursor-pointer group"
                     title={`View ${item.name} details & registered travelers`}
                   >
-                    <td className="py-3.5 pr-4">
+                    <td className="py-3 pr-4">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors block">
+                        <span className="font-medium text-[#111827] group-hover:text-[#1E5338] transition-colors block">
                           {item.name}
                         </span>
-                        <ArrowUpRight size={13} className="text-[#9CA3AF] opacity-0 group-hover:opacity-100 group-hover:text-[#1E5338] transition-all shrink-0" />
+                        <ArrowUpRight size={12} className="text-[#9CA3AF] opacity-0 group-hover:opacity-100 group-hover:text-[#1E5338] transition-opacity shrink-0" />
                       </div>
                     </td>
-                    <td className="py-3.5 pr-4 text-[#6B7280] whitespace-nowrap">
+                    <td className="py-3 pr-4 text-[#6B7280] whitespace-nowrap">
                       {item.departure}
                     </td>
-                    <td className="py-3.5 pr-4 text-[#4B5563] whitespace-nowrap font-medium">
+                    <td className="py-3 pr-4 text-[#111827] whitespace-nowrap font-mono">
                       {item.travelers}
                     </td>
-                    <td className="py-3.5 whitespace-nowrap">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium ${
+                    <td className="py-3 whitespace-nowrap">
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${
                         item.type === 'warning'
-                          ? 'bg-amber-50 text-amber-700 border border-amber-200/60'
+                          ? 'bg-amber-50 text-amber-800 border border-amber-200'
                           : 'bg-[#EAF3ED] text-[#1E5338]'
                       }`}>
                         {item.readiness}
@@ -755,17 +756,17 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Right: Operational Follow-Through & Upcoming Settlements (35% width) */}
-        <div className="lg:col-span-4 p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between">
+        {/* Right: Operations & Upcoming Settlements (35% width) */}
+        <div className="lg:col-span-4 p-5 sm:p-6 rounded-xl bg-white border border-[#EBECEB] flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h2 className="text-sm font-semibold text-[#111827]">Operations & Settlements</h2>
-                <p className="text-[11px] text-[#6B7280] mt-0.5">Payables due on rendezvous · Live tasks</p>
+                <h2 className="text-sm font-semibold text-[#111827]">Operations &amp; settlements</h2>
+                <p className="text-[11px] text-[#6B7280] mt-0.5">Payables due on rendezvous · Tasks</p>
               </div>
-              <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+              <span className={`px-2 py-0.5 rounded text-[11px] font-medium ${
                 settlementsDueIn7Days.length > 0 
-                  ? 'bg-amber-50 text-amber-800 border border-amber-200/80 animate-pulse'
+                  ? 'bg-amber-50 text-amber-800 border border-amber-200'
                   : 'bg-[#EAF3ED] text-[#1E5338]'
               }`}>
                 {settlementsDueIn7Days.length > 0 ? `${settlementsDueIn7Days.length} due in 7d` : 'Up to date'}
@@ -773,13 +774,13 @@ export default function Dashboard() {
             </div>
 
             {/* Segmented View Selector */}
-            <div className="flex items-center gap-1 p-1 bg-[#F2F4F2] rounded-xl mb-3 overflow-x-auto text-[11px] no-scrollbar">
+            <div className="flex items-center gap-1 p-1 bg-[#F3F4F6] rounded-lg mb-3 overflow-x-auto text-[11px] no-scrollbar">
               <button
                 type="button"
                 onClick={() => setSettlementView('due7')}
-                className={`px-2.5 py-1 rounded-lg font-medium transition-all whitespace-nowrap cursor-pointer ${
+                className={`px-2.5 py-1 rounded font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   settlementView === 'due7'
-                    ? 'bg-white text-[#111827] shadow-2xs font-semibold'
+                    ? 'bg-white text-[#111827] shadow-xs font-semibold'
                     : 'text-[#6B7280] hover:text-[#111827]'
                 }`}
               >
@@ -788,9 +789,9 @@ export default function Dashboard() {
               <button
                 type="button"
                 onClick={() => setSettlementView('upcoming')}
-                className={`px-2.5 py-1 rounded-lg font-medium transition-all whitespace-nowrap cursor-pointer ${
+                className={`px-2.5 py-1 rounded font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   settlementView === 'upcoming'
-                    ? 'bg-white text-[#111827] shadow-2xs font-semibold'
+                    ? 'bg-white text-[#111827] shadow-xs font-semibold'
                     : 'text-[#6B7280] hover:text-[#111827]'
                 }`}
               >
@@ -800,9 +801,9 @@ export default function Dashboard() {
                 <button
                   type="button"
                   onClick={() => setSettlementView('overdue')}
-                  className={`px-2.5 py-1 rounded-lg font-medium transition-all whitespace-nowrap cursor-pointer ${
+                  className={`px-2.5 py-1 rounded font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     settlementView === 'overdue'
-                      ? 'bg-white text-rose-700 shadow-2xs font-semibold'
+                      ? 'bg-white text-rose-700 shadow-xs font-semibold'
                       : 'text-rose-600 hover:text-rose-800'
                   }`}
                 >
@@ -812,9 +813,9 @@ export default function Dashboard() {
               <button
                 type="button"
                 onClick={() => setSettlementView('checklist')}
-                className={`px-2.5 py-1 rounded-lg font-medium transition-all whitespace-nowrap cursor-pointer ${
+                className={`px-2.5 py-1 rounded font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   settlementView === 'checklist'
-                    ? 'bg-white text-[#111827] shadow-2xs font-semibold'
+                    ? 'bg-white text-[#111827] shadow-xs font-semibold'
                     : 'text-[#6B7280] hover:text-[#111827]'
                 }`}
               >
@@ -823,34 +824,34 @@ export default function Dashboard() {
             </div>
 
             {/* Content Body */}
-            <div className="flex flex-col gap-2.5 my-2 max-h-[380px] overflow-y-auto pr-0.5">
+            <div className="flex flex-col gap-2 my-2 max-h-[360px] overflow-y-auto pr-0.5">
               {settlementView === 'due7' && (
                 settlementsDueIn7Days.length > 0 ? (
                   settlementsDueIn7Days.map((c) => (
                     <div 
                       key={c.id}
-                      className="p-3 rounded-xl border border-[#EBECEB] bg-[#FAFAF9] hover:bg-white hover:border-[#D1D5DB] hover:shadow-2xs transition-all flex flex-col gap-2"
+                      className="p-3 rounded-lg border border-[#EBECEB] bg-[#FAFAF9] hover:bg-white hover:border-[#D1D5DB] transition-colors flex flex-col gap-2"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span 
                               onClick={() => navigate('/travelers')}
-                              className="text-xs font-semibold text-[#111827] truncate hover:text-[#1E5338] cursor-pointer"
+                              className="text-xs font-medium text-[#111827] truncate hover:text-[#1E5338] cursor-pointer"
                               title="View in Customer 360"
                             >
                               {c.name}
                             </span>
                             {c.diffDays === 0 ? (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pulse">
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 Due Today
                               </span>
                             ) : c.diffDays > 0 && c.diffDays <= 7 ? (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
                                 Due in {c.diffDays}d
                               </span>
                             ) : c.diffDays < 0 ? (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-rose-50 text-rose-700 border border-rose-200">
                                 Overdue {Math.abs(c.diffDays)}d
                               </span>
                             ) : (

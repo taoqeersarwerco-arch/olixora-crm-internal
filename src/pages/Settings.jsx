@@ -570,8 +570,8 @@ export default function Settings({ defaultTab = 'team' }) {
             <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
               Organization &amp; Standards Hub
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/25 shadow-2xs">
-              Operations Center
+            <span className="px-2 py-0.5 rounded text-[10px] font-mono text-[#1E5338] bg-[#EAF3ED] border border-[#1E5338]/25">
+              Operations center
             </span>
           </div>
           <p className="text-xs text-[#6B7280] mt-1.5 font-normal">
@@ -582,7 +582,7 @@ export default function Settings({ defaultTab = 'team' }) {
         {/* Status Indicators Pill */}
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
             <span className="text-[#6B7280]">Status:</span>
             <span className="font-bold text-[#111827]">{dbSyncStatus}</span>
           </div>
@@ -707,11 +707,11 @@ export default function Settings({ defaultTab = 'team' }) {
               <div className="overflow-x-auto rounded-xl border border-[#EBECEB]">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EBECEB] text-[10.5px] font-bold text-[#6B7280] uppercase tracking-wider bg-[#F9FAFB]">
-                      <th className="py-3 px-3.5">OPERATOR &amp; EMAIL</th>
-                      <th className="py-3 px-3.5">SYSTEM ROLE</th>
-                      <th className="py-3 px-3.5">PERMISSION SCOPE</th>
-                      <th className="py-3 px-3.5 text-right"></th>
+                    <tr className="border-b border-[#EBECEB] text-[11px] font-medium text-[#6B7280] bg-[#F9FAFB]">
+                      <th className="py-2.5 px-3.5 font-medium">Operator &amp; email</th>
+                      <th className="py-2.5 px-3.5 font-medium">System role</th>
+                      <th className="py-2.5 px-3.5 font-medium">Permission scope</th>
+                      <th className="py-2.5 px-3.5 text-right font-medium"></th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EBECEB]">

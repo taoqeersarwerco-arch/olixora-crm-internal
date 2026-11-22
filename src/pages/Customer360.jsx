@@ -712,13 +712,13 @@ export default function Customer360({ defaultView = 'confirmed' }) {
             <table className="w-full text-left text-xs min-w-[680px]">
               
               <thead>
-                <tr className="border-b border-[#EBECEB] text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider bg-[#F8F9FA]">
-                  <th className="py-3 px-4 font-semibold">TRAVELER</th>
-                  <th className="py-3 px-4 font-semibold">EXPERIENCE ROUTE</th>
-                  <th className="py-3 px-4 font-semibold">STATUS</th>
-                  <th className="py-3 px-4 font-semibold">AMOUNT (₹)</th>
-                  <th className="py-3 px-4 font-semibold">INVOICE / DATES</th>
-                  <th className="py-3 px-4 w-10 text-right"></th>
+                <tr className="border-b border-[#EBECEB] text-[11px] font-medium text-[#6B7280] bg-[#F8F9FA]">
+                  <th className="py-2.5 px-4 font-medium">Traveler</th>
+                  <th className="py-2.5 px-4 font-medium">Expedition route</th>
+                  <th className="py-2.5 px-4 font-medium">Status</th>
+                  <th className="py-2.5 px-4 font-medium">Amount (₹)</th>
+                  <th className="py-2.5 px-4 font-medium">Invoice / Dates</th>
+                  <th className="py-2.5 px-4 w-10 text-right"></th>
                 </tr>
               </thead>
 
@@ -869,8 +869,8 @@ export default function Customer360({ defaultView = 'confirmed' }) {
             <div className="flex flex-col gap-5">
               
               <div className="flex items-center justify-between pb-3 border-b border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">
-                  TRAVELER DOSSIER
+                <span className="text-[11px] font-medium text-[#6B7280]">
+                  Traveler dossier
                 </span>
                 <button 
                   onClick={() => setSelectedEnquiry(null)}
@@ -887,7 +887,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                 </span>
                 
                 <div className="flex items-center gap-2 mt-2">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#EAF3ED] text-[#1E5338]">
+                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#EAF3ED] text-[#1E5338]">
                     {selectedEnquiry.status || 'Active'}
                   </span>
                   <button 
@@ -902,14 +902,14 @@ export default function Customer360({ defaultView = 'confirmed' }) {
 
               {/* Contact Info */}
               <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">CONTACT</span>
+                <span className="text-[11px] font-medium text-[#6B7280]">Contact</span>
                 <span className="text-xs text-[#111827]">{selectedEnquiry.email || 'No email registered'}</span>
                 <span className="text-xs text-[#4B5563]">{selectedEnquiry.phone || 'No phone registered'}</span>
               </div>
 
               {/* Interested Experience & Dates */}
               <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">EXPEDITION & DATES</span>
+                <span className="text-[11px] font-medium text-[#6B7280]">Expedition &amp; dates</span>
                 <span className="text-xs font-semibold text-[#111827]">
                   {getTripName(selectedEnquiry.interested_trip_id)}
                 </span>
@@ -957,7 +957,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
 
               {/* Notes / Remarks */}
               <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5] uppercase tracking-wider">EXPEDITION REMARKS</span>
+                <span className="text-[11px] font-medium text-[#6B7280]">Expedition remarks</span>
                 <div className="p-3 rounded-xl bg-[#F8F9FA] border border-[#EBECEB] text-xs text-[#4B5563] leading-relaxed italic">
                   "{selectedEnquiry.medical_flags || selectedEnquiry.dietary_restrictions || 'Standard expedition itinerary. All logistics clear.'}"
                 </div>
@@ -1082,8 +1082,8 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                   <span className="w-5 h-5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-[11px] font-bold flex items-center justify-center">
                     1
                   </span>
-                  <span className="text-xs font-semibold text-[#111827] uppercase tracking-wider">
-                    Contact & Identity
+                  <span className="text-xs font-semibold text-[#111827]">
+                    Contact &amp; identity
                   </span>
                 </div>
 
@@ -1182,8 +1182,8 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                   <span className="w-5 h-5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-[11px] font-bold flex items-center justify-center">
                     2
                   </span>
-                  <span className="text-xs font-semibold text-[#111827] uppercase tracking-wider">
-                    Expedition Assignment & Logistics
+                  <span className="text-xs font-semibold text-[#111827]">
+                    Expedition assignment &amp; logistics
                   </span>
                 </div>
 

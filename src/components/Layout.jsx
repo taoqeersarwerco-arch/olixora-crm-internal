@@ -226,58 +226,58 @@ export default function Layout() {
           {/* 1. Brand Logo */}
           <div className="flex items-center justify-between px-1 pt-0.5">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1E5338] via-[#15462D] to-[#0A2618] flex items-center justify-center text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_2px_4px_rgba(15,58,36,0.18)] ring-1 ring-black/5">
-                <Mountain size={18} strokeWidth={2.4} />
+              <div className="w-8 h-8 rounded-lg bg-[#1E5338] flex items-center justify-center text-white">
+                <Mountain size={18} strokeWidth={2.2} />
               </div>
               <div className="flex flex-col">
-                <span className="text-[19px] font-bold tracking-tight text-[#111827] leading-none font-sans">
+                <span className="text-[17px] font-bold tracking-tight text-[#111827] leading-none font-sans">
                   olixora
                 </span>
-                <span className="text-[9px] font-semibold text-[#8B98A5] tracking-wider uppercase mt-1">
-                  EXPEDITIONS OS
+                <span className="text-[10px] text-[#6B7280] font-mono mt-0.5">
+                  CRM v2.4
                 </span>
               </div>
             </div>
-            <span className="text-[10px] font-bold font-mono text-[#1E5338] bg-[#EAF3ED] px-1.5 py-0.5 rounded-md border border-[#1E5338]/15 tracking-tight">
-              v2.4
+            <span className="text-[10px] font-medium font-mono text-[#1E5338] bg-[#EAF3ED] px-1.5 py-0.5 rounded border border-[#1E5338]/15">
+              Live
             </span>
           </div>
 
           {/* 2. Workspace Selector */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between px-1">
-              <span className="text-[10px] font-bold text-[#8B98A5] tracking-wider uppercase">
-                TRAVEL WORKSPACE
+              <span className="text-[11px] font-medium text-[#6B7280]">
+                Travel workspace
               </span>
-              <span className="text-[9px] font-semibold text-[#10B981] flex items-center gap-1 font-mono">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] animate-pulse" />
-                ACTIVE
+              <span className="text-[10px] font-mono text-[#1E5338] flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1E5338]" />
+                Active
               </span>
             </div>
             
             <div 
               onClick={() => navigate('/organization')}
-              className="p-1 rounded-2xl bg-gradient-to-b from-[#F3F4F6] to-[#E5E7EB]/70 border border-[#E5E7EB] hover:border-[#1E5338]/30 transition-all duration-200 cursor-pointer group active:scale-[0.985] shadow-2xs"
+              className="p-2.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 transition-colors cursor-pointer group"
               title="Open Organization Settings"
             >
-              <div className="bg-white rounded-xl p-2.5 flex items-center justify-between border border-white/80 shadow-xs">
+              <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-[#EAF3ED] text-[#1E5338] flex items-center justify-center font-bold text-xs shrink-0 border border-[#1E5338]/10 group-hover:scale-105 transition-transform">
+                  <div className="w-7 h-7 rounded-lg bg-[#EAF3ED] text-[#1E5338] flex items-center justify-center font-bold text-xs shrink-0 border border-[#1E5338]/10">
                     {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
                   </div>
                   <div className="flex flex-col text-left min-w-0">
-                    <span className="text-xs font-bold text-[#111827] group-hover:text-[#1E5338] transition-colors truncate">
+                    <span className="text-xs font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors truncate">
                       {settings?.company_name || 'Olixora Adventures'}
                     </span>
                     <span className="text-[10px] text-[#6B7280] truncate flex items-center gap-1">
                       <span>HQ Desk</span>
                       <span className="text-[#D1D5DB]">·</span>
-                      <span className="text-[#059669] font-medium">Govind Pashu</span>
+                      <span className="text-[#1E5338]">Govind Pashu</span>
                     </span>
                   </div>
                 </div>
-                <div className="w-5 h-5 rounded-md bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-center text-[#9CA3AF] group-hover:text-[#1E5338] group-hover:border-[#1E5338]/30 transition-all shrink-0 ml-1.5">
-                  <ChevronDown size={12} strokeWidth={2.4} />
+                <div className="w-5 h-5 rounded bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-center text-[#9CA3AF] group-hover:text-[#1E5338] group-hover:border-[#1E5338]/30 transition-colors shrink-0 ml-1.5">
+                  <ChevronDown size={12} strokeWidth={2.2} />
                 </div>
               </div>
             </div>
@@ -286,11 +286,11 @@ export default function Layout() {
           {/* 3. Main Navigation Links */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between px-1 mb-0.5">
-              <span className="text-[10px] font-bold text-[#8B98A5] tracking-wider uppercase">
-                WORKSPACE
+              <span className="text-[11px] font-medium text-[#6B7280]">
+                Workspace
               </span>
-              <span className="text-[9px] font-mono text-[#D1D5DB]">
-                {navItems.length} VIEWS
+              <span className="text-[10px] font-mono text-[#9CA3AF]">
+                {navItems.length} views
               </span>
             </div>
 
@@ -306,24 +306,22 @@ export default function Layout() {
                     key={item.to}
                     to={item.to}
                     end={item.end}
-                    className={`group relative flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 active:scale-[0.98] ${
+                    className={`group relative flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors active:scale-[0.99] ${
                       isItemActive
-                        ? 'bg-gradient-to-r from-[#EAF3ED] to-[#F3F8F5] text-[#1E5338] font-semibold border border-[#1E5338]/15 shadow-xs'
-                        : 'text-[#4B5563] hover:text-[#111827] hover:bg-white/90 hover:border-[#E5E7EB]/80 border border-transparent hover:shadow-2xs'
+                        ? 'bg-[#EAF3ED] text-[#1E5338] font-semibold border border-[#1E5338]/15'
+                        : 'text-[#4B5563] hover:text-[#111827] hover:bg-white border border-transparent'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {/* Active indicator bar */}
                       {isItemActive && (
-                        <span className="absolute left-1 w-1 h-4 rounded-full bg-[#1E5338] shadow-[0_0_8px_rgba(30,83,56,0.4)]" />
+                        <span className="absolute left-1 w-1 h-3.5 rounded-full bg-[#1E5338]" />
                       )}
                       <Icon 
-                        size={16} 
-                        strokeWidth={isItemActive ? 2.4 : 1.9} 
-                        className={`shrink-0 transition-transform duration-200 ${
-                          isItemActive 
-                            ? 'text-[#1E5338] scale-105' 
-                            : 'text-[#6B7280] group-hover:text-[#1E5338] group-hover:translate-x-0.5'
+                        size={15} 
+                        strokeWidth={isItemActive ? 2.2 : 1.8} 
+                        className={`shrink-0 ${
+                          isItemActive ? 'text-[#1E5338]' : 'text-[#6B7280] group-hover:text-[#1E5338]'
                         }`} 
                       />
                       <span className="truncate">{item.label}</span>
@@ -331,10 +329,10 @@ export default function Layout() {
 
                     {/* Dynamic Badge Pill */}
                     {item.badge !== undefined && (
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full transition-all shrink-0 ${
+                      <span className={`text-[10px] font-mono font-medium px-1.5 py-0.5 rounded transition-colors shrink-0 ${
                         isItemActive
-                          ? 'bg-[#1E5338] text-white shadow-xs'
-                          : 'bg-[#F3F4F6] text-[#4B5563] group-hover:bg-[#E5E7EB] border border-black/5'
+                          ? 'bg-[#1E5338] text-white'
+                          : 'bg-[#F3F4F6] text-[#4B5563] group-hover:bg-[#E5E7EB]'
                       }`}>
                         {item.badge}
                       </span>
@@ -345,59 +343,54 @@ export default function Layout() {
             </nav>
           </div>
 
-          {/* 4. Live Expedition Telemetry Widget (Fills center void with actionable mission control) */}
-          <div className="p-1 rounded-2xl bg-gradient-to-b from-[#F3F4F6] to-[#E5E7EB]/60 border border-[#E5E7EB] shadow-2xs">
-            <div className="bg-white rounded-xl p-2.5 border border-white/70 shadow-xs">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#1E5338]"></span>
-                  </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#1E5338]">
-                    Field Telemetry
-                  </span>
-                </div>
-                <span className="text-[9px] font-mono text-[#9CA3AF]">
-                  LIVE
+          {/* 4. Live Expedition Telemetry Widget */}
+          <div className="p-3 rounded-xl bg-white border border-[#EBECEB] text-xs">
+            <div className="flex items-center justify-between mb-2.5">
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#1E5338]" />
+                <span className="text-[11px] font-semibold text-[#111827]">
+                  Field telemetry
                 </span>
               </div>
-
-              <div className="grid grid-cols-2 gap-1.5 text-left">
-                <div 
-                  onClick={() => navigate('/experiences')}
-                  className="p-1.5 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/60 border border-[#F3F4F6] hover:border-[#1E5338]/20 transition-all cursor-pointer group"
-                >
-                  <span className="text-[9px] font-semibold text-[#8B98A5] uppercase tracking-wider block">ROUTES</span>
-                  <span className="text-xs font-bold text-[#111827] group-hover:text-[#1E5338] transition-colors">
-                    {allData.trips?.length || 8} Active
-                  </span>
-                </div>
-                <div 
-                  onClick={() => navigate('/confirmed')}
-                  className="p-1.5 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/60 border border-[#F3F4F6] hover:border-[#1E5338]/20 transition-all cursor-pointer group"
-                >
-                  <span className="text-[9px] font-semibold text-[#8B98A5] uppercase tracking-wider block">TRAVELERS</span>
-                  <span className="text-xs font-bold text-[#111827] group-hover:text-[#1E5338] transition-colors">
-                    {allData.customers?.filter(c => (c.status || '').toLowerCase().includes('confirm')).length || allData.customers?.length || 0} Pax
-                  </span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setIsCommandOpen(true)}
-                className="mt-2 w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/50 border border-[#E5E7EB] hover:border-[#1E5338]/20 text-[11px] font-medium text-[#4B5563] hover:text-[#1E5338] transition-all shadow-2xs group cursor-pointer"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Search size={11} className="text-[#9CA3AF] group-hover:text-[#1E5338]" />
-                  <span>Quick Command</span>
-                </span>
-                <kbd className="text-[9px] font-mono bg-white border border-[#E5E7EB] px-1 rounded text-[#9CA3AF] shadow-2xs">
-                  ⌘K
-                </kbd>
-              </button>
+              <span className="text-[10px] font-mono text-[#9CA3AF]">
+                Live
+              </span>
             </div>
+
+            <div className="grid grid-cols-2 gap-1.5 text-left">
+              <div 
+                onClick={() => navigate('/experiences')}
+                className="p-2 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/60 border border-[#F3F4F6] hover:border-[#1E5338]/20 transition-colors cursor-pointer group"
+              >
+                <span className="text-[10px] text-[#6B7280] block">Routes</span>
+                <span className="text-xs font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors tabular-nums">
+                  {allData.trips?.length || 8} active
+                </span>
+              </div>
+              <div 
+                onClick={() => navigate('/confirmed')}
+                className="p-2 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/60 border border-[#F3F4F6] hover:border-[#1E5338]/20 transition-colors cursor-pointer group"
+              >
+                <span className="text-[10px] text-[#6B7280] block">Travelers</span>
+                <span className="text-xs font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors tabular-nums">
+                  {allData.customers?.filter(c => (c.status || '').toLowerCase().includes('confirm')).length || allData.customers?.length || 0} pax
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsCommandOpen(true)}
+              className="mt-2.5 w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F9FAFB] hover:bg-[#EAF3ED]/50 border border-[#E5E7EB] hover:border-[#1E5338]/20 text-[11px] font-medium text-[#4B5563] hover:text-[#1E5338] transition-colors group cursor-pointer"
+            >
+              <span className="flex items-center gap-1.5">
+                <Search size={12} className="text-[#9CA3AF] group-hover:text-[#1E5338]" />
+                <span>Command menu</span>
+              </span>
+              <kbd className="text-[9px] font-mono bg-white border border-[#E5E7EB] px-1 rounded text-[#9CA3AF]">
+                ⌘K
+              </kbd>
+            </button>
           </div>
         </div>
 
@@ -407,36 +400,37 @@ export default function Layout() {
           {/* Help Card */}
           <div 
             onClick={() => navigate('/manual')}
-            className="p-1 rounded-2xl bg-gradient-to-b from-[#F3F4F6] to-[#E5E7EB]/60 border border-[#E5E7EB] hover:border-[#1E5338]/30 transition-all duration-200 cursor-pointer group active:scale-[0.985] shadow-2xs"
+            className="p-2.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 transition-colors cursor-pointer group"
             title="Open Field Manual & Documentation"
           >
-            <div className="bg-white rounded-xl p-2 flex items-center gap-2 border border-white/80 shadow-xs">
-              <div className="w-6 h-6 rounded-lg bg-[#EAF3ED] border border-[#1E5338]/10 flex items-center justify-center text-[#1E5338] shrink-0 group-hover:scale-105 transition-transform shadow-2xs">
-                <HelpCircle size={12} strokeWidth={2.2} />
+            <div className="flex items-center gap-2">
+              <div className="w-6 h-6 rounded-lg bg-[#EAF3ED] border border-[#1E5338]/10 flex items-center justify-center text-[#1E5338] shrink-0">
+                <HelpCircle size={13} strokeWidth={2} />
               </div>
               <div className="flex flex-col text-left min-w-0 flex-1">
-                <span className="text-xs font-bold text-[#111827] group-hover:text-[#1E5338] transition-colors truncate leading-tight">
-                  Field Manual
+                <span className="text-xs font-semibold text-[#111827] group-hover:text-[#1E5338] transition-colors truncate leading-tight">
+                  Field manual
                 </span>
                 <span className="text-[10px] text-[#6B7280] flex items-center gap-1 truncate">
-                  Guide & Docs <ArrowUpRight size={10} className="text-[#9CA3AF] group-hover:text-[#1E5338] transition-colors" />
+                  Guide &amp; docs
                 </span>
               </div>
+              <ArrowUpRight size={12} className="text-[#9CA3AF] group-hover:text-[#1E5338] transition-colors" />
             </div>
           </div>
 
           {/* Operator Profile Dock */}
-          <div className="flex items-center justify-between p-2 rounded-xl bg-white border border-[#E5E7EB] shadow-2xs">
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EBECEB]">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#1E5338] to-[#0A2618] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs ring-1 ring-black/5">
+              <div className="w-7 h-7 rounded-lg bg-[#1E5338] text-white flex items-center justify-center font-semibold text-xs shrink-0">
                 {displayName.charAt(0).toUpperCase()}
               </div>
               <div className="flex flex-col min-w-0 text-left">
-                <span className="text-xs font-bold text-[#111827] truncate leading-tight">
+                <span className="text-xs font-semibold text-[#111827] truncate leading-tight">
                   {displayName}
                 </span>
-                <span className="text-[10px] text-[#8B98A5] truncate font-medium">
-                  Lead Dispatcher
+                <span className="text-[10px] text-[#6B7280] truncate font-normal">
+                  Lead dispatcher
                 </span>
               </div>
             </div>
@@ -446,7 +440,7 @@ export default function Layout() {
               title="Sign Out"
               className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0 cursor-pointer"
             >
-              <LogOut size={13} strokeWidth={2} />
+              <LogOut size={13} strokeWidth={1.8} />
             </button>
           </div>
         </div>
@@ -459,11 +453,11 @@ export default function Layout() {
         <div className="flex items-center gap-2 text-xs">
           {/* Mobile Brand Identity */}
           <div className="flex lg:hidden items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#1E5338] via-[#15462D] to-[#0A2618] flex items-center justify-center text-white shadow-xs">
-              <Mountain size={15} strokeWidth={2.4} />
+            <div className="w-7 h-7 rounded-lg bg-[#1E5338] flex items-center justify-center text-white">
+              <Mountain size={15} strokeWidth={2.2} />
             </div>
-            <span className="text-base font-bold tracking-tight text-[#111827]">olixora</span>
-            <span className="text-[9px] font-bold font-mono text-[#1E5338] bg-[#EAF3ED] px-1.5 py-0.2 rounded border border-[#1E5338]/15">
+            <span className="text-base font-semibold tracking-tight text-[#111827]">olixora</span>
+            <span className="text-[9px] font-medium font-mono text-[#1E5338] bg-[#EAF3ED] px-1.5 py-0.5 rounded border border-[#1E5338]/15">
               v2.4
             </span>
           </div>
@@ -483,13 +477,13 @@ export default function Layout() {
           <button
             type="button"
             onClick={() => setIsCommandOpen(true)}
-            className="flex items-center gap-2 p-2 sm:px-3.5 sm:py-1.5 rounded-xl bg-[#F8F9FA] sm:bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs text-[#6B7280] hover:text-[#111827] transition-all duration-fast active:scale-[0.97] shadow-2xs group cursor-pointer"
+            className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 rounded-lg bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs text-[#6B7280] hover:text-[#111827] transition-colors active:scale-[0.98] group cursor-pointer"
             title="Search CRM (⌘K)"
           >
-            <Search size={14} className="text-[#9CA3AF] group-hover:text-[#4B5563]" />
-            <span className="hidden sm:inline">Search anything...</span>
+            <Search size={13} className="text-[#9CA3AF] group-hover:text-[#4B5563]" />
+            <span className="hidden sm:inline">Search</span>
             <kbd className="hidden sm:inline-block text-[10px] font-mono text-[#9CA3AF] bg-[#F8F9FA] border border-[#EBECEB] px-1.5 py-0.5 rounded">
-              ⌘ K
+              ⌘K
             </kbd>
           </button>
 
@@ -645,15 +639,15 @@ export default function Layout() {
             <div className="flex flex-col gap-5">
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#1E5338] via-[#15462D] to-[#0A2618] flex items-center justify-center text-white shadow-xs">
-                    <Mountain size={18} strokeWidth={2.4} />
+                  <div className="w-8 h-8 rounded-lg bg-[#1E5338] flex items-center justify-center text-white">
+                    <Mountain size={18} strokeWidth={2.2} />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[19px] font-bold tracking-tight text-[#111827] leading-none">olixora</span>
-                    <span className="text-[9px] font-semibold text-[#8B98A5] tracking-wider uppercase mt-1">EXPEDITIONS OS</span>
+                    <span className="text-[17px] font-bold tracking-tight text-[#111827] leading-none">olixora</span>
+                    <span className="text-[10px] text-[#6B7280] font-mono mt-0.5">CRM v2.4</span>
                   </div>
                 </div>
-                <button onClick={closeMenu} className="p-1.5 rounded-lg text-[#6B7280] hover:bg-white hover:shadow-2xs transition-all">
+                <button onClick={closeMenu} className="p-1.5 rounded-lg text-[#6B7280] hover:bg-white transition-colors">
                   <X size={18} />
                 </button>
               </div>
@@ -661,14 +655,14 @@ export default function Layout() {
               {/* Mobile Workspace Selector */}
               <div 
                 onClick={() => { closeMenu(); navigate('/organization'); }}
-                className="p-1 rounded-2xl bg-gradient-to-b from-[#F3F4F6] to-[#E5E7EB]/70 border border-[#E5E7EB] cursor-pointer"
+                className="p-2.5 rounded-xl bg-white border border-[#EBECEB] cursor-pointer"
               >
-                <div className="bg-white rounded-xl p-2.5 flex items-center justify-between shadow-xs">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
                     <div className="w-6 h-6 rounded-md bg-[#EAF3ED] text-[#1E5338] flex items-center justify-center font-bold text-xs shrink-0">
                       {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
                     </div>
-                    <span className="text-xs font-bold text-[#111827] truncate">
+                    <span className="text-xs font-semibold text-[#111827] truncate">
                       {settings?.company_name || 'Olixora Adventures'}
                     </span>
                   </div>
@@ -690,22 +684,22 @@ export default function Layout() {
                       to={item.to}
                       end={item.end}
                       onClick={closeMenu}
-                      className={`group relative flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all ${
+                      className={`group relative flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                         isItemActive 
-                          ? 'bg-gradient-to-r from-[#EAF3ED] to-[#F3F8F5] text-[#1E5338] font-semibold border border-[#1E5338]/15 shadow-xs' 
-                          : 'text-[#4B5563] hover:text-[#111827] hover:bg-white/80'
+                          ? 'bg-[#EAF3ED] text-[#1E5338] font-semibold border border-[#1E5338]/15' 
+                          : 'text-[#4B5563] hover:text-[#111827] hover:bg-white'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         {isItemActive && (
-                          <span className="absolute left-1 w-1 h-4 rounded-full bg-[#1E5338]" />
+                          <span className="absolute left-1 w-1 h-3.5 rounded-full bg-[#1E5338]" />
                         )}
-                        <Icon size={16} strokeWidth={isItemActive ? 2.4 : 1.9} className={isItemActive ? 'text-[#1E5338]' : 'text-[#6B7280]'} />
+                        <Icon size={16} strokeWidth={isItemActive ? 2.2 : 1.8} className={isItemActive ? 'text-[#1E5338]' : 'text-[#6B7280]'} />
                         <span className="truncate">{item.label}</span>
                       </div>
                       {item.badge !== undefined && (
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          isItemActive ? 'bg-[#1E5338] text-white shadow-xs' : 'bg-[#F3F4F6] text-[#4B5563]'
+                        <span className={`text-[10px] font-mono font-medium px-1.5 py-0.5 rounded ${
+                          isItemActive ? 'bg-[#1E5338] text-white' : 'bg-[#F3F4F6] text-[#4B5563]'
                         }`}>
                           {item.badge}
                         </span>
@@ -717,26 +711,26 @@ export default function Layout() {
             </div>
 
             <div className="flex flex-col gap-2 pt-3 border-t border-[#E5E7EB]">
-              <div className="flex items-center justify-between p-2 rounded-xl bg-white border border-[#E5E7EB] shadow-2xs">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-[#EBECEB]">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#1E5338] to-[#0A2618] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-[#1E5338] text-white flex items-center justify-center font-bold text-xs shrink-0">
                     {displayName.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex flex-col min-w-0 text-left">
-                    <span className="text-xs font-bold text-[#111827] truncate">
+                    <span className="text-xs font-semibold text-[#111827] truncate">
                       {displayName}
                     </span>
-                    <span className="text-[10px] text-[#8B98A5] truncate">
-                      Lead Dispatcher
+                    <span className="text-[10px] text-[#6B7280] truncate font-normal">
+                      Lead dispatcher
                     </span>
                   </div>
                 </div>
                 <button
                   onClick={() => { closeMenu(); handleLogout(); }}
-                  className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50"
+                  className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-rose-600 hover:bg-rose-50 transition-colors"
                   title="Sign Out"
                 >
-                  <LogOut size={14} />
+                  <LogOut size={13} strokeWidth={1.8} />
                 </button>
               </div>
             </div>
@@ -763,16 +757,16 @@ export default function Layout() {
             to="/"
             end
             className={({ isActive }) => `
-              flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-xl transition-all duration-150 active:scale-95 relative
-              ${isActive ? 'text-[#1E5338] font-bold' : 'text-[#6B7280] font-medium hover:text-[#111827]'}
+              flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
+              ${isActive ? 'text-[#1E5338] font-semibold' : 'text-[#6B7280] font-medium hover:text-[#111827]'}
             `}
           >
             {({ isActive }) => (
               <>
                 {isActive && (
-                  <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#1E5338] shadow-[0_0_6px_rgba(30,83,56,0.5)]" />
+                  <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#1E5338]" />
                 )}
-                <LayoutGrid size={18} strokeWidth={isActive ? 2.4 : 1.9} />
+                <LayoutGrid size={18} strokeWidth={isActive ? 2.2 : 1.8} />
                 <span className="text-[10px] mt-1 tracking-tight">Overview</span>
               </>
             )}
@@ -784,8 +778,8 @@ export default function Layout() {
             className={({ isActive }) => {
               const active = isActive || location.pathname.startsWith('/enquiries');
               return `
-                flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-xl transition-all duration-150 active:scale-95 relative
-                ${active ? 'text-[#1E5338] font-bold' : 'text-[#6B7280] font-medium hover:text-[#111827]'}
+                flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
+                ${active ? 'text-[#1E5338] font-semibold' : 'text-[#6B7280] font-medium hover:text-[#111827]'}
               `;
             }}
           >
@@ -794,12 +788,12 @@ export default function Layout() {
               return (
                 <>
                   {active && (
-                    <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#1E5338] shadow-[0_0_6px_rgba(30,83,56,0.5)]" />
+                    <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#1E5338]" />
                   )}
                   <div className="relative">
-                    <Mail size={18} strokeWidth={active ? 2.4 : 1.9} />
+                    <Mail size={18} strokeWidth={active ? 2.2 : 1.8} />
                     {enquiryCount > 0 && (
-                      <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#1E5338] text-white text-[9px] font-bold flex items-center justify-center shadow-xs">
+                      <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#1E5338] text-white text-[9px] font-mono font-medium flex items-center justify-center">
                         {enquiryCount}
                       </span>
                     )}
@@ -816,8 +810,8 @@ export default function Layout() {
             className={({ isActive }) => {
               const active = isActive || location.pathname.startsWith('/confirmed') || (location.pathname.startsWith('/customers') && !location.search.includes('view=enquiries'));
               return `
-                flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-xl transition-all duration-150 active:scale-95 relative
-                ${active ? 'text-[#1E5338] font-bold' : 'text-[#6B7280] font-medium hover:text-[#111827]'}
+                flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
+                ${active ? 'text-[#1E5338] font-semibold' : 'text-[#6B7280] font-medium hover:text-[#111827]'}
               `;
             }}
           >
@@ -826,9 +820,9 @@ export default function Layout() {
               return (
                 <>
                   {active && (
-                    <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#1E5338] shadow-[0_0_6px_rgba(30,83,56,0.5)]" />
+                    <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#1E5338]" />
                   )}
-                  <UserCheck size={18} strokeWidth={active ? 2.4 : 1.9} />
+                  <UserCheck size={18} strokeWidth={active ? 2.2 : 1.8} />
                   <span className="text-[10px] mt-1 tracking-tight">Travelers</span>
                 </>
               );
@@ -841,8 +835,8 @@ export default function Layout() {
             className={({ isActive }) => {
               const active = isActive || location.pathname.startsWith('/experiences') || location.pathname.startsWith('/inventory');
               return `
-                flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-xl transition-all duration-150 active:scale-95 relative
-                ${active ? 'text-[#1E5338] font-bold' : 'text-[#6B7280] font-medium hover:text-[#111827]'}
+                flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
+                ${active ? 'text-[#1E5338] font-semibold' : 'text-[#6B7280] font-medium hover:text-[#111827]'}
               `;
             }}
           >
@@ -851,9 +845,9 @@ export default function Layout() {
               return (
                 <>
                   {active && (
-                    <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#1E5338] shadow-[0_0_6px_rgba(30,83,56,0.5)]" />
+                    <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#1E5338]" />
                   )}
-                  <Compass size={18} strokeWidth={active ? 2.4 : 1.9} />
+                  <Compass size={18} strokeWidth={active ? 2.2 : 1.8} />
                   <span className="text-[10px] mt-1 tracking-tight">Trips</span>
                 </>
               );
@@ -865,17 +859,17 @@ export default function Layout() {
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             className={`
-              flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-xl transition-all duration-150 active:scale-95 cursor-pointer relative
+              flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 cursor-pointer relative
               ${mobileMenuOpen || location.pathname.startsWith('/organization') || location.pathname.startsWith('/content') || location.pathname.startsWith('/manual')
-                ? 'text-[#1E5338] font-bold'
+                ? 'text-[#1E5338] font-semibold'
                 : 'text-[#6B7280] font-medium hover:text-[#111827]'
               }
             `}
           >
             {(mobileMenuOpen || location.pathname.startsWith('/organization') || location.pathname.startsWith('/content') || location.pathname.startsWith('/manual')) && (
-              <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#1E5338] shadow-[0_0_6px_rgba(30,83,56,0.5)]" />
+              <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#1E5338]" />
             )}
-            <Layers size={18} strokeWidth={mobileMenuOpen ? 2.4 : 1.9} />
+            <Layers size={18} strokeWidth={mobileMenuOpen ? 2.2 : 1.8} />
             <span className="text-[10px] mt-1 tracking-tight">More</span>
           </button>
 
