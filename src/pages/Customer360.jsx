@@ -747,7 +747,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                       >
                         <td className="py-3.5 px-4 relative">
                           {isSelected && (
-                            <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#1E5338] shadow-[0_0_8px_rgba(30,83,56,0.5)] transition-all" />
+                            <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#1E5338] transition-all" />
                           )}
                           <span className="font-semibold text-[#111827] block">{item.name}</span>
                           <span className="text-[#6B7280] text-[11px]">
@@ -1306,8 +1306,8 @@ export default function Customer360({ defaultView = 'confirmed' }) {
 
                   {/* ─── INVOICE & EXPERIENCE VARIATIONS ─── */}
                   <div className="sm:col-span-3 pt-2 border-t border-[#F0F2F0]">
-                    <span className="text-[11px] font-bold text-[#1E5338] uppercase tracking-wider block mb-3">
-                      Invoice Customization &amp; Course Tier
+                    <span className="text-xs font-semibold text-[#1E5338] block mb-3">
+                      Invoice customization &amp; course tier
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       {/* Booking Type */}
@@ -1389,8 +1389,8 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                       <span className="w-5 h-5 rounded-full bg-[#EAF3ED] text-[#1E5338] text-[11px] font-bold flex items-center justify-center">
                         3
                       </span>
-                      <span className="text-xs font-semibold text-[#111827] uppercase tracking-wider">
-                        Invoicing & Payment (₹ INR)
+                      <span className="text-xs font-semibold text-[#111827]">
+                        Invoicing &amp; payment (₹ INR)
                       </span>
                     </div>
 
@@ -1495,7 +1495,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                             className="text-[10.5px] font-mono text-[#1E5338] bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 transition-colors flex items-center gap-1 cursor-pointer"
                             title="Auto-detect next sequential invoice ID from database records"
                           >
-                            <span>⚡ Next: {getNextInvoiceId(customers)}</span>
+                            <span>Next: {getNextInvoiceId(customers)}</span>
                           </button>
                         </div>
                         <input 
@@ -1573,7 +1573,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                     title="Save traveler dossier and immediately open Invoice Studio with pre-filled details"
                   >
                     <FileText size={14} />
-                    <span>Save &amp; Generate Invoice ⚡</span>
+                    <span>Save &amp; Generate Invoice</span>
                   </button>
                 </div>
               </div>

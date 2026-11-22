@@ -920,8 +920,8 @@ export default function Layout() {
             <div className="p-3 overflow-y-auto space-y-4 text-xs">
               {!commandQuery.trim() ? (
                 <div>
-                  <div className="text-[10px] font-semibold text-[#8B98A5] uppercase tracking-wider px-3 mb-1.5">
-                    Jump to Module
+                  <div className="text-[10px] font-semibold text-[#8B98A5] px-3 mb-1.5">
+                    Jump to module
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     {navItems.map((item) => {
@@ -949,8 +949,8 @@ export default function Layout() {
                   {/* Customers / Travelers */}
                   {searchResults.customers.length > 0 && (
                     <div>
-                      <div className="text-[10px] font-semibold text-[#8B98A5] uppercase tracking-wider px-3 mb-1.5">
-                        Travelers & Enquiries
+                      <div className="text-[10px] font-semibold text-[#8B98A5] px-3 mb-1.5">
+                        Travelers &amp; enquiries
                       </div>
                       <div className="space-y-1">
                         {searchResults.customers.map(c => (
@@ -983,7 +983,7 @@ export default function Layout() {
                   {/* Expeditions */}
                   {searchResults.trips.length > 0 && (
                     <div>
-                      <div className="text-[10px] font-semibold text-[#8B98A5] uppercase tracking-wider px-3 mb-1.5">
+                      <div className="text-[10px] font-semibold text-[#8B98A5] px-3 mb-1.5">
                         Experiences
                       </div>
                       <div className="space-y-1">

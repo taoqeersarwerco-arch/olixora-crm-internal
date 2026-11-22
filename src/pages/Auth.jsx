@@ -101,8 +101,8 @@ export default function Auth({ onLogin }) {
 
         {/* Bottom Hero Caption */}
         <div className="flex flex-col gap-1 z-10 pt-4 border-t border-white/10">
-          <span className="text-[11px] font-semibold text-[#88B89C] uppercase tracking-wider">
-            THE OLIXORA WORKSPACE
+          <span className="text-[11px] font-medium text-[#88B89C]">
+            The Olixora workspace
           </span>
           <h2 className="text-xl font-serif text-white tracking-tight">
             From first hello to the next summit.
@@ -111,9 +111,6 @@ export default function Auth({ onLogin }) {
             One home for your team, your travelers, and every extraordinary journey in between.
           </p>
         </div>
-
-        {/* Decorative background radial overlay */}
-        <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-[#1E5338] rounded-full blur-3xl opacity-30 pointer-events-none" />
       </div>
 
       {/* ─── RIGHT LOGIN FORM PANEL (CLEAN WHITE) ─── */}
@@ -133,15 +130,15 @@ export default function Auth({ onLogin }) {
         <div className="max-w-md w-full mx-auto my-auto py-8">
           
           {/* Eyebrow badge */}
-          <span className="inline-block text-[11px] font-semibold text-[#1E5338] tracking-wider uppercase mb-3">
-            YOUR NEXT ADVENTURE
+          <span className="inline-block text-[11px] font-semibold text-[#1E5338] mb-3">
+            Operational workspace
           </span>
 
           <h2 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight mb-2">
-            {isLogin ? 'Welcome back.' : 'Create your account.'}
+            {isLogin ? 'Sign in to Olixora' : 'Create your account'}
           </h2>
           <p className="text-xs text-[#6B7280] mb-8">
-            {isLogin ? 'Sign in to your Olixora workspace.' : 'Sign up using your approved organizational email.'}
+            {isLogin ? 'Enter your credentials to access operations.' : 'Sign up using your approved organizational email.'}
           </p>
 
           {/* Form */}
@@ -243,7 +240,7 @@ export default function Auth({ onLogin }) {
             {/* Divider */}
             <div className="flex items-center gap-3 my-2">
               <div className="flex-1 h-px bg-[#E5E7EB]" />
-              <span className="text-[11px] text-[#9CA3AF] uppercase">or</span>
+              <span className="text-[11px] text-[#9CA3AF]">or</span>
               <div className="flex-1 h-px bg-[#E5E7EB]" />
             </div>
 

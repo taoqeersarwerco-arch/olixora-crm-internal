@@ -21,7 +21,8 @@ import {
   Maximize2,
   RefreshCw,
   Award,
-  Send
+  Send,
+  FlaskConical
 } from 'lucide-react';
 import ShareInvoiceModal from './ShareInvoiceModal';
 import { useDialog } from '../Store';
@@ -60,7 +61,7 @@ export const DEFAULT_TERMS_TEXT = 'Full Payment to be made on the 1st day or the
  * Predefined Operational Note Presets for the studio selector
  */
 export const OPERATIONAL_PRESETS = [
-  { id: 'auto', label: '⚡ Auto-Detect (Follows Trip & Booking Type)' },
+  { id: 'auto', label: 'Auto-detect (follows trip & booking type)' },
   {
     id: 'custom_trek',
     label: 'Customized Trek (Route Adaptations & Private Pacing)',
@@ -1677,7 +1678,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             <div>
               <div className="flex items-center gap-1.5 sm:gap-2">
                 <h2 className="text-sm sm:text-base font-bold text-[#111827]">Invoice Studio</h2>
-                <span className="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338] uppercase tracking-wider">
+                <span className="text-[9px] sm:text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338] font-mono">
                   Canva Engine
                 </span>
               </div>
@@ -1706,7 +1707,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
-              <span>🧪</span>
+              <FlaskConical size={13} />
               <span>Test Sandbox</span>
             </button>
             <button
@@ -1726,7 +1727,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
-              <span>⚡</span>
+              <CheckCircle2 size={13} />
               <span>Live Mode (Save to DB)</span>
             </button>
           </div>
@@ -1744,7 +1745,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         {activeMode === 'test' ? (
           <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-amber-50/80 border-b border-amber-200/80 text-[11px] sm:text-[11.5px] text-amber-900 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
               <span className="font-semibold">Test Sandbox:</span>
               <span className="truncate">
                 Downloads are local. Zero DB records modified.
@@ -1757,7 +1758,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         ) : (
           <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-emerald-50/80 border-b border-emerald-200/80 text-[11px] sm:text-[11.5px] text-emerald-900 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
               <span className="font-semibold">Live Mode:</span>
               <span className="truncate">
                 Saves <strong>{formData.invoiceId}</strong> to <strong>{formData.customerName}</strong>.
@@ -1808,8 +1809,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             
             {/* Quick Traveler Picker */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-bold text-[#374151] uppercase tracking-wider flex items-center justify-between">
-                <span>Select Test Subject</span>
+              <label className="text-[11px] font-semibold text-[#374151] flex items-center justify-between">
+                <span>Select test subject</span>
                 <span className="text-[10px] text-[#1E5338] font-semibold cursor-pointer hover:underline" onClick={() => handleSelectCustomer('sample_canva')}>
                   Reset Canva Sample
                 </span>
@@ -1819,10 +1820,10 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 onChange={e => handleSelectCustomer(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none cursor-pointer shadow-2xs"
               >
-                <option value="sample_canva">🌟 Canva Sample: Rushi Patel (Kedarkantha Trek)</option>
+                <option value="sample_canva">Canva Sample: Rushi Patel (Kedarkantha Trek)</option>
                 {customers && customers.map(c => (
                   <option key={c.id} value={c.id}>
-                    👤 {c.name} — {c.trip || 'Tour Package'} ({c.status || 'Active'})
+                    {c.name} — {c.trip || 'Tour Package'} ({c.status || 'Active'})
                   </option>
                 ))}
               </select>
@@ -1830,9 +1831,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
             {/* Section A: Traveler Identity */}
             <div className="space-y-3 pt-2 border-t border-[#EBECEB]">
-              <div className="text-[11px] font-bold text-[#111827] uppercase tracking-wider flex items-center gap-1.5">
+              <div className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
                 <User size={13} className="text-[#1E5338]" />
-                <span>01. Traveler Identity</span>
+                <span>01. Traveler identity</span>
               </div>
 
               <div>
@@ -1880,9 +1881,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
             {/* Section B: Expedition Logistics */}
             <div className="space-y-3 pt-2 border-t border-[#EBECEB]">
-              <div className="text-[11px] font-bold text-[#111827] uppercase tracking-wider flex items-center gap-1.5">
+              <div className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
                 <Compass size={13} className="text-[#1E5338]" />
-                <span>02. Expedition Logistics</span>
+                <span>02. Expedition logistics</span>
               </div>
 
               <div>
@@ -2002,7 +2003,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                       borderColor: TIER_OPTIONS.find(t => t.value === formData.selectedTier)?.border,
                       color: TIER_OPTIONS.find(t => t.value === formData.selectedTier)?.text,
                     }}
-                    className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 shadow-xs uppercase tracking-wider"
+                    className="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full border flex items-center gap-1.5 shadow-xs"
                   >
                     <span 
                       style={{ backgroundColor: TIER_OPTIONS.find(t => t.value === formData.selectedTier)?.dot }}
@@ -2072,9 +2073,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
             {/* Section C: Financials & Settlement */}
             <div className="space-y-3 pt-2 border-t border-[#EBECEB]">
-              <div className="text-[11px] font-bold text-[#111827] uppercase tracking-wider flex items-center gap-1.5">
+              <div className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
                 <DollarSign size={13} className="text-[#1E5338]" />
-                <span>03. Pricing &amp; Settlement (₹ INR)</span>
+                <span>03. Pricing &amp; settlement (₹ INR)</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -2150,9 +2151,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             {/* Section D: Operational Schedule & Legal Terms */}
             <div className="space-y-3 pt-2 border-t border-[#EBECEB]">
               <div className="flex items-center justify-between">
-                <div className="text-[11px] font-bold text-[#111827] uppercase tracking-wider flex items-center gap-1.5">
+                <div className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
                   <FileText size={13} className="text-[#1E5338]" />
-                  <span>04. Operational Notes &amp; Terms</span>
+                  <span>04. Operational notes &amp; terms</span>
                 </div>
                 <button
                   type="button"
@@ -2285,9 +2286,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
             {/* Section E: Meta */}
             <div className="space-y-3 pt-2 border-t border-[#EBECEB]">
-              <div className="text-[11px] font-bold text-[#111827] uppercase tracking-wider flex items-center gap-1.5">
+              <div className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
                 <Calendar size={13} className="text-[#1E5338]" />
-                <span>05. Invoice Meta &amp; Identifiers</span>
+                <span>05. Invoice meta &amp; identifiers</span>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>

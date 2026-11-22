@@ -518,7 +518,7 @@ export default function TripInventory() {
                                   {due > 0 ? (
                                     <span className="text-amber-700">₹{due.toLocaleString('en-IN')} due</span>
                                   ) : (
-                                    <span className="text-emerald-700 text-[11px]">✓ Settled</span>
+                                    <span className="text-[#1E5338] text-[11px] font-medium font-mono">Settled</span>
                                   )}
                                 </td>
                               </tr>
@@ -789,7 +789,7 @@ export default function TripInventory() {
                                   {due > 0 ? (
                                     <span className="text-amber-700 font-bold">₹{due.toLocaleString('en-IN')} balance due</span>
                                   ) : (
-                                    <span className="text-emerald-700 font-semibold">✓ Paid in Full</span>
+                                    <span className="text-[#1E5338] font-medium font-mono">Paid in full</span>
                                   )}
                                 </div>
                               </div>

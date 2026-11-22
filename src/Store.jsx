@@ -60,7 +60,7 @@ export function CRMProvider({ children }) {
               </div>
             </div>
             <div className="bg-surface-alt/70 px-6 py-3.5 flex justify-end border-t border-border">
-              <button onClick={closeAlert} className="btn-primary !px-5 !py-2 text-xs uppercase tracking-wider">
+              <button onClick={closeAlert} className="btn-primary !px-5 !py-2 text-xs font-semibold">
                 OK
               </button>
             </div>

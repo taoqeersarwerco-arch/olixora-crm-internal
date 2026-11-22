@@ -14,7 +14,11 @@ import {
   FileText,
   Smartphone,
   Monitor,
-  Compass
+  Compass,
+  Settings2,
+  Eye,
+  Moon,
+  Sun
 } from 'lucide-react';
 import { 
   EXPERIENCE_PRESETS, 
@@ -222,9 +226,9 @@ export default function ShareInvoiceModal({
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-[#111827] truncate">Share Confirmation &amp; Invoice</h3>
-                  <span className="text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#054E2B] uppercase tracking-wider shrink-0">
-                    Bento Engine
+                  <h3 className="text-sm sm:text-base font-bold text-[#111827] truncate">Share confirmation &amp; invoice</h3>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#054E2B] shrink-0 font-mono">
+                    Voucher dispatch
                   </span>
                 </div>
                 <p className="text-[11px] sm:text-xs text-[#6B7280] truncate">
@@ -246,24 +250,26 @@ export default function ShareInvoiceModal({
             <button
               type="button"
               onClick={() => setMobileShareTab('config')}
-              className={`tab-pill flex-1 py-1.5 rounded-lg text-xs font-bold ${
+              className={`tab-pill flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 ${
                 mobileShareTab === 'config'
                   ? 'bg-white text-[#054E2B] shadow-xs'
                   : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
-              ⚙️ Configure &amp; Dispatch
+              <Settings2 size={13} />
+              <span>Configure &amp; dispatch</span>
             </button>
             <button
               type="button"
               onClick={() => setMobileShareTab('preview')}
-              className={`tab-pill flex-1 py-1.5 rounded-lg text-xs font-bold ${
+              className={`tab-pill flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 ${
                 mobileShareTab === 'preview'
                   ? 'bg-white text-[#054E2B] shadow-xs'
                   : 'text-[#6B7280] hover:text-[#111827]'
               }`}
             >
-              👁️ Email Preview
+              <Eye size={13} />
+              <span>Email preview</span>
             </button>
           </div>
         </div>
@@ -275,7 +281,7 @@ export default function ShareInvoiceModal({
           <div className={`lg:col-span-5 p-4 sm:p-6 space-y-4 bg-white overflow-y-auto ${mobileShareTab === 'preview' ? 'hidden lg:block' : 'block animate-tab-enter'}`}>
             
             {/* Pre-Flight PDF Attachment Health & Inspection Capsule */}
-            <div className="p-3.5 rounded-xl bg-gradient-to-r from-emerald-50/90 to-teal-50/70 border border-emerald-200/90 text-xs">
+            <div className="p-3.5 rounded-xl bg-[#EAF3ED]/60 border border-[#1E5338]/15 text-xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-[#054E2B] text-white flex items-center justify-center text-[10.5px] font-extrabold shadow-2xs">
@@ -312,8 +318,8 @@ export default function ShareInvoiceModal({
             {/* Recipient Details */}
             <div className="space-y-3">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
-                  Traveler Confirmed Email (To)
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Traveler confirmed email (to)
                 </label>
                 <input
                   type="email"
@@ -325,8 +331,8 @@ export default function ShareInvoiceModal({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
-                  Operations Copy (CC)
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Operations copy (cc)
                 </label>
                 <input
                   type="email"
@@ -340,8 +346,8 @@ export default function ShareInvoiceModal({
 
             {/* Expedition / Trip Title (Accurately Bound!) */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
-                Expedition / Package Name
+              <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                Expedition / package name
               </label>
               <div className="relative">
                 <input
@@ -362,8 +368,8 @@ export default function ShareInvoiceModal({
             {/* Booking Type & Course Tier Row */}
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
-                  Package Type
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Package type
                 </label>
                 <select
                   value={bookingType}
@@ -377,8 +383,8 @@ export default function ShareInvoiceModal({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
-                  Course Tier
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Course tier
                 </label>
                 <select
                   value={courseTier}
@@ -397,8 +403,8 @@ export default function ShareInvoiceModal({
 
             {/* Subject Line */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
-                Email Subject
+              <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                Email subject
               </label>
               <input
                 type="text"
@@ -410,8 +416,8 @@ export default function ShareInvoiceModal({
 
             {/* Preset Template Selector */}
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#4B5563] mb-1">
-                Experience Theme Preset
+              <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                Experience theme preset
               </label>
               <select
                 value={selectedPreset}
@@ -427,8 +433,8 @@ export default function ShareInvoiceModal({
             {/* Bespoke Inclusions & Add-On Notes (Editable for this email) */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
-                  Bespoke Inclusions &amp; Add-Ons
+                <label className="text-[11px] font-semibold text-[#4B5563]">
+                  Bespoke inclusions &amp; add-ons
                 </label>
                 {customInclusions && (
                   <button
@@ -455,8 +461,8 @@ export default function ShareInvoiceModal({
             {/* Itinerary & Operational Note (Editable) */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-bold uppercase tracking-wider text-[#4B5563]">
-                  Itinerary &amp; Operational Note
+                <label className="text-[11px] font-semibold text-[#4B5563]">
+                  Itinerary &amp; operational note
                 </label>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                   bookingType === 'CUSTOMIZED' || bookingType === 'PRIVATE BATCH'
@@ -565,26 +571,28 @@ export default function ShareInvoiceModal({
                     <button
                       type="button"
                       onClick={() => setEmailTheme('dark')}
-                      className={`px-2 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                      className={`px-2 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer ${
                         emailTheme === 'dark'
                           ? 'bg-[#0B130F] text-emerald-400 shadow-2xs border border-emerald-800/50'
                           : 'text-[#94A3B8] hover:text-[#F8FAFC]'
                       }`}
                       title="Obsidian Summit - Dark Luxe Bento"
                     >
-                      🌙 Dark
+                      <Moon size={11} />
+                      <span>Dark</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setEmailTheme('light')}
-                      className={`px-2 py-1 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                      className={`px-2 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer ${
                         emailTheme === 'light'
                           ? 'bg-white text-[#054E2B] shadow-2xs'
                           : 'text-[#94A3B8] hover:text-[#F8FAFC]'
                       }`}
                       title="Alabaster Atelier - Light Luxe"
                     >
-                      ☀️ Light
+                      <Sun size={11} />
+                      <span>Light</span>
                     </button>
                   </div>
 
@@ -676,7 +684,7 @@ export default function ShareInvoiceModal({
               title="Copy the full branded design (official logo, colors, cards, tables) to paste into Outlook or Hostinger Webmail"
             >
               {copiedRich ? <Check size={14} className="text-emerald-700" /> : <Copy size={14} />}
-              <span>{copiedRich ? '✓ Branded Design Copied!' : 'Copy Branded Email (Outlook/Webmail)'}</span>
+              <span>{copiedRich ? 'Design copied to clipboard' : 'Copy branded email'}</span>
             </button>
 
             {/* Secondary Copy Button: Plain Text */}

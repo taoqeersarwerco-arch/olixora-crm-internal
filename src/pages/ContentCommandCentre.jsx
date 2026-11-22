@@ -1125,7 +1125,7 @@ export default function ContentCommandCentre() {
                             </td>
 
                             <td className="py-3.5 px-4 max-w-xs">
-                              <span className="text-[10px] font-bold uppercase text-[#8B98A5] block">
+                              <span className="text-[10px] font-semibold text-[#8B98A5] block">
                                 {item.post_type}
                               </span>
                               <span className="text-xs text-[#4B5563] line-clamp-1 font-medium">
@@ -1533,43 +1533,43 @@ export default function ContentCommandCentre() {
                 {/* Metrics Breakdown Grid */}
                 <div className="grid grid-cols-4 gap-2 pt-1">
                   <div>
-                    <label className="block text-[10px] font-bold text-[#6B7280] mb-0.5">Likes (❤️)</label>
+                    <label className="block text-[10px] font-semibold text-[#6B7280] mb-0.5">Likes</label>
                     <input
                       type="number"
                       min="0"
                       value={postFormData.likes_count}
                       onChange={e => setPostFormData({ ...postFormData, likes_count: Number(e.target.value) || 0 })}
-                      className="w-full px-2 py-1 rounded-lg border border-[#D1D5DB] bg-white text-xs font-bold text-[#111827]"
+                      className="w-full px-2 py-1 rounded-lg border border-[#D1D5DB] bg-white text-xs font-semibold tabular-nums text-[#111827]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#6B7280] mb-0.5">Comments (💬)</label>
+                    <label className="block text-[10px] font-semibold text-[#6B7280] mb-0.5">Comments</label>
                     <input
                       type="number"
                       min="0"
                       value={postFormData.comments_count}
                       onChange={e => setPostFormData({ ...postFormData, comments_count: Number(e.target.value) || 0 })}
-                      className="w-full px-2 py-1 rounded-lg border border-[#D1D5DB] bg-white text-xs font-bold text-[#111827]"
+                      className="w-full px-2 py-1 rounded-lg border border-[#D1D5DB] bg-white text-xs font-semibold tabular-nums text-[#111827]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#6B7280] mb-0.5">Shares (🔁)</label>
+                    <label className="block text-[10px] font-semibold text-[#6B7280] mb-0.5">Shares</label>
                     <input
                       type="number"
                       min="0"
                       value={postFormData.shares_count}
                       onChange={e => setPostFormData({ ...postFormData, shares_count: Number(e.target.value) || 0 })}
-                      className="w-full px-2 py-1 rounded-lg border border-[#D1D5DB] bg-white text-xs font-bold text-[#111827]"
+                      className="w-full px-2 py-1 rounded-lg border border-[#D1D5DB] bg-white text-xs font-semibold tabular-nums text-[#111827]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-[#6B7280] mb-0.5">Views (👁️)</label>
+                    <label className="block text-[10px] font-semibold text-[#6B7280] mb-0.5">Views</label>
                     <input
                       type="number"
                       min="0"
                       value={postFormData.views_count}
                       onChange={e => setPostFormData({ ...postFormData, views_count: Number(e.target.value) || 0 })}
-                      className="w-full px-2 py-1 rounded-lg border border-[#D1D5DB] bg-white text-xs font-bold text-[#111827]"
+                      className="w-full px-2 py-1 rounded-lg border border-[#D1D5DB] bg-white text-xs font-semibold tabular-nums text-[#111827]"
                     />
                   </div>
                 </div>

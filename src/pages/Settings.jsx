@@ -676,7 +676,7 @@ export default function Settings({ defaultTab = 'team' }) {
           <Plug size={14} className="shrink-0" />
           <span className="hidden sm:inline">Gateways &amp; APIs</span>
           <span className="sm:hidden">Integrations</span>
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-[#1E5338]" />
         </button>
       </div>
 
@@ -776,8 +776,8 @@ export default function Settings({ defaultTab = 'team' }) {
 
               <form onSubmit={handleAddMember} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#374151] block mb-1">
-                    Work Email *
+                  <label className="text-[11px] font-semibold text-[#374151] block mb-1">
+                    Work email *
                   </label>
                   <input
                     type="email"
@@ -791,7 +791,7 @@ export default function Settings({ defaultTab = 'team' }) {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#374151] block mb-1">First Name</label>
+                    <label className="text-[11px] font-semibold text-[#374151] block mb-1">First name</label>
                     <input
                       type="text"
                       value={inviteFirstName}
@@ -801,7 +801,7 @@ export default function Settings({ defaultTab = 'team' }) {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-[#374151] block mb-1">Last Name</label>
+                    <label className="text-[11px] font-semibold text-[#374151] block mb-1">Last name</label>
                     <input
                       type="text"
                       value={inviteLastName}
@@ -813,7 +813,7 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-[#374151] block mb-1">Operational Role</label>
+                  <label className="text-[11px] font-semibold text-[#374151] block mb-1">Operational role</label>
                   <select
                     value={inviteRole}
                     onChange={e => setInviteRole(e.target.value)}
@@ -937,7 +937,7 @@ export default function Settings({ defaultTab = 'team' }) {
                     <button
                       type="button"
                       onClick={() => handleToggleGuideStatus(guide)}
-                      className={`px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider transition-colors cursor-pointer ${
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold font-mono transition-colors cursor-pointer ${
                         guide.status === 'Active'
                           ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                           : (guide.status === 'On-Expedition' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-gray-100 text-gray-700')
@@ -1026,8 +1026,8 @@ export default function Settings({ defaultTab = 'team' }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Company Trade Name
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Company trade name
                   </label>
                   <input
                     type="text"
@@ -1039,22 +1039,22 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Official Tagline (Strict Standard)
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Official tagline (strict standard)
                   </label>
                   <input
                     type="text"
                     required
                     value={brandForm.company_tagline}
                     onChange={e => setBrandForm({ ...brandForm, company_tagline: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-extrabold text-[#1E5338] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-bold text-[#1E5338] outline-none focus:border-[#1E5338]"
                   />
                   <span className="text-[10px] text-[#6B7280] mt-1 block">Strictly: "Plan Less, Explore More"</span>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Operations Support Email
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Operations support email
                   </label>
                   <input
                     type="email"
@@ -1065,8 +1065,8 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Booking Dispatch Email
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Booking dispatch email
                   </label>
                   <input
                     type="email"
@@ -1077,8 +1077,8 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Official Website URL
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Official website URL
                   </label>
                   <input
                     type="url"
@@ -1089,8 +1089,8 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Headquarters / Basecamp Transit Address
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Headquarters / basecamp transit address
                   </label>
                   <textarea
                     rows={2}
@@ -1135,7 +1135,7 @@ export default function Settings({ defaultTab = 'team' }) {
                   value={newHubInput}
                   onChange={e => setNewHubInput(e.target.value)}
                   placeholder="e.g. KARCHAM / SANGLA"
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs uppercase font-bold outline-none focus:border-[#1E5338]"
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs font-semibold outline-none focus:border-[#1E5338]"
                 />
                 <button
                   type="button"
@@ -1164,8 +1164,8 @@ export default function Settings({ defaultTab = 'team' }) {
               <p className="text-xs text-[#6B7280]">Official vector logo and authorized director signature used in invoices and emails.</p>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                  Logo Asset URL
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Logo asset URL
                 </label>
                 <input
                   type="url"
@@ -1179,7 +1179,7 @@ export default function Settings({ defaultTab = 'team' }) {
                 {brandForm.logo_url && (
                   <div className="mt-3">
                     <div className="flex items-center justify-between mb-1 text-[11px]">
-                      <span className="text-[#6B7280] font-semibold">Test Render Parity:</span>
+                      <span className="text-[#6B7280] font-semibold">Test render parity:</span>
                       <div className="flex gap-1">
                         <button
                           type="button"
@@ -1207,8 +1207,8 @@ export default function Settings({ defaultTab = 'team' }) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                  Executive Signature Asset URL
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Executive signature asset URL
                 </label>
                 <input
                   type="url"
@@ -1243,8 +1243,8 @@ export default function Settings({ defaultTab = 'team' }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Bank Institution Name
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Bank institution name
                   </label>
                   <input
                     type="text"
@@ -1256,8 +1256,8 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Beneficiary Account Name
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Beneficiary account name
                   </label>
                   <input
                     type="text"
@@ -1269,8 +1269,8 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Account Number
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Account number
                   </label>
                   <input
                     type="text"
@@ -1282,8 +1282,8 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    IFSC Routing Code
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    IFSC routing code
                   </label>
                   <input
                     type="text"
@@ -1295,7 +1295,7 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
                     Official UPI ID (Instant VPA)
                   </label>
                   <input
@@ -1308,8 +1308,8 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    GSTIN / Tax Identification
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    GSTIN / Tax identification
                   </label>
                   <input
                     type="text"
@@ -1357,8 +1357,8 @@ export default function Settings({ defaultTab = 'team' }) {
                   <QrCode size={16} className="text-[#34D399]" />
                   <span className="font-bold text-sm tracking-tight">Live Dynamic UPI QR</span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[9.5px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-800/60 uppercase">
-                  NPCI Standard
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold font-mono bg-white/10 text-emerald-300 border border-white/10">
+                  NPCI standard
                 </span>
               </div>
 
@@ -1409,8 +1409,8 @@ export default function Settings({ defaultTab = 'team' }) {
               <h3 className="text-base font-serif font-bold text-[#111827]">Settlement Standards</h3>
               
               <div>
-                <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                  Default Advance Booking Deposit (₹ INR)
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Default advance booking deposit (₹ INR)
                 </label>
                 <div className="relative">
                   <span className="absolute left-3 top-2 font-bold text-[#6B7280]">₹</span>
@@ -1424,8 +1424,8 @@ export default function Settings({ defaultTab = 'team' }) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                  Rendezvous Settlement Due Time
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Rendezvous settlement due time
                 </label>
                 <input
                   type="text"
@@ -1467,8 +1467,8 @@ export default function Settings({ defaultTab = 'team' }) {
 
               <form onSubmit={handleSaveMeta} className="space-y-3.5 text-xs pt-1">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Instagram Account Handle
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Instagram account handle
                   </label>
                   <input
                     type="text"
@@ -1480,8 +1480,8 @@ export default function Settings({ defaultTab = 'team' }) {
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] font-bold text-[#4B5563] uppercase tracking-wider">
-                      Meta Graph Access Token (User / Page Token) *
+                    <label className="text-[11px] font-semibold text-[#4B5563]">
+                      Meta Graph access token (user / page token) *
                     </label>
                     <button
                       type="button"
@@ -1502,8 +1502,8 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Instagram Business Account ID (Optional)
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Instagram business account ID (optional)
                   </label>
                   <input
                     type="text"
@@ -1593,7 +1593,7 @@ export default function Settings({ defaultTab = 'team' }) {
               <div className="flex items-center justify-between pb-2 border-b border-[#EBECEB]">
                 <div className="flex items-center gap-1.5">
                   <Mail size={15} className="text-[#1E5338]" />
-                  <span className="text-[11px] font-bold text-[#111827] uppercase tracking-wider">Hostinger Mailbox Relay</span>
+                  <span className="text-xs font-semibold text-[#111827]">Hostinger Mailbox Relay</span>
                 </div>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF3ED] text-[#1E5338]">
                   Port 465 (SSL)
@@ -1618,8 +1618,8 @@ export default function Settings({ defaultTab = 'team' }) {
 
               {/* Live SMTP Diagnostic Test Ping */}
               <div className="pt-3 border-t border-[#EBECEB] space-y-2">
-                <label className="text-[11px] font-bold text-[#374151] block uppercase tracking-wider">
-                  Test SMTP Connection
+                <label className="text-[11px] font-semibold text-[#374151] block mb-1">
+                  Test SMTP connection
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -1665,7 +1665,7 @@ export default function Settings({ defaultTab = 'team' }) {
             {/* Supabase Cloud Status Card */}
             <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-3 text-xs">
               <div className="flex items-center justify-between pb-2 border-b border-[#EBECEB]">
-                <span className="text-[11px] font-bold text-[#8B98A5] uppercase tracking-wider">CLOUD BACKEND</span>
+                <span className="text-[11px] font-semibold text-[#8B98A5]">Cloud backend</span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
                   Online
                 </span>
@@ -1721,8 +1721,8 @@ export default function Settings({ defaultTab = 'team' }) {
             <form onSubmit={handleSaveGuideSubmit} className="p-6 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Full Name *
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Full name *
                   </label>
                   <input
                     type="text"
@@ -1734,7 +1734,7 @@ export default function Settings({ defaultTab = 'team' }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
                     Phone / WhatsApp *
                   </label>
                   <input
@@ -1750,8 +1750,8 @@ export default function Settings({ defaultTab = 'team' }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Field Operational Role
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Field operational role
                   </label>
                   <select
                     value={guideFormData.role}
@@ -1766,8 +1766,8 @@ export default function Settings({ defaultTab = 'team' }) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Base Transit Hub
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Base transit hub
                   </label>
                   <input
                     type="text"
@@ -1780,8 +1780,8 @@ export default function Settings({ defaultTab = 'team' }) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                  Certifications &amp; Mountaineering Institutes
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Certifications &amp; mountaineering institutes
                 </label>
                 <input
                   type="text"
@@ -1794,8 +1794,8 @@ export default function Settings({ defaultTab = 'team' }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Emergency Base Contact
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Emergency base contact
                   </label>
                   <input
                     type="tel"
@@ -1806,8 +1806,8 @@ export default function Settings({ defaultTab = 'team' }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                    Operational Status
+                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                    Operational status
                   </label>
                   <select
                     value={guideFormData.status}
@@ -1822,8 +1822,8 @@ export default function Settings({ defaultTab = 'team' }) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-[#4B5563] uppercase tracking-wider mb-1">
-                  Assigned Routes / Specialties
+                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  Assigned routes / specialties
                 </label>
                 <input
                   type="text"

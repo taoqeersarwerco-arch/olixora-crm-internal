@@ -940,7 +940,7 @@ export default function Dashboard() {
                               {c.name}
                             </span>
                             {c.diffDays === 0 ? (
-                              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 animate-pulse">
+                              <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
                                 Due Today
                               </span>
                             ) : c.diffDays > 0 && c.diffDays <= 7 ? (
