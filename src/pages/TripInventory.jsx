@@ -354,11 +354,11 @@ export default function TripInventory() {
               <button
                 type="button"
                 onClick={() => handleOpenEditModal(selectedExperience)}
-                className="p-2 sm:px-4 sm:py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95"
-                title="Edit experience"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer group"
+                title="Edit expedition details"
+                aria-label="Edit experience"
               >
-                <Edit3 size={13} />
-                <span className="hidden sm:inline">Edit experience</span>
+                <Edit3 size={16} className="transition-transform duration-200 ease-out group-hover:-rotate-12 group-hover:scale-110" />
               </button>
             </div>
           </div>
@@ -658,21 +658,22 @@ export default function TripInventory() {
                       exportExpeditionRosterCsv(selectedExperience, displayedExpTravelers);
                       showAlert('Roster Exported', `Manifest for ${selectedExperience.name} (${displayedExpTravelers.length} travelers) exported to CSV with complete medical, invoice, and contact records.`, 'success');
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-[#111827] text-xs font-semibold flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all cursor-pointer"
+                    className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 hover:bg-[#F8FAF9] text-[#1E5338] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
                     title={`Export ${selectedExperience.name} operational roster to CSV`}
+                    aria-label="Export roster manifest"
                   >
-                    <Download size={13} className="text-[#1E5338]" />
-                    <span className="hidden sm:inline">Export Roster (.csv)</span>
+                    <Download size={15} className="text-[#1E5338] transition-transform duration-200 ease-out group-hover:translate-y-0.5" />
                   </button>
 
                   {/* Add Traveler button */}
                   <button
                     type="button"
                     onClick={() => navigate('/travelers?new=true')}
-                    className="px-3 py-1.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center gap-1 shadow-2xs cursor-pointer"
+                    className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+                    title="Add traveler to this expedition"
+                    aria-label="Add traveler"
                   >
-                    <Plus size={13} />
-                    <span>Add Traveler</span>
+                    <Plus size={16} strokeWidth={2.4} className="transition-transform duration-200 ease-out group-hover:rotate-90 group-active:scale-90" />
                   </button>
                 </div>
               </div>
@@ -948,28 +949,28 @@ export default function TripInventory() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 sm:gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   exportInventorySummaryCsv(trips, customers);
                   showAlert('Inventory Exported', `Expedition catalog and capacity metrics for ${trips.length} routes exported to CSV.`, 'success');
                 }}
-                className="p-2 sm:px-4 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all cursor-pointer active:scale-95"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 hover:bg-[#F8FAF9] text-[#1E5338] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
                 title="Export catalog inventory & capacity metrics to CSV"
+                aria-label="Export catalog inventory to CSV"
               >
-                <Download size={14} className="text-[#1E5338]" />
-                <span className="hidden sm:inline">Export Catalog (.csv)</span>
+                <Download size={17} className="text-[#1E5338] transition-transform duration-200 ease-out group-hover:translate-y-0.5" />
               </button>
 
               <button
                 type="button"
                 onClick={handleOpenAddModal}
-                className="p-2 sm:px-4 sm:py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer active:scale-95"
-                title="Add experience"
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer group"
+                title="Publish new expedition experience"
+                aria-label="Add experience"
               >
-                <Plus size={16} strokeWidth={2.4} />
-                <span className="hidden sm:inline">Add experience</span>
+                <Plus size={18} strokeWidth={2.4} className="transition-transform duration-200 ease-out group-hover:rotate-90 group-active:scale-90" />
               </button>
             </div>
           </div>

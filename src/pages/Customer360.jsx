@@ -33,7 +33,8 @@ import {
   UserCheck,
   AlertTriangle,
   ArrowUpRight,
-  ChevronDown
+  ChevronDown,
+  Edit3
 } from 'lucide-react';
 import { 
   getCustomers, 
@@ -571,19 +572,20 @@ export default function Customer360({ defaultView = 'confirmed' }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {/* Invoice Studio Icon Button */}
           <button
             type="button"
             onClick={() => {
               setInvoiceStudioCustomer(null);
               setIsInvoiceStudioOpen(true);
             }}
-            className="p-2 sm:px-4 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all active:scale-95 cursor-pointer group"
-            title="Open Automated Invoice Studio in Test Sandbox Mode"
+            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 hover:bg-[#F8FAF9] text-[#1E5338] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+            title="Invoice Studio (Test Sandbox)"
+            aria-label="Invoice Studio"
           >
-            <FileText size={15} className="text-[#1E5338] group-hover:scale-110 transition-transform" />
-            <span className="hidden sm:inline">Invoice Studio</span>
-            <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 hidden md:inline">TEST</span>
+            <FileText size={17} className="text-[#1E5338] transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6" />
+            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-amber-400 ring-2 ring-white" title="Test Sandbox Mode" />
           </button>
 
           {/* Robust Export Dropdown */}
@@ -591,12 +593,11 @@ export default function Customer360({ defaultView = 'confirmed' }) {
             <button
               type="button"
               onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
-              className="p-2 sm:px-3.5 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all active:scale-95 cursor-pointer"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 hover:bg-[#F8FAF9] text-[#1E5338] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
               title="Export customer directory to CSV or JSON"
+              aria-label="Export customer directory"
             >
-              <Download size={14} className="text-[#1E5338]" />
-              <span className="hidden sm:inline">Export</span>
-              <ChevronDown size={12} className={`text-[#6B7280] transition-transform ${isExportMenuOpen ? 'rotate-180' : ''}`} />
+              <Download size={17} className="text-[#1E5338] transition-transform duration-200 ease-out group-hover:translate-y-0.5" />
             </button>
 
             {isExportMenuOpen && (
@@ -684,18 +685,15 @@ export default function Customer360({ defaultView = 'confirmed' }) {
             )}
           </div>
 
+          {/* Primary Create Button */}
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="p-2 sm:px-4 sm:py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer group"
             title={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
+            aria-label={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
           >
-            <Plus size={16} strokeWidth={2.4} />
-            <span className="hidden sm:inline">
-              {activeTab === 'enquiries' && 'New enquiry'}
-              {activeTab === 'confirmed' && 'Add booking'}
-              {activeTab === 'past' && 'Add traveler'}
-            </span>
+            <Plus size={18} strokeWidth={2.4} className="transition-transform duration-200 ease-out group-hover:rotate-90 group-active:scale-90" />
           </button>
         </div>
       </div>
@@ -930,20 +928,21 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                                 setInvoiceStudioCustomer(item);
                                 setIsInvoiceStudioOpen(true);
                               }}
-                              className="px-2.5 py-1 rounded-lg bg-[#EAF3ED] hover:bg-[#1E5338] text-[#1E5338] hover:text-white text-[11px] font-semibold flex items-center gap-1 transition-all shadow-2xs whitespace-nowrap cursor-pointer group"
+                              className="w-7 h-7 rounded-lg bg-[#EAF3ED] hover:bg-[#1E5338] text-[#1E5338] hover:text-white flex items-center justify-center transition-all shadow-2xs cursor-pointer group active:scale-90"
                               title="Open Invoice Studio for this traveler"
+                              aria-label="Open Invoice Studio"
                             >
-                              <FileText size={12} className="text-[#1E5338] group-hover:text-white transition-colors" />
-                              <span>Invoice</span>
+                              <FileText size={13} className="transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" />
                             </button>
 
                             <button 
                               type="button" 
                               onClick={() => handleOpenEditModal(item)}
-                              className="p-1 text-[#9CA3AF] hover:text-[#111827] hover:bg-[#F3F4F6] rounded-md transition-colors cursor-pointer"
+                              className="w-7 h-7 rounded-lg text-[#9CA3AF] hover:text-[#111827] hover:bg-[#F3F4F6] flex items-center justify-center transition-all cursor-pointer active:scale-90 group"
                               title="Edit traveler dossier"
+                              aria-label="Edit traveler"
                             >
-                              <MoreHorizontal size={14} />
+                              <Edit3 size={13} className="transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-12" />
                             </button>
                           </div>
                         </td>

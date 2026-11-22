@@ -659,48 +659,51 @@ export default function ContentCommandCentre() {
             onChange={handleFileUpload} 
           />
 
+          {/* Primary Create Button */}
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="p-2 sm:px-3.5 sm:py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer active:scale-95"
-            title="New Post"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer group"
+            title="Create new content post"
+            aria-label="New post"
           >
-            <Plus size={16} strokeWidth={2.4} />
-            <span className="hidden sm:inline">New post</span>
+            <Plus size={18} strokeWidth={2.4} className="transition-transform duration-200 ease-out group-hover:rotate-90 group-active:scale-90" />
           </button>
 
+          {/* Import XLSX */}
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={loading}
-            className="p-2 sm:px-3.5 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all cursor-pointer disabled:opacity-50 active:scale-95"
-            title="Upload Master XLSX Content Calendar"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 hover:bg-[#F8FAF9] text-[#1E5338] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group disabled:opacity-50"
+            title="Upload master XLSX content calendar"
+            aria-label="Import XLSX"
           >
-            <UploadCloud size={15} className="text-[#1E5338]" />
-            <span className="hidden sm:inline">Import .XLSX</span>
+            <UploadCloud size={17} className="text-[#1E5338] transition-transform duration-200 ease-out group-hover:-translate-y-0.5" />
           </button>
 
+          {/* Sync Moments */}
           <button
             type="button"
             onClick={handleSyncMoments}
             disabled={isSyncingMoments}
-            className="p-2 sm:px-3 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all cursor-pointer disabled:opacity-50 active:scale-95"
-            title="Sync Yearly Cultural Moments"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 hover:bg-[#F8FAF9] text-[#1E5338] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group disabled:opacity-50"
+            title="Sync yearly cultural moments"
+            aria-label="Sync cultural moments"
           >
-            <Calendar size={14} className={isSyncingMoments ? "animate-spin text-[#1E5338]" : "text-[#1E5338]"} />
-            <span className="hidden sm:inline">{isSyncingMoments ? "Syncing..." : "Sync moments"}</span>
+            <Calendar size={16} className={`text-[#1E5338] transition-transform duration-200 ease-out group-hover:scale-110 ${isSyncingMoments ? "animate-spin" : ""}`} />
           </button>
 
+          {/* Sync Meta Instagram */}
           <button
             type="button"
             onClick={handleSyncAllInstagramPosts}
             disabled={isSyncingAllIg || loading}
-            className="p-2 sm:px-3.5 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all cursor-pointer disabled:opacity-50 active:scale-95"
-            title="Batch sync real metrics for all Instagram posts in 1 click via Meta Graph API"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#EBECEB] hover:border-[#E1306C]/40 hover:bg-[#FDF2F5] text-[#E1306C] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group disabled:opacity-50"
+            title="Batch sync real metrics for all Instagram posts via Meta Graph API"
+            aria-label="Sync Meta live metrics"
           >
-            <RefreshCw size={13} className={isSyncingAllIg ? "animate-spin text-[#E1306C]" : "text-[#E1306C]"} />
-            <InstagramIcon size={14} className="text-[#E1306C]" />
-            <span className="hidden sm:inline">{isSyncingAllIg ? "Syncing Meta..." : "Sync live (all)"}</span>
+            <InstagramIcon size={16} className={`transition-transform duration-300 ease-out group-hover:rotate-12 group-hover:scale-110 ${isSyncingAllIg ? "animate-spin" : ""}`} />
           </button>
         </div>
       </div>

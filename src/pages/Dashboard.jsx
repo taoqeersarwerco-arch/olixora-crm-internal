@@ -16,7 +16,9 @@ import {
   AlertCircle,
   AlertTriangle,
   IndianRupee,
-  Calendar
+  Calendar,
+  Download,
+  RefreshCw
 } from 'lucide-react';
 import { getCustomers, getTrips, getWorkspaceExportData, updateCustomer } from '../services/api';
 import { useDialog } from '../Store';
@@ -411,26 +413,30 @@ export default function Dashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <button
             type="button"
             onClick={handleExport}
             disabled={exporting}
-            className="px-3.5 py-2 rounded-lg bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.98]"
-            title="Export data"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 hover:bg-[#F8FAF9] text-[#1E5338] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group disabled:opacity-50"
+            title="Export master workspace report (.csv & .json)"
+            aria-label="Export workspace report"
           >
-            <span className="text-xs leading-none">↗</span>
-            <span className="hidden sm:inline">{exporting ? 'Exporting...' : 'Export data'}</span>
+            {exporting ? (
+              <RefreshCw size={16} className="text-[#1E5338] animate-spin" />
+            ) : (
+              <Download size={17} className="text-[#1E5338] transition-transform duration-200 ease-out group-hover:translate-y-0.5" />
+            )}
           </button>
 
           <button
             type="button"
             onClick={() => navigate('/enquiries?new=true')}
-            className="px-3.5 py-2 rounded-lg bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-[0.98]"
-            title="Add enquiry"
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer group"
+            title="Add new expedition enquiry"
+            aria-label="Add enquiry"
           >
-            <Plus size={15} strokeWidth={2.2} />
-            <span className="hidden sm:inline">Add enquiry</span>
+            <Plus size={18} strokeWidth={2.4} className="transition-transform duration-200 ease-out group-hover:rotate-90 group-active:scale-90" />
           </button>
         </div>
       </div>
