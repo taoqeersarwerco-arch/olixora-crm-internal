@@ -48,10 +48,10 @@ export function triggerCsvDownload(filename, csvContent) {
 }
 
 /**
- * Formats a date string safely into YYYY-MM-DD
+ * Formats a date string safely into YYYY-MM-DD with customizable fallback
  */
-function formatDate(dateVal) {
-  if (!dateVal) return '';
+function formatDate(dateVal, fallback = '') {
+  if (!dateVal) return fallback;
   try {
     const d = new Date(dateVal);
     if (isNaN(d.getTime())) return String(dateVal);
@@ -137,30 +137,30 @@ export function exportCustomersToCsv(customers = [], trips = [], options = {}) {
       settlementStatus = 'Comp / Inactive';
     }
 
-    const invNumber = cust.invoice_number || (cust.invoice_pdf_url?.match(/INV-\d+/i)?.[0]) || '';
-    const invUrl = cust.invoice_pdf_url || cust.invoice_file_url || '';
+    const invNumber = cust.invoice_number || (cust.invoice_pdf_url?.match(/INV-\d+/i)?.[0]) || 'Uninvoiced';
+    const invUrl = cust.invoice_pdf_url || cust.invoice_file_url || 'Not Generated';
 
     const isDatesFlexible = Boolean(cust.dates_unconfirmed);
-    const startDate = isDatesFlexible ? 'Dates Flexible' : formatDate(cust.travel_start_date || trip?.start_date);
-    const endDate = isDatesFlexible ? 'Dates Flexible' : formatDate(cust.travel_end_date || trip?.end_date);
+    const startDate = isDatesFlexible ? 'Dates Flexible' : formatDate(cust.travel_start_date || trip?.start_date, 'Pending Schedule');
+    const endDate = isDatesFlexible ? 'Dates Flexible' : formatDate(cust.travel_end_date || trip?.end_date, 'Pending Schedule');
 
     const bookingType = customSettings.bookingType || cust.booking_type || 'GENERAL';
-    const courseTier = customSettings.selectedTier || cust.course_tier || 'None';
-    const pickupLoc = customSettings.pickupLocation || cust.pickup_location || trip?.location || '';
-    const packageDesc = customSettings.packageDesc || cust.package_desc || '';
+    const courseTier = customSettings.selectedTier || cust.course_tier || 'Standard';
+    const pickupLoc = customSettings.pickupLocation || cust.pickup_location || trip?.location || 'Standard Hub';
+    const packageDesc = customSettings.packageDesc || cust.package_desc || trip?.name || 'Standard Expedition Package';
 
     return [
-      cust.id || '',
-      cust.name || '',
-      cust.email || '',
-      cust.phone || '',
+      cust.id || 'N/A',
+      cust.name || 'Anonymous Traveler',
+      cust.email || 'N/A',
+      cust.phone || 'N/A',
       parseInt(cust.group_size) || 1,
       cust.status || 'Enquiry',
       cust.lead_source || 'WhatsApp',
-      formatDate(cust.created_at),
+      formatDate(cust.created_at, 'N/A'),
       trip?.name || (cust.interested_trip_id ? `Expedition #${cust.interested_trip_id}` : 'General Enquiry'),
       trip?.product_category || trip?.category || 'Expedition',
-      trip?.location || '',
+      trip?.location || 'Himalayan Base',
       startDate,
       endDate,
       isDatesFlexible ? 'Dates Unconfirmed / Flexible' : 'Confirmed Schedule',
@@ -175,12 +175,12 @@ export function exportCustomersToCsv(customers = [], trips = [], options = {}) {
       balanceDue,
       settlementStatus,
       invNumber,
-      formatDate(cust.invoice_date || cust.travel_start_date),
+      formatDate(cust.invoice_date || cust.travel_start_date, 'Pending Departure'),
       invUrl,
-      cust.highest_altitude_reached || '',
+      cust.highest_altitude_reached || 'First-time Trekker / None',
       cust.medical_flags || 'None recorded',
       cust.dietary_restrictions || 'Standard',
-      cust.notes || ''
+      cust.notes || 'None'
     ];
   });
 
@@ -259,16 +259,16 @@ export function exportExpeditionRosterCsv(trip, travelers = [], options = {}) {
       settlement = `Partially Paid (₹${balanceDue.toLocaleString('en-IN')} Due)`;
     }
 
-    const invNumber = cust.invoice_number || (cust.invoice_pdf_url?.match(/INV-\d+/i)?.[0]) || '';
-    const pickupLoc = customSettings.pickupLocation || cust.pickup_location || trip?.location || '';
-    const courseTier = customSettings.selectedTier || cust.course_tier || 'None';
+    const invNumber = cust.invoice_number || (cust.invoice_pdf_url?.match(/INV-\d+/i)?.[0]) || 'Uninvoiced';
+    const pickupLoc = customSettings.pickupLocation || cust.pickup_location || trip?.location || 'Base Transit Hub';
+    const courseTier = customSettings.selectedTier || cust.course_tier || 'Standard';
 
     return [
       idx + 1,
-      cust.name || '',
+      cust.name || 'Anonymous Traveler',
       parseInt(cust.group_size) || 1,
-      cust.phone || '',
-      cust.email || '',
+      cust.phone || 'N/A',
+      cust.email || 'N/A',
       cust.status || 'Confirmed',
       invNumber,
       gross,
@@ -280,7 +280,7 @@ export function exportExpeditionRosterCsv(trip, travelers = [], options = {}) {
       cust.highest_altitude_reached || 'None reported',
       cust.medical_flags || 'None reported',
       cust.dietary_restrictions || 'Standard',
-      cust.notes || ''
+      cust.notes || 'None'
     ];
   });
 
@@ -367,14 +367,14 @@ export function exportInventorySummaryCsv(trips = [], customers = [], options = 
     }
 
     return [
-      t.id || '',
-      t.name || '',
+      t.id || 'N/A',
+      t.name || 'Untitled Expedition',
       t.product_category || t.category || 'Expedition',
-      t.location || '',
+      t.location || 'Himalayan Base',
       t.difficulty || 'Moderate',
       t.days || 6,
-      formatDate(t.start_date),
-      formatDate(t.end_date),
+      formatDate(t.start_date, 'Pending Schedule'),
+      formatDate(t.end_date, 'Pending Schedule'),
       capacity,
       bookedPax,
       availableSeats,
