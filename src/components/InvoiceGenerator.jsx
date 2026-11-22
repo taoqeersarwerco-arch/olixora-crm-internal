@@ -2446,27 +2446,20 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               <Send size={16} className="transition-transform duration-200 ease-out group-hover:rotate-12 group-hover:scale-110" />
             </button>
 
-            {/* 3. Primary Generate & Associate / Download PDF Button */}
+            {/* 3. Primary Generate & Associate / Download PDF Dynamic Icon Button */}
             <button
               type="button"
               disabled={isGeneratingPdf}
               onClick={handleGenerateInvoice}
-              className="h-9.5 sm:h-10 px-3.5 sm:px-4 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50 group"
+              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer disabled:opacity-50 group"
               title={activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate & Associate Invoice (PDF)' : 'Download Test PDF'}
-              aria-label="Generate & Associate Invoice"
+              aria-label={activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate & Associate Invoice' : 'Download Test PDF'}
             >
               {isGeneratingPdf ? (
-                <RefreshCw size={16} className="animate-spin" />
+                <RefreshCw size={17} className="animate-spin" />
               ) : (
-                <Download size={16} className="transition-transform duration-200 ease-out group-hover:translate-y-0.5 group-active:scale-90" />
+                <Download size={17} className="transition-transform duration-200 ease-out group-hover:translate-y-0.5 group-active:scale-90" />
               )}
-              <span className="hidden sm:inline font-semibold text-xs">
-                {isGeneratingPdf
-                  ? 'Generating...'
-                  : (activeMode === 'live' && selectedCustomerId !== 'sample_canva'
-                      ? 'Generate & Associate'
-                      : 'Download PDF')}
-              </span>
             </button>
           </div>
         </div>

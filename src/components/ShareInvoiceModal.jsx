@@ -732,34 +732,32 @@ export default function ShareInvoiceModal({
             </button>
           </div>
 
-          {/* Right Actions: Cancel / Send via Hostinger */}
+          {/* Right Actions: Dynamic Animated Icon Buttons (Cancel / Send via Hostinger) */}
           <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-end">
+            {/* Close Button: Sleek dynamic icon with subtle rotate on hover */}
             <button
               type="button"
               onClick={onClose}
-              className="h-9.5 sm:h-10 px-4 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#6B7280] hover:text-[#111827] transition-colors cursor-pointer active:scale-95"
+              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#E5E7EB] hover:border-[#D1D5DB] hover:bg-[#F8F9FA] text-[#6B7280] hover:text-[#111827] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              title="Close dispatch studio"
+              aria-label="Close"
             >
-              Close
+              <X size={17} className="transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-90" />
             </button>
 
+            {/* Send via Hostinger SMTP: Primary dynamic animated icon button */}
             <button
               type="button"
               disabled={isSending || !recipientEmail}
               onClick={handleSendViaHostinger}
-              className="h-9.5 sm:h-10 px-4 sm:px-5 rounded-xl bg-[#054E2B] hover:bg-[#03381F] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs hover:shadow transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group active:scale-95"
+              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl bg-[#054E2B] hover:bg-[#03381F] text-white flex items-center justify-center shadow-xs hover:shadow transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group active:scale-90"
               title="Relay official branded voucher directly via Hostinger SMTP (bookings@olixoratravels.com)"
               aria-label="Send via Hostinger SMTP"
             >
               {isSending ? (
-                <>
-                  <RefreshCw size={15} className="animate-spin" />
-                  <span className="hidden sm:inline">Connecting...</span>
-                </>
+                <RefreshCw size={16} className="animate-spin" />
               ) : (
-                <>
-                  <Send size={15} className="transition-transform duration-200 ease-out group-hover:rotate-12 group-hover:scale-110" />
-                  <span className="hidden sm:inline">Send via Hostinger SMTP</span>
-                </>
+                <Send size={16} className="transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-110" />
               )}
             </button>
           </div>
