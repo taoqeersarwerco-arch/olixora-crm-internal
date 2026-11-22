@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { getCustomers, getTrips, getWorkspaceExportData, updateCustomer } from '../services/api';
 import { useDialog } from '../Store';
+import { exportCustomersToCsv, exportInventorySummaryCsv } from '../services/exportService';
 
 // Fluid 60fps Ease-Out Exponential Curve for Counters
 function easeOutExpo(x) {
@@ -352,6 +353,23 @@ export default function Dashboard() {
     try {
       setExporting(true);
       const data = await getWorkspaceExportData();
+      
+      // 1. Export comprehensive Customer Directory Master (.csv)
+      if (Array.isArray(data?.customers)) {
+        exportCustomersToCsv(data.customers, data.trips || [], { 
+          directoryScope: 'master-directory',
+          filename: `olixora-customers-master-${new Date().toISOString().split('T')[0]}.csv` 
+        });
+      }
+
+      // 2. Export Inventory & Capacity Overview (.csv)
+      if (Array.isArray(data?.trips)) {
+        exportInventorySummaryCsv(data.trips, data.customers || [], {
+          filename: `olixora-inventory-master-${new Date().toISOString().split('T')[0]}.csv`
+        });
+      }
+
+      // 3. Export Complete Workspace Developer JSON Backup (.json)
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -359,8 +377,10 @@ export default function Dashboard() {
       a.download = `olixora-workspace-report-${new Date().toISOString().split('T')[0]}.json`;
       a.click();
       URL.revokeObjectURL(url);
+
+      showAlert('Workspace Exported', 'Master customer directory (.csv), expedition inventory (.csv), and workspace backup (.json) exported successfully.', 'success');
     } catch (err) {
-      alert("Failed to export: " + err.message);
+      showAlert("Export Error", "Failed to export: " + err.message, "error");
     } finally {
       setExporting(false);
     }

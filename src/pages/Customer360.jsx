@@ -53,6 +53,7 @@ import {
   saveTravelerInvoiceSettings, 
   getTravelerInvoiceSettings 
 } from '../services/invoiceService';
+import { exportCustomersToCsv } from '../services/exportService';
 
 export default function Customer360({ defaultView = 'confirmed' }) {
   const { showAlert, showConfirm } = useDialog();
@@ -91,6 +92,24 @@ export default function Customer360({ defaultView = 'confirmed' }) {
   // 4-Section Customer Modal State (100% logic and fields preserved)
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState(null);
+
+  // Robust Export Dropdown State
+  const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
+  const exportMenuRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(e) {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target)) {
+        setIsExportMenuOpen(false);
+      }
+    }
+    if (isExportMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isExportMenuOpen]);
 
   const defaultCustomerForm = {
     name: '',
@@ -567,23 +586,103 @@ export default function Customer360({ defaultView = 'confirmed' }) {
             <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 hidden md:inline">TEST</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(filteredList, null, 2));
-              const downloadAnchor = document.createElement('a');
-              downloadAnchor.setAttribute("href", dataStr);
-              downloadAnchor.setAttribute("download", `olixora-${activeTab}-export.json`);
-              document.body.appendChild(downloadAnchor);
-              downloadAnchor.click();
-              downloadAnchor.remove();
-            }}
-            className="p-2 sm:px-4 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-medium text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all active:scale-95 cursor-pointer"
-            title="Export JSON report"
-          >
-            <span className="text-sm leading-none">↓</span>
-            <span className="hidden sm:inline">Export</span>
-          </button>
+          {/* Robust Export Dropdown */}
+          <div className="relative" ref={exportMenuRef}>
+            <button
+              type="button"
+              onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
+              className="p-2 sm:px-3.5 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all active:scale-95 cursor-pointer"
+              title="Export customer directory to CSV or JSON"
+            >
+              <Download size={14} className="text-[#1E5338]" />
+              <span className="hidden sm:inline">Export</span>
+              <ChevronDown size={12} className={`text-[#6B7280] transition-transform ${isExportMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {isExportMenuOpen && (
+              <div className="absolute right-0 mt-1.5 w-64 rounded-2xl bg-white border border-[#EBECEB] shadow-xl p-1.5 z-40 text-xs animate-in fade-in zoom-in-95 duration-100">
+                <div className="px-2.5 py-1.5 border-b border-[#F1F5F9] mb-1">
+                  <span className="text-[10px] font-semibold text-[#6B7280] block">
+                    Export directory
+                  </span>
+                  <span className="text-[11px] font-medium text-[#111827]">
+                    RFC 4180 / UTF-8 CSV spreadsheet
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsExportMenuOpen(false);
+                    exportCustomersToCsv(filteredList, trips, { 
+                      directoryScope: activeTab,
+                      filename: `olixora-${activeTab}-filtered-${new Date().toISOString().split('T')[0]}.csv` 
+                    });
+                    showAlert('Export Complete', `Exported ${filteredList.length} ${activeTab} records to CSV with full financial and logistics fields.`, 'success');
+                  }}
+                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#EAF3ED] text-[#111827] flex flex-col gap-0.5 cursor-pointer transition-colors"
+                >
+                  <span className="font-semibold text-xs flex items-center justify-between">
+                    <span>Export active view ({activeTab})</span>
+                    <span className="text-[10px] font-mono text-[#1E5338] bg-[#EAF3ED] px-1.5 py-0.2 rounded font-bold">
+                      {filteredList.length} rows
+                    </span>
+                  </span>
+                  <span className="text-[10.5px] text-[#6B7280]">
+                    Currently filtered &amp; searched directory
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsExportMenuOpen(false);
+                    exportCustomersToCsv(customers, trips, { 
+                      directoryScope: 'all-travelers',
+                      filename: `olixora-all-customers-directory-${new Date().toISOString().split('T')[0]}.csv` 
+                    });
+                    showAlert('Export Complete', `Exported all ${customers.length} customer records to CSV with complete 30-column directory.`, 'success');
+                  }}
+                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#EAF3ED] text-[#111827] flex flex-col gap-0.5 cursor-pointer transition-colors"
+                >
+                  <span className="font-semibold text-xs flex items-center justify-between">
+                    <span>Export all directories (.csv)</span>
+                    <span className="text-[10px] font-mono text-[#1E5338] bg-[#EAF3ED] px-1.5 py-0.2 rounded font-bold">
+                      {customers.length} total
+                    </span>
+                  </span>
+                  <span className="text-[10.5px] text-[#6B7280]">
+                    Complete CRM database: Enquiries, Confirmed &amp; Past
+                  </span>
+                </button>
+
+                <div className="my-1 border-t border-[#F1F5F9]" />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsExportMenuOpen(false);
+                    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(filteredList, null, 2));
+                    const downloadAnchor = document.createElement('a');
+                    downloadAnchor.setAttribute("href", dataStr);
+                    downloadAnchor.setAttribute("download", `olixora-${activeTab}-export.json`);
+                    document.body.appendChild(downloadAnchor);
+                    downloadAnchor.click();
+                    downloadAnchor.remove();
+                    showAlert('Export Complete', `Exported raw JSON report for ${filteredList.length} records.`, 'success');
+                  }}
+                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-gray-50 text-[#4B5563] flex flex-col gap-0.5 cursor-pointer transition-colors"
+                >
+                  <span className="font-semibold text-xs text-[#111827]">
+                    Raw JSON report (.json)
+                  </span>
+                  <span className="text-[10.5px] text-[#6B7280]">
+                    Full developer payload backup
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
 
           <button
             type="button"

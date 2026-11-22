@@ -24,11 +24,13 @@ import {
   AlertCircle,
   ArrowRight,
   Edit3,
-  ExternalLink
+  ExternalLink,
+  Download
 } from 'lucide-react';
 import { getTrips, getBookingsWithDetails, createTrip, updateTrip, getCustomers, deleteTrips, updateCustomer } from '../services/api';
 import { useDialog } from '../Store';
 import InvoiceGenerator from '../components/InvoiceGenerator';
+import { exportExpeditionRosterCsv, exportInventorySummaryCsv } from '../services/exportService';
 
 export default function TripInventory() {
   const { showAlert, showConfirm } = useDialog();
@@ -649,6 +651,20 @@ export default function TripInventory() {
                     />
                   </div>
 
+                  {/* Export Roster button */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      exportExpeditionRosterCsv(selectedExperience, displayedExpTravelers);
+                      showAlert('Roster Exported', `Manifest for ${selectedExperience.name} (${displayedExpTravelers.length} travelers) exported to CSV with complete medical, invoice, and contact records.`, 'success');
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-[#111827] text-xs font-semibold flex items-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all cursor-pointer"
+                    title={`Export ${selectedExperience.name} operational roster to CSV`}
+                  >
+                    <Download size={13} className="text-[#1E5338]" />
+                    <span className="hidden sm:inline">Export Roster (.csv)</span>
+                  </button>
+
                   {/* Add Traveler button */}
                   <button
                     type="button"
@@ -933,6 +949,19 @@ export default function TripInventory() {
             </div>
 
             <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  exportInventorySummaryCsv(trips, customers);
+                  showAlert('Inventory Exported', `Expedition catalog and capacity metrics for ${trips.length} routes exported to CSV.`, 'success');
+                }}
+                className="p-2 sm:px-4 sm:py-2 rounded-xl bg-white border border-[#EBECEB] hover:border-[#D1D5DB] text-xs font-semibold text-[#111827] flex items-center justify-center gap-1.5 shadow-2xs hover:bg-[#F8F9FA] transition-all cursor-pointer active:scale-95"
+                title="Export catalog inventory & capacity metrics to CSV"
+              >
+                <Download size={14} className="text-[#1E5338]" />
+                <span className="hidden sm:inline">Export Catalog (.csv)</span>
+              </button>
+
               <button
                 type="button"
                 onClick={handleOpenAddModal}
