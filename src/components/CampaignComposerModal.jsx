@@ -14,18 +14,17 @@ import {
   Monitor, 
   Sparkles, 
   Users, 
-  ChevronDown, 
-  Compass, 
-  Tag, 
+  Code, 
   Eye, 
   Layers,
-  ArrowRight
+  ArrowRight,
+  RotateCcw,
+  ExternalLink
 } from 'lucide-react';
 import { 
-  CAMPAIGN_PRESETS, 
+  LUXURY_CODE_STARTERS, 
   interpolateCampaignTags, 
-  generateCampaignEmailHtml, 
-  generateCampaignPlainText 
+  generatePlainTextFromHtml 
 } from '../services/campaignEmailGenerator.js';
 import { 
   sendBookingConfirmationEmail, 
@@ -42,16 +41,13 @@ export default function CampaignComposerModal({
 }) {
   if (!isOpen) return null;
 
-  // Active Preset & Form State
-  const [selectedPresetKey, setSelectedPresetKey] = useState('EARLY_BIRD');
-  const activePreset = CAMPAIGN_PRESETS[selectedPresetKey] || CAMPAIGN_PRESETS.EARLY_BIRD;
+  // Selected Starter Key & Code State
+  const [selectedStarterKey, setSelectedStarterKey] = useState('SCOPE_EDITORIAL');
+  const starter = LUXURY_CODE_STARTERS[selectedStarterKey] || LUXURY_CODE_STARTERS.SCOPE_EDITORIAL;
 
-  const [subject, setSubject] = useState(activePreset.subject);
-  const [headline, setHeadline] = useState(activePreset.headline);
-  const [bodyText, setBodyText] = useState(activePreset.bodyText);
-  const [buttonText, setButtonText] = useState(activePreset.buttonText);
-  const [buttonUrl, setButtonUrl] = useState(activePreset.buttonUrl);
-  const [emailTheme, setEmailTheme] = useState('dark'); // 'dark' | 'light'
+  // Subject line & Injected Code
+  const [subject, setSubject] = useState(starter.defaultSubject);
+  const [injectedCode, setInjectedCode] = useState(starter.code);
 
   // Audience & Preview State
   const [recipients, setRecipients] = useState(selectedTravelers);
@@ -66,6 +62,9 @@ export default function CampaignComposerModal({
   const [dispatchResult, setDispatchResult] = useState(null); // { success: boolean, sentCount: number, errors: string[] }
   const [copiedHtml, setCopiedHtml] = useState(false);
 
+  // Textarea Ref for cursor-aware tag insertion
+  const codeEditorRef = useRef(null);
+
   // Sync when selectedTravelers changes
   useEffect(() => {
     setRecipients(selectedTravelers);
@@ -74,16 +73,13 @@ export default function CampaignComposerModal({
     }
   }, [selectedTravelers]);
 
-  // Handle Preset Switching
-  const handleSelectPreset = (key) => {
-    setSelectedPresetKey(key);
-    const p = CAMPAIGN_PRESETS[key];
-    if (p) {
-      setSubject(p.subject);
-      setHeadline(p.headline);
-      setBodyText(p.bodyText);
-      setButtonText(p.buttonText);
-      setButtonUrl(p.buttonUrl);
+  // Load a Starter Template into the Canvas
+  const handleLoadStarter = (key) => {
+    setSelectedStarterKey(key);
+    const chosen = LUXURY_CODE_STARTERS[key];
+    if (chosen) {
+      setSubject(chosen.defaultSubject);
+      setInjectedCode(chosen.code);
     }
   };
 
@@ -114,10 +110,13 @@ export default function CampaignComposerModal({
   // Find current preview traveler object
   const currentPreviewTraveler = useMemo(() => {
     return recipients.find(t => t.id === previewTravelerId) || recipients[0] || {
+      id: 'demo-01',
       name: 'Rohan Verma',
       email: 'rohan.verma@example.com',
+      phone: '+91 98765 43210',
       trip: 'Kedarkantha Winter Trek',
       travel_start_date: '2027-01-14',
+      travel_end_date: '2027-01-19',
       status: 'Confirmed'
     };
   }, [recipients, previewTravelerId]);
@@ -131,24 +130,36 @@ export default function CampaignComposerModal({
     ) || null;
   }, [currentPreviewTraveler, trips]);
 
-  // Rendered HTML for currently selected preview traveler
+  // Interpolated Preview HTML for currently selected preview traveler
   const renderedPreviewHtml = useMemo(() => {
-    return generateCampaignEmailHtml({
-      traveler: currentPreviewTraveler,
-      trip: currentPreviewTrip,
-      subject,
-      headline,
-      bodyText,
-      buttonText,
-      buttonUrl,
-      badgeText: activePreset.badge,
-      theme: emailTheme
-    });
-  }, [currentPreviewTraveler, currentPreviewTrip, subject, headline, bodyText, buttonText, buttonUrl, activePreset, emailTheme]);
+    return interpolateCampaignTags(injectedCode, currentPreviewTraveler, currentPreviewTrip);
+  }, [injectedCode, currentPreviewTraveler, currentPreviewTrip]);
 
-  // Insert Personalization Tag into Active Field
-  const insertTag = (tag) => {
-    setBodyText(prev => `${prev} ${tag}`);
+  // Interpolated Subject for Preview Traveler
+  const renderedPreviewSubject = useMemo(() => {
+    return interpolateCampaignTags(subject, currentPreviewTraveler, currentPreviewTrip);
+  }, [subject, currentPreviewTraveler, currentPreviewTrip]);
+
+  // Insert Personalization Tag at Cursor in Code Editor
+  const insertTagAtCursor = (tag) => {
+    const textarea = codeEditorRef.current;
+    if (!textarea) {
+      setInjectedCode(prev => prev + tag);
+      return;
+    }
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const prevText = textarea.value;
+
+    const newText = prevText.substring(0, start) + tag + prevText.substring(end);
+    setInjectedCode(newText);
+
+    // Reposition cursor right after inserted tag
+    setTimeout(() => {
+      textarea.focus();
+      textarea.setSelectionRange(start + tag.length, start + tag.length);
+    }, 10);
   };
 
   // Copy Rendered HTML for Current Traveler
@@ -165,7 +176,7 @@ export default function CampaignComposerModal({
   // Export Selected Audience Segment to CSV
   const handleExportAudience = () => {
     exportCampaignAudienceCsv(recipients, trips, {
-      filename: `olixora-campaign-${selectedPresetKey.toLowerCase()}-${new Date().toISOString().split('T')[0]}.csv`
+      filename: `olixora-campaign-audience-${new Date().toISOString().split('T')[0]}.csv`
     });
   };
 
@@ -191,29 +202,10 @@ export default function CampaignComposerModal({
         (traveler.trip && t.name?.toLowerCase() === traveler.trip.toLowerCase())
       ) || null;
 
-      const personalizedHtml = generateCampaignEmailHtml({
-        traveler,
-        trip: travelerTrip,
-        subject,
-        headline,
-        bodyText,
-        buttonText,
-        buttonUrl,
-        badgeText: activePreset.badge,
-        theme: emailTheme
-      });
-
-      const personalizedPlainText = generateCampaignPlainText({
-        traveler,
-        trip: travelerTrip,
-        subject,
-        headline,
-        bodyText,
-        buttonText,
-        buttonUrl
-      });
-
+      // Personalized HTML & Subject for this recipient
+      const personalizedHtml = interpolateCampaignTags(injectedCode, traveler, travelerTrip);
       const personalizedSubject = interpolateCampaignTags(subject, traveler, travelerTrip);
+      const plainText = generatePlainTextFromHtml(personalizedHtml);
 
       try {
         const result = await sendBookingConfirmationEmail({
@@ -222,7 +214,7 @@ export default function CampaignComposerModal({
           customHtml: personalizedHtml,
           invoiceData: {
             tripName: traveler.trip || 'Expedition',
-            invoiceId: traveler.invoice_number || 'CAMPAIGN'
+            invoiceId: traveler.invoice_number || `CMP-${traveler.id || i}`
           }
         });
 
@@ -235,7 +227,7 @@ export default function CampaignComposerModal({
         errors.push(`${traveler.name || traveler.email}: ${err.message}`);
       }
 
-      // Throttle 350ms between emails to respect Hostinger SMTP rate limits
+      // Throttle 350ms between emails to respect Hostinger SMTP anti-burst limits
       await new Promise(r => setTimeout(r, 350));
     }
 
@@ -252,28 +244,28 @@ export default function CampaignComposerModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
       
       {/* Modal Container */}
-      <div className="bg-white border border-[#EBECEB] rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col w-full max-w-6xl h-[94vh] sm:h-[90vh] overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-white border border-[#EBECEB] rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col w-full max-w-7xl h-[94vh] sm:h-[92vh] overflow-hidden animate-in zoom-in-95 duration-200">
         
         {/* ─── 1. STUDIO HEADER ─── */}
-        <div className="px-4 sm:px-6 py-3.5 border-b border-[#EBECEB] bg-[#FAFAF9] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-6 py-3 border-b border-[#EBECEB] bg-[#FAFAF9] flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-[#1E5338] text-white flex items-center justify-center shadow-xs">
-              <Mail size={16} />
+            <div className="w-8 h-8 rounded-xl bg-[#054E2B] text-white flex items-center justify-center shadow-xs">
+              <Code size={16} />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm sm:text-base font-serif font-bold text-[#111827]">
-                  Email Campaign Studio
+                  Creative Email Studio &amp; Code Injection Canvas
                 </h2>
-                <span className="px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338] font-bold text-[10px] tracking-wide">
-                  {recipients.length} {recipients.length === 1 ? 'Traveler' : 'Travelers'}
+                <span className="px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#054E2B] font-bold text-[10px] tracking-wide">
+                  {recipients.length} {recipients.length === 1 ? 'Traveler' : 'Travelers'} Selected
                 </span>
                 <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-[#4B5563] text-[10px] font-medium border border-[#E5E7EB]">
-                  Hostinger SMTP Relay
+                  Hostinger SMTP &bull; smtp.hostinger.com:465
                 </span>
               </div>
               <p className="text-[11px] text-[#6B7280]">
-                Mailchimp &amp; Resend-grade personalized broadcasts powered by Hostinger SMTP at zero extra cost.
+                Full arbitrary HTML, CSS &amp; layout injection with universal tag interpolation. No rigid templates.
               </p>
             </div>
           </div>
@@ -282,7 +274,7 @@ export default function CampaignComposerModal({
             type="button"
             onClick={onClose}
             className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border border-[#E5E7EB] hover:bg-white text-[#6B7280] hover:text-[#111827] flex items-center justify-center transition-all active:scale-90 cursor-pointer group"
-            title="Close campaign studio"
+            title="Close creative studio"
             aria-label="Close"
           >
             <X size={16} className="transition-transform duration-200 group-hover:rotate-90" />
@@ -290,10 +282,10 @@ export default function CampaignComposerModal({
         </div>
 
         {/* ─── 2. RECIPIENTS SCROLLABLE CHIP TRAY ─── */}
-        <div className="px-4 sm:px-6 py-2.5 bg-white border-b border-[#EBECEB] flex items-center justify-between gap-3 overflow-hidden shrink-0">
+        <div className="px-4 sm:px-6 py-2 bg-white border-b border-[#EBECEB] flex items-center justify-between gap-3 overflow-hidden shrink-0">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
             <span className="text-[11px] font-semibold text-[#6B7280] shrink-0 flex items-center gap-1">
-              <Users size={13} className="text-[#1E5338]" /> Audience:
+              <Users size={13} className="text-[#054E2B]" /> Audience:
             </span>
             {recipients.map(t => {
               const hasEmail = Boolean(t.email && t.email.includes('@'));
@@ -340,151 +332,145 @@ export default function CampaignComposerModal({
           )}
         </div>
 
-        {/* ─── 3. MAIN SPLIT STUDIO: EDITOR (LEFT) VS LIVE PREVIEW (RIGHT) ─── */}
+        {/* ─── 3. SPLIT WORKBENCH: CODE CANVAS (LEFT) VS SANDBOX PREVIEW (RIGHT) ─── */}
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-[#F8F9FA]">
           
-          {/* LEFT COLUMN: CAMPAIGN CONFIG & COPYWRITING (5 cols) */}
-          <div className="lg:col-span-6 xl:col-span-5 border-r border-[#EBECEB] bg-white flex flex-col overflow-y-auto p-4 sm:p-5 gap-4">
+          {/* LEFT COLUMN: CODE INJECTION CANVAS (6 cols) */}
+          <div className="lg:col-span-6 border-r border-[#EBECEB] bg-[#FAFAF9] flex flex-col overflow-y-auto p-4 gap-3">
             
-            {/* Preset Selector */}
+            {/* Quick Starters Selector Bar */}
             <div>
-              <label className="text-[10.5px] font-bold text-[#6B7280] uppercase tracking-wider block mb-1.5">
-                Campaign Purpose Preset
-              </label>
-              <div className="grid grid-cols-2 gap-1.5">
-                {Object.values(CAMPAIGN_PRESETS).map(p => (
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-[10.5px] font-bold text-[#6B7280] uppercase tracking-wider flex items-center gap-1">
+                  <Sparkles size={11} className="text-[#054E2B]" /> High-End Editorial Starters
+                </label>
+                <span className="text-[10px] text-[#9CA3AF]">
+                  Direct code templates ready to customize
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                {Object.values(LUXURY_CODE_STARTERS).map(s => (
                   <button
-                    key={p.id}
+                    key={s.id}
                     type="button"
-                    onClick={() => handleSelectPreset(p.id)}
+                    onClick={() => handleLoadStarter(s.id)}
                     className={`text-left p-2 rounded-xl border text-xs transition-all cursor-pointer ${
-                      selectedPresetKey === p.id 
-                        ? 'bg-[#EAF3ED] border-[#1E5338] text-[#1E5338] font-bold shadow-2xs' 
+                      selectedStarterKey === s.id 
+                        ? 'bg-[#EAF3ED] border-[#054E2B] text-[#054E2B] font-bold shadow-2xs' 
                         : 'bg-white border-[#EBECEB] text-[#4B5563] hover:bg-[#F8FAF9]'
                     }`}
                   >
-                    <span className="block truncate">{p.label}</span>
+                    <span className="block truncate font-semibold">{s.name.split('(')[0]}</span>
+                    <span className="block text-[9.5px] text-[#6B7280] truncate mt-0.5">
+                      {s.name.includes('(') ? s.name.split('(')[1].replace(')', '') : ''}
+                    </span>
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Subject Line */}
+            {/* Email Subject Line with tag support */}
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-[10.5px] font-bold text-[#6B7280] uppercase tracking-wider">
-                  Email Subject Line
+                  Subject Line (Supports dynamic tags)
                 </label>
-                <div className="flex items-center gap-1 text-[10px] text-[#1E5338]">
-                  <Sparkles size={11} />
-                  <span>Personalized</span>
+                <div className="flex items-center gap-1 text-[10px] text-[#054E2B]">
+                  <span>Tag active</span>
                 </div>
               </div>
               <input
                 type="text"
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
-                placeholder="Subject with {{first_name}}..."
-                className="w-full px-3 py-2 rounded-xl border border-[#EBECEB] text-xs text-[#111827] focus:outline-none focus:border-[#1E5338] shadow-2xs font-medium"
+                placeholder="e.g. 🏔️ Expedition Window for {{first_name}} | {{package}}"
+                className="w-full px-3 py-2 rounded-xl border border-[#EBECEB] bg-white text-xs text-[#111827] focus:outline-none focus:border-[#054E2B] shadow-2xs font-medium"
               />
             </div>
 
-            {/* Headline */}
+            {/* Dynamic Tag Injection Bar */}
             <div>
-              <label className="text-[10.5px] font-bold text-[#6B7280] uppercase tracking-wider block mb-1">
-                Hero Headline
-              </label>
-              <input
-                type="text"
-                value={headline}
-                onChange={e => setHeadline(e.target.value)}
-                placeholder="Main headline displayed in email hero..."
-                className="w-full px-3 py-2 rounded-xl border border-[#EBECEB] text-xs text-[#111827] focus:outline-none focus:border-[#1E5338] shadow-2xs font-serif font-bold"
-              />
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-[10px] font-bold text-[#6B7280] uppercase tracking-wider">
+                  1-Click Insert Variable Tags into Code:
+                </span>
+                <span className="text-[10px] text-[#9CA3AF]">
+                  Inserts at cursor
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {[
+                  { tag: '{{first_name}}', label: 'First Name' },
+                  { tag: '{{name}}', label: 'Full Name' },
+                  { tag: '{{package}}', label: 'Package Name' },
+                  { tag: '{{transit_hub}}', label: 'Transit Hub' },
+                  { tag: '{{travel_dates}}', label: 'Travel Dates' },
+                  { tag: '{{status}}', label: 'Status' },
+                  { tag: '{{id}}', label: 'Customer ID' },
+                  { tag: '{{tagline}}', label: 'Tagline' }
+                ].map(({ tag, label }) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => insertTagAtCursor(tag)}
+                    className="px-2 py-0.5 rounded-lg bg-white border border-[#D5D8D6] text-[#054E2B] font-mono text-[10.5px] font-semibold hover:bg-[#EAF3ED] hover:border-[#054E2B] transition-all cursor-pointer shadow-2xs active:scale-95"
+                    title={`Insert ${tag} at cursor position`}
+                  >
+                    + {tag}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* Email Body & Personalization Tags */}
-            <div className="flex-1 flex flex-col">
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-[10.5px] font-bold text-[#6B7280] uppercase tracking-wider">
-                  Email Copy &amp; Paragraphs
-                </label>
-                <div className="flex items-center gap-1 text-[10.5px] text-[#6B7280]">
-                  <span>Insert tags:</span>
-                  <button 
-                    type="button" 
-                    onClick={() => insertTag('{{first_name}}')} 
-                    className="px-1.5 py-0.2 rounded bg-[#EAF3ED] text-[#1E5338] font-mono font-bold text-[10px] hover:bg-[#d8eadb] cursor-pointer"
-                  >
-                    +Name
-                  </button>
-                  <button 
-                    type="button" 
-                    onClick={() => insertTag('{{package}}')} 
-                    className="px-1.5 py-0.2 rounded bg-[#EAF3ED] text-[#1E5338] font-mono font-bold text-[10px] hover:bg-[#d8eadb] cursor-pointer"
-                  >
-                    +Package
-                  </button>
-                  <button 
-                    type="button" 
-                    onClick={() => insertTag('{{transit_hub}}')} 
-                    className="px-1.5 py-0.2 rounded bg-[#EAF3ED] text-[#1E5338] font-mono font-bold text-[10px] hover:bg-[#d8eadb] cursor-pointer"
-                  >
-                    +Hub
-                  </button>
-                </div>
+            {/* Injected HTML/CSS Code Canvas */}
+            <div className="flex-1 flex flex-col min-h-[320px]">
+              <div className="flex items-center justify-between px-1 mb-1">
+                <span className="text-[10.5px] font-bold text-[#6B7280] uppercase tracking-wider flex items-center gap-1">
+                  <Code size={12} className="text-[#054E2B]" /> Manual Code Canvas (HTML / Inline CSS)
+                </span>
+                <span className="text-[10px] font-mono text-[#6B7280]">
+                  {injectedCode.length} chars &bull; {injectedCode.split('\n').length} lines
+                </span>
               </div>
               <textarea
-                value={bodyText}
-                onChange={e => setBodyText(e.target.value)}
-                rows={9}
-                className="w-full px-3 py-2.5 rounded-xl border border-[#EBECEB] text-xs text-[#111827] focus:outline-none focus:border-[#1E5338] shadow-2xs leading-relaxed resize-none font-sans"
+                ref={codeEditorRef}
+                value={injectedCode}
+                onChange={e => setInjectedCode(e.target.value)}
+                placeholder="Paste or write your full branded HTML & inline CSS here..."
+                className="w-full flex-1 p-3 rounded-xl bg-[#0B0F0D] text-[#E2E8F0] border border-[#1E2E25] font-mono text-[11px] leading-relaxed focus:outline-none focus:border-[#10B981] shadow-inner resize-none selection:bg-[#10B981]/30 selection:text-white"
+                spellCheck={false}
               />
-            </div>
-
-            {/* Call To Action Settings */}
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="text-[10px] font-bold text-[#6B7280] uppercase tracking-wider block mb-1">
-                  Button Label
-                </label>
-                <input
-                  type="text"
-                  value={buttonText}
-                  onChange={e => setButtonText(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-[#EBECEB] text-xs text-[#111827] focus:outline-none focus:border-[#1E5338]"
-                />
-              </div>
-              <div>
-                <label className="text-[10px] font-bold text-[#6B7280] uppercase tracking-wider block mb-1">
-                  Button Destination URL
-                </label>
-                <input
-                  type="text"
-                  value={buttonUrl}
-                  onChange={e => setButtonUrl(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-[#EBECEB] text-xs text-[#111827] focus:outline-none focus:border-[#1E5338]"
-                />
+              <div className="mt-1.5 px-1 flex items-center justify-between text-[10px] text-[#6B7280]">
+                <span>
+                  💡 <strong>Email Best Practice:</strong> Webmail &amp; mobile clients strip <code>&lt;script&gt;</code> for security. High-end interactions (hover, responsive bento) are powered by fluid CSS.
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setInjectedCode('')}
+                  className="text-red-600 hover:text-red-700 font-semibold cursor-pointer shrink-0 ml-2"
+                >
+                  Clear Canvas
+                </button>
               </div>
             </div>
 
           </div>
 
-          {/* RIGHT COLUMN: REAL-TIME PREVIEW CANVAS (7 cols) */}
-          <div className="lg:col-span-6 xl:col-span-7 flex flex-col overflow-hidden bg-[#F1F3F2]">
+          {/* RIGHT COLUMN: REAL-TIME SANDBOXED PREVIEW (6 cols) */}
+          <div className="lg:col-span-6 flex flex-col overflow-hidden bg-[#EAECEB]">
             
             {/* Preview Toolbar */}
-            <div className="px-4 py-2.5 border-b border-[#E2E8F0] bg-white flex items-center justify-between gap-3 shrink-0">
+            <div className="px-4 py-2.5 border-b border-[#D5D8D6] bg-white flex items-center justify-between gap-3 shrink-0">
               
-              {/* Recipient Preview Switcher */}
+              {/* Recipient Simulation Selector */}
               <div className="flex items-center gap-2 text-xs">
                 <span className="text-[11px] text-[#6B7280] font-medium hidden sm:inline">
-                  Previewing for:
+                  Simulating for:
                 </span>
                 <select
                   value={previewTravelerId || ''}
                   onChange={e => setPreviewTravelerId(e.target.value)}
-                  className="px-2.5 py-1 rounded-lg border border-[#E2E8F0] bg-white text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#1E5338] shadow-2xs max-w-[180px] sm:max-w-[220px] truncate"
+                  className="px-2.5 py-1 rounded-lg border border-[#E2E8F0] bg-white text-xs font-semibold text-[#111827] focus:outline-none focus:border-[#054E2B] shadow-2xs max-w-[200px] sm:max-w-[260px] truncate"
                 >
                   {recipients.map(t => (
                     <option key={t.id} value={t.id}>
@@ -494,66 +480,54 @@ export default function CampaignComposerModal({
                 </select>
               </div>
 
-              {/* Theme & Device Toggles */}
+              {/* Viewport Width Toggles */}
               <div className="flex items-center gap-1.5">
                 <div className="flex items-center bg-[#F1F5F9] p-0.5 rounded-lg border border-[#E2E8F0]">
                   <button
                     type="button"
-                    onClick={() => setEmailTheme('dark')}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-semibold transition-all cursor-pointer ${
-                      emailTheme === 'dark' ? 'bg-[#111827] text-white shadow-xs' : 'text-[#64748B]'
-                    }`}
-                  >
-                    Obsidian
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEmailTheme('light')}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-semibold transition-all cursor-pointer ${
-                      emailTheme === 'light' ? 'bg-white text-[#111827] shadow-xs' : 'text-[#64748B]'
-                    }`}
-                  >
-                    Alabaster
-                  </button>
-                </div>
-
-                <div className="flex items-center bg-[#F1F5F9] p-0.5 rounded-lg border border-[#E2E8F0]">
-                  <button
-                    type="button"
                     onClick={() => setPreviewDevice('desktop')}
-                    className={`p-1 rounded-md transition-all cursor-pointer ${
-                      previewDevice === 'desktop' ? 'bg-white text-[#1E5338] shadow-xs' : 'text-[#64748B]'
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10.5px] font-semibold transition-all cursor-pointer ${
+                      previewDevice === 'desktop' ? 'bg-white text-[#054E2B] shadow-xs' : 'text-[#64748B]'
                     }`}
-                    title="Desktop Preview (600px)"
+                    title="Desktop Preview (620px Max)"
                   >
-                    <Monitor size={14} />
+                    <Monitor size={13} />
+                    <span className="hidden sm:inline">Desktop</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setPreviewDevice('mobile')}
-                    className={`p-1 rounded-md transition-all cursor-pointer ${
-                      previewDevice === 'mobile' ? 'bg-white text-[#1E5338] shadow-xs' : 'text-[#64748B]'
+                    className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10.5px] font-semibold transition-all cursor-pointer ${
+                      previewDevice === 'mobile' ? 'bg-white text-[#054E2B] shadow-xs' : 'text-[#64748B]'
                     }`}
-                    title="Mobile Preview (375px)"
+                    title="Mobile Screen Preview (375px)"
                   >
-                    <Smartphone size={14} />
+                    <Smartphone size={13} />
+                    <span className="hidden sm:inline">Mobile</span>
                   </button>
                 </div>
               </div>
 
             </div>
 
-            {/* Email Render Frame */}
-            <div className="flex-1 overflow-y-auto p-4 flex items-center justify-center">
+            {/* Resolved Subject Header in Preview */}
+            <div className="px-4 py-1.5 bg-[#F8FAF9] border-b border-[#E2E8F0] text-xs flex items-center gap-2">
+              <span className="text-[10px] font-bold text-[#6B7280] uppercase tracking-wider shrink-0">Subject:</span>
+              <span className="font-semibold text-[#111827] truncate">{renderedPreviewSubject}</span>
+            </div>
+
+            {/* Sandboxed Iframe Container */}
+            <div className="flex-1 overflow-y-auto p-4 flex items-start justify-center">
               <div 
-                className={`transition-all duration-300 rounded-2xl shadow-xl overflow-hidden border border-[#CBD5E1] bg-white ${
-                  previewDevice === 'mobile' ? 'w-[375px] max-w-full' : 'w-[620px] max-w-full'
+                className={`transition-all duration-300 rounded-2xl shadow-xl overflow-hidden border border-[#CBD5E1] bg-white my-auto ${
+                  previewDevice === 'mobile' ? 'w-[375px] max-w-full' : 'w-[640px] max-w-full'
                 }`}
               >
                 <iframe
-                  title="Campaign Email Live Preview"
+                  title="Campaign Email Live Injection Preview"
                   srcDoc={renderedPreviewHtml}
-                  className="w-full h-[520px] border-0"
+                  sandbox="allow-same-origin allow-scripts"
+                  className="w-full h-[540px] border-0"
                 />
               </div>
             </div>
@@ -571,8 +545,8 @@ export default function CampaignComposerModal({
               type="button"
               onClick={handleCopyCurrentHtml}
               className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#054E2B]/30 bg-[#EAF3ED] hover:bg-[#D8EADB] text-[#054E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
-              title={copiedHtml ? 'HTML copied to clipboard' : 'Copy branded HTML email for current recipient (for Hostinger Webmail/Outlook)'}
-              aria-label="Copy branded HTML"
+              title={copiedHtml ? 'HTML copied to clipboard' : 'Copy compiled HTML for active recipient (for webmail/manual client)'}
+              aria-label="Copy compiled HTML"
             >
               {copiedHtml ? (
                 <Check size={16} className="text-emerald-700 animate-in zoom-in" />
@@ -590,6 +564,10 @@ export default function CampaignComposerModal({
             >
               <Download size={16} className="transition-transform duration-200 ease-out group-hover:translate-y-0.5" />
             </button>
+
+            <span className="text-[11px] text-[#6B7280] ml-2 hidden md:inline">
+              Ready to broadcast to <strong>{validRecipients.length}</strong> validated recipients
+            </span>
           </div>
 
           {/* Right Actions: Live Hostinger SMTP Dispatch */}
@@ -609,13 +587,13 @@ export default function CampaignComposerModal({
               disabled={isSending || validRecipients.length === 0}
               onClick={handleDispatchCampaign}
               className="h-9.5 sm:h-10 px-4 sm:px-5 rounded-xl bg-[#054E2B] hover:bg-[#03381F] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs hover:shadow transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group active:scale-95"
-              title={`Send personalized broadcast to ${validRecipients.length} travelers via Hostinger SMTP`}
+              title={`Broadcast personalized HTML to ${validRecipients.length} travelers via Hostinger SMTP`}
             >
               {isSending ? (
                 <>
                   <RefreshCw size={15} className="animate-spin" />
                   <span>
-                    Sending {dispatchProgress.current}/{dispatchProgress.total} ({dispatchProgress.recipientName})...
+                    Broadcasting {dispatchProgress.current}/{dispatchProgress.total} ({dispatchProgress.recipientName})...
                   </span>
                 </>
               ) : (
@@ -637,13 +615,13 @@ export default function CampaignComposerModal({
             <div className="flex items-center gap-2">
               <CheckCircle2 size={16} className="text-emerald-700 shrink-0" />
               <span>
-                <strong>Campaign Dispatched:</strong> Successfully relayed {dispatchResult.sentCount} of {dispatchResult.total} personalized emails via Hostinger SMTP!
+                <strong>Campaign Broadcast Complete:</strong> Successfully relayed {dispatchResult.sentCount} of {dispatchResult.total} personalized messages via Hostinger SMTP!
               </span>
             </div>
             <button
               type="button"
               onClick={() => setDispatchResult(null)}
-              className="text-emerald-700 hover:text-emerald-950 font-bold"
+              className="text-emerald-700 hover:text-emerald-950 font-bold cursor-pointer"
             >
               Dismiss
             </button>

@@ -34,7 +34,9 @@ import {
   AlertTriangle,
   ArrowUpRight,
   ChevronDown,
-  Edit3
+  Edit3,
+  Inbox,
+  ExternalLink
 } from 'lucide-react';
 import { 
   getCustomers, 
@@ -1095,12 +1097,26 @@ export default function Customer360({ defaultView = 'all' }) {
                                 setSelectedCustomerIds([item.id]);
                                 setIsCampaignModalOpen(true);
                               }}
-                              className="w-7 h-7 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#1E5338]/30 hover:bg-[#EAF3ED] text-[#4B5563] hover:text-[#1E5338] flex items-center justify-center transition-all shadow-2xs cursor-pointer group active:scale-90"
-                              title={`Compose personalized email campaign for ${item.name}`}
+                              className="w-7 h-7 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#054E2B]/30 hover:bg-[#EAF3ED] text-[#4B5563] hover:text-[#054E2B] flex items-center justify-center transition-all shadow-2xs cursor-pointer group active:scale-90"
+                              title={`Compose personalized code campaign for ${item.name}`}
                               aria-label="Compose campaign email"
                             >
                               <Send size={12} className="transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110" />
                             </button>
+
+                            {/* Check Inbound Replies on Hostinger Webmail */}
+                            {item.email && (
+                              <a
+                                href={`https://mail.hostinger.com/#/mail/search?q=${encodeURIComponent(item.email)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="w-7 h-7 rounded-lg bg-white border border-[#E5E7EB] hover:border-blue-400 hover:bg-blue-50 text-[#4B5563] hover:text-blue-700 flex items-center justify-center transition-all shadow-2xs cursor-pointer group active:scale-90"
+                                title={`Check inbound replies from ${item.name} in Hostinger Webmail`}
+                                aria-label="Check replies in Hostinger Webmail"
+                              >
+                                <Inbox size={12} className="transition-transform duration-200 group-hover:scale-110" />
+                              </a>
+                            )}
 
                             {/* Open Invoice Studio */}
                             <button
@@ -1242,6 +1258,43 @@ export default function Customer360({ defaultView = 'all' }) {
                   "{selectedEnquiry.medical_flags || selectedEnquiry.dietary_restrictions || 'Standard expedition itinerary. All logistics clear.'}"
                 </div>
               </div>
+
+              {/* Outreach & Hostinger Reply Monitoring */}
+              {selectedEnquiry.email && (
+                <div className="flex flex-col gap-1.5 pt-2 border-t border-[#EBECEB]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-medium text-[#6B7280]">Email Outreach &amp; Replies</span>
+                    <span className="text-[10px] text-emerald-800 bg-[#EAF3ED] px-1.5 py-0.5 rounded font-bold border border-emerald-200/60">
+                      Hostinger SMTP / IMAP
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCustomerIds([selectedEnquiry.id]);
+                        setIsCampaignModalOpen(true);
+                      }}
+                      className="flex-1 py-1.5 rounded-lg bg-[#EAF3ED] hover:bg-[#D8EADB] text-[#054E2B] text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <Send size={11} />
+                      <span>Compose Campaign</span>
+                    </button>
+
+                    <a
+                      href={`https://mail.hostinger.com/#/mail/search?q=${encodeURIComponent(selectedEnquiry.email)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] hover:bg-[#F8F9FA] text-[#4B5563] hover:text-[#111827] text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
+                      title="Open Hostinger Webmail search for this traveler's email"
+                    >
+                      <Inbox size={11} />
+                      <span>Replies</span>
+                      <ExternalLink size={10} className="text-[#9CA3AF]" />
+                    </a>
+                  </div>
+                </div>
+              )}
 
             </div>
 
