@@ -605,3 +605,71 @@ export function exportInventorySummaryCsv(trips = [], customers = [], options = 
 
   triggerCsvDownload(finalFilename, csvLines.join('\r\n'));
 }
+
+/**
+ * EXPORT 4: Targeted Email Campaign Audience Segment (.csv)
+ * Tailored for email marketing operators (Mailchimp, Resend, or Hostinger Webmail).
+ */
+export function exportCampaignAudienceCsv(travelers = [], trips = [], options = {}) {
+  const { filename = null } = options;
+  const dateSlug = new Date().toISOString().split('T')[0];
+  const finalFilename = filename || `olixora-campaign-audience-${dateSlug}.csv`;
+
+  const headers = [
+    'Traveler ID',
+    'Full Name',
+    'First Name',
+    'Email Address',
+    'Phone / WhatsApp',
+    'Directory Status',
+    'Last Package / Expedition',
+    'Base Transit Hub',
+    'Travel Dates',
+    'Invoiced Amount (₹)',
+    'Amount Collected (₹)',
+    'Balance Due (₹)',
+    'Settlement Status',
+    'Invoice Number',
+    'Email Campaign Ready'
+  ];
+
+  const rows = travelers.map(cust => {
+    const trip = resolveCustomerTrip(cust, trips);
+    const customSettings = getTravelerInvoiceSettings(cust.id) || {};
+    const { gross, collected, balanceDue, settlementStatus } = resolveFinancialMetrics(cust, trip);
+    const { invNumber } = resolveInvoiceDetails(cust);
+
+    const firstName = cust.name ? cust.name.trim().split(' ')[0] : 'Traveler';
+    const pkg = resolvePackageDescription(cust, trip, customSettings);
+    const transitHub = resolvePickupLocation(cust, trip, customSettings);
+
+    const isDatesFlexible = Boolean(cust.dates_unconfirmed);
+    const travelDates = isDatesFlexible ? 'Dates Flexible' : (cust.travel_start_date || trip?.start_date || 'Pending Schedule');
+    const isEmailValid = Boolean(cust.email && cust.email.includes('@'));
+
+    return [
+      cust.id || 'N/A',
+      cust.name || 'Anonymous Traveler',
+      firstName,
+      cust.email || 'traveler@contact.olixoratravels.com',
+      cust.phone || cust.whatsapp || 'Pending Contact',
+      cust.status || 'Enquiry',
+      pkg,
+      transitHub,
+      travelDates,
+      gross,
+      collected,
+      balanceDue,
+      settlementStatus,
+      invNumber,
+      isEmailValid ? 'Ready (Valid Email)' : 'Needs Email Verification'
+    ];
+  });
+
+  const csvLines = [
+    headers.map(formatCsvCell).join(','),
+    ...rows.map(row => row.map(formatCsvCell).join(','))
+  ];
+
+  triggerCsvDownload(finalFilename, csvLines.join('\r\n'));
+}

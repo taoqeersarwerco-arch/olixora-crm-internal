@@ -72,6 +72,8 @@ function App() {
             {/* Protected Routes */}
             <Route path="/" element={session ? <Layout /> : <Navigate to="/auth" />}>
               <Route index element={<Dashboard />} />
+              <Route path="travelers" element={<Customer360 defaultView="all" />} />
+              <Route path="all-travelers" element={<Customer360 defaultView="all" />} />
               <Route path="enquiries" element={<Customer360 defaultView="enquiries" />} />
               <Route path="confirmed" element={<Customer360 defaultView="confirmed" />} />
               <Route path="past-travelers" element={<Customer360 defaultView="past" />} />
@@ -79,7 +81,7 @@ function App() {
               <Route path="organization" element={<Settings defaultTab="members" />} />
               
               {/* Backward-compatible routes */}
-              <Route path="customers" element={<Customer360 defaultView="enquiries" />} />
+              <Route path="customers" element={<Customer360 defaultView="all" />} />
               <Route path="inventory" element={<TripInventory />} />
               <Route path="content" element={<ContentCommandCentre />} />
               <Route path="manual" element={<UserManual />} />

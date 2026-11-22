@@ -116,6 +116,7 @@ export default function Layout() {
 
   const navItems = [
     { to: '/', label: 'Overview', icon: LayoutGrid, end: true },
+    { to: '/travelers', label: 'All travelers', icon: Users, badge: allData.customers?.length > 0 ? allData.customers.length : undefined },
     { to: '/enquiries', label: 'Enquiries', icon: Mail, badge: enquiryCount > 0 ? enquiryCount : undefined },
     { to: '/confirmed', label: 'Confirmed travelers', icon: UserCheck },
     { to: '/past-travelers', label: 'Past travelers', icon: RotateCcw },
@@ -128,10 +129,11 @@ export default function Layout() {
   const getBreadcrumbLabel = () => {
     const path = location.pathname;
     if (path === '/' || path === '') return 'Overview';
+    if (path.startsWith('/travelers') || path.startsWith('/all-travelers')) return 'All travelers';
     if (path.startsWith('/enquiries') || (path.startsWith('/customers') && location.search.includes('view=enquiries'))) return 'Enquiries';
     if (path.startsWith('/confirmed') || (path.startsWith('/customers') && location.search.includes('view=confirmed'))) return 'Confirmed travelers';
     if (path.startsWith('/past-travelers') || (path.startsWith('/customers') && location.search.includes('view=past'))) return 'Past travelers';
-    if (path.startsWith('/customers')) return 'Enquiries';
+    if (path.startsWith('/customers')) return 'All travelers';
     if (path.startsWith('/experiences') || path.startsWith('/inventory')) return 'Experiences';
     if (path.startsWith('/organization') || path.startsWith('/settings')) return 'Organization';
     if (path.startsWith('/content')) return 'Marketing & Content';

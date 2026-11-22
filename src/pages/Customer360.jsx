@@ -48,25 +48,33 @@ import {
 } from '../services/api';
 import { useDialog } from '../Store';
 import InvoiceGenerator, { BOOKING_TYPES, TIER_OPTIONS } from '../components/InvoiceGenerator';
+import CampaignComposerModal from '../components/CampaignComposerModal';
 import { 
   getNextInvoiceId, 
   recordGeneratedInvoiceId, 
   saveTravelerInvoiceSettings, 
   getTravelerInvoiceSettings 
 } from '../services/invoiceService';
-import { exportCustomersToCsv } from '../services/exportService';
+import { 
+  exportCustomersToCsv, 
+  exportCampaignAudienceCsv,
+  resolvePackageDescription,
+  resolvePickupLocation,
+  resolveCustomerTrip
+} from '../services/exportService';
 
-export default function Customer360({ defaultView = 'confirmed' }) {
+export default function Customer360({ defaultView = 'all' }) {
   const { showAlert, showConfirm } = useDialog();
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Active Lifecycle View: 'enquiries' | 'confirmed' | 'past'
+  // Active Lifecycle View: 'all' | 'enquiries' | 'confirmed' | 'past'
   const determineInitialView = () => {
     if (location.pathname.includes('confirmed')) return 'confirmed';
     if (location.pathname.includes('past')) return 'past';
     if (location.pathname.includes('enquiries')) return 'enquiries';
-    return defaultView || 'confirmed';
+    if (location.pathname.includes('travelers') || location.pathname.includes('all') || location.pathname.includes('customers')) return 'all';
+    return defaultView || 'all';
   };
 
   const [activeTab, setActiveTab] = useState(determineInitialView());
@@ -89,6 +97,10 @@ export default function Customer360({ defaultView = 'confirmed' }) {
   // Invoice Studio Modal State (Test Mode Sandbox)
   const [isInvoiceStudioOpen, setIsInvoiceStudioOpen] = useState(false);
   const [invoiceStudioCustomer, setInvoiceStudioCustomer] = useState(null);
+
+  // Email Campaign Studio & Audience Selection State
+  const [isCampaignModalOpen, setIsCampaignModalOpen] = useState(false);
+  const [selectedCustomerIds, setSelectedCustomerIds] = useState([]);
   
   // 4-Section Customer Modal State (100% logic and fields preserved)
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -472,10 +484,12 @@ export default function Customer360({ defaultView = 'confirmed' }) {
     return t ? t.name : 'Expedition Route';
   };
 
-  // Determine current active list
-  const currentList = activeTab === 'enquiries' 
-    ? enquiriesList 
-    : (activeTab === 'confirmed' ? confirmedList : pastList);
+  // Determine current active list (All database travelers vs lifecycle views)
+  const currentList = activeTab === 'all'
+    ? customers
+    : (activeTab === 'enquiries' 
+        ? enquiriesList 
+        : (activeTab === 'confirmed' ? confirmedList : pastList));
 
   // Apply search and filter
   const filteredList = currentList.filter(item => {
@@ -496,10 +510,30 @@ export default function Customer360({ defaultView = 'confirmed' }) {
       
       {/* ─── 1. TOP VIEW SWITCHER TABS ─── */}
       <div className="flex items-center gap-1 p-1 bg-white border border-[#EBECEB] rounded-xl w-full sm:w-fit overflow-x-auto no-scrollbar shadow-2xs">
+        {/* Collective Master Directory Tab: Culmination of all database travelers */}
+        <button
+          type="button"
+          onClick={() => { setActiveTab('all'); navigate('/travelers'); }}
+          className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
+            activeTab === 'all'
+              ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
+              : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
+          }`}
+        >
+          <Users size={14} className="shrink-0" />
+          <span className="hidden sm:inline">All travelers</span>
+          <span className="sm:hidden">All</span>
+          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-all ${
+            activeTab === 'all' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
+          }`}>
+            {customers.length}
+          </span>
+        </button>
+
         <button
           type="button"
           onClick={() => { setActiveTab('enquiries'); navigate('/enquiries'); }}
-          className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer ${
+          className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
             activeTab === 'enquiries'
               ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
@@ -518,7 +552,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         <button
           type="button"
           onClick={() => { setActiveTab('confirmed'); navigate('/confirmed'); }}
-          className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer ${
+          className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
             activeTab === 'confirmed'
               ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
@@ -537,7 +571,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         <button
           type="button"
           onClick={() => { setActiveTab('past'); navigate('/past-travelers'); }}
-          className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer ${
+          className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
             activeTab === 'past'
               ? 'bg-[#1E5338] text-white shadow-xs font-semibold'
               : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F8F9FA]'
@@ -561,11 +595,13 @@ export default function Customer360({ defaultView = 'confirmed' }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
+            {activeTab === 'all' && 'Every traveler who walked the trail with us.'}
             {activeTab === 'enquiries' && 'Every great journey begins here.'}
             {activeTab === 'confirmed' && 'Great trips. Well-prepared travelers.'}
             {activeTab === 'past' && "The journey doesn't end here."}
           </h1>
           <p className="text-xs text-[#6B7280] mt-1 font-normal">
+            {activeTab === 'all' && `Culmination of all ${customers.length} travelers and prospective leads in the CRM database.`}
             {activeTab === 'enquiries' && `Manage ${activeEnquiriesCount} prospective leads in queue.`}
             {activeTab === 'confirmed' && `Active logistics for ${confirmedCount} confirmed travelers across ${trips.length} expeditions.`}
             {activeTab === 'past' && `Historical record of ${pastCount} completed expedition journeys.`}
@@ -573,6 +609,22 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {/* Email Campaign Studio Dynamic Icon Button */}
+          <button
+            type="button"
+            onClick={() => setIsCampaignModalOpen(true)}
+            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-[#EBECEB] hover:border-[#1E5338]/30 hover:bg-[#F8FAF9] text-[#1E5338] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group relative"
+            title={`Launch Email Campaign Studio (${selectedCustomerIds.length > 0 ? selectedCustomerIds.length : filteredList.length} recipients)`}
+            aria-label="Email Campaign Studio"
+          >
+            <Send size={16} className="text-[#1E5338] transition-transform duration-200 ease-out group-hover:rotate-12 group-hover:scale-110" />
+            {selectedCustomerIds.length > 0 && (
+              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#1E5338] text-white text-[9px] font-bold flex items-center justify-center ring-2 ring-white">
+                {selectedCustomerIds.length}
+              </span>
+            )}
+          </button>
+
           {/* Invoice Studio Icon Button */}
           <button
             type="button"
@@ -657,6 +709,29 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                   </span>
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsExportMenuOpen(false);
+                    const targets = selectedCustomerIds.length > 0 
+                      ? customers.filter(c => selectedCustomerIds.includes(c.id))
+                      : filteredList;
+                    exportCampaignAudienceCsv(targets, trips);
+                    showAlert('Campaign Export', `Exported ${targets.length} recipients to targeted email marketing CSV.`, 'success');
+                  }}
+                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#EAF3ED] text-[#111827] flex flex-col gap-0.5 cursor-pointer transition-colors"
+                >
+                  <span className="font-semibold text-xs flex items-center justify-between">
+                    <span>Campaign Audience (.csv)</span>
+                    <span className="text-[10px] font-mono text-[#1E5338] bg-[#EAF3ED] px-1.5 py-0.2 rounded font-bold">
+                      Targeted
+                    </span>
+                  </span>
+                  <span className="text-[10.5px] text-[#6B7280]">
+                    Mailchimp / Hostinger format
+                  </span>
+                </button>
+
                 <div className="my-1 border-t border-[#F1F5F9]" />
 
                 <button
@@ -700,6 +775,29 @@ export default function Customer360({ defaultView = 'confirmed' }) {
 
       {/* ─── 3. TOP 4 METRICS CARDS (COMPACT 2x2 ON MOBILE, 4-COL ON DESKTOP) ─── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        
+        {activeTab === 'all' && (
+          <>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">{customers.length}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Total registered travelers</span>
+            </div>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">
+                {customers.filter(c => c.email && c.email.includes('@')).length}
+              </h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Campaign reach (Verified email)</span>
+            </div>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">{confirmedCount + pastCount}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Confirmed &amp; past travelers</span>
+            </div>
+            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
+              <h3 className="text-2xl sm:text-3xl font-serif text-[#111827]">₹{lifetimeValue.toLocaleString('en-IN')}</h3>
+              <span className="text-[10px] sm:text-xs text-[#6B7280]">Cumulative booking value</span>
+            </div>
+          </>
+        )}
         
         {activeTab === 'enquiries' && (
           <>
@@ -770,10 +868,16 @@ export default function Customer360({ defaultView = 'confirmed' }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-4 text-xs">
           <span className="font-semibold text-[#1E5338]">
+            {activeTab === 'all' && `All database travelers (${filteredList.length})`}
             {activeTab === 'enquiries' && `All enquiries (${filteredList.length})`}
             {activeTab === 'confirmed' && `Confirmed bookings (${filteredList.length})`}
             {activeTab === 'past' && `Past travelers directory (${filteredList.length})`}
           </span>
+          {selectedCustomerIds.length > 0 && (
+            <span className="text-[11px] font-bold text-[#1E5338] bg-[#EAF3ED] px-2 py-0.5 rounded-full">
+              {selectedCustomerIds.length} selected for campaign
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -806,30 +910,55 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         
         <div className="flex-1 bg-white border border-[#EBECEB] rounded-2xl shadow-2xs overflow-hidden">
           <div className="overflow-x-auto touch-pan-x no-scrollbar sm:no-scrollbar-none">
-            <table className="w-full text-left text-xs min-w-[680px]">
+            <table className="w-full text-left text-xs min-w-[760px]">
               
               <thead>
                 <tr className="border-b border-[#EBECEB] text-[11px] font-medium text-[#6B7280] bg-[#F8F9FA]">
-                  <th className="py-2.5 px-4 font-medium">Traveler</th>
-                  <th className="py-2.5 px-4 font-medium">Expedition route</th>
+                  <th className="py-2.5 px-3 w-10 text-center">
+                    <input
+                      type="checkbox"
+                      checked={filteredList.length > 0 && filteredList.every(c => selectedCustomerIds.includes(c.id))}
+                      onChange={() => {
+                        const allIds = filteredList.map(c => c.id);
+                        const isAll = allIds.every(id => selectedCustomerIds.includes(id));
+                        if (isAll) {
+                          setSelectedCustomerIds(prev => prev.filter(id => !allIds.includes(id)));
+                        } else {
+                          setSelectedCustomerIds(prev => Array.from(new Set([...prev, ...allIds])));
+                        }
+                      }}
+                      className="w-4 h-4 rounded text-[#1E5338] focus:ring-[#1E5338] border-[#D1D5DB] cursor-pointer"
+                      title="Select all travelers in this view for email campaign"
+                      aria-label="Select all"
+                    />
+                  </th>
+                  <th className="py-2.5 px-4 font-medium">Traveler &amp; Contact</th>
+                  <th className="py-2.5 px-4 font-medium">Last Package / Experience</th>
                   <th className="py-2.5 px-4 font-medium">Status</th>
                   <th className="py-2.5 px-4 font-medium">Amount (₹)</th>
                   <th className="py-2.5 px-4 font-medium">Invoice / Dates</th>
-                  <th className="py-2.5 px-4 w-10 text-right"></th>
+                  <th className="py-2.5 px-4 w-14 text-right"></th>
                 </tr>
               </thead>
 
               <tbody className="divide-y divide-[#EBECEB]">
                 {filteredList.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-xs text-[#9CA3AF]">
+                    <td colSpan={7} className="py-12 text-center text-xs text-[#9CA3AF]">
                       No travelers found matching your criteria.
                     </td>
                   </tr>
                 ) : (
                   filteredList.map((item) => {
-                    const tripName = getTripName(item.interested_trip_id);
+                    const matchedTrip = trips.find(t => 
+                      String(t.id) === String(item.interested_trip_id) ||
+                      (item.trip && t.name?.toLowerCase() === item.trip.toLowerCase())
+                    ) || null;
+                    const packageDesc = resolvePackageDescription(item, matchedTrip);
+                    const transitHub = resolvePickupLocation(item, matchedTrip);
+
                     const isSelected = selectedEnquiry?.id === item.id;
+                    const isChecked = selectedCustomerIds.includes(item.id);
                     const amount = item.amount_paid || item.total_amount || 0;
 
                     return (
@@ -837,28 +966,62 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                         key={item.id}
                         onClick={() => setSelectedEnquiry(item)}
                         className={`row-interactive cursor-pointer select-none relative ${
-                          isSelected 
-                            ? 'bg-gradient-to-r from-[#EAF3ED]/90 via-[#F3F8F5] to-white shadow-xs font-medium' 
-                            : 'hover:bg-[#F8F9FA] hover:translate-x-0.5'
+                          isChecked 
+                            ? 'bg-[#EAF3ED]/60 font-medium' 
+                            : (isSelected 
+                                ? 'bg-gradient-to-r from-[#EAF3ED]/90 via-[#F3F8F5] to-white shadow-xs font-medium' 
+                                : 'hover:bg-[#F8F9FA] hover:translate-x-0.5')
                         }`}
                       >
+                        {/* Checkbox */}
+                        <td className="py-3.5 px-3 text-center" onClick={e => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => {
+                              setSelectedCustomerIds(prev => 
+                                prev.includes(item.id) 
+                                  ? prev.filter(id => id !== item.id) 
+                                  : [...prev, item.id]
+                              );
+                            }}
+                            className="w-4 h-4 rounded text-[#1E5338] focus:ring-[#1E5338] border-[#D1D5DB] cursor-pointer"
+                            aria-label={`Select ${item.name}`}
+                          />
+                        </td>
+
+                        {/* Traveler Personal Info */}
                         <td className="py-3.5 px-4 relative">
                           {isSelected && (
                             <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#1E5338] transition-all" />
                           )}
                           <span className="font-semibold text-[#111827] block">{item.name}</span>
-                          <span className="text-[#6B7280] text-[11px]">
-                            {item.email || item.phone || 'No direct contact'}
+                          <span className="text-[#6B7280] text-[11px] flex items-center gap-1.5 truncate max-w-[220px]">
+                            {item.email ? (
+                              <span className="text-emerald-800 font-medium truncate">{item.email}</span>
+                            ) : (
+                              <span className="text-amber-700 italic">No email</span>
+                            )}
+                            {item.phone && <span className="text-gray-300">·</span>}
+                            {item.phone && <span>{item.phone}</span>}
                           </span>
                         </td>
 
+                        {/* Last Package & Gateway Hub */}
                         <td className="py-3.5 px-4">
-                          <span className="font-medium text-[#111827] block">{tripName}</span>
-                          <span className="text-[#6B7280] text-[11px]">
-                            {item.group_size || 1} pax · {item.lead_source || 'Direct'}
+                          <span className="font-medium text-[#111827] block truncate max-w-[240px]" title={packageDesc}>
+                            {packageDesc}
+                          </span>
+                          <span className="text-[#6B7280] text-[11px] flex items-center gap-1.5">
+                            <span className="font-semibold text-[#1E5338]">{item.group_size || 1} pax</span>
+                            <span className="text-gray-300">·</span>
+                            <span className="truncate max-w-[130px]">{transitHub}</span>
+                            <span className="text-gray-300">·</span>
+                            <span>{item.lead_source || 'Direct'}</span>
                           </span>
                         </td>
 
+                        {/* Status */}
                         <td className="py-3.5 px-4" onClick={e => e.stopPropagation()}>
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <select
@@ -894,6 +1057,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                           </div>
                         </td>
 
+                        {/* Financial Amounts */}
                         <td className="py-3.5 px-4 font-semibold text-[#111827]">
                           <div>
                             <span>₹{parseFloat(amount).toLocaleString('en-IN')}</span>
@@ -905,6 +1069,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                           </div>
                         </td>
 
+                        {/* Invoice ID / Traveled or Scheduled Dates */}
                         <td className="py-3.5 px-4 text-[#6B7280]">
                           <span className="font-mono text-[11px] block text-[#111827]">
                             {item.invoice_number || (item.invoice_pdf_url?.match(/INV-\d+/i)?.[0]?.toUpperCase()) || `INV-${String(item.id).slice(0, 5)}`}
@@ -920,8 +1085,24 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                           </span>
                         </td>
 
+                        {/* Individual Row Actions */}
                         <td className="py-3.5 px-4 text-right" onClick={e => e.stopPropagation()}>
                           <div className="flex items-center justify-end gap-1.5">
+                            {/* Quick Compose Email for this single traveler */}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedCustomerIds([item.id]);
+                                setIsCampaignModalOpen(true);
+                              }}
+                              className="w-7 h-7 rounded-lg bg-white border border-[#E5E7EB] hover:border-[#1E5338]/30 hover:bg-[#EAF3ED] text-[#4B5563] hover:text-[#1E5338] flex items-center justify-center transition-all shadow-2xs cursor-pointer group active:scale-90"
+                              title={`Compose personalized email campaign for ${item.name}`}
+                              aria-label="Compose campaign email"
+                            >
+                              <Send size={12} className="transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110" />
+                            </button>
+
+                            {/* Open Invoice Studio */}
                             <button
                               type="button"
                               onClick={() => {
@@ -935,6 +1116,7 @@ export default function Customer360({ defaultView = 'confirmed' }) {
                               <FileText size={13} className="transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" />
                             </button>
 
+                            {/* Edit Dossier */}
                             <button 
                               type="button" 
                               onClick={() => handleOpenEditModal(item)}
@@ -1693,7 +1875,67 @@ export default function Customer360({ defaultView = 'confirmed' }) {
         onInvoiceSaved={() => loadData()}
       />
 
-      {/* ─── 9. FLOATING QUICK ACTION BUTTON (MOBILE-ONLY FOR SMOOTH ZERO-SCROLL CREATION) ─── */}
+      {/* ─── 9. EMAIL CAMPAIGN COMPOSER STUDIO MODAL ─── */}
+      <CampaignComposerModal
+        isOpen={isCampaignModalOpen}
+        onClose={() => setIsCampaignModalOpen(false)}
+        selectedTravelers={
+          selectedCustomerIds.length > 0 
+            ? customers.filter(c => selectedCustomerIds.includes(c.id))
+            : filteredList
+        }
+        trips={trips}
+      />
+
+      {/* ─── 10. FLOATING CAMPAIGN AUDIENCE ACTION BAR (MAILCHIMP / RESEND STYLE) ─── */}
+      {selectedCustomerIds.length > 0 && (
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#111827] text-white px-4 sm:px-6 py-3 rounded-2xl shadow-2xl border border-white/10 flex items-center gap-3 sm:gap-4 animate-in slide-in-from-bottom-5 duration-200 max-w-[95vw]">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="font-bold text-white whitespace-nowrap">
+              {selectedCustomerIds.length} {selectedCustomerIds.length === 1 ? 'traveler' : 'travelers'} selected
+            </span>
+          </div>
+
+          <div className="h-4 w-[1px] bg-white/20 hidden sm:block" />
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsCampaignModalOpen(true)}
+              className="px-3.5 sm:px-4 py-1.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+            >
+              <Send size={13} className="shrink-0" />
+              <span className="whitespace-nowrap">Compose Campaign</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const selected = customers.filter(c => selectedCustomerIds.includes(c.id));
+                exportCampaignAudienceCsv(selected, trips);
+                showAlert('Audience Exported', `Exported ${selected.length} travelers to targeted campaign CSV.`, 'success');
+              }}
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-medium flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+              title="Export selected recipients to targeted campaign CSV"
+            >
+              <Download size={13} className="shrink-0" />
+              <span className="hidden sm:inline whitespace-nowrap">Export Segment</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSelectedCustomerIds([])}
+              className="p-1.5 rounded-xl text-white/60 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              title="Deselect all"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ─── 11. FLOATING QUICK ACTION BUTTON (MOBILE-ONLY FOR SMOOTH ZERO-SCROLL CREATION) ─── */}
       <button
         type="button"
         onClick={() => handleOpenCreateModal()}
