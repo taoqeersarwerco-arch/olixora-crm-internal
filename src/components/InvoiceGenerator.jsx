@@ -2423,40 +2423,49 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+            {/* 1. Print / Save PDF Icon Button */}
             <button
               type="button"
               onClick={handleNativePrint}
-              className="px-3 py-2 sm:px-4 sm:py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#374151] flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-h-[42px]"
-              title="Open browser print / Save as Vector PDF"
+              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#E5E7EB] hover:border-[#1E5338]/30 bg-white hover:bg-[#F8FAF9] text-[#374151] hover:text-[#1E5338] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              title="Print Vector Invoice / Save as PDF"
+              aria-label="Print or save as PDF"
             >
-              <Printer size={14} />
-              <span>Print / PDF</span>
+              <Printer size={17} className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-110" />
             </button>
 
+            {/* 2. Share Voucher & Invoice Email Icon Button */}
             <button
               type="button"
               onClick={() => setIsShareModalOpen(true)}
-              className="px-3 py-2 sm:px-4 sm:py-2 rounded-xl border border-[#1E5338]/30 bg-[#EAF3ED]/70 hover:bg-[#EAF3ED] text-xs font-semibold text-[#1E5338] flex items-center justify-center gap-1.5 transition-colors cursor-pointer min-h-[42px]"
+              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#1E5338]/30 bg-[#EAF3ED]/70 hover:bg-[#EAF3ED] text-[#1E5338] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
               title="Share Booking Confirmation & Invoice via Hostinger Domain Email"
+              aria-label="Share voucher via email"
             >
-              <Send size={14} />
-              <span>Share</span>
+              <Send size={16} className="transition-transform duration-200 ease-out group-hover:rotate-12 group-hover:scale-110" />
             </button>
 
+            {/* 3. Primary Generate & Associate / Download PDF Button */}
             <button
               type="button"
               disabled={isGeneratingPdf}
               onClick={handleGenerateInvoice}
-              className="col-span-2 sm:col-span-1 px-4 sm:px-5 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs hover:shadow transition-all cursor-pointer min-h-[42px]"
+              className="h-9.5 sm:h-10 px-3.5 sm:px-4 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50 group"
+              title={activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate & Associate Invoice (PDF)' : 'Download Test PDF'}
+              aria-label="Generate & Associate Invoice"
             >
-              <Download size={14} className={isGeneratingPdf ? 'animate-bounce' : ''} />
-              <span>
+              {isGeneratingPdf ? (
+                <RefreshCw size={16} className="animate-spin" />
+              ) : (
+                <Download size={16} className="transition-transform duration-200 ease-out group-hover:translate-y-0.5 group-active:scale-90" />
+              )}
+              <span className="hidden sm:inline font-semibold text-xs">
                 {isGeneratingPdf
-                  ? 'Generating PDF...'
+                  ? 'Generating...'
                   : (activeMode === 'live' && selectedCustomerId !== 'sample_canva'
-                      ? 'Generate & Associate Invoice (PDF)'
-                      : 'Download Test PDF')}
+                      ? 'Generate & Associate'
+                      : 'Download PDF')}
               </span>
             </button>
           </div>

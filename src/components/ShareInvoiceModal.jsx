@@ -674,28 +674,36 @@ export default function ShareInvoiceModal({
         <div className="px-4 sm:px-6 py-3 sm:py-3.5 border-t border-[#EBECEB] bg-white flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 safe-bottom">
           
           {/* Left Actions: Copy Branded Design vs Plain Text vs WhatsApp */}
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
             
             {/* Primary Copy Button: Copies Rich HTML directly to clipboard with full inline styles */}
             <button
               type="button"
               onClick={handleCopyRichHtml}
-              className="px-3.5 py-2 rounded-xl border border-[#054E2B]/40 bg-[#EAF3ED] hover:bg-[#D8EADB] text-xs font-bold text-[#054E2B] flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-              title="Copy the full branded design (official logo, colors, cards, tables) to paste into Outlook or Hostinger Webmail"
+              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#054E2B]/30 bg-[#EAF3ED] hover:bg-[#D8EADB] text-[#054E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              title={copiedRich ? 'Design copied to clipboard' : 'Copy branded HTML email (paste into Outlook/Hostinger Webmail)'}
+              aria-label="Copy branded email"
             >
-              {copiedRich ? <Check size={14} className="text-emerald-700" /> : <Copy size={14} />}
-              <span>{copiedRich ? 'Design copied to clipboard' : 'Copy branded email'}</span>
+              {copiedRich ? (
+                <Check size={16} className="text-emerald-700 animate-in zoom-in" />
+              ) : (
+                <Copy size={16} className="transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6" />
+              )}
             </button>
 
             {/* Secondary Copy Button: Plain Text */}
             <button
               type="button"
               onClick={handleCopyPlainDraft}
-              className="px-2.5 py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-medium text-[#4B5563] flex items-center justify-center gap-1 transition-colors cursor-pointer"
-              title="Copy plain text for WhatsApp or SMS"
+              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#E5E7EB] hover:border-[#D1D5DB] bg-white hover:bg-[#F8F9FA] text-[#4B5563] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              title={copiedPlain ? 'Plain text copied to clipboard' : 'Copy plain text (for SMS or WhatsApp)'}
+              aria-label="Copy plain text"
             >
-              {copiedPlain ? <Check size={13} className="text-emerald-700" /> : <FileText size={13} />}
-              <span>{copiedPlain ? 'Copied' : 'Plain Text'}</span>
+              {copiedPlain ? (
+                <Check size={15} className="text-emerald-700 animate-in zoom-in" />
+              ) : (
+                <FileText size={16} className="transition-transform duration-200 ease-out group-hover:scale-110" />
+              )}
             </button>
 
             {/* WhatsApp Link */}
@@ -704,11 +712,11 @@ export default function ShareInvoiceModal({
                 href={whatsAppUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50 text-xs font-semibold text-emerald-800 flex items-center justify-center gap-1.5 transition-colors"
+                className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-emerald-200 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-800 flex items-center justify-center shadow-2xs transition-all active:scale-90 group"
                 title="Send confirmation via WhatsApp Web"
+                aria-label="Send via WhatsApp Web"
               >
-                <MessageSquare size={13} />
-                <span>WhatsApp</span>
+                <MessageSquare size={16} className="transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-6" />
               </a>
             )}
 
@@ -716,19 +724,20 @@ export default function ShareInvoiceModal({
             <button
               type="button"
               onClick={handleOpenMailClient}
-              className="p-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs text-[#6B7280] hover:text-[#111827] transition-colors cursor-pointer"
+              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#E5E7EB] hover:border-[#D1D5DB] bg-white hover:bg-[#F8F9FA] text-[#6B7280] hover:text-[#111827] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
               title="Open default email application"
+              aria-label="Open mail client"
             >
-              <ExternalLink size={14} />
+              <ExternalLink size={16} className="transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </button>
           </div>
 
           {/* Right Actions: Cancel / Send via Hostinger */}
-          <div className="flex items-center gap-2.5 w-full sm:w-auto">
+          <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#6B7280] transition-colors cursor-pointer"
+              className="h-9.5 sm:h-10 px-4 rounded-xl border border-[#E5E7EB] hover:bg-[#F8F9FA] text-xs font-semibold text-[#6B7280] hover:text-[#111827] transition-colors cursor-pointer active:scale-95"
             >
               Close
             </button>
@@ -737,17 +746,19 @@ export default function ShareInvoiceModal({
               type="button"
               disabled={isSending || !recipientEmail}
               onClick={handleSendViaHostinger}
-              className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-[#054E2B] hover:bg-[#03381F] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs hover:shadow transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              className="h-9.5 sm:h-10 px-4 sm:px-5 rounded-xl bg-[#054E2B] hover:bg-[#03381F] text-white text-xs font-semibold flex items-center justify-center gap-2 shadow-xs hover:shadow transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group active:scale-95"
+              title="Relay official branded voucher directly via Hostinger SMTP (bookings@olixoratravels.com)"
+              aria-label="Send via Hostinger SMTP"
             >
               {isSending ? (
                 <>
-                  <RefreshCw size={14} className="animate-spin" />
-                  <span>Connecting to Hostinger...</span>
+                  <RefreshCw size={15} className="animate-spin" />
+                  <span className="hidden sm:inline">Connecting...</span>
                 </>
               ) : (
                 <>
-                  <Send size={14} />
-                  <span>Send via Hostinger SMTP</span>
+                  <Send size={15} className="transition-transform duration-200 ease-out group-hover:rotate-12 group-hover:scale-110" />
+                  <span className="hidden sm:inline">Send via Hostinger SMTP</span>
                 </>
               )}
             </button>
