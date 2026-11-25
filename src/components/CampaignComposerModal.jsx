@@ -32,6 +32,7 @@ import {
   copyTextToClipboard 
 } from '../services/emailService.js';
 import { exportCampaignAudienceCsv } from '../services/exportService.js';
+import { useBodyScrollLock } from '../hooks/useMobileViewport.js';
 
 export default function CampaignComposerModal({
   isOpen,
@@ -40,6 +41,8 @@ export default function CampaignComposerModal({
   trips = []
 }) {
   if (!isOpen) return null;
+
+  useBodyScrollLock(true);
 
   // Selected Starter Key & Code State
   const [selectedStarterKey, setSelectedStarterKey] = useState('DARJEELING_QUEEN_OF_HILLS');
@@ -55,6 +58,7 @@ export default function CampaignComposerModal({
     selectedTravelers[0]?.id || null
   );
   const [previewDevice, setPreviewDevice] = useState('desktop'); // 'desktop' | 'mobile'
+  const [mobileStudioTab, setMobileStudioTab] = useState('code'); // 'code' | 'preview'
 
   // Async Dispatch States
   const [isSending, setIsSending] = useState(false);
@@ -241,10 +245,10 @@ export default function CampaignComposerModal({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#163E2B]/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#163E2B]/60 backdrop-blur-xs animate-in fade-in duration-200">
       
       {/* Modal Container */}
-      <div className="bg-[#FFFDF9] border border-[#E6DFD1] rounded-2xl sm:rounded-3xl shadow-2xl flex flex-col w-full max-w-7xl h-[94vh] sm:h-[92vh] overflow-hidden animate-in zoom-in-95 duration-200">
+      <div className="bg-[#FFFFFF] border border-[#E2D9C8] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col w-full max-w-7xl h-[96dvh] sm:h-[92vh] overflow-hidden animate-modal-sheet sm:animate-modal-desktop">
         
         {/* ─── 1. STUDIO HEADER ─── */}
         <div className="px-4 sm:px-6 py-3 border-b border-[#E6DFD1] bg-[#F7F3EA] flex items-center justify-between gap-3 shrink-0">
@@ -332,11 +336,39 @@ export default function CampaignComposerModal({
           )}
         </div>
 
+        {/* ─── MOBILE STUDIO WORKSPACE SWITCHER (<1024px) ─── */}
+        <div className="lg:hidden px-3 py-2 bg-[#FDFBF7] border-b border-[#E2D9C8] flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setMobileStudioTab('code')}
+            className={`tab-pill flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
+              mobileStudioTab === 'code'
+                ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
+                : 'bg-[#F5EFE4] text-[#5C584F] hover:text-[#163E2B]'
+            }`}
+          >
+            <Code size={14} />
+            <span>Code &amp; Tags</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileStudioTab('preview')}
+            className={`tab-pill flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
+              mobileStudioTab === 'preview'
+                ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
+                : 'bg-[#F5EFE4] text-[#5C584F] hover:text-[#163E2B]'
+            }`}
+          >
+            <Eye size={14} />
+            <span>Live Preview</span>
+          </button>
+        </div>
+
         {/* ─── 3. SPLIT WORKBENCH: CODE CANVAS (LEFT) VS SANDBOX PREVIEW (RIGHT) ─── */}
-        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-[#FDFBF7]">
+        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-[#FDFBF7]">
           
           {/* LEFT COLUMN: CODE INJECTION CANVAS (6 cols) */}
-          <div className="lg:col-span-6 border-r border-[#E6DFD1] bg-[#F7F3EA] flex flex-col overflow-y-auto p-4 gap-3">
+          <div className={`lg:col-span-6 lg:border-r border-[#E2D9C8] bg-[#F5EFE4] flex-col overflow-y-auto p-3.5 sm:p-4 gap-3 ${mobileStudioTab === 'code' ? 'flex' : 'hidden lg:flex'}`}>
             
             {/* Quick Starters Selector Bar */}
             <div>
@@ -457,7 +489,7 @@ export default function CampaignComposerModal({
           </div>
 
           {/* RIGHT COLUMN: REAL-TIME SANDBOXED PREVIEW (6 cols) */}
-          <div className="lg:col-span-6 flex flex-col overflow-hidden bg-[#F7F3EA]">
+          <div className={`lg:col-span-6 flex-col overflow-hidden bg-[#F5EFE4] ${mobileStudioTab === 'preview' ? 'flex' : 'hidden lg:flex'}`}>
             
             {/* Preview Toolbar */}
             <div className="px-4 py-2.5 border-b border-[#D4CBB8] bg-[#FFFDF9] flex items-center justify-between gap-3 shrink-0">

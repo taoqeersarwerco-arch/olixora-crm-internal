@@ -729,8 +729,91 @@ export default function TripInventory() {
                 </button>
               </div>
 
-              {/* Roster Table */}
-              <div className="overflow-x-auto border border-[#E6DFD1] rounded-xl">
+              {/* Assigned Travelers Roster (Mobile Cards + Desktop Table) */}
+              <div className="sm:hidden border border-[#E2D9C8] rounded-xl divide-y divide-[#E2D9C8] overflow-hidden">
+                {displayedExpTravelers.length === 0 ? (
+                  <div className="py-8 px-4 text-center text-xs text-[#8C857B]">
+                    No travelers match this filter.
+                  </div>
+                ) : (
+                  displayedExpTravelers.map((cust) => {
+                    const total = parseFloat(cust.total_amount || 0);
+                    const disc = parseFloat(cust.budget || 0);
+                    const net = Math.max(0, total - disc);
+                    const paid = parseFloat(cust.amount_paid || 0);
+                    const due = Math.max(0, net - paid);
+                    const invNumber = cust.invoice_number || (cust.invoice_pdf_url?.match(/INV-\d+/i)?.[0]?.toUpperCase()) || `INV-${String(cust.id).slice(0, 5)}`;
+
+                    return (
+                      <div key={cust.id} className="p-3.5 bg-[#FFFFFF] flex flex-col gap-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <span
+                              onClick={() => navigate('/travelers')}
+                              className="font-bold text-sm text-[#163E2B] block truncate cursor-pointer"
+                            >
+                              {cust.name}
+                            </span>
+                            <span className="text-[11px] text-[#5C584F] block truncate">
+                              {cust.group_size || 1} pax · {cust.phone || cust.email || 'Direct'}
+                            </span>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                            String(cust.status || '').toLowerCase().includes('confirm')
+                              ? 'bg-[#FFEBE7] text-[#FF6F59]'
+                              : (String(cust.status || '').toLowerCase().includes('past')
+                                  ? 'bg-[#F5EFE4] text-[#5C584F]'
+                                  : 'bg-[#FFEBE7]/70 text-[#163E2B]')
+                          }`}>
+                            {cust.status}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between text-[11px] text-[#5C584F]">
+                          <span>
+                            {cust.travel_start_date
+                              ? `${cust.travel_start_date}${cust.travel_end_date ? ` → ${cust.travel_end_date}` : ''}`
+                              : 'Dates TBC'}
+                          </span>
+                          <span className="font-mono text-[11px] font-semibold text-[#163E2B]">
+                            Paid ₹{paid.toLocaleString('en-IN')} / ₹{net.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-[#E2D9C8]/70 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setInvoiceStudioCustomer(cust);
+                              setIsInvoiceStudioOpen(true);
+                            }}
+                            className="text-[11px] font-semibold text-[#163E2B] flex items-center gap-1 cursor-pointer"
+                          >
+                            <FileText size={13} />
+                            <span>{invNumber}</span>
+                          </button>
+
+                          {due > 0 ? (
+                            <button
+                              type="button"
+                              onClick={() => handleSettleCustomer(cust)}
+                              className="h-9 px-3 rounded-xl bg-[#163E2B] text-[#FDFBF7] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer active:scale-95"
+                            >
+                              <Check size={13} />
+                              <span>Settle ₹{due.toLocaleString('en-IN')}</span>
+                            </button>
+                          ) : (
+                            <span className="text-[11px] text-[#163E2B] font-semibold">Paid in full</span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Roster Table (Desktop/Tablet) */}
+              <div className="hidden sm:block overflow-x-auto border border-[#E2D9C8] rounded-xl">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-[#E6DFD1] text-[11px] font-medium text-[#6B8074] bg-[#FDFBF7]">
@@ -1035,23 +1118,71 @@ export default function TripInventory() {
             </div>
           </div>
 
-          {/* 4. MAIN EXPERIENCES TABLE */}
+          {/* 4. MAIN EXPERIENCES LIST (MOBILE CARDS + DESKTOP TABLE) */}
           <div className="bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-2xs overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Cards (<640px) */}
+            <div className="sm:hidden divide-y divide-[#E2D9C8]/70">
+              {filteredTrips.map((exp) => {
+                const percentBooked = Math.min(100, Math.round((exp.bookedPax / exp.capacityMax) * 100)) || 0;
+                return (
+                  <div
+                    key={exp.id}
+                    onClick={() => handleSelectExperience(exp)}
+                    className="p-4 flex flex-col gap-2.5 active:bg-[#F5EFE4]/70 cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="font-bold text-sm text-[#163E2B] block truncate">{exp.name}</span>
+                        <span className="text-[11px] text-[#5C584F]">
+                          {exp.product_category || 'Trek'} · {exp.days || 6}D / {exp.nights || 5}N
+                        </span>
+                      </div>
+                      <ArrowUpRight size={15} className="shrink-0 mt-0.5" />
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between text-[11px] text-[#5C584F] mb-1">
+                        <span>{exp.bookedPax} / {exp.capacityMax} pax</span>
+                        <span className="font-bold text-[#163E2B]">{percentBooked}% booked</span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-[#FFEBE7] overflow-hidden">
+                        <div style={{ width: `${percentBooked}%` }} className="h-full bg-[#FF6F59] rounded-full" />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="font-mono text-xs font-bold text-[#163E2B]">
+                        ₹{exp.totalCollected.toLocaleString('en-IN')}{' '}
+                        <span className="font-sans font-normal text-[10px] text-[#8C857B]">
+                          / ₹{exp.totalRevenue.toLocaleString('en-IN')} net
+                        </span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
+                        Active
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop/Tablet Table */}
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#E6DFD1] text-[11px] font-medium text-[#6B8074] bg-[#FDFBF7]">
-                    <th className="py-2.5 px-4 font-medium">Expedition route</th>
-                    <th className="py-2.5 px-4 font-medium">Category</th>
-                    <th className="py-2.5 px-4 font-medium">Duration</th>
-                    <th className="py-2.5 px-4 font-medium">Capacity booked</th>
-                    <th className="py-2.5 px-4 font-medium">Collected (₹)</th>
-                    <th className="py-2.5 px-4 font-medium">Status</th>
+                  <tr className="border-b border-[#E2D9C8] text-[11px] font-semibold text-[#5C584F] bg-[#FDFBF7]">
+                    <th className="py-2.5 px-4 font-semibold">Expedition route</th>
+                    <th className="py-2.5 px-4 font-semibold">Category</th>
+                    <th className="py-2.5 px-4 font-semibold">Duration</th>
+                    <th className="py-2.5 px-4 font-semibold">Capacity booked</th>
+                    <th className="py-2.5 px-4 font-semibold">Collected (₹)</th>
+                    <th className="py-2.5 px-4 font-semibold">Status</th>
                     <th className="py-2.5 px-4 w-10 text-right"></th>
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-[#E6DFD1]">
+                <tbody className="divide-y divide-[#E2D9C8]">
                   {filteredTrips.map((exp) => {
                     const percentBooked = Math.min(100, Math.round((exp.bookedPax / exp.capacityMax) * 100)) || 0;
                     return (
@@ -1065,16 +1196,16 @@ export default function TripInventory() {
                           <span className="font-semibold text-[#163E2B] block group-hover:text-[#163E2B] transition-colors">
                             {exp.name}
                           </span>
-                          <span className="text-[#6B8074] text-[11px]">{exp.days || 6} days · Himalayas</span>
+                          <span className="text-[#5C584F] text-[11px]">{exp.days || 6} days · Himalayas</span>
                         </td>
-                        <td className="py-3.5 px-4 text-[#2F4C3D]">
+                        <td className="py-3.5 px-4 text-[#5C584F]">
                           {exp.product_category || 'Trek'}
                         </td>
-                        <td className="py-3.5 px-4 text-[#2F4C3D]">
+                        <td className="py-3.5 px-4 text-[#5C584F]">
                           {exp.days || 6}D / {exp.nights || 5}N
                         </td>
                         <td className="py-3.5 px-4 w-48">
-                          <div className="flex items-center justify-between text-[11px] text-[#2F4C3D] mb-1">
+                          <div className="flex items-center justify-between text-[11px] text-[#5C584F] mb-1">
                             <span>{exp.bookedPax} / {exp.capacityMax} pax</span>
                             <span className="font-semibold text-[#163E2B]">{percentBooked}%</span>
                           </div>
@@ -1089,18 +1220,18 @@ export default function TripInventory() {
                           <span className="font-semibold text-[#163E2B] font-mono block">
                             ₹{exp.totalCollected.toLocaleString('en-IN')}
                           </span>
-                          <span className="text-[10px] text-[#6B8074] block">
+                          <span className="text-[10px] text-[#8C857B] block">
                             ₹{exp.totalRevenue.toLocaleString('en-IN')} net
                           </span>
                         </td>
                         <td className="py-3.5 px-4">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
                             Active
                           </span>
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                          <ArrowUpRight size={14} className="text-[#6B8074] group-hover:text-[#163E2B] inline-block" />
+                          <ArrowUpRight size={14} className="inline-block" />
                         </td>
                       </tr>
                     );
@@ -1109,7 +1240,7 @@ export default function TripInventory() {
               </table>
             </div>
 
-            <div className="p-4 border-t border-[#E6DFD1] flex items-center justify-between text-xs text-[#6B8074]">
+            <div className="p-4 border-t border-[#E2D9C8] flex items-center justify-between text-xs text-[#8C857B]">
               <span>Showing {filteredTrips.length} of {trips.length} active routes from database</span>
             </div>
           </div>

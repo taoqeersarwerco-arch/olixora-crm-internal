@@ -525,7 +525,7 @@ export default function Customer360({ defaultView = 'all' }) {
           <Users size={15} className="shrink-0" />
           <span className="hidden sm:inline">All travelers</span>
           <span className="sm:hidden">All</span>
-          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-all ${
+          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full transition-all ${
             activeTab === 'all' ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
           }`}>
             {customers.length}
@@ -544,7 +544,7 @@ export default function Customer360({ defaultView = 'all' }) {
           <Mail size={15} className="shrink-0" />
           <span className="hidden sm:inline">Enquiries</span>
           <span className="sm:hidden">Leads</span>
-          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-all ${
+          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full transition-all ${
             activeTab === 'enquiries' ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
           }`}>
             {activeEnquiriesCount}
@@ -563,7 +563,7 @@ export default function Customer360({ defaultView = 'all' }) {
           <UserCheck size={15} className="shrink-0" />
           <span className="hidden sm:inline">Confirmed travelers</span>
           <span className="sm:hidden">Confirmed</span>
-          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-all ${
+          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full transition-all ${
             activeTab === 'confirmed' ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
           }`}>
             {confirmedCount}
@@ -582,7 +582,7 @@ export default function Customer360({ defaultView = 'all' }) {
           <RotateCcw size={15} className="shrink-0" />
           <span className="hidden sm:inline">Past travelers</span>
           <span className="sm:hidden">Past</span>
-          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-all ${
+          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full transition-all ${
             activeTab === 'past' ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
           }`}>
             {pastCount}
@@ -666,7 +666,7 @@ export default function Customer360({ defaultView = 'all' }) {
                 >
                   <span className="font-semibold text-xs flex items-center justify-between">
                     <span>Export active view ({activeTab})</span>
-                    <span className="text-[10px] font-mono text-[#163E2B] bg-[#FFEBE7] border border-[#FF6F59]/30 px-1.5 py-0.2 rounded font-bold">
+                    <span className="text-[10px] font-mono text-[#163E2B] bg-[#FFEBE7] border border-[#FF6F59]/30 px-1.5 py-0.5 rounded font-bold">
                       {filteredList.length} rows
                     </span>
                   </span>
@@ -689,7 +689,7 @@ export default function Customer360({ defaultView = 'all' }) {
                 >
                   <span className="font-semibold text-xs flex items-center justify-between">
                     <span>Export all directories (.csv)</span>
-                    <span className="text-[10px] font-mono text-[#163E2B] bg-[#FFEBE7] border border-[#FF6F59]/30 px-1.5 py-0.2 rounded font-bold">
+                    <span className="text-[10px] font-mono text-[#163E2B] bg-[#FFEBE7] border border-[#FF6F59]/30 px-1.5 py-0.5 rounded font-bold">
                       {customers.length} total
                     </span>
                   </span>
@@ -712,7 +712,7 @@ export default function Customer360({ defaultView = 'all' }) {
                 >
                   <span className="font-semibold text-xs flex items-center justify-between">
                     <span>Campaign Audience (.csv)</span>
-                    <span className="text-[10px] font-mono text-[#163E2B] bg-[#FFEBE7] border border-[#FF6F59]/30 px-1.5 py-0.2 rounded font-bold">
+                    <span className="text-[10px] font-mono text-[#163E2B] bg-[#FFEBE7] border border-[#FF6F59]/30 px-1.5 py-0.5 rounded font-bold">
                       Targeted
                     </span>
                   </span>
@@ -901,7 +901,94 @@ export default function Customer360({ defaultView = 'all' }) {
       <div className="flex items-start gap-5 relative">
         
         <div className="flex-1 min-w-0 bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-sm overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]">
-          <div className="overflow-x-auto no-scrollbar">
+          {/* Mobile Tactile Card Directory (<640px) */}
+          <div className="sm:hidden divide-y divide-[#E2D9C8]/70">
+            {filteredList.length === 0 ? (
+              <div className="py-12 px-4 text-center text-xs text-[#8C857B]">
+                No travelers found matching your criteria.
+              </div>
+            ) : (
+              filteredList.map((item) => {
+                const matchedTrip = trips.find(t => 
+                  String(t.id) === String(item.interested_trip_id) ||
+                  (item.trip && t.name?.toLowerCase() === item.trip.toLowerCase())
+                ) || null;
+                const packageDesc = resolvePackageDescription(item, matchedTrip);
+                const isSelected = selectedEnquiry?.id === item.id;
+                const isChecked = selectedCustomerIds.includes(item.id);
+                const amount = item.amount_paid || item.total_amount || 0;
+
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => setSelectedEnquiry(item)}
+                    className={`p-3.5 flex items-start gap-3 cursor-pointer active:bg-[#F5EFE4]/60 transition-colors ${
+                      isChecked ? 'bg-[#FFEBE7]/40' : (isSelected ? 'bg-[#E8F0EC]/70' : '')
+                    }`}
+                  >
+                    <div className="pt-0.5 shrink-0" onClick={e => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => {
+                          setSelectedCustomerIds(prev => 
+                            prev.includes(item.id) 
+                              ? prev.filter(id => id !== item.id) 
+                              : [...prev, item.id]
+                          );
+                        }}
+                        className="w-5 h-5 rounded accent-[#163E2B] border-[#CFC4AE] cursor-pointer"
+                        aria-label={`Select ${item.name}`}
+                      />
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="font-bold text-sm text-[#163E2B] block truncate">{item.name}</span>
+                          <span className="text-[11px] text-[#5C584F] block truncate">
+                            {item.phone || item.email || 'Tap to view dossier'}
+                          </span>
+                        </div>
+                        <span className="font-mono text-xs font-bold text-[#163E2B] shrink-0">
+                          ₹{parseFloat(amount).toLocaleString('en-IN')}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 mt-2 flex-wrap">
+                        <span className="text-[11px] font-medium text-[#5C584F] truncate max-w-[190px]">
+                          {packageDesc}
+                        </span>
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                          String(item.status || '').toLowerCase().includes('confirm')
+                            ? 'bg-[#FFEBE7] text-[#163E2B] border-[#FF6F59]/40'
+                            : (String(item.status || '').toLowerCase().includes('past')
+                                ? 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
+                                : 'bg-[#FFEBE7]/60 text-[#163E2B] border-[#FF6F59]/25')
+                        }`}>
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
+                          {item.status || 'Lead'}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between mt-1.5 text-[10px] text-[#8C857B]">
+                        <span>
+                          {item.travel_start_date
+                            ? `${item.travel_start_date}${item.travel_end_date ? ` → ${item.travel_end_date}` : ''}`
+                            : 'Dates TBC'}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5 text-[#FF6F59] font-semibold">
+                          Inspect <ChevronRight size={12} />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden sm:block overflow-x-auto no-scrollbar">
             <table className="w-full text-left text-xs">
               
               <thead>
@@ -1000,7 +1087,7 @@ export default function Customer360({ defaultView = 'all' }) {
                             {item.travel_start_date ? (
                               <span>{item.travel_start_date}{item.travel_end_date ? ` → ${item.travel_end_date}` : ''}</span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#163E2B] bg-[#FFEBE7] px-1.5 py-0.2 rounded border border-[#FF6F59]/35">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#163E2B] bg-[#FFEBE7] px-1.5 py-0.5 rounded border border-[#FF6F59]/35">
                                 <Clock size={10} /> Dates TBC
                               </span>
                             )}
@@ -1262,7 +1349,8 @@ export default function Customer360({ defaultView = 'all' }) {
               {/* Mobile Responsive Slide-Up Sheet */}
               <div className="lg:hidden fixed inset-0 z-50 flex items-end justify-center">
                 <div className="modal-backdrop animate-backdrop-fade" onClick={() => setSelectedEnquiry(null)} />
-                <div className="relative w-full max-h-[90dvh] bg-[#FFFFFF] rounded-t-3xl border-t border-[#E2D9C8] p-5 overflow-y-auto z-10 animate-modal-sheet safe-bottom shadow-2xl">
+                <div className="relative w-full max-h-[90dvh] bg-[#FFFFFF] rounded-t-3xl border-t border-[#E2D9C8] px-4 pt-2.5 pb-8 overflow-y-auto z-10 animate-modal-sheet safe-bottom shadow-2xl">
+                  <div className="w-10 h-1 rounded-full bg-[#E2D9C8] mx-auto mb-3" />
                   {dossierContent}
                 </div>
               </div>
@@ -1839,9 +1927,9 @@ export default function Customer360({ defaultView = 'all' }) {
         trips={trips}
       />
 
-      {/* ─── 10. FLOATING CAMPAIGN AUDIENCE ACTION BAR (MAILCHIMP / RESEND STYLE) ─── */}
+      {/* ─── 10. FLOATING CAMPAIGN AUDIENCE ACTION BAR (CLEARS MOBILE BOTTOM NAV) ─── */}
       {selectedCustomerIds.length > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#163E2B] text-[#FDFBF7] px-4 sm:px-6 py-3 rounded-2xl shadow-2xl border border-[#FDFBF7]/10 flex items-center gap-3 sm:gap-4 animate-in slide-in-from-bottom-5 duration-200 max-w-[95vw]">
+        <div className="fixed bottom-[84px] lg:bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#163E2B] text-[#FDFBF7] px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-2xl shadow-2xl border border-[#FDFBF7]/10 flex items-center justify-between sm:justify-start gap-2.5 sm:gap-4 animate-in slide-in-from-bottom-5 duration-200 w-[calc(100vw-24px)] sm:w-auto max-w-[95vw]">
           <div className="flex items-center gap-2 text-xs">
             <span className="w-2.5 h-2.5 rounded-full bg-[#FF6F59] animate-pulse" />
             <span className="font-bold text-[#FDFBF7] whitespace-nowrap">
@@ -1887,16 +1975,18 @@ export default function Customer360({ defaultView = 'all' }) {
         </div>
       )}
 
-      {/* ─── 11. FLOATING QUICK ACTION BUTTON (MOBILE-ONLY FOR SMOOTH ZERO-SCROLL CREATION) ─── */}
-      <button
-        type="button"
-        onClick={() => handleOpenCreateModal()}
-        className="lg:hidden fixed bottom-20 right-4 z-40 w-13 h-13 rounded-2xl bg-[#163E2B] hover:bg-[#0F2B1D] text-[#FDFBF7] flex items-center justify-center shadow-[0_8px_24px_rgba(22,62,43,0.35)] active:scale-90 transition-all cursor-pointer border border-[#FDFBF7]/15"
-        title={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
-        aria-label="Add new record"
-      >
-        <Plus size={22} strokeWidth={2.5} />
-      </button>
+      {/* ─── 11. FLOATING QUICK ACTION BUTTON (YIELDS TO BULK BAR & SHEETS) ─── */}
+      {selectedCustomerIds.length === 0 && !selectedEnquiry && !isModalOpen && (
+        <button
+          type="button"
+          onClick={() => handleOpenCreateModal()}
+          className="lg:hidden fixed bottom-20 right-4 z-30 w-12 h-12 rounded-2xl bg-[#163E2B] hover:bg-[#0F2B1D] text-[#FDFBF7] flex items-center justify-center shadow-[0_8px_24px_rgba(22,62,43,0.35)] active:scale-90 transition-all cursor-pointer border border-[#FDFBF7]/15"
+          title={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
+          aria-label="Add new record"
+        >
+          <Plus size={22} strokeWidth={2.5} />
+        </button>
+      )}
 
     </div>
   );

@@ -1083,101 +1083,183 @@ export default function ContentCommandCentre() {
             )}
           </div>
 
-          {/* ── VIEW MODE 1: INTERACTIVE CALENDAR GRID ── */}
+          {/* ── VIEW MODE 1: INTERACTIVE CALENDAR GRID (DESKTOP GRID + MOBILE AGENDA) ── */}
           {viewMode === 'grid' && (
-            <div className="bg-[#FFFDF9] border border-[#E6DFD1] rounded-2xl shadow-2xs overflow-hidden">
-              {/* Day of Week Headers */}
-              <div className="grid grid-cols-7 border-b border-[#E6DFD1] bg-[#FDFBF7] text-[11px] font-semibold text-[#6B8074] text-center py-2.5">
-                <div>Mon</div>
-                <div>Tue</div>
-                <div>Wed</div>
-                <div>Thu</div>
-                <div>Fri</div>
-                <div>Sat</div>
-                <div>Sun</div>
+            <div className="bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-2xs overflow-hidden">
+              {/* Mobile Chronological Agenda (<768px) */}
+              <div className="md:hidden divide-y divide-[#E2D9C8]">
+                {(() => {
+                  const monthCells = calendarGrid.filter(c => c.isCurrentMonth && c.posts && c.posts.length > 0);
+                  if (monthCells.length === 0) {
+                    return (
+                      <div className="p-8 text-center flex flex-col items-center gap-3">
+                        <p className="text-xs text-[#5C584F]">No editorial posts scheduled in {monthLabel}.</p>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenCreateModal()}
+                          className="icon-btn-primary"
+                        >
+                          <Plus size={17} />
+                          <span>Schedule Post</span>
+                        </button>
+                      </div>
+                    );
+                  }
+                  return monthCells.map((cell) => {
+                    const isToday = cell.dateStr === new Date().toISOString().split('T')[0];
+                    return (
+                      <div key={cell.dateStr} className="p-3.5 flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded-lg tabular-nums ${
+                              isToday ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#163E2B]'
+                            }`}>
+                              {cell.dayNumber} {monthLabel.split(' ')[0]}
+                            </span>
+                            {isToday && <span className="text-[10px] font-semibold text-[#FF6F59]">Today</span>}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleOpenCreateModal(cell.dateStr)}
+                            className="text-[11px] font-semibold text-[#163E2B] flex items-center gap-1 cursor-pointer"
+                          >
+                            <Plus size={13} /> Add
+                          </button>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                          {cell.posts.map((post) => {
+                            const pillarStyle = PILLAR_STYLES[post.content_pillar] || PILLAR_STYLES['Default'];
+                            const hasIg = !!post.instagram_url;
+                            const isPublished = post.status === 'Posted' || post.status === 'Published';
+
+                            return (
+                              <div
+                                key={post.id || post.post_id}
+                                onClick={() => handleOpenEditModal(post)}
+                                className={`p-3 rounded-xl border cursor-pointer active:scale-[0.985] transition-transform ${pillarStyle.bg} ${pillarStyle.border}`}
+                              >
+                                <div className="flex items-center justify-between gap-2 mb-1">
+                                  <span className="text-[10px] font-mono font-bold text-[#163E2B]">{post.post_id}</span>
+                                  <span className="text-[10px] font-medium text-[#5C584F]">{post.post_type} · {post.content_pillar}</span>
+                                </div>
+                                <p className="text-xs font-bold text-[#163E2B] leading-snug">{post.content_theme || post.product}</p>
+                                <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-[#E2D9C8]/80 text-[10px]">
+                                  <span className={`font-semibold ${isPublished ? 'text-[#163E2B]' : 'text-[#FF6F59]'}`}>
+                                    ● {post.status}
+                                  </span>
+                                  {hasIg && (
+                                    <span className="inline-flex items-center gap-1 font-semibold text-[#163E2B] tabular-nums">
+                                      <InstagramIcon size={11} />
+                                      <span>{post.likes_count || 0} likes</span>
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  });
+                })()}
               </div>
 
-              {/* Month Days Grid */}
-              <div className="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-[#E6DFD1]">
-                {calendarGrid.map((cell, idx) => {
-                  const isToday = cell.dateStr === new Date().toISOString().split('T')[0];
-                  
-                  return (
-                    <div 
-                      key={idx}
-                      onClick={() => cell.isCurrentMonth && handleOpenCreateModal(cell.dateStr)}
-                      className={`min-h-[125px] p-2 flex flex-col justify-between transition-colors relative group ${
-                        cell.isCurrentMonth 
-                           ? 'bg-[#FFFDF9] hover:bg-[#FFFDF9] cursor-pointer' 
-                           : 'bg-[#F7F3EA]/60 text-[#D4CBB8]'
-                      }`}
-                    >
-                      {/* Date Header */}
-                      <div className="flex items-center justify-between mb-1">
-                        <span className={`text-xs font-semibold w-6 h-6 rounded-full flex items-center justify-center tabular-nums ${
-                          isToday 
-                            ? 'bg-[#163E2B] text-[#FDFBF7]' 
-                            : cell.isCurrentMonth ? 'text-[#2F4C3D]' : 'text-[#6B8074]'
-                        }`}>
-                          {cell.dayNumber}
-                        </span>
+              {/* Desktop/Tablet 7-Col Month Grid (768px+) */}
+              <div className="hidden md:block">
+                {/* Day of Week Headers */}
+                <div className="grid grid-cols-7 border-b border-[#E2D9C8] bg-[#FDFBF7] text-[11px] font-semibold text-[#5C584F] text-center py-2.5">
+                  <div>Mon</div>
+                  <div>Tue</div>
+                  <div>Wed</div>
+                  <div>Thu</div>
+                  <div>Fri</div>
+                  <div>Sat</div>
+                  <div>Sun</div>
+                </div>
 
-                        {cell.isCurrentMonth && (
-                          <span className="opacity-0 group-hover:opacity-100 text-[10px] text-[#163E2B] font-semibold transition-opacity">
-                            + Add
+                {/* Month Days Grid */}
+                <div className="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-[#E2D9C8]">
+                  {calendarGrid.map((cell, idx) => {
+                    const isToday = cell.dateStr === new Date().toISOString().split('T')[0];
+                    
+                    return (
+                      <div 
+                        key={idx}
+                        onClick={() => cell.isCurrentMonth && handleOpenCreateModal(cell.dateStr)}
+                        className={`min-h-[125px] p-2 flex flex-col justify-between transition-colors relative group ${
+                          cell.isCurrentMonth 
+                             ? 'bg-[#FFFFFF] hover:bg-[#FDFBF7] cursor-pointer' 
+                             : 'bg-[#F5EFE4]/60 text-[#8C857B]'
+                        }`}
+                      >
+                        {/* Date Header */}
+                        <div className="flex items-center justify-between mb-1">
+                          <span className={`text-xs font-semibold w-6 h-6 rounded-full flex items-center justify-center tabular-nums ${
+                            isToday 
+                              ? 'bg-[#163E2B] text-[#FDFBF7]' 
+                              : cell.isCurrentMonth ? 'text-[#163E2B]' : 'text-[#8C857B]'
+                          }`}>
+                            {cell.dayNumber}
                           </span>
-                        )}
-                      </div>
 
-                      {/* Scheduled Posts in Cell */}
-                      <div className="space-y-1.5 flex-1 overflow-y-auto max-h-[110px]">
-                        {cell.posts && cell.posts.map(post => {
-                          const pillarStyle = PILLAR_STYLES[post.content_pillar] || PILLAR_STYLES['Default'];
-                          const hasIg = !!post.instagram_url;
-                          const isPublished = post.status === 'Posted' || post.status === 'Published';
+                          {cell.isCurrentMonth && (
+                            <span className="opacity-0 group-hover:opacity-100 text-[10px] text-[#163E2B] font-semibold transition-opacity">
+                              + Add
+                            </span>
+                          )}
+                        </div>
 
-                          return (
-                            <div
-                              key={post.id || post.post_id}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleOpenEditModal(post);
-                              }}
-                              className={`p-1.5 rounded-lg border text-left transition-all hover:shadow-xs cursor-pointer ${pillarStyle.bg} ${pillarStyle.border}`}
-                            >
-                              <div className="flex items-center justify-between gap-1 mb-0.5">
-                                <span className="text-[9px] font-mono font-bold text-[#163E2B]">
-                                  {post.post_id}
-                                </span>
-                                <span className="text-[9px] font-medium text-[#6B8074]">
-                                  {post.post_type}
-                                </span>
-                              </div>
+                        {/* Scheduled Posts in Cell */}
+                        <div className="space-y-1.5 flex-1 overflow-y-auto max-h-[110px]">
+                          {cell.posts && cell.posts.map(post => {
+                            const pillarStyle = PILLAR_STYLES[post.content_pillar] || PILLAR_STYLES['Default'];
+                            const hasIg = !!post.instagram_url;
+                            const isPublished = post.status === 'Posted' || post.status === 'Published';
 
-                              <p className="text-[11px] font-semibold text-[#163E2B] line-clamp-1 leading-tight">
-                                {post.content_theme || post.product}
-                              </p>
-
-                              {/* Instagram Live Indicator */}
-                              <div className="flex items-center justify-between mt-1 pt-1 border-t border-[#E6DFD1] text-[9px]">
-                                <span className={`font-semibold ${isPublished ? 'text-[#163E2B]' : 'text-[#FF6F59]'}`}>
-                                  ● {post.status}
-                                </span>
-                                {hasIg && (
-                                  <span className="inline-flex items-center gap-0.5 font-semibold text-[#163E2B] tabular-nums">
-                                    <InstagramIcon size={10} className="text-[#FF6F59]" />
-                                    <span>{post.likes_count || 0}</span>
+                            return (
+                              <div
+                                key={post.id || post.post_id}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleOpenEditModal(post);
+                                }}
+                                className={`p-1.5 rounded-lg border text-left transition-all hover:shadow-xs cursor-pointer ${pillarStyle.bg} ${pillarStyle.border}`}
+                              >
+                                <div className="flex items-center justify-between gap-1 mb-0.5">
+                                  <span className="text-[9px] font-mono font-bold text-[#163E2B]">
+                                    {post.post_id}
                                   </span>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
+                                  <span className="text-[9px] font-medium text-[#5C584F]">
+                                    {post.post_type}
+                                  </span>
+                                </div>
 
-                    </div>
-                  );
-                })}
+                                <p className="text-[11px] font-semibold text-[#163E2B] line-clamp-1 leading-tight">
+                                  {post.content_theme || post.product}
+                                </p>
+
+                                {/* Instagram Live Indicator */}
+                                <div className="flex items-center justify-between mt-1 pt-1 border-t border-[#E2D9C8] text-[9px]">
+                                  <span className={`font-semibold ${isPublished ? 'text-[#163E2B]' : 'text-[#FF6F59]'}`}>
+                                    ● {post.status}
+                                  </span>
+                                  {hasIg && (
+                                    <span className="inline-flex items-center gap-0.5 font-semibold text-[#163E2B] tabular-nums">
+                                      <InstagramIcon size={10} />
+                                      <span>{post.likes_count || 0}</span>
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}
@@ -1494,7 +1576,7 @@ export default function ContentCommandCentre() {
                   }`}
                 >
                   <span>{seg.label}</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
                     campaignSegment === seg.key ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#FFFFFF] text-[#5C584F]'
                   }`}>
                     {seg.count}
@@ -1565,9 +1647,68 @@ export default function ContentCommandCentre() {
             </button>
           </div>
 
-          {/* Clean Audience Directory Table (No cluttered per-row buttons) */}
+          {/* Clean Audience Directory (Mobile Cards + Desktop Table) */}
           <div className="rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Mobile Selectable Audience Cards (<640px) */}
+            <div className="sm:hidden divide-y divide-[#E2D9C8]/70">
+              {filteredCampaignAudience.length > 0 ? (
+                filteredCampaignAudience.map((c) => {
+                  const hasEmail = Boolean(c.email && c.email.trim());
+                  const isSelected = selectedAudienceIds.includes(c.id);
+                  const tripName = tripsList.find(t => t.id === c.interested_trip_id)?.name || 'General enquiry';
+                  const statusLower = String(c.status || 'Enquiry').toLowerCase();
+                  const isConfirmed = statusLower === 'confirmed';
+
+                  return (
+                    <div
+                      key={c.id}
+                      onClick={() => hasEmail && toggleAudienceSelect(c.id)}
+                      className={`p-3.5 flex items-start gap-3 transition-colors ${hasEmail ? 'cursor-pointer active:bg-[#F5EFE4]/70' : 'opacity-60'} ${isSelected ? 'bg-[#F5EFE4]/70' : ''}`}
+                    >
+                      <div className="pt-0.5 shrink-0" onClick={e => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          disabled={!hasEmail}
+                          checked={isSelected}
+                          onChange={() => toggleAudienceSelect(c.id)}
+                          aria-label={`Select ${c.name}`}
+                          className="w-5 h-5 accent-[#163E2B] rounded cursor-pointer disabled:cursor-not-allowed"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-bold text-xs text-[#163E2B] truncate">{c.name || 'Unnamed Traveler'}</span>
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${
+                            isConfirmed
+                              ? 'bg-[#FFEBE7] text-[#FF6F59] border-[#FF6F59]/30'
+                              : 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
+                          }`}>
+                            <span className={`w-1.5 h-1.5 rounded-full ${isConfirmed ? 'bg-[#FF6F59]' : 'bg-[#8C857B]'}`} />
+                            {c.status || 'Enquiry'}
+                          </span>
+                        </div>
+                        <div className="mt-1 truncate">
+                          {hasEmail ? (
+                            <span className="font-mono text-[11px] text-[#5C584F]">{c.email}</span>
+                          ) : (
+                            <span className="text-[11px] italic text-[#8C857B]">No email on file</span>
+                          )}
+                        </div>
+                        <div className="text-[10px] text-[#8C857B] mt-1 truncate">
+                          {tripName}{c.travel_date ? ` · ${c.travel_date}` : ''}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="py-10 px-4 text-center text-xs text-[#8C857B]">
+                  No travelers match the current campaign segment or search filter.
+                </div>
+              )}
+            </div>
+
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-[#E2D9C8] bg-[#FDFBF7] text-[11px] font-semibold text-[#5C584F]">
@@ -1842,7 +1983,7 @@ export default function ContentCommandCentre() {
                 </div>
 
                 {/* Metrics Breakdown Grid */}
-                <div className="grid grid-cols-4 gap-2 pt-1">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                   <div>
                     <label className="block text-[10px] font-semibold text-[#6B8074] mb-0.5">Likes</label>
                     <input

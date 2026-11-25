@@ -798,6 +798,12 @@ svg.lucide {
   will-change: opacity, transform;
 }
 
+.touch-scrub {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* ─── Slim Custom Scrollbar & Inertial Touch ───────── */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;

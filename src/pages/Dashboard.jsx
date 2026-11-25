@@ -741,35 +741,59 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left: Active Expeditions (65% width) */}
-        <div className="lg:col-span-8 p-5 sm:p-6 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1]">
-          <div className="flex items-center justify-between mb-4">
+        <div className="lg:col-span-8 p-4 sm:p-6 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8]">
+          <div className="flex items-center justify-between mb-4 gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-[#163E2B]">Active expeditions</h2>
-              <p className="text-xs text-[#6B8074] mt-0.5">Live routes from inventory</p>
+              <h2 className="text-base font-serif font-bold text-[#163E2B]">Active expeditions</h2>
+              <p className="text-xs text-[#5C584F] mt-0.5">Live routes from inventory</p>
             </div>
 
             <button
               type="button"
               onClick={() => navigate('/experiences')}
-              className="text-xs font-medium text-[#163E2B] hover:text-[#163E2B] flex items-center gap-1 cursor-pointer"
+              className="text-xs font-semibold text-[#163E2B] flex items-center gap-1 cursor-pointer hover:underline shrink-0"
             >
               <span>View all ({trips.length})</span>
-              <ArrowUpRight size={13} />
+              <ArrowUpRight size={14} />
             </button>
           </div>
 
-          {/* Table */}
-          <div className="overflow-x-auto">
+          {/* Mobile Stacked Expedition Cards (<640px) */}
+          <div className="sm:hidden flex flex-col gap-2.5">
+            {displayDepartures.map((item) => (
+              <div
+                key={item.id}
+                onClick={() => navigate(item.id ? `/experiences?id=${item.id}` : '/experiences')}
+                className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8] active:scale-[0.985] transition-transform cursor-pointer flex flex-col gap-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-semibold text-xs text-[#163E2B] leading-snug">{item.name}</span>
+                  <ArrowUpRight size={14} className="shrink-0 mt-0.5" />
+                </div>
+                <div className="flex items-center justify-between text-[11px] gap-2 flex-wrap">
+                  <span className="text-[#5C584F]">{item.departure}</span>
+                  <span className="font-mono font-semibold text-[#163E2B]">{item.travelers}</span>
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30 w-fit">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
+                  {item.readiness}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop/Tablet Table (640px+) */}
+          <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E6DFD1] text-[11px] font-medium text-[#6B8074]">
-                  <th className="pb-2.5 font-medium">Expedition</th>
-                  <th className="pb-2.5 font-medium">Departure</th>
-                  <th className="pb-2.5 font-medium">Travelers</th>
-                  <th className="pb-2.5 font-medium">Readiness</th>
+                <tr className="border-b border-[#E2D9C8] text-[11px] font-semibold text-[#5C584F]">
+                  <th className="pb-2.5 font-semibold">Expedition</th>
+                  <th className="pb-2.5 font-semibold">Departure</th>
+                  <th className="pb-2.5 font-semibold">Travelers</th>
+                  <th className="pb-2.5 font-semibold">Readiness</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6DFD1]">
+              <tbody className="divide-y divide-[#E2D9C8]">
                 {displayDepartures.map((item) => (
                   <tr 
                     key={item.id} 
@@ -779,20 +803,20 @@ export default function Dashboard() {
                   >
                     <td className="py-3 pr-4">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-medium text-[#163E2B] group-hover:text-[#163E2B] transition-colors block">
+                        <span className="font-medium text-[#163E2B] block">
                           {item.name}
                         </span>
-                        <ArrowUpRight size={12} className="text-[#6B8074] opacity-0 group-hover:opacity-100 group-hover:text-[#163E2B] transition-opacity shrink-0" />
+                        <ArrowUpRight size={13} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
                       </div>
                     </td>
-                    <td className="py-3 pr-4 text-[#6B8074] whitespace-nowrap">
+                    <td className="py-3 pr-4 text-[#5C584F] whitespace-nowrap">
                       {item.departure}
                     </td>
                     <td className="py-3 pr-4 text-[#163E2B] whitespace-nowrap font-mono">
                       {item.travelers}
                     </td>
                     <td className="py-3 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35">
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
                         {item.readiness}
                       </span>
@@ -1122,7 +1146,7 @@ export default function Dashboard() {
                         : 'bg-[#FFFFFF] border-[#E2D9C8] hover:border-[#163E2B]/30 hover:shadow-2xs'
                     }`}
                   >
-                    <div className={`w-4.5 h-4.5 rounded-md mt-0.5 flex items-center justify-center transition-colors shrink-0 ${
+                    <div className={`w-5 h-5 rounded-md mt-0.5 flex items-center justify-center transition-colors shrink-0 ${
                       task.done 
                         ? 'bg-[#163E2B]' 
                         : 'border border-[#D4CBB8] bg-[#FFFFFF]'

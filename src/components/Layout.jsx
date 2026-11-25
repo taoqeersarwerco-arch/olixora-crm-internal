@@ -31,6 +31,7 @@ import {
 import { useCompanySettings } from '../CompanyContext';
 import { signOutUser, getCustomers, getTrips, getCurrentUser } from '../services/api';
 import { useDialog } from '../Store';
+import { useViewportTier, useBodyScrollLock } from '../hooks/useMobileViewport';
 
 export default function Layout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -60,6 +61,9 @@ export default function Layout() {
   const { showConfirm, showAlert } = useDialog();
   const location = useLocation();
   const navigate = useNavigate();
+  const { isKeyboardOpen } = useViewportTier();
+
+  useBodyScrollLock(mobileMenuOpen || isCommandOpen);
 
   const closeMenu = () => setMobileMenuOpen(false);
 
@@ -495,19 +499,34 @@ export default function Layout() {
       </aside>
 
       {/* ─── TOP HEADER BAR (RESPONSIVE DESKTOP & MOBILE BRAND DOCK) ─── */}
-      <header className={`${sidebarCollapsed ? 'lg:ml-[76px]' : 'lg:ml-[264px]'} h-15 sm:h-16 border-b border-[#E2D9C8] bg-[#FFFFFF]/90 lg:bg-[#FDFBF7]/90 backdrop-blur-md px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30 shadow-2xs lg:shadow-none transition-[margin-left] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]`}>
+      <header className={`${sidebarCollapsed ? 'lg:ml-[76px]' : 'lg:ml-[264px]'} h-14 sm:h-16 border-b border-[#E2D9C8] bg-[#FFFFFF]/95 lg:bg-[#FDFBF7]/90 backdrop-blur-md px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30 shadow-2xs lg:shadow-none transition-[margin-left] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]`}>
         
-        {/* Left: Mobile Brand & Desktop Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs">
-          {/* Mobile Brand Identity */}
-          <div className="flex lg:hidden items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#163E2B] flex items-center justify-center">
-              <Mountain size={17} strokeWidth={2.2} />
+        {/* Left: Mobile Drawer Trigger + Brand/Route & Desktop Breadcrumb */}
+        <div className="flex items-center gap-2 text-xs min-w-0">
+          {/* Mobile Drawer Trigger & Current Section */}
+          <div className="flex lg:hidden items-center gap-2 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="w-10 h-10 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8] flex items-center justify-center shrink-0 active:scale-95 transition-transform cursor-pointer"
+              aria-label="Open navigation menu"
+            >
+              <Menu size={18} />
+            </button>
+            <div
+              onClick={() => navigate('/')}
+              className="w-8 h-8 rounded-lg bg-[#163E2B] flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <Mountain size={16} strokeWidth={2.2} />
             </div>
-            <span className="text-base font-bold tracking-tight text-[#163E2B]">olixora</span>
-            <span className="text-[9px] font-semibold font-mono text-[#FF6F59] bg-[#FFEBE7] px-1.5 py-0.5 rounded border border-[#FF6F59]/30">
-              v2.4
-            </span>
+            <div className="flex flex-col min-w-0">
+              <span className="text-sm font-bold tracking-tight text-[#163E2B] leading-tight truncate">
+                {getBreadcrumbLabel()}
+              </span>
+              <span className="text-[10px] text-[#8C857B] leading-none truncate">
+                olixora CRM
+              </span>
+            </div>
           </div>
 
           {/* Desktop Breadcrumb */}
@@ -519,16 +538,17 @@ export default function Layout() {
         </div>
 
         {/* Right: Search, Notification & User Capsule */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           
           {/* Global Search Bar (⌘K trigger) */}
           <button
             type="button"
             onClick={() => setIsCommandOpen(true)}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/30 text-xs text-[#5C584F] hover:text-[#163E2B] transition-all active:scale-[0.98] group cursor-pointer shadow-2xs"
+            className="flex items-center justify-center sm:justify-start gap-2 w-10 h-10 sm:w-auto sm:h-10 sm:px-3 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/30 text-xs text-[#5C584F] hover:text-[#163E2B] transition-all active:scale-[0.96] group cursor-pointer shadow-2xs"
             title="Search CRM (⌘K)"
+            aria-label="Search CRM"
           >
-            <Search size={16} />
+            <Search size={17} />
             <span className="hidden sm:inline font-medium">Search</span>
             <kbd className="hidden sm:inline-block text-[10px] font-mono text-[#8C857B] bg-[#FDFBF7] border border-[#E2D9C8] px-1.5 py-0.5 rounded">
               ⌘K
@@ -547,7 +567,7 @@ export default function Layout() {
               title="Notifications"
               aria-label="Notifications"
             >
-              <Bell size={19} />
+              <Bell size={18} />
               {hasUnread && (
                 <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF6F59] ring-2 ring-[#FFFFFF]" />
               )}
@@ -557,7 +577,7 @@ export default function Layout() {
             {notifOpen && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-xl p-4 z-50 animate-dropdown origin-top-right">
+                <div className="absolute right-0 mt-2 w-[min(22rem,calc(100vw-24px))] sm:w-96 bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-xl p-4 z-50 animate-dropdown origin-top-right">
                   
                   {/* Header */}
                   <div className="flex items-center justify-between pb-3 border-b border-[#E2D9C8]">
@@ -684,7 +704,7 @@ export default function Layout() {
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div className="fixed inset-0 bg-[#163E2B]/40 backdrop-blur-xs animate-backdrop-fade" onClick={closeMenu} />
-          <div className="relative w-72 bg-[#F5EFE4] border-r border-[#E2D9C8] h-full p-4 flex flex-col justify-between z-10 shadow-2xl animate-drawer-left custom-scrollbar overflow-y-auto">
+          <div className="relative w-[min(288px,85vw)] bg-[#F5EFE4] border-r border-[#E2D9C8] h-full p-4 flex flex-col justify-between z-10 shadow-2xl animate-drawer-left custom-scrollbar overflow-y-auto safe-bottom">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2.5">
@@ -808,143 +828,145 @@ export default function Layout() {
         </div>
       </main>
 
-      {/* ─── MOBILE FIXED BOTTOM NAVIGATION BAR (MAJOR E-COMMERCE / AIRBNB STANDARD) ─── */}
-      <nav 
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFDF9]/95 backdrop-blur-md border-t border-[#E6DFD1] shadow-[0_-4px_24px_rgba(0,0,0,0.06)] safe-bottom select-none"
-        aria-label="Mobile Navigation Bar"
-      >
-        <div className="flex items-center justify-around h-16 px-1">
-          
-          {/* 1. Overview */}
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) => `
-              flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
-              ${isActive ? 'text-[#163E2B] font-semibold' : 'text-[#6B8074] font-medium hover:text-[#163E2B]'}
-            `}
-          >
-            {({ isActive }) => (
-              <>
-                {isActive && (
-                  <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
-                )}
-                <LayoutGrid size={18} strokeWidth={isActive ? 2.2 : 1.8} />
-                <span className="text-[10px] mt-1 tracking-tight">Overview</span>
-              </>
-            )}
-          </NavLink>
-
-          {/* 2. Enquiries */}
-          <NavLink
-            to="/enquiries"
-            className={({ isActive }) => {
-              const active = isActive || location.pathname.startsWith('/enquiries');
-              return `
+      {/* ─── MOBILE FIXED BOTTOM NAVIGATION BAR (YIELDS DURING SOFT KEYBOARD) ─── */}
+      {!isKeyboardOpen && (
+        <nav 
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E2D9C8] shadow-[0_-4px_24px_rgba(22,62,43,0.08)] safe-bottom select-none"
+          aria-label="Mobile Navigation Bar"
+        >
+          <div className="flex items-center justify-around h-16 px-1">
+            
+            {/* 1. Overview */}
+            <NavLink
+              to="/"
+              end
+              className={({ isActive }) => `
                 flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
-                ${active ? 'text-[#163E2B] font-semibold' : 'text-[#6B8074] font-medium hover:text-[#163E2B]'}
-              `;
-            }}
-          >
-            {({ isActive }) => {
-              const active = isActive || location.pathname.startsWith('/enquiries');
-              return (
+                ${isActive ? 'text-[#163E2B] font-bold' : 'text-[#5C584F] font-medium hover:text-[#163E2B]'}
+              `}
+            >
+              {({ isActive }) => (
                 <>
-                  {active && (
+                  {isActive && (
                     <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
                   )}
-                  <div className="relative">
-                    <Mail size={18} strokeWidth={active ? 2.2 : 1.8} />
-                    {enquiryCount > 0 && (
-                      <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#FF6F59] text-[#FDFBF7] text-[9px] font-mono font-medium flex items-center justify-center">
-                        {enquiryCount}
-                      </span>
+                  <LayoutGrid size={18} strokeWidth={isActive ? 2.2 : 1.8} />
+                  <span className="text-[10px] mt-1 tracking-tight">Overview</span>
+                </>
+              )}
+            </NavLink>
+
+            {/* 2. Enquiries */}
+            <NavLink
+              to="/enquiries"
+              className={({ isActive }) => {
+                const active = isActive || location.pathname.startsWith('/enquiries');
+                return `
+                  flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
+                  ${active ? 'text-[#163E2B] font-bold' : 'text-[#5C584F] font-medium hover:text-[#163E2B]'}
+                `;
+              }}
+            >
+              {({ isActive }) => {
+                const active = isActive || location.pathname.startsWith('/enquiries');
+                return (
+                  <>
+                    {active && (
+                      <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
                     )}
-                  </div>
-                  <span className="text-[10px] mt-1 tracking-tight">Enquiries</span>
-                </>
-              );
-            }}
-          </NavLink>
+                    <div className="relative">
+                      <Mail size={18} strokeWidth={active ? 2.2 : 1.8} />
+                      {enquiryCount > 0 && (
+                        <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#FF6F59] text-[#FDFBF7] text-[9px] font-mono font-medium flex items-center justify-center">
+                          {enquiryCount}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-[10px] mt-1 tracking-tight">Enquiries</span>
+                  </>
+                );
+              }}
+            </NavLink>
 
-          {/* 3. Travelers */}
-          <NavLink
-            to="/confirmed"
-            className={({ isActive }) => {
-              const active = isActive || location.pathname.startsWith('/confirmed') || (location.pathname.startsWith('/customers') && !location.search.includes('view=enquiries'));
-              return `
-                flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
-                ${active ? 'text-[#163E2B] font-semibold' : 'text-[#6B8074] font-medium hover:text-[#163E2B]'}
-              `;
-            }}
-          >
-            {({ isActive }) => {
-              const active = isActive || location.pathname.startsWith('/confirmed') || (location.pathname.startsWith('/customers') && !location.search.includes('view=enquiries'));
-              return (
-                <>
-                  {active && (
-                    <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
-                  )}
-                  <UserCheck size={18} strokeWidth={active ? 2.2 : 1.8} />
-                  <span className="text-[10px] mt-1 tracking-tight">Travelers</span>
-                </>
-              );
-            }}
-          </NavLink>
+            {/* 3. Travelers */}
+            <NavLink
+              to="/travelers"
+              className={({ isActive }) => {
+                const active = isActive || location.pathname.startsWith('/travelers') || location.pathname.startsWith('/confirmed') || (location.pathname.startsWith('/customers') && !location.search.includes('view=enquiries'));
+                return `
+                  flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
+                  ${active ? 'text-[#163E2B] font-bold' : 'text-[#5C584F] font-medium hover:text-[#163E2B]'}
+                `;
+              }}
+            >
+              {({ isActive }) => {
+                const active = isActive || location.pathname.startsWith('/travelers') || location.pathname.startsWith('/confirmed') || (location.pathname.startsWith('/customers') && !location.search.includes('view=enquiries'));
+                return (
+                  <>
+                    {active && (
+                      <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
+                    )}
+                    <UserCheck size={18} strokeWidth={active ? 2.2 : 1.8} />
+                    <span className="text-[10px] mt-1 tracking-tight">Travelers</span>
+                  </>
+                );
+              }}
+            </NavLink>
 
-          {/* 4. Trips */}
-          <NavLink
-            to="/experiences"
-            className={({ isActive }) => {
-              const active = isActive || location.pathname.startsWith('/experiences') || location.pathname.startsWith('/inventory');
-              return `
-                flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
-                ${active ? 'text-[#163E2B] font-semibold' : 'text-[#6B8074] font-medium hover:text-[#163E2B]'}
-              `;
-            }}
-          >
-            {({ isActive }) => {
-              const active = isActive || location.pathname.startsWith('/experiences') || location.pathname.startsWith('/inventory');
-              return (
-                <>
-                  {active && (
-                    <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
-                  )}
-                  <Compass size={18} strokeWidth={active ? 2.2 : 1.8} />
-                  <span className="text-[10px] mt-1 tracking-tight">Trips</span>
-                </>
-              );
-            }}
-          </NavLink>
+            {/* 4. Trips */}
+            <NavLink
+              to="/experiences"
+              className={({ isActive }) => {
+                const active = isActive || location.pathname.startsWith('/experiences') || location.pathname.startsWith('/inventory');
+                return `
+                  flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
+                  ${active ? 'text-[#163E2B] font-bold' : 'text-[#5C584F] font-medium hover:text-[#163E2B]'}
+                `;
+              }}
+            >
+              {({ isActive }) => {
+                const active = isActive || location.pathname.startsWith('/experiences') || location.pathname.startsWith('/inventory');
+                return (
+                  <>
+                    {active && (
+                      <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
+                    )}
+                    <Compass size={18} strokeWidth={active ? 2.2 : 1.8} />
+                    <span className="text-[10px] mt-1 tracking-tight">Trips</span>
+                  </>
+                );
+              }}
+            </NavLink>
 
-          {/* 5. More Menu Sheet Trigger */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className={`
-              flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 cursor-pointer relative
-              ${mobileMenuOpen || location.pathname.startsWith('/organization') || location.pathname.startsWith('/content') || location.pathname.startsWith('/manual')
-                ? 'text-[#163E2B] font-semibold'
-                : 'text-[#6B8074] font-medium hover:text-[#163E2B]'
-              }
-            `}
-          >
-            {(mobileMenuOpen || location.pathname.startsWith('/organization') || location.pathname.startsWith('/content') || location.pathname.startsWith('/manual')) && (
-              <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
-            )}
-            <Layers size={18} strokeWidth={mobileMenuOpen ? 2.2 : 1.8} />
-            <span className="text-[10px] mt-1 tracking-tight">More</span>
-          </button>
+            {/* 5. More Menu Sheet Trigger */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className={`
+                flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 cursor-pointer relative
+                ${mobileMenuOpen || location.pathname.startsWith('/organization') || location.pathname.startsWith('/content') || location.pathname.startsWith('/manual') || location.pathname.startsWith('/past-travelers')
+                  ? 'text-[#163E2B] font-bold'
+                  : 'text-[#5C584F] font-medium hover:text-[#163E2B]'
+                }
+              `}
+            >
+              {(mobileMenuOpen || location.pathname.startsWith('/organization') || location.pathname.startsWith('/content') || location.pathname.startsWith('/manual') || location.pathname.startsWith('/past-travelers')) && (
+                <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
+              )}
+              <Layers size={18} strokeWidth={mobileMenuOpen ? 2.2 : 1.8} />
+              <span className="text-[10px] mt-1 tracking-tight">More</span>
+            </button>
 
-        </div>
-      </nav>
+          </div>
+        </nav>
+      )}
 
       {/* ─── GLOBAL COMMAND PALETTE MODAL (⌘K) ─── */}
       {isCommandOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-start justify-center pt-20 p-4 bg-[#163E2B]/40 backdrop-blur-xs animate-fade">
+        <div className="fixed inset-0 z-[100] flex items-start justify-center pt-4 sm:pt-20 p-3 sm:p-4 bg-[#163E2B]/40 backdrop-blur-xs animate-fade">
           <div className="fixed inset-0" onClick={() => setIsCommandOpen(false)} />
           
-          <div className="relative w-full max-w-xl bg-[#FFFFFF] rounded-2xl shadow-2xl border border-[#E2D9C8] overflow-hidden flex flex-col max-h-[75vh] animate-modal">
+          <div className="relative w-full max-w-xl bg-[#FFFFFF] rounded-2xl shadow-2xl border border-[#E2D9C8] overflow-hidden flex flex-col max-h-[85dvh] sm:max-h-[75vh] animate-modal">
             
             {/* Search Input */}
             <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E2D9C8] bg-[#FDFBF7]">

@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { getNearestPointIndex } from '../hooks/useMobileViewport';
 
 /**
  * Computes clean nice upper bound and 4 Y-axis tick values for real data.
@@ -74,6 +75,7 @@ function buildSmoothSpline(points, baselineY, topY) {
 
 export default function RevenueLineChart({ data = [], metric = 'revenue', animationKey = '' }) {
   const [hoveredIndex, setHoveredIndex] = useState(null);
+  const svgRef = useRef(null);
   const isCurrency = metric === 'revenue';
 
   // Chart dimensions in SVG coordinate space
@@ -151,11 +153,22 @@ export default function RevenueLineChart({ data = [], metric = 'revenue', animat
 
       <div className="relative w-full overflow-hidden">
         <svg
+          ref={svgRef}
           key={`${animationKey}-${metric}`}
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-[210px] sm:h-[228px] overflow-visible"
+          className="w-full h-[200px] sm:h-[228px] overflow-visible touch-scrub"
           role="img"
           aria-label="CRM Revenue and Booking Performance Line Chart"
+          onTouchStart={(e) => {
+            if (!e.touches?.[0] || !svgRef.current) return;
+            const idx = getNearestPointIndex(e.touches[0].clientX, svgRef.current.getBoundingClientRect(), points, width);
+            if (idx !== null) setHoveredIndex(idx);
+          }}
+          onTouchMove={(e) => {
+            if (!e.touches?.[0] || !svgRef.current) return;
+            const idx = getNearestPointIndex(e.touches[0].clientX, svgRef.current.getBoundingClientRect(), points, width);
+            if (idx !== null) setHoveredIndex(idx);
+          }}
         >
           <defs>
             <linearGradient id="coralRocketAreaGrad" x1="0" y1="0" x2="0" y2="1">

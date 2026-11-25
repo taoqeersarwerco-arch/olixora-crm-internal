@@ -1795,7 +1795,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           >
             <Eye size={13} />
             <span>A4 Preview</span>
-            <span className={`text-[9px] px-1.5 py-0.2 rounded font-mono transition-colors ${mobileStudioTab === 'preview' ? 'bg-[#FFFDF9]/20 text-[#FDFBF7]' : 'bg-[#FFEBE7] text-[#163E2B]'}`}>
+            <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono transition-colors ${mobileStudioTab === 'preview' ? 'bg-[#FFFDF9]/20 text-[#FDFBF7]' : 'bg-[#FFEBE7] text-[#163E2B]'}`}>
               Vector
             </span>
           </button>

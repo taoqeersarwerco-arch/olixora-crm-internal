@@ -704,7 +704,40 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-[#E6DFD1]">
+              {/* Mobile Operator Cards (<640px) */}
+              <div className="sm:hidden divide-y divide-[#E2D9C8] rounded-xl border border-[#E2D9C8] overflow-hidden bg-[#FFFFFF]">
+                {allDisplayMembers.map((m) => (
+                  <div key={m.id} className="p-3.5 flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-full bg-[#163E2B]/10 text-[#163E2B] font-bold text-xs flex items-center justify-center shrink-0">
+                        {(m.first_name || m.email || 'O')[0].toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="font-bold text-[#163E2B] block text-xs truncate">
+                          {m.first_name} {m.last_name}
+                        </span>
+                        <span className="text-[11px] text-[#5C584F] font-mono block truncate">{m.email}</span>
+                        <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30">
+                          {m.role || 'Operations Lead'}
+                        </span>
+                      </div>
+                    </div>
+                    {m.id !== 'founder' && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveMember(m.id, `${m.first_name} ${m.last_name}`)}
+                        className="icon-btn-row shrink-0"
+                        title="Revoke access"
+                        aria-label="Revoke access"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden sm:block overflow-x-auto rounded-xl border border-[#E2D9C8]">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-[#E6DFD1] text-[11px] font-medium text-[#6B8074] bg-[#F7F3EA]">
@@ -894,24 +927,24 @@ export default function Settings({ defaultTab = 'team' }) {
               </p>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="relative">
-                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B8074]" />
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto">
+              <div className="relative flex-1 sm:flex-initial">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={guideSearch}
                   onChange={e => setGuideSearch(e.target.value)}
                   placeholder="Search by name, hub, route..."
-                  className="pl-8 pr-3 py-2 rounded-xl border border-[#D4CBB8] text-xs text-[#163E2B] outline-none focus:border-[#163E2B] w-64"
+                  className="pl-9 pr-3 py-2 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] outline-none focus:border-[#163E2B] w-full sm:w-64"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={handleOpenAddGuide}
-                className="px-4 py-2 rounded-xl bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center gap-1.5 shadow-xs hover:bg-[#163E2B] transition-colors cursor-pointer shrink-0"
+                className="icon-btn-primary justify-center shrink-0"
               >
-                <Plus size={14} />
+                <Plus size={17} />
                 <span>Register Guide</span>
               </button>
             </div>
