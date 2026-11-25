@@ -1004,6 +1004,21 @@ select:not([multiple]) {
   animation: pipelineNodePulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
+@keyframes navigatorSubtabIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+.navigator-subtab-enter {
+  animation: navigatorSubtabIn 180ms var(--ease-out) forwards;
+  will-change: opacity, transform;
+}
+
 /* ═══════════════════════════════════════════════════
    REDUCED MOTION
    ═══════════════════════════════════════════════════ */

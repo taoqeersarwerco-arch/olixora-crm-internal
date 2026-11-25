@@ -339,6 +339,9 @@ export default function UserManual() {
 
   const pipelineRef = useRef(null);
   const stageRefs = useRef({});
+  const mobilePillRefs = useRef({});
+  // Proximity scale/opacity factor (0..1 per stage id) relative to viewport vertical center
+  const [stageProximity, setStageProximity] = useState({});
 
   // Filtered stages (never collapses into empty abyss—always shows clear fallback)
   const visibleStages = useMemo(() => {
@@ -448,7 +451,7 @@ export default function UserManual() {
     return () => spyObserver.disconnect();
   }, [visibleStages]);
 
-  // Passive scroll listener via requestAnimationFrame to smoothly drive the Coral Rocket spine scaleY
+  // Passive scroll listener via requestAnimationFrame to smoothly drive the Coral Rocket spine + viewport-center focus proximity
   useEffect(() => {
     let rafId = 0;
 
@@ -461,7 +464,38 @@ export default function UserManual() {
       const totalScrollable = Math.max(1, rect.height - vh * 0.45);
       const traveled = vh * 0.38 - rect.top;
       const ratio = Math.max(0.06, Math.min(1, traveled / totalScrollable));
-      setSpineProgress(ratio);
+      setSpineProgress((prev) => (Math.abs(prev - ratio) > 0.008 ? ratio : prev));
+
+      // Compute proximity of each stage relative to viewport center band
+      const focusY = vh * 0.48;
+      const nextProx = {};
+      let closestId = null;
+      let closestDist = Infinity;
+
+      for (const stage of visibleStages) {
+        const sEl = stageRefs.current[stage.id];
+        if (!sEl) continue;
+        const sRect = sEl.getBoundingClientRect();
+        const centerY = sRect.top + sRect.height * 0.5;
+        const dist = Math.abs(centerY - focusY);
+        const norm = Math.max(0, Math.min(1, 1 - dist / (vh * 0.72)));
+        nextProx[stage.id] = Math.round(norm * 20) / 20;
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestId = stage.id;
+        }
+      }
+
+      if (closestId) {
+        setActiveStageId((prev) => (prev === closestId ? prev : closestId));
+      }
+      setStageProximity((prev) => {
+        const keys = Object.keys(nextProx);
+        if (keys.length === Object.keys(prev).length && keys.every((k) => prev[k] === nextProx[k])) {
+          return prev;
+        }
+        return nextProx;
+      });
     };
 
     const onScroll = () => {
@@ -476,14 +510,25 @@ export default function UserManual() {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [visibleStages.length]);
+  }, [visibleStages]);
 
-  const scrollToStage = (stageId) => {
+  // Auto-center active pill in Mobile Horizontal Scrubber while scrolling
+  useEffect(() => {
+    const pill = mobilePillRefs.current[activeStageId];
+    if (pill && typeof pill.scrollIntoView === 'function' && window.innerWidth < 1024) {
+      pill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }, [activeStageId]);
+
+  const scrollToStage = (stageId, subTabId = null) => {
     setActiveStageId(stageId);
     setRevealedIds((prev) => new Set(prev).add(stageId));
+    if (subTabId) {
+      setActiveSubTabs((prev) => ({ ...prev, [stageId]: subTabId }));
+    }
     const el = stageRefs.current[stageId];
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
 
@@ -598,6 +643,7 @@ export default function UserManual() {
               return (
                 <button
                   key={stage.id}
+                  ref={(el) => { mobilePillRefs.current[stage.id] = el; }}
                   type="button"
                   onClick={() => scrollToStage(stage.id)}
                   className={`tab-pill h-8 px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer border ${
@@ -647,124 +693,189 @@ export default function UserManual() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-          {/* LEFT STICKY PIPELINE RAIL (Desktop lg+) */}
-          <aside className="hidden lg:flex lg:col-span-4 flex-col gap-4 sticky top-24">
-            <div className="rounded-3xl bg-[#FFFFFF] border border-[#E2D9C8] p-5 shadow-[0_4px_18px_rgba(22,62,43,0.04)]">
-              <div className="flex items-center justify-between pb-3.5 mb-3.5 border-b border-[#E2D9C8]">
-                <div>
+          {/* LEFT VERTICALLY-CENTERED STICKY PIPELINE RAIL (Desktop lg+) */}
+          <aside className="hidden lg:flex lg:col-span-4 flex-col lg:sticky lg:top-[max(80px,calc(50vh-235px))] z-10">
+            <div className="rounded-3xl bg-[#FFFFFF] border border-[#E2D9C8] p-4 shadow-[0_8px_28px_rgba(22,62,43,0.06)]">
+              {/* Navigator Header + Live Radial Scroll Telemetry Ring */}
+              <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2D9C8]">
+                <div className="min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8C857B] block">
                     Interactive Navigator
                   </span>
-                  <h3 className="text-base font-serif font-bold text-[#163E2B] mt-0.5">
+                  <h3 className="text-base font-serif font-bold text-[#163E2B] mt-0.5 truncate">
                     6-Stage Dispatch Flow
                   </h3>
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-[#FFEBE7] border border-[#FF6F59]/30 text-[11px] font-mono font-bold text-[#163E2B] tabular-nums">
-                  {currentStage?.step} / 0{PIPELINE_STAGES.length}
-                </span>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="relative w-8 h-8 flex items-center justify-center" title="Pipeline scroll progress">
+                    <svg className="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
+                      <circle
+                        cx="18"
+                        cy="18"
+                        r="14"
+                        fill="none"
+                        stroke="#E2D9C8"
+                        strokeWidth="3"
+                      />
+                      <circle
+                        cx="18"
+                        cy="18"
+                        r="14"
+                        fill="none"
+                        stroke="#FF6F59"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeDasharray={87.96}
+                        strokeDashoffset={87.96 * (1 - spineProgress)}
+                        className="transition-[stroke-dashoffset] duration-150"
+                      />
+                    </svg>
+                    <span className="absolute text-[9px] font-mono font-bold text-[#163E2B] tabular-nums">
+                      {Math.round(spineProgress * 100)}%
+                    </span>
+                  </div>
+                  <span className="px-2 py-1 rounded-full bg-[#FFEBE7] border border-[#FF6F59]/30 text-[10.5px] font-mono font-bold text-[#163E2B] tabular-nums">
+                    {currentStage?.step}/0{PIPELINE_STAGES.length}
+                  </span>
+                </div>
               </div>
 
-              {/* Scroll-Synchronized Rail Steps */}
-              <nav className="relative flex flex-col gap-1.5" aria-label="Operations pipeline steps">
+              {/* Scroll-Synchronized Rail Steps + Synchronized Mini-Spine */}
+              <nav className="relative flex flex-col gap-1" aria-label="Operations pipeline steps">
+                <div
+                  className="absolute left-[22px] top-5 bottom-5 w-[2px] bg-[#E2D9C8]/80 rounded-full pointer-events-none"
+                  aria-hidden="true"
+                />
+                <div
+                  className="absolute left-[22px] top-5 bottom-5 w-[2px] bg-[#FF6F59] rounded-full origin-top pointer-events-none will-change-transform"
+                  style={{ transform: `scaleY(${spineProgress})` }}
+                  aria-hidden="true"
+                />
+
                 {visibleStages.map((stage) => {
                   const Icon = stage.icon;
                   const isActive = currentStage?.id === stage.id;
                   const isDone = masteredIds.includes(stage.id);
+                  const currentSubTab = activeSubTabs[stage.id] || stage.subTabs[0].id;
+
                   return (
-                    <button
+                    <div
                       key={stage.id}
-                      type="button"
-                      onClick={() => scrollToStage(stage.id)}
-                      className={`group w-full text-left px-3 py-2.5 rounded-2xl border transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer ${
+                      className={`relative rounded-2xl border transition-all duration-200 ${
                         isActive
                           ? 'bg-[#F5EFE4] border-[#163E2B]/25 shadow-2xs'
                           : 'bg-transparent border-transparent hover:bg-[#FDFBF7] hover:border-[#E2D9C8]'
                       }`}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition-colors ${
-                          isActive
-                            ? 'bg-[#163E2B] border-[#163E2B]'
-                            : isDone
-                            ? 'bg-[#FFEBE7] border-[#FF6F59]/35'
-                            : 'bg-[#FDFBF7] border-[#E2D9C8]'
-                        }`}>
-                          <Icon size={15} strokeWidth={isActive ? 2.2 : 1.9} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] font-mono font-bold text-[#8C857B]">{stage.step}</span>
-                            <span className={`text-xs truncate ${isActive ? 'font-bold text-[#163E2B]' : 'font-semibold text-[#5C584F] group-hover:text-[#163E2B]'}`}>
-                              {stage.moduleLabel}
-                            </span>
+                      <button
+                        type="button"
+                        onClick={() => scrollToStage(stage.id)}
+                        className="group w-full text-left px-2.5 py-2 flex items-center justify-between gap-2.5 cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className={`relative z-10 w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 transition-all duration-200 ${
+                            isActive
+                              ? 'bg-[#163E2B] border-[#163E2B] scale-105'
+                              : isDone
+                              ? 'bg-[#FFEBE7] border-[#FF6F59]/40'
+                              : 'bg-[#FFFFFF] border-[#E2D9C8]'
+                          }`}>
+                            <Icon size={14} strokeWidth={isActive ? 2.2 : 1.9} />
                           </div>
-                          <span className="text-[10.5px] text-[#8C857B] block truncate">
-                            {stage.sidebarGroup}
-                          </span>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[10px] font-mono font-bold text-[#8C857B]">{stage.step}</span>
+                              <span className={`text-xs truncate ${isActive ? 'font-bold text-[#163E2B]' : 'font-semibold text-[#5C584F] group-hover:text-[#163E2B]'}`}>
+                                {stage.moduleLabel}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {isDone && (
-                          <span className="w-5 h-5 rounded-full bg-[#FFEBE7] border border-[#FF6F59]/35 inline-flex items-center justify-center" title="Stage mastered">
-                            <Check size={11} />
-                          </span>
-                        )}
-                        <ArrowRight
-                          size={13}
-                          className={`transition-transform duration-200 ${isActive ? 'translate-x-0 opacity-100' : '-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-70'}`}
-                        />
-                      </div>
-                    </button>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {isDone && (
+                            <span className="w-4 h-4 rounded-full bg-[#FFEBE7] border border-[#FF6F59]/35 inline-flex items-center justify-center" title="Stage mastered">
+                              <Check size={10} />
+                            </span>
+                          )}
+                          <ArrowRight
+                            size={12}
+                            className={`transition-transform duration-200 ${isActive ? 'translate-x-0 opacity-100' : '-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-70'}`}
+                          />
+                        </div>
+                      </button>
+
+                      {/* Active Stage Interactive Sub-Tab Deep Links */}
+                      {isActive && (
+                        <div className="navigator-subtab-enter px-2.5 pb-2 pt-0.5 pl-12 flex flex-wrap gap-1">
+                          {stage.subTabs.map((sub) => {
+                            const subActive = currentSubTab === sub.id;
+                            return (
+                              <button
+                                key={sub.id}
+                                type="button"
+                                onClick={() => scrollToStage(stage.id, sub.id)}
+                                className={`h-6 px-2 rounded-lg text-[10px] font-semibold inline-flex items-center cursor-pointer transition-colors border ${
+                                  subActive
+                                    ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B]'
+                                    : 'bg-[#FFFFFF] text-[#5C584F] border-[#E2D9C8] hover:text-[#163E2B] hover:border-[#FF6F59]/40'
+                                }`}
+                              >
+                                {sub.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </nav>
 
-              {/* Next / Previous Guided Stepper Controls */}
-              <div className="mt-4 pt-3.5 border-t border-[#E2D9C8] flex items-center justify-between gap-2">
+              {/* Context-Aware Module Launch + Next / Previous Guided Stepper Controls */}
+              <div className="mt-3 pt-3 border-t border-[#E2D9C8] space-y-2">
                 <button
                   type="button"
-                  disabled={activeIndex <= 0}
-                  onClick={() => scrollToStage(visibleStages[Math.max(0, activeIndex - 1)].id)}
-                  className="icon-btn-secondary h-9 flex-1 text-xs"
+                  onClick={() => navigate(currentStage.route)}
+                  className="w-full h-8 px-3 rounded-xl bg-[#FDFBF7] hover:bg-[#FFEBE7]/60 border border-[#E2D9C8] hover:border-[#FF6F59]/45 text-[11px] font-bold text-[#163E2B] inline-flex items-center justify-between gap-2 transition-colors cursor-pointer"
                 >
-                  <span>Previous</span>
+                  <span className="truncate">{currentStage.routeCta}</span>
+                  <ArrowUpRight size={13} className="shrink-0" />
                 </button>
-                <button
-                  type="button"
-                  disabled={activeIndex >= visibleStages.length - 1}
-                  onClick={() => scrollToStage(visibleStages[Math.min(visibleStages.length - 1, activeIndex + 1)].id)}
-                  className="icon-btn-primary h-9 flex-1 text-xs"
-                >
-                  <span>Next stage</span>
-                  <ArrowRight size={13} />
-                </button>
-              </div>
-            </div>
 
-            {/* Quick Keyboard & Gesture Cheat Card */}
-            <div className="rounded-3xl bg-[#F5EFE4] border border-[#E2D9C8] p-4 space-y-2.5">
-              <div className="flex items-center gap-2">
-                <Command size={14} />
-                <span className="text-xs font-bold text-[#163E2B]">Speed Shortcuts</span>
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={activeIndex <= 0}
+                    onClick={() => scrollToStage(visibleStages[Math.max(0, activeIndex - 1)].id)}
+                    className="icon-btn-secondary h-8 flex-1 text-xs rounded-xl"
+                  >
+                    <span>Prev</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={activeIndex >= visibleStages.length - 1}
+                    onClick={() => scrollToStage(visibleStages[Math.min(visibleStages.length - 1, activeIndex + 1)].id)}
+                    className="icon-btn-primary h-8 flex-1 text-xs rounded-xl"
+                  >
+                    <span>Next stage</span>
+                    <ArrowRight size={12} />
+                  </button>
+                </div>
               </div>
-              <div className="space-y-1.5 text-[11.5px] text-[#5C584F]">
-                <div className="flex items-center justify-between">
-                  <span>Global Search Palette</span>
-                  <kbd className="px-2 py-0.5 rounded-md bg-[#FFFFFF] border border-[#E2D9C8] font-mono text-[10px] font-bold text-[#163E2B]">⌘K / Ctrl+K</kbd>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>Collapse Left Rail</span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FFFFFF] border border-[#E2D9C8] text-[10px] font-semibold text-[#163E2B]">
-                    <PanelLeftOpen size={11} /> 264↔76px
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span>Mobile Chart Inspect</span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FFFFFF] border border-[#E2D9C8] text-[10px] font-semibold text-[#163E2B]">
-                    <Smartphone size={11} /> Touch Scrub
-                  </span>
-                </div>
+
+              {/* Integrated Compact Shortcut Strip (keeps card compact & unscrollable) */}
+              <div className="mt-3 pt-2.5 border-t border-[#E2D9C8]/70 flex items-center justify-between gap-2 text-[10px] text-[#5C584F]">
+                <span className="inline-flex items-center gap-1 font-semibold text-[#163E2B]">
+                  <Command size={11} /> ⌘K Search
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <PanelLeftOpen size={11} /> 264↔76px
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Smartphone size={11} /> Touch Scrub
+                </span>
               </div>
             </div>
           </aside>
@@ -789,6 +900,7 @@ export default function UserManual() {
               const isActive = currentStage?.id === stage.id;
               const isRevealed = revealedIds.has(stage.id);
               const isMastered = masteredIds.includes(stage.id);
+              const prox = stageProximity[stage.id] ?? (isActive ? 1 : 0.4);
               const currentTabId = activeSubTabs[stage.id] || stage.subTabs[0].id;
               const activeTab = stage.subTabs.find((t) => t.id === currentTabId) || stage.subTabs[0];
 
@@ -815,11 +927,12 @@ export default function UserManual() {
                     {isMastered ? <Check size={13} className={isActive ? '!text-[#FDFBF7]' : ''} /> : stage.step}
                   </button>
 
-                  {/* Stage Card Surface */}
+                  {/* Stage Card Surface (Scroll-Driven Center Proximity Focus) */}
                   <div
-                    className={`rounded-3xl bg-[#FFFFFF] border transition-all duration-300 overflow-hidden ${
+                    style={isRevealed ? { opacity: isActive ? 1 : 0.86 + prox * 0.14 } : undefined}
+                    className={`rounded-3xl bg-[#FFFFFF] border transition-[border-color,box-shadow,opacity] duration-300 overflow-hidden ${
                       isActive
-                        ? 'border-[#163E2B]/30 shadow-[0_12px_32px_rgba(22,62,43,0.08)]'
+                        ? 'border-[#163E2B]/35 ring-1 ring-[#163E2B]/10 shadow-[0_14px_34px_rgba(22,62,43,0.08)]'
                         : 'border-[#E2D9C8] shadow-[0_4px_16px_rgba(22,62,43,0.03)]'
                     }`}
                   >
