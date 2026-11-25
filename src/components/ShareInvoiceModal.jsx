@@ -680,29 +680,30 @@ export default function ShareInvoiceModal({
             <button
               type="button"
               onClick={handleCopyRichHtml}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#163E2B]/30 bg-[#E8F0EC] hover:bg-[#D4E2DA] text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              className="icon-btn-secondary group"
               title={copiedRich ? 'Design copied to clipboard' : 'Copy branded HTML email (paste into Outlook/Hostinger Webmail)'}
               aria-label="Copy branded email"
             >
               {copiedRich ? (
-                <Check size={16} className="text-[#163E2B] animate-in zoom-in" />
+                <Check size={17} className="animate-in zoom-in" />
               ) : (
-                <Copy size={16} className="transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6" />
+                <Copy size={17} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:-rotate-6" />
               )}
+              <span className="hidden md:inline">{copiedRich ? 'Copied' : 'Copy HTML'}</span>
             </button>
 
             {/* Secondary Copy Button: Plain Text */}
             <button
               type="button"
               onClick={handleCopyPlainDraft}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#E6DFD1] hover:border-[#D4CBB8] bg-[#FFFDF9] hover:bg-[#FDFBF7] text-[#2F4C3D] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              className="w-11 h-11 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
               title={copiedPlain ? 'Plain text copied to clipboard' : 'Copy plain text (for SMS or WhatsApp)'}
               aria-label="Copy plain text"
             >
               {copiedPlain ? (
-                <Check size={15} className="text-[#163E2B] animate-in zoom-in" />
+                <Check size={17} className="animate-in zoom-in" />
               ) : (
-                <FileText size={16} className="transition-transform duration-200 ease-out group-hover:scale-110" />
+                <FileText size={18} className="transition-transform duration-200 ease-spring group-hover:scale-110" />
               )}
             </button>
 
@@ -712,11 +713,11 @@ export default function ShareInvoiceModal({
                 href={whatsAppUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#FF6F59]/35 bg-[#FFEBE7] hover:bg-[#FFEBE7] text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 group"
+                className="w-11 h-11 rounded-xl border border-[#FF6F59]/30 bg-[#FFEBE7] hover:bg-[#FFEBE7]/80 flex items-center justify-center shadow-2xs transition-all active:scale-90 group"
                 title="Send confirmation via WhatsApp Web"
                 aria-label="Send via WhatsApp Web"
               >
-                <MessageSquare size={16} className="transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-6" />
+                <MessageSquare size={18} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:rotate-6" />
               </a>
             )}
 
@@ -724,41 +725,40 @@ export default function ShareInvoiceModal({
             <button
               type="button"
               onClick={handleOpenMailClient}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#E6DFD1] hover:border-[#D4CBB8] bg-[#FFFDF9] hover:bg-[#FDFBF7] text-[#6B8074] hover:text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              className="w-11 h-11 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
               title="Open default email application"
               aria-label="Open mail client"
             >
-              <ExternalLink size={16} className="transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <ExternalLink size={18} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </button>
           </div>
 
-          {/* Right Actions: Dynamic Animated Icon Buttons (Cancel / Send via Hostinger) */}
-          <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-end">
-            {/* Close Button: Sleek dynamic icon with subtle rotate on hover */}
+          {/* Right Actions: Close / Send via Hostinger */}
+          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#E6DFD1] hover:border-[#D4CBB8] hover:bg-[#FDFBF7] text-[#6B8074] hover:text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              className="w-11 h-11 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
               title="Close dispatch studio"
               aria-label="Close"
             >
-              <X size={17} className="transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-90" />
+              <X size={19} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:rotate-90" />
             </button>
 
-            {/* Send via Hostinger SMTP: Primary dynamic animated icon button */}
             <button
               type="button"
               disabled={isSending || !recipientEmail}
               onClick={handleSendViaHostinger}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl bg-[#163E2B] hover:bg-[#0F2B1D] text-[#FDFBF7] flex items-center justify-center shadow-xs hover:shadow transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group active:scale-90"
+              className="icon-btn-primary disabled:opacity-50 disabled:cursor-not-allowed group"
               title="Relay official branded voucher directly via Hostinger SMTP (bookings@olixoratravels.com)"
               aria-label="Send via Hostinger SMTP"
             >
               {isSending ? (
-                <RefreshCw size={16} className="animate-spin" />
+                <RefreshCw size={18} className="animate-spin" />
               ) : (
-                <Send size={16} className="transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-110" />
+                <Send size={18} className="transition-transform duration-200 ease-spring group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-110" />
               )}
+              <span>{isSending ? 'Sending...' : 'Send via Hostinger'}</span>
             </button>
           </div>
 

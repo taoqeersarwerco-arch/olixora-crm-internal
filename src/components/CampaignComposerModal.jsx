@@ -544,61 +544,62 @@ export default function CampaignComposerModal({
             <button
               type="button"
               onClick={handleCopyCurrentHtml}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#163E2B]/30 bg-[#E8F0EC] hover:bg-[#D4E2DA] text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              className="icon-btn-secondary group"
               title={copiedHtml ? 'HTML copied to clipboard' : 'Copy compiled HTML for active recipient (for webmail/manual client)'}
               aria-label="Copy compiled HTML"
             >
               {copiedHtml ? (
-                <Check size={16} className="text-[#163E2B] animate-in zoom-in" />
+                <Check size={17} className="animate-in zoom-in" />
               ) : (
-                <Copy size={16} className="transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6" />
+                <Copy size={17} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:-rotate-6" />
               )}
+              <span className="hidden sm:inline">{copiedHtml ? 'Copied' : 'Copy HTML'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportAudience}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#E6DFD1] hover:border-[#D4CBB8] bg-[#FFFDF9] hover:bg-[#FDFBF7] text-[#2F4C3D] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              className="w-11 h-11 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
               title="Export campaign audience segment to CSV"
               aria-label="Export campaign CSV"
             >
-              <Download size={16} className="transition-transform duration-200 ease-out group-hover:translate-y-0.5" />
+              <Download size={18} className="transition-transform duration-200 ease-spring group-hover:translate-y-0.5" />
             </button>
 
-            <span className="text-[11px] text-[#6B8074] ml-2 hidden md:inline">
-              Ready to broadcast to <strong>{validRecipients.length}</strong> validated recipients
+            <span className="text-[11px] text-[#5C584F] ml-2 hidden md:inline">
+              Ready to broadcast to <strong className="text-[#163E2B]">{validRecipients.length}</strong> validated recipients
             </span>
           </div>
 
           {/* Right Actions: Live Hostinger SMTP Dispatch */}
-          <div className="flex items-center gap-2 sm:gap-2.5 w-full sm:w-auto justify-end">
+          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#E6DFD1] hover:bg-[#FDFBF7] text-[#6B8074] hover:text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              className="w-11 h-11 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
               title="Close campaign studio"
               aria-label="Close"
             >
-              <X size={17} className="transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-90" />
+              <X size={19} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:rotate-90" />
             </button>
 
             <button
               type="button"
               disabled={isSending || validRecipients.length === 0}
               onClick={handleDispatchCampaign}
-              className="h-9.5 sm:h-10 px-4 sm:px-5 rounded-xl bg-[#163E2B] hover:bg-[#0F2B1D] text-[#FDFBF7] text-xs font-semibold flex items-center justify-center gap-2 shadow-xs hover:shadow transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group active:scale-95"
+              className="icon-btn-primary disabled:opacity-50 disabled:cursor-not-allowed group"
               title={`Broadcast personalized HTML to ${validRecipients.length} travelers via Hostinger SMTP`}
             >
               {isSending ? (
                 <>
-                  <RefreshCw size={15} className="animate-spin" />
+                  <RefreshCw size={17} className="animate-spin" />
                   <span>
                     Broadcasting {dispatchProgress.current}/{dispatchProgress.total} ({dispatchProgress.recipientName})...
                   </span>
                 </>
               ) : (
                 <>
-                  <Send size={15} className="transition-transform duration-200 ease-out group-hover:rotate-12 group-hover:scale-110" />
+                  <Send size={17} className="transition-transform duration-200 ease-spring group-hover:rotate-12 group-hover:scale-110" />
                   <span>
                     Send Campaign ({validRecipients.length})
                   </span>

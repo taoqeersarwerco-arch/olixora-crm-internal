@@ -511,7 +511,7 @@ export default function Customer360({ defaultView = 'all' }) {
     <div className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-16 font-sans">
       
       {/* ─── 1. TOP VIEW SWITCHER TABS ─── */}
-      <div className="flex items-center gap-1 p-1 bg-[#FFFDF9] border border-[#E6DFD1] rounded-xl w-full sm:w-fit overflow-x-auto no-scrollbar shadow-2xs">
+      <div className="flex items-center gap-1 p-1 bg-[#FFFFFF] border border-[#E2D9C8] rounded-xl w-full sm:w-fit overflow-x-auto no-scrollbar shadow-2xs">
         {/* Collective Master Directory Tab: Culmination of all database travelers */}
         <button
           type="button"
@@ -519,14 +519,14 @@ export default function Customer360({ defaultView = 'all' }) {
           className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
             activeTab === 'all'
               ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs font-semibold'
-              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#FDFBF7]'
+              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
           }`}
         >
-          <Users size={14} className="shrink-0" />
+          <Users size={15} className="shrink-0" />
           <span className="hidden sm:inline">All travelers</span>
           <span className="sm:hidden">All</span>
           <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-all ${
-            activeTab === 'all' ? 'bg-[#FFFDF9]/20 text-[#FDFBF7]' : 'bg-[#E8F0EC] text-[#163E2B]'
+            activeTab === 'all' ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
           }`}>
             {customers.length}
           </span>
@@ -538,14 +538,14 @@ export default function Customer360({ defaultView = 'all' }) {
           className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
             activeTab === 'enquiries'
               ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs font-semibold'
-              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#FDFBF7]'
+              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
           }`}
         >
-          <Mail size={14} className="shrink-0" />
+          <Mail size={15} className="shrink-0" />
           <span className="hidden sm:inline">Enquiries</span>
           <span className="sm:hidden">Leads</span>
           <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-all ${
-            activeTab === 'enquiries' ? 'bg-[#FFFDF9]/20 text-[#FDFBF7]' : 'bg-[#E8F0EC] text-[#163E2B]'
+            activeTab === 'enquiries' ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
           }`}>
             {activeEnquiriesCount}
           </span>
@@ -557,14 +557,14 @@ export default function Customer360({ defaultView = 'all' }) {
           className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
             activeTab === 'confirmed'
               ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs font-semibold'
-              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#FDFBF7]'
+              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
           }`}
         >
-          <UserCheck size={14} className="shrink-0" />
+          <UserCheck size={15} className="shrink-0" />
           <span className="hidden sm:inline">Confirmed travelers</span>
           <span className="sm:hidden">Confirmed</span>
           <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-all ${
-            activeTab === 'confirmed' ? 'bg-[#FFFDF9]/20 text-[#FDFBF7]' : 'bg-[#E8F0EC] text-[#163E2B]'
+            activeTab === 'confirmed' ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
           }`}>
             {confirmedCount}
           </span>
@@ -576,14 +576,14 @@ export default function Customer360({ defaultView = 'all' }) {
           className={`tab-pill shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-3.5 rounded-lg text-xs font-medium cursor-pointer transition-all ${
             activeTab === 'past'
               ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs font-semibold'
-              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#FDFBF7]'
+              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
           }`}
         >
-          <RotateCcw size={14} className="shrink-0" />
+          <RotateCcw size={15} className="shrink-0" />
           <span className="hidden sm:inline">Past travelers</span>
           <span className="sm:hidden">Past</span>
           <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full transition-all ${
-            activeTab === 'past' ? 'bg-[#FFFDF9]/20 text-[#FDFBF7]' : 'bg-[#E8F0EC] text-[#163E2B]'
+            activeTab === 'past' ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
           }`}>
             {pastCount}
           </span>
@@ -596,13 +596,13 @@ export default function Customer360({ defaultView = 'all' }) {
       {/* ─── 2. HERO TITLE & ACTIONS PER VIEW ─── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-serif text-[#163E2B] tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#163E2B] tracking-tight">
             {activeTab === 'all' && 'Every traveler who walked the trail with us.'}
             {activeTab === 'enquiries' && 'Every great journey begins here.'}
             {activeTab === 'confirmed' && 'Great trips. Well-prepared travelers.'}
             {activeTab === 'past' && "The journey doesn't end here."}
           </h1>
-          <p className="text-xs text-[#6B8074] mt-1 font-normal">
+          <p className="text-xs text-[#5C584F] mt-1 font-normal">
             {activeTab === 'all' && `Culmination of all ${customers.length} travelers and prospective leads in the CRM database.`}
             {activeTab === 'enquiries' && `Manage ${activeEnquiriesCount} prospective leads in queue.`}
             {activeTab === 'confirmed' && `Active logistics for ${confirmedCount} confirmed travelers across ${trips.length} expeditions.`}
@@ -610,57 +610,44 @@ export default function Customer360({ defaultView = 'all' }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-          {/* Email Campaign Studio Dynamic Icon Button */}
-          <button
-            type="button"
-            onClick={() => setIsCampaignModalOpen(true)}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#163E2B]/30 hover:bg-[#F7F3EA] text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group relative"
-            title={`Launch Email Campaign Studio (${selectedCustomerIds.length > 0 ? selectedCustomerIds.length : filteredList.length} recipients)`}
-            aria-label="Email Campaign Studio"
-          >
-            <Send size={16} className="text-[#163E2B] transition-transform duration-200 ease-out group-hover:rotate-12 group-hover:scale-110" />
-            {selectedCustomerIds.length > 0 && (
-              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#FF6F59] text-[#FDFBF7] text-[9px] font-bold flex items-center justify-center ring-2 ring-[#FDFBF7]">
-                {selectedCustomerIds.length}
-              </span>
-            )}
-          </button>
-
-          {/* Invoice Studio Icon Button */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          {/* Tier 2 Secondary Utility: Invoice Studio */}
           <button
             type="button"
             onClick={() => {
               setInvoiceStudioCustomer(null);
               setIsInvoiceStudioOpen(true);
             }}
-            className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#163E2B]/30 hover:bg-[#F7F3EA] text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
-            title="Invoice Studio (Test Sandbox)"
+            className="icon-btn-secondary relative group"
+            title="Open Invoice Studio (Test Sandbox & Live PDF)"
             aria-label="Invoice Studio"
           >
-            <FileText size={17} className="text-[#163E2B] transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-6" />
-            <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#FF6F59] ring-2 ring-[#FDFBF7]" title="Test Sandbox Mode" />
+            <FileText size={19} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:-rotate-6" />
+            <span className="hidden md:inline">Invoice Studio</span>
+            <span className="w-2 h-2 rounded-full bg-[#FF6F59]" title="Test Sandbox Ready" />
           </button>
 
-          {/* Robust Export Dropdown */}
+          {/* Tier 2 Secondary Utility: Robust Export Dropdown */}
           <div className="relative" ref={exportMenuRef}>
             <button
               type="button"
               onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#163E2B]/30 hover:bg-[#F7F3EA] text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              className="icon-btn-secondary group"
               title="Export customer directory to CSV or JSON"
               aria-label="Export customer directory"
             >
-              <Download size={17} className="text-[#163E2B] transition-transform duration-200 ease-out group-hover:translate-y-0.5" />
+              <Download size={19} className="transition-transform duration-200 ease-spring group-hover:translate-y-0.5" />
+              <span className="hidden sm:inline">Export</span>
+              <ChevronDown size={14} className={`transition-transform duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isExportMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-64 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-xl p-1.5 z-40 text-xs animate-in fade-in zoom-in-95 duration-100">
-                <div className="px-2.5 py-1.5 border-b border-[#F7F3EA] mb-1">
-                  <span className="text-[10px] font-semibold text-[#6B8074] block">
+              <div className="absolute right-0 mt-1.5 w-64 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-xl p-1.5 z-40 text-xs animate-dropdown">
+                <div className="px-2.5 py-1.5 border-b border-[#E2D9C8] mb-1">
+                  <span className="text-[10px] font-semibold text-[#8C857B] block">
                     Export directory
                   </span>
-                  <span className="text-[11px] font-medium text-[#163E2B]">
+                  <span className="text-[11px] font-semibold text-[#163E2B]">
                     RFC 4180 / UTF-8 CSV spreadsheet
                   </span>
                 </div>
@@ -675,15 +662,15 @@ export default function Customer360({ defaultView = 'all' }) {
                     });
                     showAlert('Export Complete', `Exported ${filteredList.length} ${activeTab} records to CSV with full financial and logistics fields.`, 'success');
                   }}
-                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#E8F0EC] text-[#163E2B] flex flex-col gap-0.5 cursor-pointer transition-colors"
+                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#F5EFE4] text-[#163E2B] flex flex-col gap-0.5 cursor-pointer transition-colors"
                 >
                   <span className="font-semibold text-xs flex items-center justify-between">
                     <span>Export active view ({activeTab})</span>
-                    <span className="text-[10px] font-mono text-[#163E2B] bg-[#E8F0EC] px-1.5 py-0.2 rounded font-bold">
+                    <span className="text-[10px] font-mono text-[#163E2B] bg-[#FFEBE7] border border-[#FF6F59]/30 px-1.5 py-0.2 rounded font-bold">
                       {filteredList.length} rows
                     </span>
                   </span>
-                  <span className="text-[10.5px] text-[#6B8074]">
+                  <span className="text-[10.5px] text-[#5C584F]">
                     Currently filtered &amp; searched directory
                   </span>
                 </button>
@@ -698,15 +685,15 @@ export default function Customer360({ defaultView = 'all' }) {
                     });
                     showAlert('Export Complete', `Exported all ${customers.length} customer records to CSV with complete 30-column directory.`, 'success');
                   }}
-                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#E8F0EC] text-[#163E2B] flex flex-col gap-0.5 cursor-pointer transition-colors"
+                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#F5EFE4] text-[#163E2B] flex flex-col gap-0.5 cursor-pointer transition-colors"
                 >
                   <span className="font-semibold text-xs flex items-center justify-between">
                     <span>Export all directories (.csv)</span>
-                    <span className="text-[10px] font-mono text-[#163E2B] bg-[#E8F0EC] px-1.5 py-0.2 rounded font-bold">
+                    <span className="text-[10px] font-mono text-[#163E2B] bg-[#FFEBE7] border border-[#FF6F59]/30 px-1.5 py-0.2 rounded font-bold">
                       {customers.length} total
                     </span>
                   </span>
-                  <span className="text-[10.5px] text-[#6B8074]">
+                  <span className="text-[10.5px] text-[#5C584F]">
                     Complete CRM database: Enquiries, Confirmed &amp; Past
                   </span>
                 </button>
@@ -721,20 +708,20 @@ export default function Customer360({ defaultView = 'all' }) {
                     exportCampaignAudienceCsv(targets, trips);
                     showAlert('Campaign Export', `Exported ${targets.length} recipients to targeted email marketing CSV.`, 'success');
                   }}
-                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#E8F0EC] text-[#163E2B] flex flex-col gap-0.5 cursor-pointer transition-colors"
+                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#F5EFE4] text-[#163E2B] flex flex-col gap-0.5 cursor-pointer transition-colors"
                 >
                   <span className="font-semibold text-xs flex items-center justify-between">
                     <span>Campaign Audience (.csv)</span>
-                    <span className="text-[10px] font-mono text-[#163E2B] bg-[#E8F0EC] px-1.5 py-0.2 rounded font-bold">
+                    <span className="text-[10px] font-mono text-[#163E2B] bg-[#FFEBE7] border border-[#FF6F59]/30 px-1.5 py-0.2 rounded font-bold">
                       Targeted
                     </span>
                   </span>
-                  <span className="text-[10.5px] text-[#6B8074]">
+                  <span className="text-[10.5px] text-[#5C584F]">
                     Mailchimp / Hostinger format
                   </span>
                 </button>
 
-                <div className="my-1 border-t border-[#F7F3EA]" />
+                <div className="my-1 border-t border-[#E2D9C8]" />
 
                 <button
                   type="button"
@@ -749,12 +736,12 @@ export default function Customer360({ defaultView = 'all' }) {
                     downloadAnchor.remove();
                     showAlert('Export Complete', `Exported raw JSON report for ${filteredList.length} records.`, 'success');
                   }}
-                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#F7F3EA] text-[#2F4C3D] flex flex-col gap-0.5 cursor-pointer transition-colors"
+                  className="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#F5EFE4] text-[#5C584F] flex flex-col gap-0.5 cursor-pointer transition-colors"
                 >
                   <span className="font-semibold text-xs text-[#163E2B]">
                     Raw JSON report (.json)
                   </span>
-                  <span className="text-[10.5px] text-[#6B8074]">
+                  <span className="text-[10.5px] text-[#8C857B]">
                     Full developer payload backup
                   </span>
                 </button>
@@ -762,104 +749,107 @@ export default function Customer360({ defaultView = 'all' }) {
             )}
           </div>
 
-          {/* Primary Create Button */}
+          {/* Tier 1 Primary Action: Clear Labeled CTA */}
           <button
             type="button"
             onClick={() => handleOpenCreateModal()}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer group"
+            className="icon-btn-primary group"
             title={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
             aria-label={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
           >
-            <Plus size={18} strokeWidth={2.4} className="transition-transform duration-200 ease-out group-hover:rotate-90 group-active:scale-90" />
+            <Plus size={20} strokeWidth={2.3} className="transition-transform duration-200 ease-spring group-hover:rotate-90" />
+            <span>
+              {activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
+            </span>
           </button>
         </div>
       </div>
 
-      {/* ─── 3. TOP 4 METRICS CARDS (COMPACT 2x2 ON MOBILE, 4-COL ON DESKTOP) ─── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+      {/* ─── 3. TOP 4 METRICS CARDS (PINE VELVET KPI NUMBERS ON CREMA IVORY) ─── */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         
         {activeTab === 'all' && (
           <>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">{customers.length}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Total registered travelers</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Total registered travelers</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">{customers.length}</h3>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Campaign reach (Verified email)</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">
                 {customers.filter(c => c.email && c.email.includes('@')).length}
               </h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Campaign reach (Verified email)</span>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">{confirmedCount + pastCount}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Confirmed &amp; past travelers</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Confirmed &amp; past travelers</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">{confirmedCount + pastCount}</h3>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">₹{lifetimeValue.toLocaleString('en-IN')}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Cumulative booking value</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Cumulative booking value</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">₹{lifetimeValue.toLocaleString('en-IN')}</h3>
             </div>
           </>
         )}
         
         {activeTab === 'enquiries' && (
           <>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">{activeEnquiriesCount}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Active enquiries</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Active enquiries</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">{activeEnquiriesCount}</h3>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">₹{pipelineValue.toLocaleString('en-IN')}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Estimated lead value</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Estimated lead value</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">₹{pipelineValue.toLocaleString('en-IN')}</h3>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">{trips.length}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Expeditions</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Expeditions</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">{trips.length}</h3>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">100%</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Response rate</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Response rate</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">100%</h3>
             </div>
           </>
         )}
 
         {activeTab === 'confirmed' && (
           <>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">{confirmedCount}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Confirmed travelers</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Confirmed travelers</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">{confirmedCount}</h3>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">{trips.length}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Expedition routes</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Expedition routes</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">{trips.length}</h3>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">₹{outstandingBalance.toLocaleString('en-IN')}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Outstanding due</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Outstanding due</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">₹{outstandingBalance.toLocaleString('en-IN')}</h3>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">{missingDocsCount}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Missing documents</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Missing documents</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">{missingDocsCount}</h3>
             </div>
           </>
         )}
 
         {activeTab === 'past' && (
           <>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">{pastCount}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Past completed</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Past completed</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">{pastCount}</h3>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">{customers.length}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Lifetime travelers</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Lifetime travelers</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">{customers.length}</h3>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">584</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Total Pax moved</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Total Pax moved</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">584</h3>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">₹{lifetimeValue.toLocaleString('en-IN')}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Total revenue</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Total revenue</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">₹{lifetimeValue.toLocaleString('en-IN')}</h3>
             </div>
           </>
         )}
@@ -907,16 +897,16 @@ export default function Customer360({ defaultView = 'all' }) {
         </div>
       </div>
 
-      {/* ─── 5. MAIN DATA TABLE (100% LIVE SUPABASE RECORDS, ZERO FAKE DATA) ─── */}
-      <div className="flex items-start gap-6 relative">
+      {/* ─── 5. AUTO-RESIZING SPLIT DIRECTORY & SLIDE-IN DOSSIER ─── */}
+      <div className="flex items-start gap-5 relative">
         
-        <div className="flex-1 bg-[#FFFDF9] border border-[#E6DFD1] rounded-2xl shadow-2xs overflow-hidden">
-          <div className="overflow-x-auto touch-pan-x no-scrollbar sm:no-scrollbar-none">
-            <table className="w-full text-left text-xs min-w-[760px]">
+        <div className="flex-1 min-w-0 bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-sm overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]">
+          <div className="overflow-x-auto no-scrollbar">
+            <table className="w-full text-left text-xs">
               
               <thead>
-                <tr className="border-b border-[#E6DFD1] text-[11px] font-medium text-[#6B8074] bg-[#FDFBF7]">
-                  <th className="py-2.5 px-3 w-10 text-center">
+                <tr className="border-b border-[#E2D9C8] text-[11px] font-semibold text-[#5C584F] bg-[#F5EFE4]">
+                  <th className="py-3 px-3 w-10 text-center">
                     <input
                       type="checkbox"
                       checked={filteredList.length > 0 && filteredList.every(c => selectedCustomerIds.includes(c.id))}
@@ -929,24 +919,23 @@ export default function Customer360({ defaultView = 'all' }) {
                           setSelectedCustomerIds(prev => Array.from(new Set([...prev, ...allIds])));
                         }
                       }}
-                      className="w-4 h-4 rounded text-[#163E2B] focus:ring-[#163E2B] border-[#D4CBB8] cursor-pointer"
+                      className="w-4 h-4 rounded accent-[#163E2B] border-[#CFC4AE] cursor-pointer"
                       title="Select all travelers in this view for email campaign"
                       aria-label="Select all"
                     />
                   </th>
-                  <th className="py-2.5 px-4 font-medium">Traveler &amp; Contact</th>
-                  <th className="py-2.5 px-4 font-medium">Last Package / Experience</th>
-                  <th className="py-2.5 px-4 font-medium">Status</th>
-                  <th className="py-2.5 px-4 font-medium">Amount (₹)</th>
-                  <th className="py-2.5 px-4 font-medium">Invoice / Dates</th>
-                  <th className="py-2.5 px-4 w-14 text-right"></th>
+                  <th className="py-3 px-4 font-semibold">Traveler</th>
+                  <th className={`py-3 px-4 font-semibold ${selectedEnquiry ? 'hidden sm:table-cell' : ''}`}>Expedition &amp; Dates</th>
+                  <th className="py-3 px-4 font-semibold">Status</th>
+                  <th className={`py-3 px-4 font-semibold text-right ${selectedEnquiry ? 'hidden xl:table-cell' : 'hidden md:table-cell'}`}>Amount (₹)</th>
+                  <th className="py-3 px-3 w-9 text-right" aria-label="Open dossier"></th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-[#E6DFD1]">
+              <tbody className="divide-y divide-[#E2D9C8]/70">
                 {filteredList.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-xs text-[#6B8074]">
+                    <td colSpan={6} className="py-12 text-center text-xs text-[#8C857B]">
                       No travelers found matching your criteria.
                     </td>
                   </tr>
@@ -957,7 +946,6 @@ export default function Customer360({ defaultView = 'all' }) {
                       (item.trip && t.name?.toLowerCase() === item.trip.toLowerCase())
                     ) || null;
                     const packageDesc = resolvePackageDescription(item, matchedTrip);
-                    const transitHub = resolvePickupLocation(item, matchedTrip);
 
                     const isSelected = selectedEnquiry?.id === item.id;
                     const isChecked = selectedCustomerIds.includes(item.id);
@@ -967,12 +955,12 @@ export default function Customer360({ defaultView = 'all' }) {
                       <tr 
                         key={item.id}
                         onClick={() => setSelectedEnquiry(item)}
-                        className={`row-interactive cursor-pointer select-none relative ${
+                        className={`row-interactive cursor-pointer select-none relative group ${
                           isChecked 
-                            ? 'bg-[#E8F0EC]/60 font-medium' 
+                            ? 'bg-[#FFEBE7]/40 font-medium' 
                             : (isSelected 
-                                ? 'bg-gradient-to-r from-[#E8F0EC]/90 via-[#E8F0EC] to-[#FFFDF9] shadow-xs font-medium' 
-                                : 'hover:bg-[#FDFBF7] hover:translate-x-0.5')
+                                ? 'bg-[#E8F0EC]/75 font-medium' 
+                                : 'hover:bg-[#FDFBF7]')
                         }`}
                       >
                         {/* Checkbox */}
@@ -987,162 +975,65 @@ export default function Customer360({ defaultView = 'all' }) {
                                   : [...prev, item.id]
                               );
                             }}
-                            className="w-4 h-4 rounded text-[#163E2B] focus:ring-[#163E2B] border-[#D4CBB8] cursor-pointer"
+                            className="w-4 h-4 rounded accent-[#163E2B] border-[#CFC4AE] cursor-pointer"
                             aria-label={`Select ${item.name}`}
                           />
                         </td>
 
-                        {/* Traveler Personal Info */}
-                        <td className="py-3.5 px-4 relative">
+                        {/* 1. Traveler (Clean scan: Name + primary contact) */}
+                        <td className="py-3.5 px-4 relative max-w-[220px]">
                           {isSelected && (
-                            <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#163E2B] transition-all" />
+                            <span className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-[#FF6F59] transition-all" />
                           )}
-                          <span className="font-semibold text-[#163E2B] block">{item.name}</span>
-                          <span className="text-[#6B8074] text-[11px] flex items-center gap-1.5 truncate max-w-[220px]">
-                            {item.email ? (
-                              <span className="text-[#163E2B] font-medium truncate">{item.email}</span>
-                            ) : (
-                              <span className="text-[#FF6F59] italic">No email</span>
-                            )}
-                            {item.phone && <span className="text-[#6B8074]">·</span>}
-                            {item.phone && <span>{item.phone}</span>}
+                          <span className="font-semibold text-[#163E2B] block truncate">{item.name}</span>
+                          <span className="text-[#5C584F] text-[11px] block truncate mt-0.5">
+                            {item.email || item.phone || <span className="italic text-[#8C857B]">Tap to view dossier</span>}
                           </span>
                         </td>
 
-                        {/* Last Package & Gateway Hub */}
-                        <td className="py-3.5 px-4">
-                          <span className="font-medium text-[#163E2B] block truncate max-w-[240px]" title={packageDesc}>
+                        {/* 2. Expedition & Dates */}
+                        <td className={`py-3.5 px-4 max-w-[230px] ${selectedEnquiry ? 'hidden sm:table-cell' : ''}`}>
+                          <span className="font-medium text-[#163E2B] block truncate" title={packageDesc}>
                             {packageDesc}
                           </span>
-                          <span className="text-[#6B8074] text-[11px] flex items-center gap-1.5">
-                            <span className="font-semibold text-[#163E2B]">{item.group_size || 1} pax</span>
-                            <span className="text-[#6B8074]">·</span>
-                            <span className="truncate max-w-[130px]">{transitHub}</span>
-                            <span className="text-[#6B8074]">·</span>
-                            <span>{item.lead_source || 'Direct'}</span>
-                          </span>
-                        </td>
-
-                        {/* Status */}
-                        <td className="py-3.5 px-4" onClick={e => e.stopPropagation()}>
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <select
-                              value={item.status || 'Lead'}
-                              onChange={e => handleQuickStatusChange(item, e.target.value)}
-                              className={`text-[11px] font-semibold rounded-full px-2.5 py-1 border transition-all cursor-pointer outline-none ${
-                                String(item.status || '').toLowerCase().includes('confirm') 
-                                  ? 'bg-[#E8F0EC] text-[#163E2B] border-[#163E2B]/20 hover:border-[#163E2B]' 
-                                  : (String(item.status || '').toLowerCase().includes('past') 
-                                      ? 'bg-[#F7F3EA] text-[#2F4C3D] border-[#E6DFD1]' 
-                                      : 'bg-[#FFEBE7] text-[#FF6F59] border-[#FF6F59]/35')
-                              }`}
-                            >
-                              <option value="Lead">Lead</option>
-                              <option value="In Talks">In Talks</option>
-                              <option value="Confirmed">Confirmed</option>
-                              <option value="Past Traveler">Past Traveler (Settle)</option>
-                            </select>
-
-                            {String(item.status || '').toLowerCase().includes('confirm') && (
-                              <button
-                                type="button"
-                                onClick={e => {
-                                  e.stopPropagation();
-                                  handleSettleCustomer(item);
-                                }}
-                                className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-[#163E2B] text-[#FDFBF7] hover:bg-[#163E2B] transition-colors shadow-2xs whitespace-nowrap cursor-pointer"
-                                title="Settle transaction with discount applied and move to Past Travelers"
-                              >
-                                Settle
-                              </button>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* Financial Amounts */}
-                        <td className="py-3.5 px-4 font-semibold text-[#163E2B]">
-                          <div>
-                            <span>₹{parseFloat(amount).toLocaleString('en-IN')}</span>
-                            {parseFloat(item.budget || 0) > 0 && (
-                              <span className="text-[10px] text-[#163E2B] font-medium block">
-                                Incl. ₹{parseFloat(item.budget).toLocaleString('en-IN')} disc.
-                              </span>
-                            )}
-                          </div>
-                        </td>
-
-                        {/* Invoice ID / Traveled or Scheduled Dates */}
-                        <td className="py-3.5 px-4 text-[#6B8074]">
-                          <span className="font-mono text-[11px] block text-[#163E2B]">
-                            {item.invoice_number || (item.invoice_pdf_url?.match(/INV-\d+/i)?.[0]?.toUpperCase()) || `INV-${String(item.id).slice(0, 5)}`}
-                          </span>
-                          <span className="text-[11px]">
+                          <span className="text-[#8C857B] text-[11px] flex items-center gap-1.5 mt-0.5 truncate">
                             {item.travel_start_date ? (
-                              `${item.travel_start_date}${item.travel_end_date ? ` to ${item.travel_end_date}` : ''}`
+                              <span>{item.travel_start_date}{item.travel_end_date ? ` → ${item.travel_end_date}` : ''}</span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#FF6F59] bg-[#FFEBE7] px-1.5 py-0.5 rounded border border-[#FF6F59]/35">
-                                <Clock size={10} /> Dates to be confirmed
+                              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#163E2B] bg-[#FFEBE7] px-1.5 py-0.2 rounded border border-[#FF6F59]/35">
+                                <Clock size={10} /> Dates TBC
                               </span>
                             )}
                           </span>
                         </td>
 
-                        {/* Individual Row Actions */}
-                        <td className="py-3.5 px-4 text-right" onClick={e => e.stopPropagation()}>
-                          <div className="flex items-center justify-end gap-1.5">
-                            {/* Quick Compose Email for this single traveler */}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedCustomerIds([item.id]);
-                                setIsCampaignModalOpen(true);
-                              }}
-                              className="w-7 h-7 rounded-lg bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#163E2B]/30 hover:bg-[#E8F0EC] text-[#2F4C3D] hover:text-[#163E2B] flex items-center justify-center transition-all shadow-2xs cursor-pointer group active:scale-90"
-                              title={`Compose personalized code campaign for ${item.name}`}
-                              aria-label="Compose campaign email"
-                            >
-                              <Send size={12} className="transition-transform duration-200 group-hover:rotate-12 group-hover:scale-110" />
-                            </button>
+                        {/* 3. Status (Clean indicator badge) */}
+                        <td className="py-3.5 px-4 whitespace-nowrap">
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${
+                            String(item.status || '').toLowerCase().includes('confirm')
+                              ? 'bg-[#FFEBE7] text-[#163E2B] border-[#FF6F59]/40'
+                              : (String(item.status || '').toLowerCase().includes('past')
+                                  ? 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
+                                  : 'bg-[#FFEBE7]/60 text-[#163E2B] border-[#FF6F59]/25')
+                          }`}>
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
+                            {item.status || 'Lead'}
+                          </span>
+                        </td>
 
-                            {/* Check Inbound Replies on Hostinger Webmail */}
-                            {item.email && (
-                              <a
-                                href={`https://mail.hostinger.com/#/mail/search?q=${encodeURIComponent(item.email)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-7 h-7 rounded-lg bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#FF6F59]/35 hover:bg-[#FFEBE7] text-[#2F4C3D] hover:text-[#FF6F59] flex items-center justify-center transition-all shadow-2xs cursor-pointer group active:scale-90"
-                                title={`Check inbound replies from ${item.name} in Hostinger Webmail`}
-                                aria-label="Check replies in Hostinger Webmail"
-                              >
-                                <Inbox size={12} className="transition-transform duration-200 group-hover:scale-110" />
-                              </a>
-                            )}
+                        {/* 4. Value (₹) — auto-hides gracefully when drawer opens on narrow desktop */}
+                        <td className={`py-3.5 px-4 text-right font-semibold text-[#163E2B] tabular-nums whitespace-nowrap ${selectedEnquiry ? 'hidden xl:table-cell' : 'hidden md:table-cell'}`}>
+                          ₹{parseFloat(amount).toLocaleString('en-IN')}
+                        </td>
 
-                            {/* Open Invoice Studio */}
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setInvoiceStudioCustomer(item);
-                                setIsInvoiceStudioOpen(true);
-                              }}
-                              className="w-7 h-7 rounded-lg bg-[#E8F0EC] hover:bg-[#163E2B] text-[#163E2B] hover:text-[#FDFBF7] flex items-center justify-center transition-all shadow-2xs cursor-pointer group active:scale-90"
-                              title="Open Invoice Studio for this traveler"
-                              aria-label="Open Invoice Studio"
-                            >
-                              <FileText size={13} className="transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-6" />
-                            </button>
-
-                            {/* Edit Dossier */}
-                            <button 
-                              type="button" 
-                              onClick={() => handleOpenEditModal(item)}
-                              className="w-7 h-7 rounded-lg text-[#6B8074] hover:text-[#163E2B] hover:bg-[#F7F3EA] flex items-center justify-center transition-all cursor-pointer active:scale-90 group"
-                              title="Edit traveler dossier"
-                              aria-label="Edit traveler"
-                            >
-                              <Edit3 size={13} className="transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-12" />
-                            </button>
-                          </div>
+                        {/* Subtle Slide-In Affordance */}
+                        <td className="py-3.5 px-3 text-right">
+                          <ChevronRight
+                            size={16}
+                            className={`inline-block transition-transform duration-200 ease-spring ${
+                              isSelected ? 'translate-x-0.5 scale-110' : 'opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5'
+                            }`}
+                          />
                         </td>
                       </tr>
                     );
@@ -1153,223 +1044,231 @@ export default function Customer360({ defaultView = 'all' }) {
           </div>
 
           {/* Footer */}
-          <div className="p-4 border-t border-[#E6DFD1] flex items-center justify-between text-xs text-[#6B8074]">
-            <span>Showing {filteredList.length} of {currentList.length} database records</span>
+          <div className="px-4 py-3 border-t border-[#E2D9C8] bg-[#FDFBF7] flex items-center justify-between text-xs text-[#8C857B]">
+            <span>Showing {filteredList.length} of {currentList.length} records · Click any traveler to inspect full dossier</span>
           </div>
         </div>
 
-        {/* ─── 6. SLIDE-OVER DETAIL DRAWER ─── */}
-        {selectedEnquiry && (
-          <div className="w-[360px] bg-[#FFFDF9] border border-[#E6DFD1] rounded-2xl shadow-xl p-6 flex flex-col justify-between shrink-0 animate-slide-up transition-all duration-fast">
-            
-            <div className="flex flex-col gap-5">
-              
-              <div className="flex items-center justify-between pb-3 border-b border-[#E6DFD1]">
-                <span className="text-[11px] font-medium text-[#6B8074]">
-                  Traveler dossier
-                </span>
-                <button 
-                  onClick={() => setSelectedEnquiry(null)}
-                  className="p-1 rounded-lg text-[#6B8074] hover:text-[#163E2B]"
-                >
-                  <X size={15} />
-                </button>
-              </div>
+        {/* ─── 6. AUTO-RESIZING SLIDE-IN DOSSIER DRAWER (DESKTOP SPLIT + MOBILE SHEET) ─── */}
+        {selectedEnquiry && (() => {
+          const matchedDrawerTrip = trips.find(t => 
+            String(t.id) === String(selectedEnquiry.interested_trip_id) ||
+            (selectedEnquiry.trip && t.name?.toLowerCase() === selectedEnquiry.trip.toLowerCase())
+          ) || null;
+          const resolvedPkg = resolvePackageDescription(selectedEnquiry, matchedDrawerTrip);
+          const resolvedHub = resolvePickupLocation(selectedEnquiry, matchedDrawerTrip);
 
-              <div>
-                <h3 className="text-2xl font-serif text-[#163E2B] tracking-tight">{selectedEnquiry.name}</h3>
-                <span className="text-[11px] text-[#6B8074]">
-                  Record ID: {String(selectedEnquiry.id).slice(0, 8)}
-                </span>
-                
-                <div className="flex items-center gap-2 mt-2">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-[#E8F0EC] text-[#163E2B]">
-                    {selectedEnquiry.status || 'Active'}
+          const dossierContent = (
+            <div className="flex flex-col justify-between h-full">
+              <div className="flex flex-col gap-4">
+                {/* Drawer Header */}
+                <div className="flex items-center justify-between pb-3 border-b border-[#E2D9C8]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8C857B]">
+                    Traveler dossier
                   </span>
-                  <button 
+                  <button
                     type="button"
-                    onClick={() => handleOpenEditModal(selectedEnquiry)}
-                    className="text-[11px] font-medium text-[#163E2B] hover:underline flex items-center gap-0.5"
+                    onClick={() => setSelectedEnquiry(null)}
+                    className="icon-btn-row"
+                    title="Close dossier"
+                    aria-label="Close dossier"
                   >
-                    ↗ Edit full dossier
+                    <X size={16} />
                   </button>
                 </div>
-              </div>
 
-              {/* Contact Info */}
-              <div className="flex flex-col gap-1.5 pt-2 border-t border-[#E6DFD1]">
-                <span className="text-[11px] font-medium text-[#6B8074]">Contact</span>
-                <span className="text-xs text-[#163E2B]">{selectedEnquiry.email || 'No email registered'}</span>
-                <span className="text-xs text-[#2F4C3D]">{selectedEnquiry.phone || 'No phone registered'}</span>
-              </div>
-
-              {/* Interested Experience & Dates */}
-              <div className="flex flex-col gap-1.5 pt-2 border-t border-[#E6DFD1]">
-                <span className="text-[11px] font-medium text-[#6B8074]">Expedition &amp; dates</span>
-                <span className="text-xs font-semibold text-[#163E2B]">
-                  {getTripName(selectedEnquiry.interested_trip_id)}
-                </span>
-                <div className="flex items-center justify-between text-[11px] text-[#6B8074]">
-                  <span>{selectedEnquiry.group_size || 1} Pax · Source: {selectedEnquiry.lead_source || 'Direct'}</span>
-                  {selectedEnquiry.travel_start_date ? (
-                    <span>{selectedEnquiry.travel_start_date}</span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#FF6F59] bg-[#FFEBE7] px-1.5 py-0.5 rounded border border-[#FF6F59]/35">
-                      <Clock size={10} /> Dates to be confirmed
+                {/* Identity & Quick Status */}
+                <div>
+                  <h3 className="text-2xl font-serif font-bold text-[#163E2B] tracking-tight leading-snug">
+                    {selectedEnquiry.name}
+                  </h3>
+                  <div className="flex items-center justify-between gap-2 mt-2">
+                    <span className="text-[11px] font-mono text-[#8C857B]">
+                      ID: {String(selectedEnquiry.id).slice(0, 8)}
                     </span>
-                  )}
+                    <select
+                      value={selectedEnquiry.status || 'Lead'}
+                      onChange={e => handleQuickStatusChange(selectedEnquiry, e.target.value)}
+                      className="text-[11px] font-semibold rounded-full px-3 py-1 bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/40 cursor-pointer outline-none"
+                    >
+                      <option value="Lead">Lead</option>
+                      <option value="In Talks">In Talks</option>
+                      <option value="Confirmed">Confirmed</option>
+                      <option value="Past Traveler">Past Traveler (Settle)</option>
+                    </select>
+                  </div>
                 </div>
 
-                {/* Financial Summary with Discount */}
-                <div className="flex flex-col gap-1 pt-2 border-t border-dashed border-[#E6DFD1]">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#6B8074]">Total Fee:</span>
-                    <span className="font-semibold text-[#163E2B]">
+                {/* Contact Info */}
+                <div className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8] flex flex-col gap-1.5">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#8C857B]">Contact</span>
+                  <span className="text-xs font-medium text-[#163E2B] flex items-center gap-2">
+                    <Mail size={13} className="shrink-0" />
+                    <span className="truncate">{selectedEnquiry.email || 'No email registered'}</span>
+                  </span>
+                  <span className="text-xs text-[#5C584F] flex items-center gap-2">
+                    <Phone size={13} className="shrink-0" />
+                    <span>{selectedEnquiry.phone || 'No phone registered'}</span>
+                  </span>
+                </div>
+
+                {/* Full Expedition & Logistics */}
+                <div className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8] flex flex-col gap-2">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#8C857B]">Expedition &amp; logistics</span>
+                  <span className="text-xs font-bold text-[#163E2B]">{resolvedPkg}</span>
+                  <div className="grid grid-cols-2 gap-2 text-[11px] text-[#5C584F]">
+                    <div>
+                      <span className="text-[#8C857B] block text-[10px]">Transit Hub</span>
+                      <span className="font-medium text-[#163E2B]">{resolvedHub}</span>
+                    </div>
+                    <div>
+                      <span className="text-[#8C857B] block text-[10px]">Party &amp; Source</span>
+                      <span className="font-medium text-[#163E2B]">{selectedEnquiry.group_size || 1} Pax · {selectedEnquiry.lead_source || 'Direct'}</span>
+                    </div>
+                  </div>
+                  <div className="text-[11px] pt-1 border-t border-[#E2D9C8]/70 flex items-center justify-between">
+                    <span className="text-[#8C857B]">Travel window:</span>
+                    {selectedEnquiry.travel_start_date ? (
+                      <span className="font-mono font-medium text-[#163E2B]">
+                        {selectedEnquiry.travel_start_date}{selectedEnquiry.travel_end_date ? ` → ${selectedEnquiry.travel_end_date}` : ''}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#163E2B] bg-[#FFEBE7] px-1.5 py-0.5 rounded border border-[#FF6F59]/35">
+                        <Clock size={10} /> Dates to be confirmed
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Financial Summary */}
+                <div className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8] flex flex-col gap-1.5 text-xs">
+                  <div className="flex items-center justify-between pb-1 border-b border-[#E2D9C8]">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#8C857B]">Ledger</span>
+                    <span className="font-mono text-[11px] font-semibold text-[#163E2B]">
+                      {selectedEnquiry.invoice_number || (selectedEnquiry.invoice_pdf_url?.match(/INV-\d+/i)?.[0]?.toUpperCase()) || `INV-${String(selectedEnquiry.id).slice(0, 5)}`}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#5C584F]">Total Fee:</span>
+                    <span className="font-semibold text-[#163E2B] tabular-nums">
                       ₹{parseFloat(selectedEnquiry.total_amount || 0).toLocaleString('en-IN')}
                     </span>
                   </div>
                   {parseFloat(selectedEnquiry.budget || 0) > 0 && (
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-[#163E2B] font-medium">Discount Applied:</span>
-                      <span className="font-semibold text-[#163E2B]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#5C584F]">Discount Applied:</span>
+                      <span className="font-semibold text-[#163E2B] tabular-nums">
                         -₹{parseFloat(selectedEnquiry.budget).toLocaleString('en-IN')}
                       </span>
                     </div>
                   )}
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#6B8074]">Amount Collected:</span>
-                    <span className="font-semibold text-[#163E2B]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#5C584F]">Amount Collected:</span>
+                    <span className="font-semibold text-[#163E2B] tabular-nums">
                       ₹{parseFloat(selectedEnquiry.amount_paid || selectedEnquiry.total_amount || 0).toLocaleString('en-IN')}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between text-xs font-semibold pt-1 border-t border-[#E6DFD1]">
-                    <span className="text-[#2F4C3D]">Balance Due:</span>
-                    <span className="text-[#163E2B]">
+                  <div className="flex items-center justify-between font-bold pt-1.5 border-t border-[#E2D9C8]">
+                    <span className="text-[#163E2B]">Balance Due:</span>
+                    <span className="text-[#163E2B] tabular-nums">
                       ₹{Math.max(0, (parseFloat(selectedEnquiry.total_amount || 0) - parseFloat(selectedEnquiry.budget || 0) - parseFloat(selectedEnquiry.amount_paid || 0))).toLocaleString('en-IN')}
                     </span>
                   </div>
                 </div>
-              </div>
 
-              {/* Notes / Remarks */}
-              <div className="flex flex-col gap-1.5 pt-2 border-t border-[#E6DFD1]">
-                <span className="text-[11px] font-medium text-[#6B8074]">Expedition remarks</span>
-                <div className="p-3 rounded-xl bg-[#FDFBF7] border border-[#E6DFD1] text-xs text-[#2F4C3D] leading-relaxed italic">
-                  "{selectedEnquiry.medical_flags || selectedEnquiry.dietary_restrictions || 'Standard expedition itinerary. All logistics clear.'}"
-                </div>
-              </div>
-
-              {/* Outreach & Hostinger Reply Monitoring */}
-              {selectedEnquiry.email && (
-                <div className="flex flex-col gap-1.5 pt-2 border-t border-[#E6DFD1]">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-medium text-[#6B8074]">Email Outreach &amp; Replies</span>
-                    <span className="text-[10px] text-[#163E2B] bg-[#E8F0EC] px-1.5 py-0.5 rounded font-bold border border-[#FF6F59]/35">
-                      Hostinger SMTP / IMAP
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5 pt-0.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedCustomerIds([selectedEnquiry.id]);
-                        setIsCampaignModalOpen(true);
-                      }}
-                      className="flex-1 py-1.5 rounded-lg bg-[#E8F0EC] hover:bg-[#D4E2DA] text-[#163E2B] text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
-                    >
-                      <Send size={11} />
-                      <span>Compose Campaign</span>
-                    </button>
-
-                    <a
-                      href={`https://mail.hostinger.com/#/mail/search?q=${encodeURIComponent(selectedEnquiry.email)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1.5 rounded-lg border border-[#E6DFD1] hover:bg-[#FDFBF7] text-[#2F4C3D] hover:text-[#163E2B] text-[11px] font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer"
-                      title="Open Hostinger Webmail search for this traveler's email"
-                    >
-                      <Inbox size={11} />
-                      <span>Replies</span>
-                      <ExternalLink size={10} className="text-[#6B8074]" />
-                    </a>
+                {/* Remarks */}
+                <div className="flex flex-col gap-1">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#8C857B]">Expedition remarks</span>
+                  <div className="p-3 rounded-xl bg-[#F5EFE4]/60 border border-[#E2D9C8] text-xs text-[#5C584F] leading-relaxed italic">
+                    "{selectedEnquiry.medical_flags || selectedEnquiry.dietary_restrictions || 'Standard expedition itinerary. All logistics clear.'}"
                   </div>
                 </div>
-              )}
+              </div>
 
-            </div>
-
-            {/* Quick Action */}
-            <div className="flex flex-col gap-2 pt-4 border-t border-[#E6DFD1]">
-              {selectedEnquiry.status === 'Lead' || selectedEnquiry.status === 'In Talks' ? (
-                <button
-                  type="button"
-                  onClick={() => handleConvertToConfirmed(selectedEnquiry)}
-                  className="w-full py-2.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
-                >
-                  <span>Confirm Booking</span>
-                  <ArrowRight size={13} />
-                </button>
-              ) : selectedEnquiry.status === 'Confirmed' ? (
-                <div className="flex flex-col gap-2">
+              {/* Hierarchical Dossier Actions */}
+              <div className="flex flex-col gap-2 pt-4 mt-4 border-t border-[#E2D9C8]">
+                {/* Tier 1 Primary Dossier CTA */}
+                {(selectedEnquiry.status === 'Lead' || selectedEnquiry.status === 'In Talks') && (
+                  <button
+                    type="button"
+                    onClick={() => handleConvertToConfirmed(selectedEnquiry)}
+                    className="icon-btn-primary w-full"
+                  >
+                    <span>Confirm Booking</span>
+                    <ArrowRight size={16} />
+                  </button>
+                )}
+                {selectedEnquiry.status === 'Confirmed' && (
                   <button
                     type="button"
                     onClick={() => handleSettleCustomer(selectedEnquiry)}
-                    className="w-full py-2.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-semibold flex items-center justify-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                    className="icon-btn-primary w-full"
                   >
-                    <CheckCircle2 size={13} />
+                    <CheckCircle2 size={16} />
                     <span>
-                      Settle as Past Traveler (Final ₹{Math.max(0, (parseFloat(selectedEnquiry.total_amount || 0) - (parseFloat(selectedEnquiry.budget || 0)))).toLocaleString('en-IN')})
+                      Settle Balance (₹{Math.max(0, (parseFloat(selectedEnquiry.total_amount || 0) - parseFloat(selectedEnquiry.budget || 0))).toLocaleString('en-IN')})
                     </span>
                   </button>
+                )}
 
+                {/* Tier 2 Secondary Dossier CTAs */}
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       setInvoiceStudioCustomer(selectedEnquiry);
                       setIsInvoiceStudioOpen(true);
                     }}
-                    className="w-full py-2 rounded-xl bg-[#E8F0EC] hover:bg-[#D4E2DA] text-xs font-semibold text-[#163E2B] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="icon-btn-secondary w-full !h-10 !px-3"
                   >
-                    <FileText size={13} />
-                    <span>Generate Invoice (Test Mode)</span>
+                    <FileText size={15} />
+                    <span>Invoice</span>
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEditModal(selectedEnquiry)}
+                    className="icon-btn-secondary w-full !h-10 !px-3"
+                  >
+                    <Edit3 size={15} />
+                    <span>Edit dossier</span>
+                  </button>
+                </div>
 
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEditModal(selectedEnquiry)}
-                    className="w-full py-2 rounded-xl border border-[#E6DFD1] hover:bg-[#FDFBF7] text-xs font-semibold text-[#2F4C3D] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                {/* Tier 3 Contextual External Link */}
+                {selectedEnquiry.email && (
+                  <a
+                    href={`https://mail.hostinger.com/#/mail/search?q=${encodeURIComponent(selectedEnquiry.email)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-2 rounded-xl text-[11px] font-semibold text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4] flex items-center justify-center gap-1.5 transition-colors"
+                    title="Open Hostinger Webmail search for this traveler's replies"
                   >
-                    <FileText size={13} />
-                    <span>Update Invoice & Logistics</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setInvoiceStudioCustomer(selectedEnquiry);
-                      setIsInvoiceStudioOpen(true);
-                    }}
-                    className="w-full py-2 rounded-xl bg-[#E8F0EC] hover:bg-[#D4E2DA] text-xs font-semibold text-[#163E2B] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <FileText size={13} />
-                    <span>Generate Invoice</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEditModal(selectedEnquiry)}
-                    className="w-full py-2 rounded-xl border border-[#E6DFD1] hover:bg-[#FDFBF7] text-xs font-semibold text-[#2F4C3D] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <FileText size={13} />
-                    <span>View / Edit Traveler Dossier</span>
-                  </button>
-                </div>
-              )}
+                    <Inbox size={14} />
+                    <span>Check Replies in Hostinger Webmail</span>
+                    <ExternalLink size={12} />
+                  </a>
+                )}
+              </div>
             </div>
+          );
 
-          </div>
-        )}
+          return (
+            <>
+              {/* Desktop Auto-Resized Docked Dossier */}
+              <aside className="hidden lg:flex w-[380px] xl:w-[400px] bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-lg p-5 flex-col shrink-0 animate-slide-up sticky top-20 max-h-[calc(100vh-6.5rem)] overflow-y-auto custom-scrollbar">
+                {dossierContent}
+              </aside>
+
+              {/* Mobile Responsive Slide-Up Sheet */}
+              <div className="lg:hidden fixed inset-0 z-50 flex items-end justify-center">
+                <div className="modal-backdrop animate-backdrop-fade" onClick={() => setSelectedEnquiry(null)} />
+                <div className="relative w-full max-h-[90dvh] bg-[#FFFFFF] rounded-t-3xl border-t border-[#E2D9C8] p-5 overflow-y-auto z-10 animate-modal-sheet safe-bottom shadow-2xl">
+                  {dossierContent}
+                </div>
+              </div>
+            </>
+          );
+        })()}
 
       </div>
 
@@ -1956,10 +1855,10 @@ export default function Customer360({ defaultView = 'all' }) {
             <button
               type="button"
               onClick={() => setIsCampaignModalOpen(true)}
-              className="px-3.5 sm:px-4 py-1.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+              className="px-3.5 sm:px-4 py-1.5 rounded-xl bg-[#FDFBF7] hover:bg-[#F5EFE4] text-[#163E2B] text-xs font-bold flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
             >
-              <Send size={13} className="shrink-0" />
-              <span className="whitespace-nowrap">Compose Campaign</span>
+              <Send size={14} className="shrink-0" />
+              <span className="whitespace-nowrap">Open Campaign Studio</span>
             </button>
 
             <button
@@ -1992,11 +1891,11 @@ export default function Customer360({ defaultView = 'all' }) {
       <button
         type="button"
         onClick={() => handleOpenCreateModal()}
-        className="lg:hidden fixed bottom-20 right-4 z-40 w-12 h-12 rounded-full bg-gradient-to-br from-[#163E2B] via-[#163E2B] to-[#0B2217] text-[#FDFBF7] flex items-center justify-center shadow-[0_6px_20px_rgba(30,83,56,0.4)] active:scale-90 transition-all cursor-pointer border border-[#FDFBF7]/20 ring-1 ring-[#163E2B]/10"
+        className="lg:hidden fixed bottom-20 right-4 z-40 w-13 h-13 rounded-2xl bg-[#163E2B] hover:bg-[#0F2B1D] text-[#FDFBF7] flex items-center justify-center shadow-[0_8px_24px_rgba(22,62,43,0.35)] active:scale-90 transition-all cursor-pointer border border-[#FDFBF7]/15"
         title={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
         aria-label="Add new record"
       >
-        <Plus size={22} strokeWidth={2.6} />
+        <Plus size={22} strokeWidth={2.5} />
       </button>
 
     </div>

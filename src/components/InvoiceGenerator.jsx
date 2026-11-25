@@ -2413,53 +2413,56 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         {/* ─── 4. BOTTOM ACTION TOOLBAR (MOBILE THUMB-OPTIMIZED WITH SAFE AREA) ─── */}
         <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 border-t border-[#E6DFD1] bg-[#FFFDF9] flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0 safe-bottom">
           <div className="flex items-center justify-between w-full sm:w-auto gap-2 text-xs">
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FDFBF7] border border-[#E6DFD1]">
-              <span className="text-[#6B8074]">Due:</span>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8]">
+              <span className="text-[#5C584F]">Due:</span>
               <span className="font-bold text-[#163E2B]">{formatINRShort(remainingDue)}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FDFBF7] border border-[#E6DFD1]">
-              <span className="text-[#6B8074]">Status:</span>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8]">
+              <span className="text-[#5C584F]">Status:</span>
               <span className="font-bold text-[#163E2B] truncate max-w-[140px]">{txStatus}</span>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-            {/* 1. Print / Save PDF Icon Button */}
+          <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+            {/* 1. Print / Save PDF Button */}
             <button
               type="button"
               onClick={handleNativePrint}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#E6DFD1] hover:border-[#163E2B]/30 bg-[#FFFDF9] hover:bg-[#F7F3EA] text-[#2F4C3D] hover:text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              className="icon-btn-secondary group"
               title="Print Vector Invoice / Save as PDF"
               aria-label="Print or save as PDF"
             >
-              <Printer size={17} className="transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:scale-110" />
+              <Printer size={18} className="transition-transform duration-200 ease-spring group-hover:-translate-y-0.5 group-hover:scale-110" />
+              <span className="hidden md:inline">Print</span>
             </button>
 
-            {/* 2. Share Voucher & Invoice Email Icon Button */}
+            {/* 2. Share Voucher & Invoice Email Button */}
             <button
               type="button"
               onClick={() => setIsShareModalOpen(true)}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#163E2B]/30 bg-[#E8F0EC]/70 hover:bg-[#E8F0EC] text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              className="icon-btn-secondary group"
               title="Share Booking Confirmation & Invoice via Hostinger Domain Email"
               aria-label="Share voucher via email"
             >
-              <Send size={16} className="transition-transform duration-200 ease-out group-hover:rotate-12 group-hover:scale-110" />
+              <Send size={18} className="transition-transform duration-200 ease-spring group-hover:rotate-12 group-hover:scale-110" />
+              <span className="hidden sm:inline">Email Voucher</span>
             </button>
 
-            {/* 3. Primary Generate & Associate / Download PDF Dynamic Icon Button */}
+            {/* 3. Primary Generate & Associate / Download PDF Button */}
             <button
               type="button"
               disabled={isGeneratingPdf}
               onClick={handleGenerateInvoice}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer disabled:opacity-50 group"
+              className="icon-btn-primary disabled:opacity-50 group"
               title={activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate & Associate Invoice (PDF)' : 'Download Test PDF'}
               aria-label={activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate & Associate Invoice' : 'Download Test PDF'}
             >
               {isGeneratingPdf ? (
-                <RefreshCw size={17} className="animate-spin" />
+                <RefreshCw size={18} className="animate-spin" />
               ) : (
-                <Download size={17} className="transition-transform duration-200 ease-out group-hover:translate-y-0.5 group-active:scale-90" />
+                <Download size={18} className="transition-transform duration-200 ease-spring group-hover:translate-y-0.5" />
               )}
+              <span>{activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate PDF' : 'Download Test PDF'}</span>
             </button>
           </div>
         </div>

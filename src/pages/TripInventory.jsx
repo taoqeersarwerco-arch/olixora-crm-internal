@@ -348,17 +348,18 @@ export default function TripInventory() {
             </div>
 
             <div className="flex items-center gap-2.5">
-              <span className="px-2.5 py-1 rounded-full bg-[#E8F0EC] text-[#163E2B] text-xs font-semibold">
+              <span className="px-2.5 py-1 rounded-full bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30 text-xs font-semibold">
                 Published
               </span>
               <button
                 type="button"
                 onClick={() => handleOpenEditModal(selectedExperience)}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer group"
+                className="icon-btn-primary group"
                 title="Edit expedition details"
                 aria-label="Edit experience"
               >
-                <Edit3 size={16} className="transition-transform duration-200 ease-out group-hover:-rotate-12 group-hover:scale-110" />
+                <Edit3 size={18} className="transition-transform duration-200 ease-spring group-hover:-rotate-12 group-hover:scale-110" />
+                <span>Edit Expedition</span>
               </button>
             </div>
           </div>
@@ -627,27 +628,27 @@ export default function TripInventory() {
 
           {/* ─── TAB 2: TRAVELERS (FULL INTERACTIVE ROSTER) ─── */}
           {detailTab === 'travelers' && (
-            <div key="travelers" className="flex flex-col gap-4 bg-[#FFFDF9] p-6 rounded-2xl border border-[#E6DFD1] shadow-2xs animate-tab-enter">
+            <div key="travelers" className="flex flex-col gap-4 bg-[#FFFFFF] p-6 rounded-2xl border border-[#E2D9C8] shadow-2xs animate-tab-enter">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-semibold text-[#163E2B]">
+                  <h3 className="text-lg font-serif font-bold text-[#163E2B]">
                     Assigned Travelers Roster
                   </h3>
-                  <p className="text-xs text-[#6B8074] mt-0.5">
+                  <p className="text-xs text-[#5C584F] mt-0.5">
                     {selectedExperience.bookedPax} total passengers booked · ₹{selectedExperience.totalRevenue.toLocaleString('en-IN')} net revenue
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-2.5 flex-wrap">
                   {/* Search */}
                   <div className="relative">
-                    <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B8074]" />
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={travelerSearch}
                       onChange={e => setTravelerSearch(e.target.value)}
                       placeholder="Search traveler..."
-                      className="pl-8 pr-3 py-1.5 rounded-xl border border-[#E6DFD1] text-xs text-[#163E2B] outline-none focus:border-[#163E2B] w-44"
+                      className="pl-8 pr-3 py-2 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] outline-none focus:border-[#163E2B] w-44"
                     />
                   </div>
 
@@ -658,22 +659,24 @@ export default function TripInventory() {
                       exportExpeditionRosterCsv(selectedExperience, displayedExpTravelers);
                       showAlert('Roster Exported', `Manifest for ${selectedExperience.name} (${displayedExpTravelers.length} travelers) exported to CSV with complete medical, invoice, and contact records.`, 'success');
                     }}
-                    className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#163E2B]/30 hover:bg-[#F7F3EA] text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+                    className="icon-btn-secondary group"
                     title={`Export ${selectedExperience.name} operational roster to CSV`}
                     aria-label="Export roster manifest"
                   >
-                    <Download size={15} className="text-[#163E2B] transition-transform duration-200 ease-out group-hover:translate-y-0.5" />
+                    <Download size={18} className="transition-transform duration-200 ease-spring group-hover:translate-y-0.5" />
+                    <span className="hidden sm:inline">Export Roster</span>
                   </button>
 
                   {/* Add Traveler button */}
                   <button
                     type="button"
                     onClick={() => navigate('/travelers?new=true')}
-                    className="w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+                    className="icon-btn-primary group"
                     title="Add traveler to this expedition"
                     aria-label="Add traveler"
                   >
-                    <Plus size={16} strokeWidth={2.4} className="transition-transform duration-200 ease-out group-hover:rotate-90 group-active:scale-90" />
+                    <Plus size={18} strokeWidth={2.4} className="transition-transform duration-200 ease-spring group-hover:rotate-90" />
+                    <span>Add Traveler</span>
                   </button>
                 </div>
               </div>
@@ -941,57 +944,62 @@ export default function TripInventory() {
           {/* 1. HERO HEADER */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-serif text-[#163E2B] tracking-tight">
+              <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#163E2B] tracking-tight">
                 A world of possibility. All organized.
               </h1>
-              <p className="text-xs text-[#6B8074] mt-1 font-normal">
+              <p className="text-xs text-[#5C584F] mt-1 font-normal">
                 Real inventory across your {trips.length} active expedition routes in India and the Himalayas.
               </p>
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   exportInventorySummaryCsv(trips, customers);
                   showAlert('Inventory Exported', `Expedition catalog and capacity metrics for ${trips.length} routes exported to CSV.`, 'success');
                 }}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#163E2B]/30 hover:bg-[#F7F3EA] text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+                className="icon-btn-secondary group"
                 title="Export catalog inventory & capacity metrics to CSV"
                 aria-label="Export catalog inventory to CSV"
               >
-                <Download size={17} className="text-[#163E2B] transition-transform duration-200 ease-out group-hover:translate-y-0.5" />
+                <Download size={18} className="transition-transform duration-200 ease-spring group-hover:translate-y-0.5" />
+                <span className="hidden sm:inline">Export Catalog</span>
               </button>
 
               <button
                 type="button"
                 onClick={handleOpenAddModal}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer group"
+                className="icon-btn-primary group"
                 title="Publish new expedition experience"
                 aria-label="Add experience"
               >
-                <Plus size={18} strokeWidth={2.4} className="transition-transform duration-200 ease-out group-hover:rotate-90 group-active:scale-90" />
+                <Plus size={19} strokeWidth={2.4} className="transition-transform duration-200 ease-spring group-hover:rotate-90" />
+                <span>Add Experience</span>
               </button>
             </div>
           </div>
 
           {/* 2. TOP 4 METRICS CARDS (COMPACT 2x2 ON MOBILE, 4-COL ON DESKTOP) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">{trips.length}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Total routes</span>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs flex flex-col justify-between min-h-[96px] sm:min-h-[112px]">
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#163E2B]">{trips.length}</h3>
+              <span className="text-[11px] sm:text-xs text-[#5C584F]">Total routes</span>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">{totalBookedPax}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Booked pax</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs flex flex-col justify-between min-h-[96px] sm:min-h-[112px]">
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#163E2B]">{totalBookedPax}</h3>
+              <span className="text-[11px] sm:text-xs text-[#5C584F]">Booked pax</span>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#163E2B]">₹{totalCatalogCollected.toLocaleString('en-IN')}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Revenue collected</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs flex flex-col justify-between min-h-[96px] sm:min-h-[112px]">
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#163E2B]">₹{totalCatalogCollected.toLocaleString('en-IN')}</h3>
+              <span className="text-[11px] sm:text-xs text-[#5C584F]">Revenue collected</span>
             </div>
-            <div className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between min-h-[90px] sm:min-h-[110px]">
-              <h3 className="text-2xl sm:text-3xl font-serif text-[#FF6F59]">₹{totalCatalogBalanceDue.toLocaleString('en-IN')}</h3>
-              <span className="text-[10px] sm:text-xs text-[#6B8074]">Balance due</span>
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs flex flex-col justify-between min-h-[96px] sm:min-h-[112px]">
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#163E2B]">₹{totalCatalogBalanceDue.toLocaleString('en-IN')}</h3>
+              <span className="text-[11px] sm:text-xs text-[#5C584F] flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
+                Balance due
+              </span>
             </div>
           </div>
 
@@ -1005,7 +1013,7 @@ export default function TripInventory() {
                   className={`tab-pill font-semibold pb-1 border-b-2 cursor-pointer whitespace-nowrap ${
                     categoryFilter === cat 
                       ? 'border-[#163E2B] text-[#163E2B]' 
-                      : 'border-transparent text-[#6B8074] hover:text-[#163E2B]'
+                      : 'border-transparent text-[#5C584F] hover:text-[#163E2B]'
                   }`}
                 >
                   {cat === 'All' ? `All experiences (${trips.length})` : cat}
@@ -1015,20 +1023,20 @@ export default function TripInventory() {
 
             <div className="flex items-center gap-2">
               <div className="relative">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B8074]" />
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search route name..."
-                  className="pl-8 pr-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] text-xs text-[#163E2B] placeholder:text-[#6B8074] focus:outline-none focus:border-[#163E2B] shadow-2xs w-48"
+                  className="pl-8 pr-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs text-[#163E2B] placeholder:text-[#8C857B] focus:outline-none focus:border-[#163E2B] shadow-2xs w-48"
                 />
               </div>
             </div>
           </div>
 
           {/* 4. MAIN EXPERIENCES TABLE */}
-          <div className="bg-[#FFFDF9] border border-[#E6DFD1] rounded-2xl shadow-2xs overflow-hidden">
+          <div className="bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-2xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>

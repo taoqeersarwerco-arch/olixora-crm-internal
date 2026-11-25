@@ -11,10 +11,10 @@ export default {
         serif: ['Fraunces', 'Georgia', 'serif'],
       },
       colors: {
-        ink:          { DEFAULT: '#163E2B', soft: '#2F4C3D', muted: '#6B8074' },
-        surface:      { DEFAULT: '#FFFDF9', alt: '#F7F3EA' },
+        ink:          { DEFAULT: '#163E2B', soft: '#5C584F', muted: '#8C857B' },
+        surface:      { DEFAULT: '#FFFFFF', alt: '#F5EFE4' },
         canvas:       '#FDFBF7',
-        crema:        { DEFAULT: '#FDFBF7', soft: '#F7F3EA', card: '#FFFDF9', border: '#E6DFD1', hover: '#D4CBB8' },
+        crema:        { DEFAULT: '#FDFBF7', soft: '#F5EFE4', card: '#FFFFFF', border: '#E2D9C8', hover: '#CFC4AE' },
         pine: {
           DEFAULT: '#163E2B',
           hover: '#0F2B1D',

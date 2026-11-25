@@ -220,7 +220,7 @@ export default function Layout() {
       
       {/* ─── DESKTOP FIXED LEFT SIDEBAR (FIGMA PROTOTYPE SPEC: 260px) ─── */}
       <aside 
-        className="hidden lg:flex flex-col justify-between w-[260px] fixed left-0 top-0 bottom-0 bg-[#F7F3EA]/95 backdrop-blur-xl border-r border-[#E6DFD1] z-40 p-3.5 overflow-y-auto custom-scrollbar select-none shadow-[1px_0_16px_rgba(0,0,0,0.02)]"
+        className="hidden lg:flex flex-col justify-between w-[260px] fixed left-0 top-0 bottom-0 bg-[#F5EFE4]/95 backdrop-blur-xl border-r border-[#E2D9C8] z-40 p-3.5 overflow-y-auto custom-scrollbar select-none shadow-[1px_0_16px_rgba(0,0,0,0.02)]"
         aria-label="Sidebar Navigation"
       >
         <div className="flex flex-col gap-3.5">
@@ -228,19 +228,19 @@ export default function Layout() {
           {/* 1. Brand Logo */}
           <div className="flex items-center justify-between px-1 pt-0.5">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#163E2B] to-[#0F2B1D] flex items-center justify-center text-[#FDFBF7] shadow-[0_2px_8px_rgba(30,83,56,0.25),inset_0_1px_1px_rgba(255,255,255,0.2)] ring-1 ring-[#163E2B]/25">
-                <Mountain size={17} strokeWidth={2.2} />
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#163E2B] to-[#0F2B1D] flex items-center justify-center shadow-[0_2px_8px_rgba(22,62,43,0.22)]">
+                <Mountain size={19} strokeWidth={2.2} />
               </div>
               <div className="flex flex-col">
                 <span className="text-[17px] font-bold tracking-tight text-[#163E2B] leading-none font-sans">
                   olixora
                 </span>
-                <span className="text-[10px] text-[#6B8074] font-mono mt-0.5">
+                <span className="text-[10px] text-[#8C857B] font-mono mt-0.5">
                   CRM v2.4
                 </span>
               </div>
             </div>
-            <span className="text-[10px] font-medium font-mono text-[#163E2B] bg-[#FFEBE7] px-2 py-0.5 rounded-full border border-[#FF6F59]/35 shadow-2xs flex items-center gap-1">
+            <span className="text-[10px] font-semibold font-mono text-[#FF6F59] bg-[#FFEBE7] px-2 py-0.5 rounded-full border border-[#FF6F59]/30 shadow-2xs flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
               Live
             </span>
@@ -249,7 +249,7 @@ export default function Layout() {
           {/* 2. Workspace Selector (Double-Bezel Nested Architecture) */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between px-1">
-              <span className="text-[11px] font-medium text-[#6B8074]">
+              <span className="text-[11px] font-medium text-[#8C857B]">
                 Travel workspace
               </span>
               <span className="text-[10px] font-mono text-[#163E2B] flex items-center gap-1.5">
@@ -258,30 +258,30 @@ export default function Layout() {
               </span>
             </div>
             
-            <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E6DFD1]">
+            <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E2D9C8]">
               <div 
                 onClick={() => navigate('/organization')}
-                className="p-2.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#163E2B]/30 hover:shadow-xs transition-all duration-150 cursor-pointer group active:scale-[0.985]"
+                className="p-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/30 hover:shadow-xs transition-all duration-150 cursor-pointer group active:scale-[0.985]"
                 title="Open Organization Settings"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#E8F0EC] to-[#D4E2DA] text-[#163E2B] flex items-center justify-center font-bold text-xs shrink-0 border border-[#163E2B]/15 shadow-2xs">
+                    <div className="w-7 h-7 rounded-lg bg-[#F5EFE4] text-[#163E2B] flex items-center justify-center font-bold text-xs shrink-0 border border-[#E2D9C8]">
                       {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
                     </div>
                     <div className="flex flex-col text-left min-w-0">
-                      <span className="text-xs font-semibold text-[#163E2B] group-hover:text-[#163E2B] transition-colors truncate">
+                      <span className="text-xs font-semibold text-[#163E2B] truncate">
                         {settings?.company_name || 'Olixora Adventures'}
                       </span>
-                      <span className="text-[10px] text-[#6B8074] truncate flex items-center gap-1">
+                      <span className="text-[10px] text-[#5C584F] truncate flex items-center gap-1">
                         <span>HQ Desk</span>
-                        <span className="text-[#D4CBB8]">·</span>
-                        <span className="text-[#163E2B]">Govind Pashu</span>
+                        <span className="text-[#8C857B]">·</span>
+                        <span className="text-[#163E2B] font-medium">Govind Pashu</span>
                       </span>
                     </div>
                   </div>
-                  <div className="w-5 h-5 rounded bg-[#F7F3EA] border border-[#E6DFD1] flex items-center justify-center text-[#6B8074] group-hover:text-[#163E2B] group-hover:border-[#163E2B]/30 group-hover:translate-y-0.5 transition-all duration-150 shrink-0 ml-1.5">
-                    <ChevronDown size={12} strokeWidth={2.2} />
+                  <div className="w-6 h-6 rounded-lg bg-[#FDFBF7] border border-[#E2D9C8] flex items-center justify-center group-hover:border-[#163E2B]/30 group-hover:translate-y-0.5 transition-all duration-150 shrink-0 ml-1.5">
+                    <ChevronDown size={13} strokeWidth={2.2} />
                   </div>
                 </div>
               </div>
@@ -291,10 +291,10 @@ export default function Layout() {
           {/* 3. Main Navigation Links */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between px-1 mb-0.5">
-              <span className="text-[11px] font-medium text-[#6B8074]">
+              <span className="text-[11px] font-medium text-[#8C857B]">
                 Workspace
               </span>
-              <span className="text-[10px] font-mono text-[#6B8074]">
+              <span className="text-[10px] font-mono text-[#8C857B]">
                 {navItems.length} views
               </span>
             </div>
@@ -311,31 +311,31 @@ export default function Layout() {
                     key={item.to}
                     to={item.to}
                     end={item.end}
-                    className={`group relative flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all duration-140 active:scale-[0.985] ${
+                    className={`group relative flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all duration-140 active:scale-[0.985] ${
                       isItemActive
-                        ? 'bg-[#E8F0EC] text-[#163E2B] font-semibold border border-[#163E2B]/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8),0_1px_2px_rgba(30,83,56,0.04)]'
-                        : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#163E2B]/[0.025] border border-transparent'
+                        ? 'bg-[#FFFFFF] text-[#163E2B] font-bold border border-[#E2D9C8] shadow-xs'
+                        : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#FFFFFF]/60 border border-transparent'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {/* Active indicator bar */}
                       {isItemActive && (
-                        <span className="absolute left-1.5 w-1 h-3.5 rounded-full bg-[#FF6F59] shadow-[0_0_6px_rgba(255,111,89,0.4)]" />
+                        <span className="absolute left-1.5 w-1 h-4 rounded-full bg-[#FF6F59] shadow-[0_0_6px_rgba(255,111,89,0.45)]" />
                       )}
                       <Icon 
-                        size={15} 
-                        strokeWidth={isItemActive ? 2.1 : 1.75} 
-                        className="shrink-0 transition-transform duration-140 text-[#FF6F59] group-hover:scale-105" 
+                        size={17} 
+                        strokeWidth={isItemActive ? 2.2 : 1.85} 
+                        className="shrink-0 transition-transform duration-140 group-hover:scale-105" 
                       />
                       <span className="truncate">{item.label}</span>
                     </div>
 
                     {/* Dynamic Badge Pill (Coral Rocket Indication) */}
                     {item.badge !== undefined && (
-                      <span className={`text-[10px] font-mono font-medium px-1.5 py-0.5 rounded transition-colors shrink-0 tabular-nums ${
+                      <span className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded transition-colors shrink-0 tabular-nums ${
                         isItemActive
                           ? 'bg-[#FF6F59] text-[#FDFBF7] shadow-2xs'
-                          : 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/30 group-hover:bg-[#FF6F59] group-hover:text-[#FDFBF7]'
+                          : 'bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30 group-hover:bg-[#FF6F59] group-hover:text-[#FDFBF7]'
                       }`}>
                         {item.badge}
                       </span>
@@ -347,16 +347,16 @@ export default function Layout() {
           </div>
 
           {/* 4. Live Expedition Telemetry Widget (Double-Bezel Architecture) */}
-          <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E6DFD1]">
-            <div className="p-3 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] text-xs shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+          <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E2D9C8]">
+            <div className="p-3 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs shadow-2xs">
               <div className="flex items-center justify-between mb-2.5">
                 <div className="flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
-                  <span className="text-[11px] font-semibold text-[#163E2B]">
+                  <span className="text-[11px] font-bold text-[#163E2B]">
                     Field telemetry
                   </span>
                 </div>
-                <span className="text-[10px] font-mono text-[#6B8074]">
+                <span className="text-[10px] font-mono text-[#8C857B]">
                   Live
                 </span>
               </div>
@@ -364,19 +364,19 @@ export default function Layout() {
               <div className="grid grid-cols-2 gap-1.5 text-left">
                 <div 
                   onClick={() => navigate('/experiences')}
-                  className="p-2 rounded-lg bg-[#F7F3EA] hover:bg-[#E8F0EC]/60 border border-[#F7F3EA] hover:border-[#163E2B]/20 transition-colors cursor-pointer group active:scale-95"
+                  className="p-2 rounded-lg bg-[#FDFBF7] hover:bg-[#F5EFE4] border border-[#E2D9C8] transition-colors cursor-pointer group active:scale-95"
                 >
-                  <span className="text-[10px] text-[#6B8074] block">Routes</span>
-                  <span className="text-xs font-semibold text-[#163E2B] group-hover:text-[#163E2B] transition-colors tabular-nums">
+                  <span className="text-[10px] text-[#8C857B] block">Routes</span>
+                  <span className="text-xs font-bold text-[#163E2B] tabular-nums">
                     {allData.trips?.length || 8} active
                   </span>
                 </div>
                 <div 
                   onClick={() => navigate('/confirmed')}
-                  className="p-2 rounded-lg bg-[#F7F3EA] hover:bg-[#E8F0EC]/60 border border-[#F7F3EA] hover:border-[#163E2B]/20 transition-colors cursor-pointer group active:scale-95"
+                  className="p-2 rounded-lg bg-[#FDFBF7] hover:bg-[#F5EFE4] border border-[#E2D9C8] transition-colors cursor-pointer group active:scale-95"
                 >
-                  <span className="text-[10px] text-[#6B8074] block">Travelers</span>
-                  <span className="text-xs font-semibold text-[#163E2B] group-hover:text-[#163E2B] transition-colors tabular-nums">
+                  <span className="text-[10px] text-[#8C857B] block">Travelers</span>
+                  <span className="text-xs font-bold text-[#163E2B] tabular-nums">
                     {allData.customers?.filter(c => (c.status || '').toLowerCase().includes('confirm')).length || allData.customers?.length || 0} pax
                   </span>
                 </div>
@@ -385,13 +385,13 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={() => setIsCommandOpen(true)}
-                className="mt-2.5 w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F7F3EA] hover:bg-[#E8F0EC]/50 border border-[#E6DFD1] hover:border-[#163E2B]/20 text-[11px] font-medium text-[#2F4C3D] hover:text-[#163E2B] transition-colors group cursor-pointer active:scale-[0.985]"
+                className="mt-2.5 w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-[#FDFBF7] hover:bg-[#F5EFE4] border border-[#E2D9C8] text-[11px] font-semibold text-[#5C584F] hover:text-[#163E2B] transition-colors group cursor-pointer active:scale-[0.985]"
               >
                 <span className="flex items-center gap-1.5">
-                  <Search size={12} className="text-[#6B8074] group-hover:text-[#163E2B]" />
+                  <Search size={14} />
                   <span>Command menu</span>
                 </span>
-                <kbd className="text-[9px] font-mono bg-[#FFFDF9] border border-[#E6DFD1] px-1.5 py-0.5 rounded text-[#6B8074] shadow-2xs">
+                <kbd className="text-[9px] font-mono bg-[#FFFFFF] border border-[#E2D9C8] px-1.5 py-0.5 rounded text-[#8C857B]">
                   ⌘K
                 </kbd>
               </button>
@@ -400,44 +400,44 @@ export default function Layout() {
         </div>
 
         {/* 5. Bottom Guidance & Operator Profile Dock (Double-Bezel Architecture) */}
-        <div className="flex flex-col gap-2 pt-2.5 border-t border-[#E6DFD1]">
+        <div className="flex flex-col gap-2 pt-2.5 border-t border-[#E2D9C8]">
           
           {/* Help Card */}
-          <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E6DFD1]">
+          <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E2D9C8]">
             <div 
               onClick={() => navigate('/manual')}
-              className="p-2.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#163E2B]/30 hover:shadow-xs transition-all duration-150 cursor-pointer group active:scale-[0.985]"
+              className="p-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/30 hover:shadow-xs transition-all duration-150 cursor-pointer group active:scale-[0.985]"
               title="Open Field Manual & Documentation"
             >
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-[#E8F0EC] border border-[#163E2B]/15 flex items-center justify-center text-[#163E2B] shrink-0 shadow-2xs">
-                  <HelpCircle size={13} strokeWidth={2} />
+                <div className="w-7 h-7 rounded-lg bg-[#FDFBF7] border border-[#E2D9C8] flex items-center justify-center shrink-0">
+                  <HelpCircle size={15} strokeWidth={2} />
                 </div>
                 <div className="flex flex-col text-left min-w-0 flex-1">
-                  <span className="text-xs font-semibold text-[#163E2B] group-hover:text-[#163E2B] transition-colors truncate leading-tight">
+                  <span className="text-xs font-bold text-[#163E2B] truncate leading-tight">
                     Field manual
                   </span>
-                  <span className="text-[10px] text-[#6B8074] flex items-center gap-1 truncate">
+                  <span className="text-[10px] text-[#5C584F] flex items-center gap-1 truncate">
                     Guide &amp; docs
                   </span>
                 </div>
-                <ArrowUpRight size={12} className="text-[#6B8074] group-hover:text-[#163E2B] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-150" />
+                <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-150" />
               </div>
             </div>
           </div>
 
           {/* Operator Profile Dock */}
-          <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E6DFD1]">
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+          <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E2D9C8]">
+            <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
               <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#163E2B] to-[#0F2B1D] text-[#FDFBF7] flex items-center justify-center font-semibold text-xs shrink-0 shadow-2xs ring-1 ring-[#163E2B]/20">
+                <div className="w-8 h-8 rounded-lg bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center font-bold text-xs shrink-0">
                   {displayName.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex flex-col min-w-0 text-left">
-                  <span className="text-xs font-semibold text-[#163E2B] truncate leading-tight">
+                  <span className="text-xs font-bold text-[#163E2B] truncate leading-tight">
                     {displayName}
                   </span>
-                  <span className="text-[10px] text-[#6B8074] truncate font-normal">
+                  <span className="text-[10px] text-[#5C584F] truncate font-normal">
                     Lead dispatcher
                   </span>
                 </div>
@@ -446,9 +446,10 @@ export default function Layout() {
                 type="button"
                 onClick={handleLogout}
                 title="Sign Out"
-                className="p-1.5 rounded-lg text-[#6B8074] hover:text-[#FF6F59] hover:bg-[#FFEBE7] transition-colors shrink-0 cursor-pointer active:scale-90"
+                aria-label="Sign Out"
+                className="icon-btn-row shrink-0"
               >
-                <LogOut size={13} strokeWidth={1.8} />
+                <LogOut size={15} strokeWidth={2} />
               </button>
             </div>
           </div>
@@ -456,26 +457,26 @@ export default function Layout() {
       </aside>
 
       {/* ─── TOP HEADER BAR (RESPONSIVE DESKTOP & MOBILE BRAND DOCK) ─── */}
-      <header className="lg:ml-[260px] h-14 sm:h-16 border-b border-[#E6DFD1] bg-[#FFFDF9]/90 lg:bg-[#FDFBF7]/90 backdrop-blur-md px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30 shadow-2xs lg:shadow-none">
+      <header className="lg:ml-[260px] h-15 sm:h-16 border-b border-[#E2D9C8] bg-[#FFFFFF]/90 lg:bg-[#FDFBF7]/90 backdrop-blur-md px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30 shadow-2xs lg:shadow-none">
         
         {/* Left: Mobile Brand & Desktop Breadcrumb */}
         <div className="flex items-center gap-2 text-xs">
           {/* Mobile Brand Identity */}
           <div className="flex lg:hidden items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-[#163E2B] flex items-center justify-center text-[#FDFBF7]">
-              <Mountain size={15} strokeWidth={2.2} />
+            <div className="w-8 h-8 rounded-lg bg-[#163E2B] flex items-center justify-center">
+              <Mountain size={17} strokeWidth={2.2} />
             </div>
-            <span className="text-base font-semibold tracking-tight text-[#163E2B]">olixora</span>
-            <span className="text-[9px] font-medium font-mono text-[#163E2B] bg-[#E8F0EC] px-1.5 py-0.5 rounded border border-[#163E2B]/15">
+            <span className="text-base font-bold tracking-tight text-[#163E2B]">olixora</span>
+            <span className="text-[9px] font-semibold font-mono text-[#FF6F59] bg-[#FFEBE7] px-1.5 py-0.5 rounded border border-[#FF6F59]/30">
               v2.4
             </span>
           </div>
 
           {/* Desktop Breadcrumb */}
           <div className="hidden lg:flex items-center gap-2">
-            <span className="text-[#6B8074]">Workspace</span>
-            <span className="text-[#D4CBB8]">/</span>
-            <span className="font-semibold text-[#163E2B]">{getBreadcrumbLabel()}</span>
+            <span className="text-[#8C857B]">Workspace</span>
+            <span className="text-[#E2D9C8]">/</span>
+            <span className="font-bold text-[#163E2B]">{getBreadcrumbLabel()}</span>
           </div>
         </div>
 
@@ -486,12 +487,12 @@ export default function Layout() {
           <button
             type="button"
             onClick={() => setIsCommandOpen(true)}
-            className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 rounded-lg bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#D4CBB8] text-xs text-[#6B8074] hover:text-[#163E2B] transition-colors active:scale-[0.98] group cursor-pointer"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/30 text-xs text-[#5C584F] hover:text-[#163E2B] transition-all active:scale-[0.98] group cursor-pointer shadow-2xs"
             title="Search CRM (⌘K)"
           >
-            <Search size={13} className="text-[#6B8074] group-hover:text-[#2F4C3D]" />
-            <span className="hidden sm:inline">Search</span>
-            <kbd className="hidden sm:inline-block text-[10px] font-mono text-[#6B8074] bg-[#FDFBF7] border border-[#E6DFD1] px-1.5 py-0.5 rounded">
+            <Search size={16} />
+            <span className="hidden sm:inline font-medium">Search</span>
+            <kbd className="hidden sm:inline-block text-[10px] font-mono text-[#8C857B] bg-[#FDFBF7] border border-[#E2D9C8] px-1.5 py-0.5 rounded">
               ⌘K
             </kbd>
           </button>
@@ -504,12 +505,13 @@ export default function Layout() {
                 setNotifOpen(!notifOpen);
                 setUserMenuOpen(false);
               }}
-              className="w-8 h-8 rounded-full flex items-center justify-center text-[#6B8074] hover:text-[#163E2B] hover:bg-[#FFFDF9] border border-transparent hover:border-[#E6DFD1] transition-all duration-fast active:scale-[0.92] relative cursor-pointer"
+              className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#FFFFFF] hover:bg-[#F5EFE4] border border-[#E2D9C8] hover:border-[#163E2B]/30 transition-all duration-fast active:scale-[0.92] relative cursor-pointer shadow-2xs"
               title="Notifications"
+              aria-label="Notifications"
             >
-              <Bell size={16} />
+              <Bell size={19} />
               {hasUnread && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#FF6F59] ring-2 ring-[#FDFBF7]" />
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF6F59] ring-2 ring-[#FFFFFF]" />
               )}
             </button>
 
@@ -517,14 +519,14 @@ export default function Layout() {
             {notifOpen && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#FFFDF9] border border-[#E6DFD1] rounded-2xl shadow-xl p-4 z-50 animate-dropdown origin-top-right">
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-xl p-4 z-50 animate-dropdown origin-top-right">
                   
                   {/* Header */}
-                  <div className="flex items-center justify-between pb-3 border-b border-[#E6DFD1]">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#E2D9C8]">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-semibold text-[#163E2B]">Notifications</span>
+                      <span className="text-xs font-bold text-[#163E2B]">Notifications</span>
                       {hasUnread && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/35">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30">
                           {liveAlerts.length} new
                         </span>
                       )}
@@ -533,7 +535,7 @@ export default function Layout() {
                       <button
                         type="button"
                         onClick={() => setHasUnread(false)}
-                        className="text-[11px] font-medium text-[#163E2B] hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-[#163E2B] hover:underline cursor-pointer"
                       >
                         Mark all read
                       </button>
@@ -541,7 +543,7 @@ export default function Layout() {
                   </div>
 
                   {/* List of Alerts */}
-                  <div className="flex flex-col divide-y divide-[#E6DFD1] max-h-80 overflow-y-auto my-1">
+                  <div className="flex flex-col divide-y divide-[#E2D9C8] max-h-80 overflow-y-auto my-1">
                     {liveAlerts.map(alert => {
                       const Icon = alert.icon;
                       return (
@@ -553,17 +555,17 @@ export default function Layout() {
                           }}
                           className="py-3 flex items-start gap-3 hover:bg-[#FDFBF7] rounded-xl px-2 -mx-2 transition-colors cursor-pointer group text-left"
                         >
-                          <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5 ${alert.bg}`}>
-                            <Icon size={14} className={alert.iconColor} />
+                          <div className="w-8 h-8 rounded-lg bg-[#FFEBE7] flex items-center justify-center shrink-0 mt-0.5">
+                            <Icon size={16} />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-1">
-                              <span className="font-semibold text-xs text-[#163E2B] group-hover:text-[#163E2B] transition-colors truncate">
+                              <span className="font-semibold text-xs text-[#163E2B] truncate">
                                 {alert.title}
                               </span>
-                              <span className="text-[10px] text-[#6B8074] shrink-0">{alert.time}</span>
+                              <span className="text-[10px] text-[#8C857B] shrink-0">{alert.time}</span>
                             </div>
-                            <p className="text-[11px] text-[#6B8074] line-clamp-2 mt-0.5 leading-snug">
+                            <p className="text-[11px] text-[#5C584F] line-clamp-2 mt-0.5 leading-snug">
                               {alert.desc}
                             </p>
                           </div>
@@ -573,15 +575,15 @@ export default function Layout() {
                   </div>
 
                   {/* Footer */}
-                  <div className="pt-2.5 border-t border-[#E6DFD1] flex items-center justify-between text-[11px]">
-                    <span className="text-[#6B8074]">Operations telemetry</span>
+                  <div className="pt-2.5 border-t border-[#E2D9C8] flex items-center justify-between text-[11px]">
+                    <span className="text-[#8C857B]">Operations telemetry</span>
                     <button
                       type="button"
                       onClick={() => { setNotifOpen(false); navigate('/confirmed'); }}
-                      className="font-medium text-[#163E2B] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="font-semibold text-[#163E2B] hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <span>Review checklist</span>
-                      <ArrowUpRight size={11} />
+                      <ArrowUpRight size={13} />
                     </button>
                   </div>
 
@@ -595,9 +597,9 @@ export default function Layout() {
             <button
               type="button"
               onClick={() => setUserMenuOpen(!userMenuOpen)}
-              className="flex items-center gap-2 p-1 pl-1.5 rounded-full hover:bg-[#FFFDF9] border border-transparent hover:border-[#E6DFD1] cursor-pointer transition-all"
+              className="flex items-center gap-2 p-1 pr-2.5 rounded-full bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/30 cursor-pointer transition-all shadow-2xs"
             >
-              <div className="w-7 h-7 rounded-full bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center text-xs font-bold">
+              <div className="w-8 h-8 rounded-full bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center text-xs font-bold">
                 {displayName.charAt(0).toUpperCase()}
               </div>
               <span className="text-xs font-semibold text-[#163E2B] hidden sm:inline">
@@ -894,25 +896,25 @@ export default function Layout() {
         <div className="fixed inset-0 z-[100] flex items-start justify-center pt-20 p-4 bg-[#163E2B]/40 backdrop-blur-xs animate-fade">
           <div className="fixed inset-0" onClick={() => setIsCommandOpen(false)} />
           
-          <div className="relative w-full max-w-xl bg-[#FFFDF9] rounded-2xl shadow-2xl border border-[#E6DFD1] overflow-hidden flex flex-col max-h-[75vh] animate-modal">
+          <div className="relative w-full max-w-xl bg-[#FFFFFF] rounded-2xl shadow-2xl border border-[#E2D9C8] overflow-hidden flex flex-col max-h-[75vh] animate-modal">
             
             {/* Search Input */}
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E6DFD1] bg-[#FDFBF7]">
-              <Search size={18} className="text-[#163E2B] shrink-0" />
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E2D9C8] bg-[#FDFBF7]">
+              <Search size={19} className="shrink-0" />
               <input 
                 ref={searchInputRef}
                 type="text"
                 value={commandQuery}
                 onChange={e => setCommandQuery(e.target.value)}
                 placeholder="Search travelers, enquiries, expeditions..."
-                className="w-full bg-transparent text-sm font-medium text-[#163E2B] focus:outline-none placeholder:text-[#6B8074]"
+                className="w-full bg-transparent text-sm font-medium text-[#163E2B] focus:outline-none placeholder:text-[#8C857B]"
               />
               {commandQuery && (
-                <button onClick={() => setCommandQuery('')} className="p-1 rounded-full text-[#6B8074] hover:text-[#163E2B]">
-                  <X size={14} />
+                <button onClick={() => setCommandQuery('')} className="p-1.5 rounded-lg hover:bg-[#F5EFE4] cursor-pointer">
+                  <X size={16} />
                 </button>
               )}
-              <kbd className="text-[10px] font-mono text-[#6B8074] bg-[#FFFDF9] border border-[#E6DFD1] px-1.5 py-0.5 rounded">
+              <kbd className="text-[10px] font-mono text-[#8C857B] bg-[#FFFFFF] border border-[#E2D9C8] px-1.5 py-0.5 rounded">
                 ESC
               </kbd>
             </div>
@@ -921,7 +923,7 @@ export default function Layout() {
             <div className="p-3 overflow-y-auto space-y-4 text-xs">
               {!commandQuery.trim() ? (
                 <div>
-                  <div className="text-[10px] font-semibold text-[#6B8074] px-3 mb-1.5">
+                  <div className="text-[10px] font-semibold text-[#8C857B] px-3 mb-1.5">
                     Jump to module
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -934,10 +936,10 @@ export default function Layout() {
                             navigate(item.to);
                             setIsCommandOpen(false);
                           }}
-                          className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#FDFBF7] cursor-pointer border border-transparent hover:border-[#E6DFD1] transition-all group"
+                          className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#F5EFE4] cursor-pointer border border-transparent hover:border-[#E2D9C8] transition-all group"
                         >
-                          <div className="w-8 h-8 rounded-lg bg-[#E8F0EC] text-[#163E2B] flex items-center justify-center transition-colors">
-                            <Icon size={16} />
+                          <div className="w-9 h-9 rounded-lg bg-[#FDFBF7] border border-[#E2D9C8] flex items-center justify-center transition-colors">
+                            <Icon size={17} />
                           </div>
                           <span className="font-semibold text-[#163E2B]">{item.label}</span>
                         </div>

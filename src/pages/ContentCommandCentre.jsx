@@ -27,7 +27,9 @@ import {
   List,
   Compass,
   Check,
-  ChevronDown
+  ChevronDown,
+  Mail,
+  Send
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 import { 
@@ -40,8 +42,10 @@ import {
   syncYearlyMoments,
   createContentPost,
   updateContentPost,
-  getTrips
+  getTrips,
+  getCustomers
 } from '../services/api';
+import CampaignComposerModal from '../components/CampaignComposerModal';
 import { 
   enrichContentWithMetrics, 
   fetchLiveInstagramMetrics, 
@@ -89,7 +93,7 @@ export default function ContentCommandCentre() {
   const { showAlert, showConfirm } = useDialog();
   
   // Navigation & View Modes
-  const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' | 'moments'
+  const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' | 'campaigns' | 'moments'
   const [viewMode, setViewMode] = useState('grid'); // 'grid' (visual month) | 'table' (performance list)
   const [currentMonth, setCurrentMonth] = useState(new Date(2026, 10, 1)); // Default to Nov 2026 where posts exist
   
@@ -98,10 +102,17 @@ export default function ContentCommandCentre() {
   const [moments, setMoments] = useState([]);
   const [activeCampaigns, setActiveCampaigns] = useState([]);
   const [tripsList, setTripsList] = useState([]);
+  const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isSyncingMoments, setIsSyncingMoments] = useState(false);
   const [isSyncingAllIg, setIsSyncingAllIg] = useState(false);
   const [syncingPostId, setSyncingPostId] = useState(null);
+
+  // Email Campaigns Audience State
+  const [campaignSegment, setCampaignSegment] = useState('ALL'); // 'ALL' | 'Enquiry' | 'Confirmed' | 'Past Traveler'
+  const [campaignSearch, setCampaignSearch] = useState('');
+  const [selectedAudienceIds, setSelectedAudienceIds] = useState([]);
+  const [isCampaignModalOpen, setIsCampaignModalOpen] = useState(false);
 
   // Filters & Search
   const [searchQuery, setSearchQuery] = useState('');
@@ -163,11 +174,12 @@ export default function ContentCommandCentre() {
   async function fetchMarketingData() {
     try {
       setLoading(true);
-      const [contentData, momentsData, activeCamps, trips] = await Promise.all([
+      const [contentData, momentsData, activeCamps, trips, customersData] = await Promise.all([
         getContentCalendar().catch(() => []),
         getSocialMoments().catch(() => []),
         getActiveCampaigns().catch(() => []),
-        getTrips().catch(() => [])
+        getTrips().catch(() => []),
+        getCustomers().catch(() => [])
       ]);
 
       const rawList = Array.isArray(contentData) ? contentData : [];
@@ -177,6 +189,7 @@ export default function ContentCommandCentre() {
       setMoments(Array.isArray(momentsData) ? momentsData : []);
       setActiveCampaigns(Array.isArray(activeCamps) ? activeCamps : []);
       setTripsList(Array.isArray(trips) ? trips : []);
+      setCustomers(Array.isArray(customersData) ? customersData : []);
 
       // If there are posts in a specific month, center calendar around the most recent post
       if (enriched.length > 0) {
@@ -193,6 +206,55 @@ export default function ContentCommandCentre() {
       setLoading(false);
     }
   }
+
+  // --- EMAIL CAMPAIGN AUDIENCE SEGMENTATION ---
+  const filteredCampaignAudience = useMemo(() => {
+    const q = campaignSearch.trim().toLowerCase();
+    return customers.filter((c) => {
+      if (campaignSegment !== 'ALL') {
+        const statusNorm = String(c.status || 'Enquiry').toLowerCase();
+        if (campaignSegment === 'Confirmed' && statusNorm !== 'confirmed') return false;
+        if (campaignSegment === 'Enquiry' && (statusNorm === 'confirmed' || statusNorm === 'past traveler' || statusNorm === 'completed')) return false;
+        if (campaignSegment === 'Past Traveler' && statusNorm !== 'past traveler' && statusNorm !== 'completed') return false;
+      }
+      if (q) {
+        const tripName = tripsList.find(t => t.id === c.interested_trip_id)?.name || '';
+        const matchName = String(c.name || '').toLowerCase().includes(q);
+        const matchEmail = String(c.email || '').toLowerCase().includes(q);
+        const matchTrip = tripName.toLowerCase().includes(q);
+        if (!matchName && !matchEmail && !matchTrip) return false;
+      }
+      return true;
+    });
+  }, [customers, campaignSegment, campaignSearch, tripsList]);
+
+  const emailableAudience = useMemo(
+    () => filteredCampaignAudience.filter(c => Boolean(c.email && c.email.trim())),
+    [filteredCampaignAudience]
+  );
+
+  const selectedAudienceTravelers = useMemo(() => {
+    if (selectedAudienceIds.length > 0) {
+      return customers.filter(c => selectedAudienceIds.includes(c.id));
+    }
+    return emailableAudience;
+  }, [customers, selectedAudienceIds, emailableAudience]);
+
+  const toggleAudienceSelect = (id) => {
+    setSelectedAudienceIds(prev => (
+      prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
+    ));
+  };
+
+  const toggleSelectAllEmailable = () => {
+    const emailableIds = emailableAudience.map(c => c.id);
+    const allSelected = emailableIds.length > 0 && emailableIds.every(id => selectedAudienceIds.includes(id));
+    if (allSelected) {
+      setSelectedAudienceIds(prev => prev.filter(id => !emailableIds.includes(id)));
+    } else {
+      setSelectedAudienceIds(Array.from(new Set([...selectedAudienceIds, ...emailableIds])));
+    }
+  };
 
   // --- FILTERED CONTENT ---
   const filteredContent = useMemo(() => {
@@ -636,21 +698,21 @@ export default function ContentCommandCentre() {
       {/* ── 1. PAGE HEADER ROW ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-3xl sm:text-4xl font-serif text-[#163E2B] tracking-tight">
-              Content &amp; Social Tracker
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#163E2B] tracking-tight">
+              Marketing &amp; Email Studio
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#E8F0EC] text-[#163E2B] border border-[#163E2B]/20">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30">
               Live pipeline
             </span>
           </div>
-          <p className="text-xs text-[#6B8074] mt-1 font-normal">
-            Editorial calendar, automated Instagram engagement tracker, and expedition marketing attribution.
+          <p className="text-xs text-[#5C584F] mt-1 font-normal">
+            Editorial calendar, targeted Hostinger SMTP email campaigns, and expedition engagement attribution.
           </p>
         </div>
 
-        {/* Top Actions */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
+        {/* Top Actions (Clear Tier-1 Primary + Max 2 Tier-2 Secondary CTAs) */}
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <input 
             type="file" 
             accept=".xlsx" 
@@ -659,70 +721,112 @@ export default function ContentCommandCentre() {
             onChange={handleFileUpload} 
           />
 
-          {/* Primary Create Button */}
-          <button
-            type="button"
-            onClick={() => handleOpenCreateModal()}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer group"
-            title="Create new content post"
-            aria-label="New post"
-          >
-            <Plus size={18} strokeWidth={2.4} className="transition-transform duration-200 ease-out group-hover:rotate-90 group-active:scale-90" />
-          </button>
+          {activeTab === 'campaigns' ? (
+            <>
+              <button
+                type="button"
+                onClick={fetchMarketingData}
+                disabled={loading}
+                className="icon-btn-secondary group disabled:opacity-50"
+                title="Refresh traveler audience list"
+                aria-label="Refresh audience"
+              >
+                <RefreshCw size={18} className={`transition-transform duration-300 ease-spring group-hover:rotate-90 ${loading ? 'animate-spin' : ''}`} />
+                <span className="hidden sm:inline">Refresh</span>
+              </button>
 
-          {/* Import XLSX */}
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={loading}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#163E2B]/30 hover:bg-[#F7F3EA] text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group disabled:opacity-50"
-            title="Upload master XLSX content calendar"
-            aria-label="Import XLSX"
-          >
-            <UploadCloud size={17} className="text-[#163E2B] transition-transform duration-200 ease-out group-hover:-translate-y-0.5" />
-          </button>
+              <a
+                href="https://mail.hostinger.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="icon-btn-secondary group"
+                title="Monitor campaign replies in Hostinger Webmail"
+              >
+                <ExternalLink size={18} className="transition-transform duration-200 ease-spring group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span className="hidden md:inline">Hostinger Inbox</span>
+              </a>
 
-          {/* Sync Moments */}
-          <button
-            type="button"
-            onClick={handleSyncMoments}
-            disabled={isSyncingMoments}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#163E2B]/30 hover:bg-[#F7F3EA] text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group disabled:opacity-50"
-            title="Sync yearly cultural moments"
-            aria-label="Sync cultural moments"
-          >
-            <Calendar size={16} className={`text-[#163E2B] transition-transform duration-200 ease-out group-hover:scale-110 ${isSyncingMoments ? "animate-spin" : ""}`} />
-          </button>
+              <button
+                type="button"
+                onClick={() => setIsCampaignModalOpen(true)}
+                className="icon-btn-primary group"
+                title="Open Branded HTML/CSS Campaign Composer"
+              >
+                <Send size={18} className="transition-transform duration-200 ease-spring group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span>Compose Campaign ({selectedAudienceTravelers.length})</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={loading}
+                className="icon-btn-secondary group disabled:opacity-50"
+                title="Upload master XLSX content calendar"
+                aria-label="Import XLSX"
+              >
+                <UploadCloud size={19} className="transition-transform duration-200 ease-spring group-hover:-translate-y-0.5" />
+                <span className="hidden md:inline">Import XLSX</span>
+              </button>
 
-          {/* Sync Meta Instagram */}
-          <button
-            type="button"
-            onClick={handleSyncAllInstagramPosts}
-            disabled={isSyncingAllIg || loading}
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#FF6F59]/40 hover:bg-[#FFEBE7] text-[#FF6F59] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group disabled:opacity-50"
-            title="Batch sync real metrics for all Instagram posts via Meta Graph API"
-            aria-label="Sync Meta live metrics"
-          >
-            <InstagramIcon size={16} className={`transition-transform duration-300 ease-out group-hover:rotate-12 group-hover:scale-110 ${isSyncingAllIg ? "animate-spin" : ""}`} />
-          </button>
+              {activeTab === 'moments' ? (
+                <button
+                  type="button"
+                  onClick={handleSyncMoments}
+                  disabled={isSyncingMoments}
+                  className="icon-btn-secondary group disabled:opacity-50"
+                  title="Sync yearly cultural moments"
+                  aria-label="Sync cultural moments"
+                >
+                  <Calendar size={18} className={`transition-transform duration-200 ease-spring group-hover:scale-110 ${isSyncingMoments ? 'animate-spin' : ''}`} />
+                  <span className="hidden sm:inline">Sync Moments</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSyncAllInstagramPosts}
+                  disabled={isSyncingAllIg || loading}
+                  className="icon-btn-secondary group disabled:opacity-50"
+                  title="Batch sync real metrics for all Instagram posts via Meta Graph API"
+                  aria-label="Sync Meta live metrics"
+                >
+                  <InstagramIcon size={18} className={`transition-transform duration-300 ease-spring group-hover:rotate-12 group-hover:scale-110 ${isSyncingAllIg ? 'animate-spin' : ''}`} />
+                  <span className="hidden sm:inline">Sync Meta</span>
+                </button>
+              )}
+
+              {/* Tier-1 Primary Create Post Button */}
+              <button
+                type="button"
+                onClick={() => handleOpenCreateModal()}
+                className="icon-btn-primary group"
+                title="Create new content post"
+                aria-label="New post"
+              >
+                <Plus size={19} strokeWidth={2.4} className="transition-transform duration-200 ease-spring group-hover:rotate-90" />
+                <span>New post</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
 
       {/* ── 2. ACTIVE CAMPAIGNS ALERT ── */}
       {activeCampaigns.length > 0 && (
-        <div className="p-3.5 bg-[#E8F0EC]/70 border border-[#163E2B]/20 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shrink-0">
-              <Sparkles size={14} />
+        <div className="p-4 bg-[#F5EFE4] border border-[#E2D9C8] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#163E2B] flex items-center justify-center shrink-0">
+              <Sparkles size={17} />
             </div>
             <div>
-              <span className="text-xs font-semibold text-[#163E2B] block">Active season expedition pushes</span>
-              <p className="text-[11px] text-[#6B8074]">Campaign engagement tracks directly against incoming customer inquiries.</p>
+              <span className="text-xs font-bold text-[#163E2B] block">Active season expedition pushes</span>
+              <p className="text-[11px] text-[#5C584F]">Campaign engagement tracks directly against incoming customer inquiries.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {activeCampaigns.map(t => (
-              <span key={t.id} className="text-[10px] font-semibold bg-[#FFFDF9] text-[#163E2B] border border-[#163E2B]/30 px-2.5 py-0.5 rounded-full">
+              <span key={t.id} className="text-[10px] font-semibold bg-[#FFFFFF] text-[#163E2B] border border-[#E2D9C8] px-2.5 py-0.5 rounded-full">
                 {t.name}
               </span>
             ))}
@@ -733,15 +837,15 @@ export default function ContentCommandCentre() {
       {/* ── 3. FOUR KPI CARDS (ANALYTICS & ENGAGEMENT DASHBOARD) ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Card 1: Total Assets */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs">
-          <div className="flex items-center justify-between text-[#6B8074] text-[11px] font-medium mb-2">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
+          <div className="flex items-center justify-between text-[#5C584F] text-[11px] font-medium mb-2">
             <span>Editorial pipeline</span>
-            <Layers size={14} className="text-[#163E2B]" />
+            <Layers size={16} />
           </div>
-          <div className="text-2xl sm:text-3xl font-serif text-[#163E2B] tracking-tight font-semibold tabular-nums">
-            {content.length} <span className="text-xs font-sans text-[#6B8074] font-normal">assets</span>
+          <div className="text-2xl sm:text-3xl font-serif text-[#163E2B] tracking-tight font-bold tabular-nums">
+            {content.length} <span className="text-xs font-sans text-[#8C857B] font-normal">assets</span>
           </div>
-          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#6B8074] tabular-nums">
+          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#5C584F] tabular-nums">
             <span className="text-[#163E2B] font-semibold">{publishedCount} published</span>
             <span>·</span>
             <span>{scheduledCount} scheduled</span>
@@ -749,70 +853,74 @@ export default function ContentCommandCentre() {
         </div>
 
         {/* Card 2: Tracked Likes */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs">
-          <div className="flex items-center justify-between text-[#6B8074] text-[11px] font-medium mb-2">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
+          <div className="flex items-center justify-between text-[#5C584F] text-[11px] font-medium mb-2">
             <span>Total likes</span>
-            <div className="w-5 h-5 rounded-md bg-[#FFEBE7] text-[#FF6F59] flex items-center justify-center">
-              <ThumbsUp size={12} />
+            <div className="w-6 h-6 rounded-lg bg-[#FFEBE7] flex items-center justify-center">
+              <ThumbsUp size={14} />
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-serif text-[#163E2B] tracking-tight font-semibold tabular-nums">
+          <div className="text-2xl sm:text-3xl font-serif text-[#163E2B] tracking-tight font-bold tabular-nums">
             {totalLikes.toLocaleString('en-IN')}
           </div>
-          <p className="text-[11px] text-[#6B8074] mt-2">
+          <p className="text-[11px] text-[#8C857B] mt-2">
             Across active Instagram reels &amp; carousels
           </p>
         </div>
 
         {/* Card 3: Comments & Interactions */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs">
-          <div className="flex items-center justify-between text-[#6B8074] text-[11px] font-medium mb-2">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
+          <div className="flex items-center justify-between text-[#5C584F] text-[11px] font-medium mb-2">
             <span>Interactions</span>
-            <MessageCircle size={14} className="text-[#FF6F59]" />
+            <MessageCircle size={16} />
           </div>
-          <div className="text-2xl sm:text-3xl font-serif text-[#163E2B] tracking-tight font-semibold tabular-nums">
+          <div className="text-2xl sm:text-3xl font-serif text-[#163E2B] tracking-tight font-bold tabular-nums">
             {(totalComments + totalShares).toLocaleString('en-IN')}
           </div>
-          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#6B8074] tabular-nums">
+          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#5C584F] tabular-nums">
             <span>{totalComments} comments</span>
             <span>·</span>
             <span>{totalShares} shares</span>
           </div>
         </div>
 
-        {/* Card 4: Avg Engagement Rate */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs">
-          <div className="flex items-center justify-between text-[#6B8074] text-[11px] font-medium mb-2">
-            <span>Engagement rate</span>
-            <BarChart3 size={14} className="text-[#163E2B]" />
+        {/* Card 4: Reachable Email Subscribers / Engagement */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
+          <div className="flex items-center justify-between text-[#5C584F] text-[11px] font-medium mb-2">
+            <span>{activeTab === 'campaigns' ? 'Reachable audience' : 'Engagement rate'}</span>
+            {activeTab === 'campaigns' ? <Mail size={16} /> : <BarChart3 size={16} />}
           </div>
-          <div className="text-2xl sm:text-3xl font-serif text-[#163E2B] tracking-tight font-semibold tabular-nums">
-            {avgEngagementRate}%
+          <div className="text-2xl sm:text-3xl font-serif text-[#163E2B] tracking-tight font-bold tabular-nums">
+            {activeTab === 'campaigns'
+              ? customers.filter(c => Boolean(c.email && c.email.trim())).length
+              : `${avgEngagementRate}%`}
           </div>
-          <p className="text-[11px] text-[#6B8074] mt-2">
-            Weighted interaction ratio
+          <p className="text-[11px] text-[#8C857B] mt-2">
+            {activeTab === 'campaigns'
+              ? `of ${customers.length} CRM travelers ready for SMTP`
+              : 'Weighted interaction ratio'}
           </p>
         </div>
       </div>
 
       {/* ── 4. SUB-TABS & VIEW SWITCHER ROW ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6DFD1] pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2D9C8] pb-3">
         
-        {/* Left: Tab Switcher (Calendar vs Social Moments) */}
-        <div className="flex items-center gap-6 text-xs">
+        {/* Left: Tab Switcher (Calendar vs Email Campaigns vs Social Moments) */}
+        <div className="flex items-center gap-5 sm:gap-6 text-xs overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab('calendar')}
-            className={`font-bold pb-1 transition-all cursor-pointer flex items-center gap-2 ${
+            className={`font-bold pb-1.5 transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
               activeTab === 'calendar'
                 ? 'border-b-2 border-[#163E2B] text-[#163E2B]'
-                : 'text-[#6B8074] hover:text-[#163E2B]'
+                : 'text-[#5C584F] hover:text-[#163E2B]'
             }`}
           >
-            <Calendar size={14} />
+            <Calendar size={15} />
             <span>Content Calendar</span>
             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-              activeTab === 'calendar' ? 'bg-[#E8F0EC] text-[#163E2B]' : 'bg-[#F7F3EA] text-[#2F4C3D]'
+              activeTab === 'calendar' ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
             }`}>
               {content.length}
             </span>
@@ -820,17 +928,35 @@ export default function ContentCommandCentre() {
 
           <button
             type="button"
-            onClick={() => setActiveTab('moments')}
-            className={`font-bold pb-1 transition-all cursor-pointer flex items-center gap-2 ${
-              activeTab === 'moments'
+            onClick={() => setActiveTab('campaigns')}
+            className={`font-bold pb-1.5 transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
+              activeTab === 'campaigns'
                 ? 'border-b-2 border-[#163E2B] text-[#163E2B]'
-                : 'text-[#6B8074] hover:text-[#163E2B]'
+                : 'text-[#5C584F] hover:text-[#163E2B]'
             }`}
           >
-            <Sparkles size={14} />
+            <Mail size={15} />
+            <span>Email Campaigns</span>
+            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+              activeTab === 'campaigns' ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
+            }`}>
+              {customers.filter(c => Boolean(c.email && c.email.trim())).length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('moments')}
+            className={`font-bold pb-1.5 transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
+              activeTab === 'moments'
+                ? 'border-b-2 border-[#163E2B] text-[#163E2B]'
+                : 'text-[#5C584F] hover:text-[#163E2B]'
+            }`}
+          >
+            <Sparkles size={15} />
             <span>Cultural &amp; Travel Moments</span>
             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-              activeTab === 'moments' ? 'bg-[#E8F0EC] text-[#163E2B]' : 'bg-[#F7F3EA] text-[#2F4C3D]'
+              activeTab === 'moments' ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
             }`}>
               {moments.length}
             </span>
@@ -840,18 +966,18 @@ export default function ContentCommandCentre() {
         {/* Right: Grid vs Table View Mode Controls (when in Calendar tab) */}
         {activeTab === 'calendar' && (
           <div className="flex items-center gap-2">
-            <div className="flex items-center p-0.5 bg-[#F7F3EA] rounded-xl border border-[#E6DFD1]">
+            <div className="flex items-center p-0.5 bg-[#F5EFE4] rounded-xl border border-[#E2D9C8]">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                   viewMode === 'grid'
-                    ? 'bg-[#FFFDF9] text-[#163E2B] shadow-2xs'
-                    : 'text-[#6B8074] hover:text-[#163E2B]'
+                    ? 'bg-[#FFFFFF] text-[#163E2B] shadow-2xs'
+                    : 'text-[#5C584F] hover:text-[#163E2B]'
                 }`}
                 title="Visual Month Grid View"
               >
-                <Grid size={13} />
+                <Grid size={14} />
                 <span>Calendar</span>
               </button>
               <button
@@ -859,12 +985,12 @@ export default function ContentCommandCentre() {
                 onClick={() => setViewMode('table')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                   viewMode === 'table'
-                    ? 'bg-[#FFFDF9] text-[#163E2B] shadow-2xs'
-                    : 'text-[#6B8074] hover:text-[#163E2B]'
+                    ? 'bg-[#FFFFFF] text-[#163E2B] shadow-2xs'
+                    : 'text-[#5C584F] hover:text-[#163E2B]'
                 }`}
                 title="Performance Analytics Table"
               >
-                <List size={13} />
+                <List size={14} />
                 <span>List / Analytics</span>
               </button>
             </div>
@@ -1260,7 +1386,7 @@ export default function ContentCommandCentre() {
           )}
 
         </div>
-      ) : (
+      ) : activeTab === 'moments' ? (
         /* ── VIEW 3: CULTURAL & TRAVEL MOMENTS (Preserved 100%) ── */
         <div className="space-y-8">
           <div>
@@ -1342,6 +1468,188 @@ export default function ContentCommandCentre() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* ── VIEW 4: EMAIL CAMPAIGNS & AUDIENCE STUDIO ── */
+        <div className="space-y-4">
+          {/* Segmentation, Search & Launch Bar */}
+          <div className="p-4 bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { key: 'ALL', label: 'All Travelers', count: customers.length },
+                { key: 'Enquiry', label: 'Leads / Enquiries', count: customers.filter(c => !['confirmed', 'past traveler', 'completed'].includes(String(c.status || '').toLowerCase())).length },
+                { key: 'Confirmed', label: 'Confirmed', count: customers.filter(c => String(c.status || '').toLowerCase() === 'confirmed').length },
+                { key: 'Past Traveler', label: 'Past Travelers', count: customers.filter(c => ['past traveler', 'completed'].includes(String(c.status || '').toLowerCase())).length }
+              ].map((seg) => (
+                <button
+                  key={seg.key}
+                  type="button"
+                  onClick={() => setCampaignSegment(seg.key)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    campaignSegment === seg.key
+                      ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
+                      : 'bg-[#F5EFE4] text-[#5C584F] hover:text-[#163E2B]'
+                  }`}
+                >
+                  <span>{seg.label}</span>
+                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
+                    campaignSegment === seg.key ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#FFFFFF] text-[#5C584F]'
+                  }`}>
+                    {seg.count}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative flex-1 sm:flex-initial">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={campaignSearch}
+                  onChange={e => setCampaignSearch(e.target.value)}
+                  placeholder="Search audience, email, route..."
+                  className="pl-9 pr-3 py-2 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] outline-none focus:border-[#163E2B] w-full sm:w-56"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={toggleSelectAllEmailable}
+                className="px-3 py-2 rounded-xl bg-[#F5EFE4] hover:bg-[#E2D9C8]/50 border border-[#E2D9C8] text-xs font-semibold text-[#163E2B] transition-colors cursor-pointer"
+              >
+                {emailableAudience.length > 0 && emailableAudience.every(c => selectedAudienceIds.includes(c.id))
+                  ? 'Deselect visible'
+                  : `Select all (${emailableAudience.length})`}
+              </button>
+
+              {selectedAudienceIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedAudienceIds([])}
+                  className="px-3 py-2 rounded-xl text-xs font-semibold text-[#FF6F59] bg-[#FFEBE7] border border-[#FF6F59]/30 cursor-pointer"
+                >
+                  Clear ({selectedAudienceIds.length})
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Hostinger Reply Monitoring & Dispatch Status Banner */}
+          <div className="p-4 rounded-2xl bg-[#F5EFE4] border border-[#E2D9C8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] flex items-center justify-center shrink-0">
+                <Mail size={17} />
+              </div>
+              <div>
+                <h3 className="text-sm font-serif font-bold text-[#163E2B]">
+                  Hostinger SMTP Custom HTML Campaign Engine
+                </h3>
+                <p className="text-xs text-[#5C584F] mt-0.5">
+                  {selectedAudienceIds.length > 0
+                    ? `${selectedAudienceIds.length} traveler${selectedAudienceIds.length === 1 ? '' : 's'} manually targeted for this campaign batch.`
+                    : `No individual rows checked — launching the studio targets all ${emailableAudience.length} emailable travelers in the active filter.`}
+                  {' '}Customer replies deliver directly to your Hostinger SMTP inbox.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsCampaignModalOpen(true)}
+              className="icon-btn-primary shrink-0 group"
+            >
+              <Send size={17} className="transition-transform duration-200 ease-spring group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <span>Open Studio ({selectedAudienceTravelers.length})</span>
+            </button>
+          </div>
+
+          {/* Clean Audience Directory Table (No cluttered per-row buttons) */}
+          <div className="rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="border-b border-[#E2D9C8] bg-[#FDFBF7] text-[11px] font-semibold text-[#5C584F]">
+                    <th className="py-3 pl-4 pr-2 w-10">
+                      <input
+                        type="checkbox"
+                        checked={emailableAudience.length > 0 && emailableAudience.every(c => selectedAudienceIds.includes(c.id))}
+                        onChange={toggleSelectAllEmailable}
+                        aria-label="Select all emailable travelers"
+                        className="w-4 h-4 accent-[#163E2B] rounded cursor-pointer"
+                      />
+                    </th>
+                    <th className="py-3 px-3">Traveler</th>
+                    <th className="py-3 px-3">Email address</th>
+                    <th className="py-3 px-3 hidden md:table-cell">Last booked expedition</th>
+                    <th className="py-3 px-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2D9C8]/70">
+                  {filteredCampaignAudience.length > 0 ? (
+                    filteredCampaignAudience.map((c) => {
+                      const hasEmail = Boolean(c.email && c.email.trim());
+                      const isSelected = selectedAudienceIds.includes(c.id);
+                      const tripName = tripsList.find(t => t.id === c.interested_trip_id)?.name || 'General enquiry';
+                      const statusLower = String(c.status || 'Enquiry').toLowerCase();
+                      const isConfirmed = statusLower === 'confirmed';
+
+                      return (
+                        <tr
+                          key={c.id}
+                          onClick={() => hasEmail && toggleAudienceSelect(c.id)}
+                          className={`transition-colors ${hasEmail ? 'cursor-pointer hover:bg-[#FDFBF7]' : 'opacity-60'} ${isSelected ? 'bg-[#F5EFE4]/70' : ''}`}
+                        >
+                          <td className="py-3 pl-4 pr-2" onClick={e => e.stopPropagation()}>
+                            <input
+                              type="checkbox"
+                              disabled={!hasEmail}
+                              checked={isSelected}
+                              onChange={() => toggleAudienceSelect(c.id)}
+                              aria-label={`Select ${c.name}`}
+                              className="w-4 h-4 accent-[#163E2B] rounded cursor-pointer disabled:cursor-not-allowed"
+                            />
+                          </td>
+                          <td className="py-3 px-3">
+                            <div className="font-semibold text-[#163E2B]">{c.name || 'Unnamed Traveler'}</div>
+                            {c.phone && <div className="text-[11px] text-[#8C857B] font-mono">{c.phone}</div>}
+                          </td>
+                          <td className="py-3 px-3">
+                            {hasEmail ? (
+                              <span className="font-mono text-[11px] text-[#5C584F]">{c.email}</span>
+                            ) : (
+                              <span className="text-[11px] italic text-[#8C857B]">No email on file</span>
+                            )}
+                          </td>
+                          <td className="py-3 px-3 hidden md:table-cell text-[#5C584F]">
+                            <div>{tripName}</div>
+                            {c.travel_date && (
+                              <div className="text-[10px] text-[#8C857B] font-mono">{c.travel_date}</div>
+                            )}
+                          </td>
+                          <td className="py-3 px-3">
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                              isConfirmed
+                                ? 'bg-[#FFEBE7] text-[#FF6F59] border-[#FF6F59]/30'
+                                : 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
+                            }`}>
+                              <span className={`w-1.5 h-1.5 rounded-full ${isConfirmed ? 'bg-[#FF6F59]' : 'bg-[#8C857B]'}`} />
+                              {c.status || 'Enquiry'}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan={5} className="py-10 text-center text-xs text-[#8C857B]">
+                        No travelers match the current campaign segment or search filter.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -1622,6 +1930,14 @@ export default function ContentCommandCentre() {
         </div>,
         document.body
       )}
+
+      {/* ── 7. DEDICATED EMAIL CAMPAIGN COMPOSER STUDIO MODAL ── */}
+      <CampaignComposerModal
+        isOpen={isCampaignModalOpen}
+        onClose={() => setIsCampaignModalOpen(false)}
+        selectedTravelers={selectedAudienceTravelers}
+        trips={tripsList}
+      />
 
     </div>
   );

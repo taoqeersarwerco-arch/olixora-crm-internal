@@ -567,28 +567,28 @@ export default function Settings({ defaultTab = 'team' }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-3xl sm:text-4xl font-serif text-[#163E2B] tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#163E2B] tracking-tight">
               Organization &amp; Standards Hub
             </h1>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono text-[#163E2B] bg-[#E8F0EC] border border-[#163E2B]/25">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold text-[#FF6F59] bg-[#FFEBE7] border border-[#FF6F59]/30">
               Operations center
             </span>
           </div>
-          <p className="text-xs text-[#6B8074] mt-1.5 font-normal">
+          <p className="text-xs text-[#5C584F] mt-1.5 font-normal">
             Enterprise administration: team permissions, field leaders, remittance ledgers, and communication gateways.
           </p>
         </div>
 
         {/* Status Indicators Pill */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] text-xs shadow-2xs">
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-[#FF6F59]" />
-            <span className="text-[#6B8074]">Status:</span>
+            <span className="text-[#8C857B]">Status:</span>
             <span className="font-bold text-[#163E2B]">{dbSyncStatus}</span>
           </div>
           
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E8F0EC] border border-[#163E2B]/20 text-xs text-[#163E2B] shadow-2xs">
-            <Shield size={13} className="text-[#163E2B]" />
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs text-[#163E2B] shadow-2xs">
+            <Shield size={15} />
             <span className="font-semibold text-[11px] truncate max-w-[190px]">
               {currentUser?.email || 'taoqeersarwer.co@gmail.com'}
             </span>
@@ -597,21 +597,21 @@ export default function Settings({ defaultTab = 'team' }) {
       </div>
 
       {/* ── 2. THE 5 OPERATIONAL PILLARS (NAVIGATION TABS) ── */}
-      <div className="flex items-center gap-2 sm:gap-3 text-xs border-b border-[#E6DFD1] pb-3 overflow-x-auto no-scrollbar flex-nowrap w-full">
+      <div className="flex items-center gap-2 sm:gap-3 text-xs border-b border-[#E2D9C8] pb-3 overflow-x-auto no-scrollbar flex-nowrap w-full">
         <button
           type="button"
           onClick={() => setActiveTab('team')}
           className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'team'
               ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#F7F3EA]'
+              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
           }`}
         >
-          <Users size={14} className="shrink-0" />
+          <Users size={15} className="shrink-0" />
           <span className="hidden sm:inline">Team &amp; Access</span>
           <span className="sm:hidden">Team</span>
           <span className={`text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full ${
-            activeTab === 'team' ? 'bg-[#FFFDF9]/20 text-[#FDFBF7]' : 'bg-[#E8F0EC] text-[#163E2B]'
+            activeTab === 'team' ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
           }`}>
             {allDisplayMembers.length}
           </span>
@@ -623,14 +623,14 @@ export default function Settings({ defaultTab = 'team' }) {
           className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'guides'
               ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#F7F3EA]'
+              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
           }`}
         >
-          <Award size={14} className="shrink-0" />
+          <Award size={15} className="shrink-0" />
           <span className="hidden sm:inline">Mountain Guides</span>
           <span className="sm:hidden">Guides</span>
           <span className={`text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full ${
-            activeTab === 'guides' ? 'bg-[#FFFDF9]/20 text-[#FDFBF7]' : 'bg-[#E8F0EC] text-[#163E2B]'
+            activeTab === 'guides' ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
           }`}>
             {mountainGuides.length}
           </span>
@@ -642,10 +642,10 @@ export default function Settings({ defaultTab = 'team' }) {
           className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'brand'
               ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#F7F3EA]'
+              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
           }`}
         >
-          <Compass size={14} className="shrink-0" />
+          <Compass size={15} className="shrink-0" />
           <span className="hidden sm:inline">Brand &amp; Basecamps</span>
           <span className="sm:hidden">Brand</span>
         </button>
@@ -656,10 +656,10 @@ export default function Settings({ defaultTab = 'team' }) {
           className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'finance'
               ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#F7F3EA]'
+              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
           }`}
         >
-          <CreditCard size={14} className="shrink-0" />
+          <CreditCard size={15} className="shrink-0" />
           <span className="hidden sm:inline">Remittance &amp; UPI</span>
           <span className="sm:hidden">Finance</span>
         </button>
@@ -670,7 +670,7 @@ export default function Settings({ defaultTab = 'team' }) {
           className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'integrations'
               ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#F7F3EA]'
+              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
           }`}
         >
           <Plug size={14} className="shrink-0" />
@@ -747,10 +747,11 @@ export default function Settings({ defaultTab = 'team' }) {
                             <button
                               type="button"
                               onClick={() => handleRemoveMember(m.id, `${m.first_name} ${m.last_name}`)}
-                              className="p-1.5 text-[#6B8074] hover:text-[#FF6F59] transition-colors rounded-lg hover:bg-[#FFEBE7] cursor-pointer"
+                              className="icon-btn-row ml-auto"
                               title="Revoke access"
+                              aria-label="Revoke access"
                             >
-                              <Trash2 size={13} />
+                              <Trash2 size={15} />
                             </button>
                           )}
                         </td>
@@ -766,17 +767,17 @@ export default function Settings({ defaultTab = 'team' }) {
           <div className="lg:col-span-4 space-y-6">
             
             {/* Grant Workspace Access Card */}
-            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs">
+            <div className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
               <h3 className="text-lg font-serif font-bold text-[#163E2B] tracking-tight">
                 Grant Workspace Access
               </h3>
-              <p className="text-xs text-[#6B8074] mt-1 mb-4">
+              <p className="text-xs text-[#5C584F] mt-1 mb-4">
                 Register a new operational staff member into the Olixora organization.
               </p>
 
               <form onSubmit={handleAddMember} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="text-[11px] font-semibold text-[#2F4C3D] block mb-1">
+                  <label className="text-[11px] font-semibold text-[#5C584F] block mb-1">
                     Work email *
                   </label>
                   <input
@@ -785,39 +786,39 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={inviteEmail}
                     onChange={e => setInviteEmail(e.target.value)}
                     placeholder="teammate@olixoratravels.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4CBB8] text-xs font-semibold outline-none focus:border-[#163E2B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] font-semibold text-[#2F4C3D] block mb-1">First name</label>
+                    <label className="text-[11px] font-semibold text-[#5C584F] block mb-1">First name</label>
                     <input
                       type="text"
                       value={inviteFirstName}
                       onChange={e => setInviteFirstName(e.target.value)}
                       placeholder="e.g. Rahul"
-                      className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-[#2F4C3D] block mb-1">Last name</label>
+                    <label className="text-[11px] font-semibold text-[#5C584F] block mb-1">Last name</label>
                     <input
                       type="text"
                       value={inviteLastName}
                       onChange={e => setInviteLastName(e.target.value)}
                       placeholder="e.g. Verma"
-                      className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-[#2F4C3D] block mb-1">Operational role</label>
+                  <label className="text-[11px] font-semibold text-[#5C584F] block mb-1">Operational role</label>
                   <select
                     value={inviteRole}
                     onChange={e => setInviteRole(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs font-bold bg-[#FFFDF9] outline-none focus:border-[#163E2B] cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] text-xs font-bold bg-[#FDFBF7] text-[#163E2B] outline-none focus:border-[#163E2B] cursor-pointer"
                   >
                     <option value="Operations Lead">Operations Lead</option>
                     <option value="Expedition Dispatcher">Expedition Dispatcher</option>
@@ -829,18 +830,18 @@ export default function Settings({ defaultTab = 'team' }) {
                 <button
                   type="submit"
                   disabled={isSendingInvite}
-                  className="w-full py-2.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50 mt-2"
+                  className="icon-btn-primary w-full justify-center disabled:opacity-50 mt-2"
                 >
                   <span>{isSendingInvite ? 'Registering...' : 'Grant Access'}</span>
-                  <ArrowRight size={13} />
+                  <ArrowRight size={16} />
                 </button>
               </form>
             </div>
 
             {/* Operator Credentials Card */}
-            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs text-xs space-y-3">
+            <div className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs text-xs space-y-3">
               <div className="flex items-center gap-2">
-                <Lock size={15} className="text-[#163E2B]" />
+                <Lock size={16} />
                 <h4 className="font-serif font-bold text-sm text-[#163E2B]">Security &amp; Password</h4>
               </div>
               <p className="text-[#6B8074] text-[11px]">Update your master login credentials for this CRM workstation.</p>
