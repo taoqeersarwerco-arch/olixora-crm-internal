@@ -315,8 +315,9 @@ export default function CampaignComposerModal({
                   <button
                     type="button"
                     onClick={() => handleRemoveRecipient(t.id)}
-                    className="text-[#6B8074] hover:text-[#FF6F59] transition-colors cursor-pointer"
+                    className="w-4 h-4 rounded-full inline-flex items-center justify-center text-[#5C584F] hover:text-[#FF6F59] hover:bg-[#FF6F59]/15 transition-colors cursor-pointer shrink-0"
                     title={`Remove ${t.name} from campaign`}
+                    aria-label={`Remove ${t.name}`}
                   >
                     <X size={11} />
                   </button>
@@ -383,23 +384,38 @@ export default function CampaignComposerModal({
                 </span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
-                {Object.values(LUXURY_CODE_STARTERS).map(s => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => handleLoadStarter(s.id)}
-                    className={`text-left p-2 rounded-xl border text-xs transition-all cursor-pointer ${
-                      selectedStarterKey === s.id 
-                        ? 'bg-[#E8F0EC] border-[#163E2B] text-[#163E2B] font-bold shadow-2xs' 
-                        : 'bg-[#FFFDF9] border-[#E6DFD1] text-[#2F4C3D] hover:bg-[#F7F3EA]'
-                    }`}
-                  >
-                    <span className="block truncate font-semibold">{s.name.split('(')[0]}</span>
-                    <span className="block text-[9.5px] text-[#6B8074] truncate mt-0.5">
-                      {s.name.includes('(') ? s.name.split('(')[1].replace(')', '') : ''}
-                    </span>
-                  </button>
-                ))}
+                {Object.values(LUXURY_CODE_STARTERS).map(s => {
+                  const rawTitle = s.name.split('(')[0].trim();
+                  const emojiMatch = rawTitle.match(/^(\p{Emoji_Presentation}|\p{Extended_Pictographic})\uFE0F?\s*(.+)$/u);
+                  const starterEmoji = emojiMatch ? emojiMatch[1] : null;
+                  const starterTitle = emojiMatch ? emojiMatch[2] : rawTitle;
+                  const starterMeta = s.name.includes('(') ? s.name.split('(')[1].replace(')', '').trim() : '';
+
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => handleLoadStarter(s.id)}
+                      className={`text-left p-2.5 rounded-xl border text-xs transition-all cursor-pointer flex flex-col justify-between ${
+                        selectedStarterKey === s.id 
+                          ? 'bg-[#E8F0EC] border-[#163E2B] text-[#163E2B] font-bold shadow-2xs' 
+                          : 'bg-[#FFFFFF] border-[#E2D9C8] text-[#163E2B] hover:bg-[#FDFBF7]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-1.5 min-w-0 w-full">
+                        {starterEmoji && (
+                          <span className="shrink-0 text-sm leading-none" aria-hidden="true">{starterEmoji}</span>
+                        )}
+                        <span className="truncate font-semibold leading-tight">{starterTitle}</span>
+                      </div>
+                      {starterMeta && (
+                        <span className="block text-[9.5px] text-[#5C584F] truncate mt-1 w-full">
+                          {starterMeta}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -474,14 +490,17 @@ export default function CampaignComposerModal({
                 className="w-full flex-1 p-3 rounded-xl bg-[#0F2B1D] text-[#E6DFD1] border border-[#23523B] font-mono text-[11px] leading-relaxed focus:outline-none focus:border-[#FF6F59] shadow-inner resize-none selection:bg-[#FF6F59]/30 selection:text-[#FDFBF7]"
                 spellCheck={false}
               />
-              <div className="mt-1.5 px-1 flex items-center justify-between text-[10px] text-[#6B8074]">
-                <span>
-                  💡 <strong>Email Best Practice:</strong> Webmail &amp; mobile clients strip <code>&lt;script&gt;</code> for security. High-end interactions (hover, responsive bento) are powered by fluid CSS.
+              <div className="mt-1.5 px-1 flex items-start justify-between gap-2 text-[10px] text-[#5C584F]">
+                <span className="flex items-start gap-1.5 leading-relaxed">
+                  <Sparkles size={13} className="shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-[#163E2B]">Email Best Practice:</strong> Webmail &amp; mobile clients strip <code>&lt;script&gt;</code> for security. High-end interactions (hover, responsive bento) are powered by fluid CSS.
+                  </span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setInjectedCode('')}
-                  className="text-[#FF6F59] hover:text-[#FF6F59] font-semibold cursor-pointer shrink-0 ml-2"
+                  className="text-[#FF6F59] hover:text-[#E65A45] font-semibold cursor-pointer shrink-0 pt-0.5"
                 >
                   Clear Canvas
                 </button>

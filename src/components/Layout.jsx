@@ -953,8 +953,8 @@ export default function Layout() {
               {(mobileMenuOpen || location.pathname.startsWith('/organization') || location.pathname.startsWith('/content') || location.pathname.startsWith('/manual') || location.pathname.startsWith('/past-travelers')) && (
                 <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
               )}
-              <Layers size={18} strokeWidth={mobileMenuOpen ? 2.2 : 1.8} />
-              <span className="text-[10px] mt-1 tracking-tight">More</span>
+              <Layers size={18} strokeWidth={mobileMenuOpen ? 2.2 : 1.8} className="shrink-0" />
+              <span className="text-[10px] mt-1 leading-none tracking-tight">More</span>
             </button>
 
           </div>
@@ -980,7 +980,12 @@ export default function Layout() {
                 className="w-full bg-transparent text-sm font-medium text-[#163E2B] focus:outline-none placeholder:text-[#8C857B]"
               />
               {commandQuery && (
-                <button onClick={() => setCommandQuery('')} className="p-1.5 rounded-lg hover:bg-[#F5EFE4] cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() => setCommandQuery('')}
+                  className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-[#F5EFE4] cursor-pointer shrink-0"
+                  aria-label="Clear search"
+                >
                   <X size={16} />
                 </button>
               )}

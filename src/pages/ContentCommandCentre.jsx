@@ -1003,21 +1003,26 @@ export default function ContentCommandCentre() {
         <div className="space-y-4">
           
           {/* Filter & Search Bar */}
-          <div className="p-3.5 bg-[#FFFDF9] border border-[#E6DFD1] rounded-2xl shadow-2xs flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[280px]">
+          <div className="p-3.5 bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-2xs flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
               {/* Search Box */}
-              <div className="relative flex-1 min-w-[200px] max-w-sm">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B8074]" />
+              <div className="relative flex-1 min-w-[180px] max-w-sm">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search by hook, post ID, or expedition..."
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-[#E6DFD1] text-xs text-[#163E2B] placeholder:text-[#6B8074] focus:border-[#163E2B] outline-none"
+                  className="w-full h-9 pl-9 pr-8 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] focus:border-[#163E2B] outline-none"
                 />
                 {searchQuery && (
-                  <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B8074] hover:text-[#163E2B]">
-                    <X size={12} />
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 inline-flex items-center justify-center rounded-lg hover:bg-[#F5EFE4] cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <X size={13} />
                   </button>
                 )}
               </div>
@@ -1026,7 +1031,7 @@ export default function ContentCommandCentre() {
               <select
                 value={pillarFilter}
                 onChange={e => setPillarFilter(e.target.value)}
-                className="px-3 py-1.5 rounded-xl border border-[#E6DFD1] text-xs font-semibold text-[#2F4C3D] bg-[#FFFDF9] outline-none cursor-pointer"
+                className="h-9 px-3 rounded-xl border border-[#E2D9C8] text-xs font-semibold text-[#163E2B] bg-[#FFFFFF] outline-none cursor-pointer focus:border-[#163E2B]"
               >
                 <option value="ALL">All Pillars</option>
                 <option value="Educational">Educational</option>
@@ -1040,7 +1045,7 @@ export default function ContentCommandCentre() {
               <select
                 value={statusFilter}
                 onChange={e => setStatusFilter(e.target.value)}
-                className="px-3 py-1.5 rounded-xl border border-[#E6DFD1] text-xs font-semibold text-[#2F4C3D] bg-[#FFFDF9] outline-none cursor-pointer"
+                className="h-9 px-3 rounded-xl border border-[#E2D9C8] text-xs font-semibold text-[#163E2B] bg-[#FFFFFF] outline-none cursor-pointer focus:border-[#163E2B]"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="Published">Published / Posted</option>
@@ -1056,26 +1061,28 @@ export default function ContentCommandCentre() {
                 <button
                   type="button"
                   onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1))}
-                  className="p-1.5 rounded-lg border border-[#E6DFD1] text-[#2F4C3D] hover:bg-[#FDFBF7] transition-colors cursor-pointer"
+                  className="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] transition-colors cursor-pointer"
                   title="Previous Month"
+                  aria-label="Previous month"
                 >
-                  <ChevronLeft size={14} />
+                  <ChevronLeft size={15} />
                 </button>
-                <span className="text-xs font-bold text-[#163E2B] min-w-[120px] text-center">
+                <span className="text-xs font-bold text-[#163E2B] min-w-[116px] text-center">
                   {monthLabel}
                 </span>
                 <button
                   type="button"
                   onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1))}
-                  className="p-1.5 rounded-lg border border-[#E6DFD1] text-[#2F4C3D] hover:bg-[#FDFBF7] transition-colors cursor-pointer"
+                  className="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] transition-colors cursor-pointer"
                   title="Next Month"
+                  aria-label="Next month"
                 >
-                  <ChevronRight size={14} />
+                  <ChevronRight size={15} />
                 </button>
                 <button
                   type="button"
                   onClick={() => setCurrentMonth(new Date())}
-                  className="px-2.5 py-1 text-[11px] font-bold text-[#163E2B] hover:bg-[#E8F0EC] rounded-lg transition-colors cursor-pointer"
+                  className="h-8 px-3 inline-flex items-center justify-center text-[11px] font-bold text-[#163E2B] bg-[#F5EFE4] hover:bg-[#E2D9C8]/60 border border-[#E2D9C8] rounded-lg transition-colors cursor-pointer"
                 >
                   Today
                 </button>
@@ -1145,8 +1152,9 @@ export default function ContentCommandCentre() {
                                 </div>
                                 <p className="text-xs font-bold text-[#163E2B] leading-snug">{post.content_theme || post.product}</p>
                                 <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-[#E2D9C8]/80 text-[10px]">
-                                  <span className={`font-semibold ${isPublished ? 'text-[#163E2B]' : 'text-[#FF6F59]'}`}>
-                                    ● {post.status}
+                                  <span className={`inline-flex items-center gap-1.5 font-semibold ${isPublished ? 'text-[#163E2B]' : 'text-[#FF6F59]'}`}>
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59] shrink-0" />
+                                    <span>{post.status}</span>
                                   </span>
                                   {hasIg && (
                                     <span className="inline-flex items-center gap-1 font-semibold text-[#163E2B] tabular-nums">
@@ -1241,8 +1249,9 @@ export default function ContentCommandCentre() {
 
                                 {/* Instagram Live Indicator */}
                                 <div className="flex items-center justify-between mt-1 pt-1 border-t border-[#E2D9C8] text-[9px]">
-                                  <span className={`font-semibold ${isPublished ? 'text-[#163E2B]' : 'text-[#FF6F59]'}`}>
-                                    ● {post.status}
+                                  <span className={`inline-flex items-center gap-1 font-semibold ${isPublished ? 'text-[#163E2B]' : 'text-[#FF6F59]'}`}>
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59] shrink-0" />
+                                    <span>{post.status}</span>
                                   </span>
                                   {hasIg && (
                                     <span className="inline-flex items-center gap-0.5 font-semibold text-[#163E2B] tabular-nums">
@@ -1378,19 +1387,21 @@ export default function ContentCommandCentre() {
                                     type="button"
                                     onClick={() => handleSyncSinglePost(item)}
                                     disabled={isSyncing}
-                                    className="p-1 text-[#6B8074] hover:text-[#163E2B] transition-colors"
+                                    className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-[#F5EFE4] transition-colors cursor-pointer"
                                     title="Sync live metrics now"
+                                    aria-label="Sync live metrics"
                                   >
-                                    <RefreshCw size={12} className={isSyncing ? "animate-spin text-[#163E2B]" : ""} />
+                                    <RefreshCw size={13} className={isSyncing ? "animate-spin" : ""} />
                                   </button>
                                 </div>
                               ) : (
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEditModal(item)}
-                                  className="text-[11px] font-bold text-[#163E2B] hover:underline flex items-center gap-1"
+                                  className="text-[11px] font-bold text-[#163E2B] hover:underline inline-flex items-center gap-1 cursor-pointer"
                                 >
-                                  <Plus size={11} /> Link Instagram
+                                  <Plus size={12} className="shrink-0" />
+                                  <span>Link Instagram</span>
                                 </button>
                               )}
                             </td>
@@ -1398,12 +1409,12 @@ export default function ContentCommandCentre() {
                             {/* Status Selector */}
                             <td className="py-3.5 px-4" onClick={e => e.stopPropagation()}>
                               <select
-                                className={`text-[11px] font-bold rounded-full px-2.5 py-1 border transition-all cursor-pointer outline-none ${
+                                className={`text-[11px] font-bold rounded-full px-3 py-1 border transition-all cursor-pointer outline-none ${
                                   item.status === 'Posted' || item.status === 'Published'
                                     ? 'bg-[#E8F0EC] text-[#163E2B] border-[#163E2B]/20'
                                     : item.status === 'Scheduled'
                                     ? 'bg-[#FFEBE7] text-[#FF6F59] border-[#FF6F59]/35'
-                                    : 'bg-[#F7F3EA] text-[#2F4C3D] border-[#E6DFD1]'
+                                    : 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
                                 }`}
                                 value={item.status}
                                 onChange={async (e) => {
@@ -1429,17 +1440,18 @@ export default function ContentCommandCentre() {
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEditModal(item)}
-                                  className="px-2.5 py-1 rounded-lg text-xs font-bold text-[#163E2B] hover:bg-[#E8F0EC] transition-colors"
+                                  className="h-7 px-2.5 inline-flex items-center justify-center rounded-lg text-xs font-bold text-[#163E2B] hover:bg-[#F5EFE4] transition-colors cursor-pointer"
                                 >
                                   Edit
                                 </button>
                                 <button
                                   type="button"
                                   onClick={(e) => handleDeletePost(e, item.id)}
-                                  className="p-1 text-[#6B8074] hover:text-[#FF6F59] transition-colors"
+                                  className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-[#FFEBE7] transition-colors cursor-pointer"
                                   title="Delete Post"
+                                  aria-label="Delete post"
                                 >
-                                  <Trash2 size={13} />
+                                  <Trash2 size={14} />
                                 </button>
                               </div>
                             </td>
@@ -1814,7 +1826,8 @@ export default function ContentCommandCentre() {
               <button
                 type="button"
                 onClick={() => setIsPostModalOpen(false)}
-                className="p-1.5 rounded-lg text-[#6B8074] hover:text-[#163E2B] hover:bg-[#163E2B]/5 transition-colors cursor-pointer"
+                className="icon-btn-row shrink-0"
+                aria-label="Close modal"
               >
                 <X size={16} />
               </button>

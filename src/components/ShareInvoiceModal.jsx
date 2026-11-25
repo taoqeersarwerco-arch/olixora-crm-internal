@@ -578,27 +578,27 @@ export default function ShareInvoiceModal({
                     <button
                       type="button"
                       onClick={() => setEmailTheme('dark')}
-                      className={`px-2 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer ${
+                      className={`h-7 px-2.5 rounded-md text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 leading-none transition-all cursor-pointer ${
                         emailTheme === 'dark'
                           ? 'bg-[#0F2B1D] text-[#FF6F59] shadow-2xs border border-[#FF6F59]/35'
                           : 'text-[#9BB0A3] hover:text-[#FDFBF7]'
                       }`}
                       title="Obsidian Summit - Dark Luxe Bento"
                     >
-                      <Moon size={11} />
+                      <Moon size={13} className="shrink-0" />
                       <span>Dark</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setEmailTheme('light')}
-                      className={`px-2 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 transition-all cursor-pointer ${
+                      className={`h-7 px-2.5 rounded-md text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 leading-none transition-all cursor-pointer ${
                         emailTheme === 'light'
                           ? 'bg-[#FFFDF9] text-[#163E2B] shadow-2xs'
                           : 'text-[#9BB0A3] hover:text-[#FDFBF7]'
                       }`}
                       title="Alabaster Atelier - Light Luxe"
                     >
-                      <Sun size={11} />
+                      <Sun size={13} className="shrink-0" />
                       <span>Light</span>
                     </button>
                   </div>
@@ -608,27 +608,27 @@ export default function ShareInvoiceModal({
                     <button
                       type="button"
                       onClick={() => setPreviewDevice('desktop')}
-                      className={`px-2 py-1 rounded-md flex items-center gap-1 text-[11px] font-semibold transition-all cursor-pointer ${
+                      className={`h-7 px-2.5 rounded-md inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold leading-none transition-all cursor-pointer ${
                         previewDevice === 'desktop'
                           ? 'bg-[#FFFDF9] text-[#163E2B] shadow-2xs font-bold'
                           : 'text-[#9BB0A3] hover:text-[#FDFBF7]'
                       }`}
                       title="Desktop Layout (600px)"
                     >
-                      <Monitor size={12} />
+                      <Monitor size={13} className="shrink-0" />
                       <span className="hidden sm:inline">Desktop</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setPreviewDevice('mobile')}
-                      className={`px-2 py-1 rounded-md flex items-center gap-1 text-[11px] font-semibold transition-all cursor-pointer ${
+                      className={`h-7 px-2.5 rounded-md inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold leading-none transition-all cursor-pointer ${
                         previewDevice === 'mobile'
                           ? 'bg-[#FFFDF9] text-[#163E2B] shadow-2xs font-bold'
                           : 'text-[#9BB0A3] hover:text-[#FDFBF7]'
                       }`}
                       title="Mobile Phone Simulation (390px)"
                     >
-                      <Smartphone size={12} />
+                      <Smartphone size={13} className="shrink-0" />
                       <span className="hidden sm:inline">Mobile</span>
                     </button>
                   </div>

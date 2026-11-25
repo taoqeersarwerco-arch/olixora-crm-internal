@@ -628,7 +628,7 @@ export default function Customer360({ defaultView = 'all' }) {
           >
             <FileText size={19} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:-rotate-6" />
             <span className="hidden md:inline">Invoice Studio</span>
-            <span className="w-2 h-2 rounded-full bg-[#FF6F59]" title="Test Sandbox Ready" />
+            <span className="w-2 h-2 rounded-full bg-[#FF6F59] shrink-0" title="Test Sandbox Ready" />
           </button>
 
           {/* Tier 2 Secondary Utility: Robust Export Dropdown */}
@@ -878,20 +878,20 @@ export default function Customer360({ defaultView = 'all' }) {
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:flex-none">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B8074]" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               placeholder="Search traveler name, phone, email..."
-              className="pl-8 pr-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] text-xs text-[#163E2B] placeholder:text-[#6B8074] focus:outline-none focus:border-[#163E2B] shadow-2xs w-full sm:w-64"
+              className="h-9 pl-8 pr-3 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs text-[#163E2B] placeholder:text-[#8C857B] focus:outline-none focus:border-[#163E2B] shadow-2xs w-full sm:w-64"
             />
           </div>
 
           <select
             value={experienceFilter}
             onChange={e => setExperienceFilter(e.target.value)}
-            className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] text-xs text-[#2F4C3D] shadow-2xs focus:outline-none max-w-[140px] sm:max-w-none truncate shrink-0"
+            className="h-9 px-3 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs font-medium text-[#163E2B] shadow-2xs focus:outline-none focus:border-[#163E2B] max-w-[160px] sm:max-w-[220px] truncate shrink-0 cursor-pointer"
           >
             <option value="All">All expeditions</option>
             {trips.map(t => (
@@ -1392,11 +1392,13 @@ export default function Customer360({ defaultView = 'all' }) {
                 </p>
               </div>
               <button 
+                type="button"
                 onClick={() => setIsModalOpen(false)} 
-                className="p-2 rounded-xl text-[#6B8074] hover:text-[#163E2B] hover:bg-[#F7F3EA] transition-colors cursor-pointer"
+                className="icon-btn-row shrink-0"
                 title="Close modal"
+                aria-label="Close modal"
               >
-                <X size={18} />
+                <X size={17} />
               </button>
             </div>
 
@@ -1973,8 +1975,9 @@ export default function Customer360({ defaultView = 'all' }) {
             <button
               type="button"
               onClick={() => setSelectedCustomerIds([])}
-              className="p-1.5 rounded-xl text-[#FDFBF7]/60 hover:text-[#FDFBF7] hover:bg-[#FFFDF9]/10 transition-colors cursor-pointer"
+              className="w-8 h-8 inline-flex items-center justify-center rounded-xl text-[#FDFBF7]/70 hover:text-[#FDFBF7] hover:bg-[#FFFFFF]/10 transition-colors cursor-pointer shrink-0"
               title="Deselect all"
+              aria-label="Deselect all"
             >
               <X size={15} />
             </button>

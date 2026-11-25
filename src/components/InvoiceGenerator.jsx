@@ -1742,10 +1742,11 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
           <button
             onClick={onClose}
-            className="p-1.5 sm:p-2 rounded-xl text-[#6B8074] hover:text-[#163E2B] hover:bg-[#F7F3EA] transition-colors cursor-pointer"
+            className="icon-btn-row shrink-0"
             title="Close Invoice Studio"
+            aria-label="Close Invoice Studio"
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         </div>
 
@@ -1791,13 +1792,13 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   : `INV-TEST-${prev.invoiceId.replace(/^INV-/, '')}`
               }));
             }}
-            className={`flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer border ${
+            className={`flex-1 h-9 px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 leading-none cursor-pointer border ${
               activeMode === 'test'
                 ? 'bg-[#FFEBE7] text-[#163E2B] border-[#FF6F59]/40 font-bold'
                 : 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
             }`}
           >
-            <FlaskConical size={12} />
+            <FlaskConical size={14} className="shrink-0" />
             <span>Test Sandbox</span>
           </button>
           <button
@@ -1811,13 +1812,13 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   : prev.invoiceId
               }));
             }}
-            className={`flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer border ${
+            className={`flex-1 h-9 px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 leading-none cursor-pointer border ${
               activeMode === 'live'
                 ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] font-bold'
                 : 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
             }`}
           >
-            <CheckCircle2 size={12} />
+            <CheckCircle2 size={14} className="shrink-0" />
             <span>Live Save</span>
           </button>
         </div>
@@ -2380,22 +2381,23 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               </div>
 
               {/* Zoom & View Controls */}
-              <div className="flex items-center gap-1 text-xs">
+              <div className="flex items-center gap-1.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setPreviewZoom(prev => Math.max(0.3, Number((prev - 0.06).toFixed(2))))}
-                  className="p-1 hover:bg-[#F7F3EA] rounded-md text-[#2F4C3D] border border-[#E6DFD1] transition-colors"
+                  className="w-7 h-7 inline-flex items-center justify-center hover:bg-[#F5EFE4] rounded-lg border border-[#E2D9C8] transition-colors cursor-pointer shrink-0"
                   title="Zoom Out"
+                  aria-label="Zoom out"
                 >
-                  <ZoomOut size={13} />
+                  <ZoomOut size={14} />
                 </button>
                 <button
                   type="button"
                   onClick={() => setPreviewZoom(getMobileFitZoom())}
-                  className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold border transition-all cursor-pointer ${
+                  className={`h-7 px-2.5 inline-flex items-center justify-center rounded-lg text-[10px] sm:text-[11px] font-semibold border leading-none transition-all cursor-pointer ${
                     previewZoom <= 0.5 
                       ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-sm' 
-                      : 'bg-[#FFFDF9] hover:bg-[#F7F3EA] text-[#2F4C3D] border-[#E6DFD1]'
+                      : 'bg-[#FFFFFF] hover:bg-[#F5EFE4] text-[#163E2B] border-[#E2D9C8]'
                   }`}
                   title="Fit to mobile/tablet screen"
                 >
@@ -2404,10 +2406,10 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 <button
                   type="button"
                   onClick={() => setPreviewZoom(0.72)}
-                  className={`hidden sm:inline-block px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-all ${
+                  className={`hidden sm:inline-flex h-7 px-2.5 items-center justify-center rounded-lg text-[11px] font-semibold border leading-none transition-all cursor-pointer ${
                     previewZoom === 0.72 
                       ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-sm' 
-                      : 'bg-[#FFFDF9] hover:bg-[#F7F3EA] text-[#2F4C3D] border-[#E6DFD1]'
+                      : 'bg-[#FFFFFF] hover:bg-[#F5EFE4] text-[#163E2B] border-[#E2D9C8]'
                   }`}
                 >
                   Fit Page (72%)
@@ -2415,10 +2417,10 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 <button
                   type="button"
                   onClick={() => setPreviewZoom(1.0)}
-                  className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold border transition-all ${
+                  className={`h-7 px-2.5 inline-flex items-center justify-center rounded-lg text-[10px] sm:text-[11px] font-semibold border leading-none transition-all cursor-pointer ${
                     previewZoom === 1.0 
                       ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-sm' 
-                      : 'bg-[#FFFDF9] hover:bg-[#F7F3EA] text-[#2F4C3D] border-[#E6DFD1]'
+                      : 'bg-[#FFFFFF] hover:bg-[#F5EFE4] text-[#163E2B] border-[#E2D9C8]'
                   }`}
                 >
                   100%
@@ -2426,12 +2428,13 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 <button
                   type="button"
                   onClick={() => setPreviewZoom(prev => Math.min(1.4, Number((prev + 0.06).toFixed(2))))}
-                  className="p-1 hover:bg-[#F7F3EA] rounded-md text-[#2F4C3D] border border-[#E6DFD1] transition-colors"
+                  className="w-7 h-7 inline-flex items-center justify-center hover:bg-[#F5EFE4] rounded-lg border border-[#E2D9C8] transition-colors cursor-pointer shrink-0"
                   title="Zoom In"
+                  aria-label="Zoom in"
                 >
-                  <ZoomIn size={13} />
+                  <ZoomIn size={14} />
                 </button>
-                <span className="text-[10px] sm:text-[11px] font-mono text-[#2F4C3D] min-w-[32px] text-right font-semibold">
+                <span className="text-[10px] sm:text-[11px] font-mono text-[#5C584F] min-w-[34px] text-right font-semibold tabular-nums">
                   {Math.round(previewZoom * 100)}%
                 </span>
               </div>

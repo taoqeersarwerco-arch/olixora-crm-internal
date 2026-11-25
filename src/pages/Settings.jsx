@@ -971,14 +971,15 @@ export default function Settings({ defaultTab = 'team' }) {
                     <button
                       type="button"
                       onClick={() => handleToggleGuideStatus(guide)}
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold font-mono transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold font-mono leading-none transition-colors cursor-pointer shrink-0 ${
                         guide.status === 'Active'
                           ? 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35'
-                          : (guide.status === 'On-Expedition' ? 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35' : 'bg-[#F7F3EA] text-[#163E2B]')
+                          : (guide.status === 'On-Expedition' ? 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35' : 'bg-[#F5EFE4] text-[#5C584F] border border-[#E2D9C8]')
                       }`}
                       title="Click to cycle status: Active -> On-Expedition -> Off-Duty"
                     >
-                      ● {guide.status || 'Active'}
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59] shrink-0" />
+                      <span>{guide.status || 'Active'}</span>
                     </button>
                   </div>
 
@@ -1024,15 +1025,16 @@ export default function Settings({ defaultTab = 'team' }) {
                     <button
                       type="button"
                       onClick={() => handleOpenEditGuide(guide)}
-                      className="px-2.5 py-1 rounded-lg bg-[#FDFBF7] hover:bg-[#E6DFD1] text-[11px] font-bold text-[#2F4C3D] transition-colors cursor-pointer"
+                      className="h-7 px-2.5 inline-flex items-center justify-center rounded-lg bg-[#FDFBF7] hover:bg-[#E2D9C8]/50 border border-[#E2D9C8] text-[11px] font-bold text-[#163E2B] transition-colors cursor-pointer"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteGuideConfirm(guide.id, guide.name)}
-                      className="p-1 rounded-lg text-[#6B8074] hover:text-[#FF6F59] hover:bg-[#FFEBE7] transition-colors cursor-pointer"
+                      className="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-[#E2D9C8] hover:bg-[#FFEBE7] transition-colors cursor-pointer shrink-0"
                       title="Remove guide"
+                      aria-label="Remove guide"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -1154,7 +1156,8 @@ export default function Settings({ defaultTab = 'team' }) {
                     <button
                       type="button"
                       onClick={() => handleRemoveHub(hub)}
-                      className="hover:text-[#FF6F59] transition-colors cursor-pointer"
+                      className="w-4 h-4 rounded-full inline-flex items-center justify-center hover:bg-[#FF6F59]/15 transition-colors cursor-pointer shrink-0"
+                      aria-label={`Remove ${hub}`}
                     >
                       <X size={12} />
                     </button>
@@ -1746,7 +1749,8 @@ export default function Settings({ defaultTab = 'team' }) {
               <button
                 type="button"
                 onClick={() => setIsGuideModalOpen(false)}
-                className="text-[#6B8074] hover:text-[#163E2B] p-1 rounded-lg cursor-pointer"
+                className="icon-btn-row shrink-0"
+                aria-label="Close modal"
               >
                 <X size={16} />
               </button>
