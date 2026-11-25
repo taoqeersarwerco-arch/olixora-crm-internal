@@ -24,7 +24,9 @@ import {
   Calendar,
   AlertCircle,
   Clock,
-  Layers
+  Layers,
+  PanelLeftClose,
+  PanelLeftOpen
 } from 'lucide-react';
 import { useCompanySettings } from '../CompanyContext';
 import { signOutUser, getCustomers, getTrips, getCurrentUser } from '../services/api';
@@ -41,7 +43,18 @@ export default function Layout() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [hasUnread, setHasUnread] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try { return localStorage.getItem('olixora_sidebar_collapsed') === 'true'; } catch { return false; }
+  });
   const searchInputRef = useRef(null);
+
+  const toggleSidebar = () => {
+    setSidebarCollapsed(prev => {
+      const next = !prev;
+      try { localStorage.setItem('olixora_sidebar_collapsed', String(next)); } catch {}
+      return next;
+    });
+  };
 
   const { settings } = useCompanySettings();
   const { showConfirm, showAlert } = useDialog();
@@ -114,16 +127,38 @@ export default function Layout() {
     }
   ];
 
-  const navItems = [
-    { to: '/', label: 'Overview', icon: LayoutGrid, end: true },
-    { to: '/travelers', label: 'All travelers', icon: Users, badge: allData.customers?.length > 0 ? allData.customers.length : undefined },
-    { to: '/enquiries', label: 'Enquiries', icon: Mail, badge: enquiryCount > 0 ? enquiryCount : undefined },
-    { to: '/confirmed', label: 'Confirmed travelers', icon: UserCheck },
-    { to: '/past-travelers', label: 'Past travelers', icon: RotateCcw },
-    { to: '/experiences', label: 'Experiences', icon: Compass },
-    { to: '/content', label: 'Marketing & Content', icon: Calendar },
-    { to: '/organization', label: 'Organization', icon: ShieldCheck },
+  const confirmedCount = allData.customers?.filter(c => (c.status || '').toLowerCase().includes('confirm')).length || 0;
+
+  const navGroups = [
+    {
+      id: 'command',
+      label: 'Command',
+      items: [
+        { to: '/', label: 'Overview', hint: 'KPIs & settlements', icon: LayoutGrid, end: true },
+      ]
+    },
+    {
+      id: 'pipeline',
+      label: 'Traveler pipeline',
+      items: [
+        { to: '/travelers', label: 'All travelers', hint: 'Master customer list', icon: Users, badge: allData.customers?.length > 0 ? allData.customers.length : undefined },
+        { to: '/enquiries', label: 'Enquiries', hint: 'Open sales leads', icon: Mail, badge: enquiryCount > 0 ? enquiryCount : undefined },
+        { to: '/confirmed', label: 'Confirmed', hint: 'Upcoming departures', icon: UserCheck, badge: confirmedCount > 0 ? confirmedCount : undefined },
+        { to: '/past-travelers', label: 'Past travelers', hint: 'Completed trips archive', icon: RotateCcw },
+      ]
+    },
+    {
+      id: 'operations',
+      label: 'Trips & growth',
+      items: [
+        { to: '/experiences', label: 'Experiences', hint: 'Packages & capacities', icon: Compass },
+        { to: '/content', label: 'Marketing & Email', hint: 'Social & SMTP studio', icon: Calendar },
+        { to: '/organization', label: 'Organization', hint: 'Team, UPI & Hostinger', icon: ShieldCheck },
+      ]
+    }
   ];
+
+  const navItems = navGroups.flatMap(group => group.items);
 
   // Dynamic breadcrumb label detection
   const getBreadcrumbLabel = () => {
@@ -218,221 +253,222 @@ export default function Layout() {
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-[#163E2B] flex flex-col font-sans antialiased">
       
-      {/* ─── DESKTOP FIXED LEFT SIDEBAR (FIGMA PROTOTYPE SPEC: 260px) ─── */}
+      {/* ─── DESKTOP FIXED LEFT SIDEBAR (COLLAPSIBLE RAIL 264px ↔ 76px) ─── */}
       <aside 
-        className="hidden lg:flex flex-col justify-between w-[260px] fixed left-0 top-0 bottom-0 bg-[#F5EFE4]/95 backdrop-blur-xl border-r border-[#E2D9C8] z-40 p-3.5 overflow-y-auto custom-scrollbar select-none shadow-[1px_0_16px_rgba(0,0,0,0.02)]"
+        className={`hidden lg:flex flex-col justify-between fixed left-0 top-0 bottom-0 bg-[#F5EFE4]/95 backdrop-blur-xl border-r border-[#E2D9C8] z-40 overflow-y-auto overflow-x-hidden custom-scrollbar select-none transition-[width,padding] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          sidebarCollapsed ? 'w-[76px] px-2.5 py-3.5' : 'w-[264px] p-3.5'
+        }`}
         aria-label="Sidebar Navigation"
       >
         <div className="flex flex-col gap-3.5">
           
-          {/* 1. Brand Logo */}
-          <div className="flex items-center justify-between px-1 pt-0.5">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#163E2B] to-[#0F2B1D] flex items-center justify-center shadow-[0_2px_8px_rgba(22,62,43,0.22)]">
+          {/* 1. Brand Mark & Rail Toggle */}
+          <div className={`flex items-center ${sidebarCollapsed ? 'flex-col gap-2.5' : 'justify-between px-1 pt-0.5'}`}>
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                onClick={() => navigate('/')}
+                className="w-9 h-9 rounded-xl bg-[#163E2B] flex items-center justify-center shrink-0 shadow-[0_2px_8px_rgba(22,62,43,0.22)] cursor-pointer hover:bg-[#0F2B1D] transition-colors"
+                title="Olixora Trip CRM"
+              >
                 <Mountain size={19} strokeWidth={2.2} />
               </div>
-              <div className="flex flex-col">
-                <span className="text-[17px] font-bold tracking-tight text-[#163E2B] leading-none font-sans">
-                  olixora
-                </span>
-                <span className="text-[10px] text-[#8C857B] font-mono mt-0.5">
-                  CRM v2.4
-                </span>
-              </div>
-            </div>
-            <span className="text-[10px] font-semibold font-mono text-[#FF6F59] bg-[#FFEBE7] px-2 py-0.5 rounded-full border border-[#FF6F59]/30 shadow-2xs flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
-              Live
-            </span>
-          </div>
-
-          {/* 2. Workspace Selector (Double-Bezel Nested Architecture) */}
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between px-1">
-              <span className="text-[11px] font-medium text-[#8C857B]">
-                Travel workspace
-              </span>
-              <span className="text-[10px] font-mono text-[#163E2B] flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
-                Active
-              </span>
-            </div>
-            
-            <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E2D9C8]">
-              <div 
-                onClick={() => navigate('/organization')}
-                className="p-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/30 hover:shadow-xs transition-all duration-150 cursor-pointer group active:scale-[0.985]"
-                title="Open Organization Settings"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-[#F5EFE4] text-[#163E2B] flex items-center justify-center font-bold text-xs shrink-0 border border-[#E2D9C8]">
-                      {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
-                    </div>
-                    <div className="flex flex-col text-left min-w-0">
-                      <span className="text-xs font-semibold text-[#163E2B] truncate">
-                        {settings?.company_name || 'Olixora Adventures'}
-                      </span>
-                      <span className="text-[10px] text-[#5C584F] truncate flex items-center gap-1">
-                        <span>HQ Desk</span>
-                        <span className="text-[#8C857B]">·</span>
-                        <span className="text-[#163E2B] font-medium">Govind Pashu</span>
-                      </span>
-                    </div>
+              {!sidebarCollapsed && (
+                <div className="flex flex-col min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[17px] font-bold tracking-tight text-[#163E2B] leading-none font-sans">
+                      olixora
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#FFEBE7] border border-[#FF6F59]/30 text-[9px] font-mono font-semibold text-[#FF6F59]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
+                      Live
+                    </span>
                   </div>
-                  <div className="w-6 h-6 rounded-lg bg-[#FDFBF7] border border-[#E2D9C8] flex items-center justify-center group-hover:border-[#163E2B]/30 group-hover:translate-y-0.5 transition-all duration-150 shrink-0 ml-1.5">
-                    <ChevronDown size={13} strokeWidth={2.2} />
+                  <span className="text-[10.5px] text-[#8C857B] font-medium mt-0.5 truncate">
+                    Trip Operations CRM
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              className="w-8 h-8 rounded-lg bg-[#FFFFFF]/80 hover:bg-[#FFFFFF] border border-[#E2D9C8] flex items-center justify-center transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95 cursor-pointer shrink-0"
+              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            </button>
+          </div>
+
+          {/* 2. Clean Active Desk Indicator (Single Card, No Fake Dropdown) */}
+          {sidebarCollapsed ? (
+            <button
+              type="button"
+              onClick={() => navigate('/organization')}
+              className="w-11 h-11 mx-auto rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/30 flex items-center justify-center font-bold text-xs text-[#163E2B] shadow-2xs transition-colors cursor-pointer"
+              title={`${settings?.company_name || 'Olixora'} · HQ Desk (Open Organization)`}
+            >
+              {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate('/organization')}
+              className="w-full p-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/35 hover:shadow-xs transition-[border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] cursor-pointer group text-left"
+              title="Configure Workspace & Organization Settings"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-[#F5EFE4] border border-[#E2D9C8] text-[#163E2B] flex items-center justify-center font-bold text-xs shrink-0">
+                    {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-xs font-bold text-[#163E2B] truncate">
+                      {settings?.company_name || 'Olixora'}
+                    </span>
+                    <span className="text-[10.5px] text-[#5C584F] truncate">
+                      HQ Desk · Govind Pashu
+                    </span>
                   </div>
                 </div>
+                <ArrowUpRight size={15} className="shrink-0 opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150" />
               </div>
-            </div>
-          </div>
+            </button>
+          )}
 
-          {/* 3. Main Navigation Links */}
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center justify-between px-1 mb-0.5">
-              <span className="text-[11px] font-medium text-[#8C857B]">
-                Workspace
-              </span>
-              <span className="text-[10px] font-mono text-[#8C857B]">
-                {navItems.length} views
-              </span>
-            </div>
+          {/* 3. Grouped 3-Tier Navigation Hierarchy */}
+          <nav className="flex flex-col gap-3.5" aria-label="Main CRM Modules">
+            {navGroups.map((group, groupIdx) => (
+              <div key={group.id} className="flex flex-col gap-1">
+                {sidebarCollapsed ? (
+                  groupIdx > 0 && <div className="h-px bg-[#E2D9C8] mx-2 my-0.5" />
+                ) : (
+                  <div className="px-2.5 pt-0.5 pb-0.5 flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.09em] text-[#8C857B]">
+                      {group.label}
+                    </span>
+                  </div>
+                )}
 
-            <nav className="flex flex-col gap-0.5">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isItemActive = item.end 
-                  ? location.pathname === item.to 
-                  : (location.pathname.startsWith(item.to) || (item.to === '/enquiries' && location.pathname === '/customers'));
+                <div className="flex flex-col gap-0.5">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const isItemActive = item.end 
+                      ? location.pathname === item.to 
+                      : (location.pathname.startsWith(item.to) || (item.to === '/enquiries' && location.pathname === '/customers'));
 
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    className={`group relative flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-medium transition-all duration-140 active:scale-[0.985] ${
-                      isItemActive
-                        ? 'bg-[#FFFFFF] text-[#163E2B] font-bold border border-[#E2D9C8] shadow-xs'
-                        : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#FFFFFF]/60 border border-transparent'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      {/* Active indicator bar */}
-                      {isItemActive && (
-                        <span className="absolute left-1.5 w-1 h-4 rounded-full bg-[#FF6F59] shadow-[0_0_6px_rgba(255,111,89,0.45)]" />
-                      )}
-                      <Icon 
-                        size={17} 
-                        strokeWidth={isItemActive ? 2.2 : 1.85} 
-                        className="shrink-0 transition-transform duration-140 group-hover:scale-105" 
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </div>
+                    return (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        end={item.end}
+                        title={sidebarCollapsed ? `${item.label} — ${item.hint}` : item.hint}
+                        className={`group relative flex items-center ${sidebarCollapsed ? 'justify-center px-0 py-2' : 'justify-between px-2.5 py-2'} rounded-xl text-xs transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.985] ${
+                          isItemActive
+                            ? 'bg-[#FFFFFF] text-[#163E2B] font-bold border border-[#E2D9C8] shadow-[0_2px_8px_rgba(22,62,43,0.06)]'
+                            : 'text-[#5C584F] font-medium hover:text-[#163E2B] hover:bg-[#FFFFFF]/70 border border-transparent'
+                        }`}
+                      >
+                        {/* Active Vertical Coral Rocket Accent */}
+                        {isItemActive && (
+                          <span className={`absolute ${sidebarCollapsed ? 'left-0.5 h-5' : 'left-1 h-5'} w-[3px] rounded-full bg-[#FF6F59]`} />
+                        )}
 
-                    {/* Dynamic Badge Pill (Coral Rocket Indication) */}
-                    {item.badge !== undefined && (
-                      <span className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded transition-colors shrink-0 tabular-nums ${
-                        isItemActive
-                          ? 'bg-[#FF6F59] text-[#FDFBF7] shadow-2xs'
-                          : 'bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30 group-hover:bg-[#FF6F59] group-hover:text-[#FDFBF7]'
-                      }`}>
-                        {item.badge}
-                      </span>
-                    )}
-                  </NavLink>
-                );
-              })}
-            </nav>
-          </div>
+                        <div className={`flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-2.5 min-w-0 pl-1'}`}>
+                          <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-150 ${
+                            isItemActive ? 'bg-[#FFEBE7]/90' : 'bg-transparent group-hover:bg-[#FFEBE7]/40'
+                          }`}>
+                            <Icon 
+                              size={17} 
+                              strokeWidth={isItemActive ? 2.25 : 1.85} 
+                              className="transition-transform duration-150 group-hover:scale-105" 
+                            />
+                          </div>
+                          {!sidebarCollapsed && (
+                            <span className="truncate">{item.label}</span>
+                          )}
+                        </div>
 
-          {/* 4. Live Expedition Telemetry Widget (Double-Bezel Architecture) */}
-          <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E2D9C8]">
-            <div className="p-3 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs shadow-2xs">
-              <div className="flex items-center justify-between mb-2.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
-                  <span className="text-[11px] font-bold text-[#163E2B]">
-                    Field telemetry
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono text-[#8C857B]">
-                  Live
-                </span>
-              </div>
+                        {/* Count Indicator Badge */}
+                        {!sidebarCollapsed && item.badge !== undefined && (
+                          <span className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md transition-colors shrink-0 tabular-nums ${
+                            isItemActive
+                              ? 'bg-[#FF6F59] text-[#FDFBF7]'
+                              : 'bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30 group-hover:bg-[#FF6F59] group-hover:text-[#FDFBF7]'
+                          }`}>
+                            {item.badge}
+                          </span>
+                        )}
 
-              <div className="grid grid-cols-2 gap-1.5 text-left">
-                <div 
-                  onClick={() => navigate('/experiences')}
-                  className="p-2 rounded-lg bg-[#FDFBF7] hover:bg-[#F5EFE4] border border-[#E2D9C8] transition-colors cursor-pointer group active:scale-95"
-                >
-                  <span className="text-[10px] text-[#8C857B] block">Routes</span>
-                  <span className="text-xs font-bold text-[#163E2B] tabular-nums">
-                    {allData.trips?.length || 8} active
-                  </span>
-                </div>
-                <div 
-                  onClick={() => navigate('/confirmed')}
-                  className="p-2 rounded-lg bg-[#FDFBF7] hover:bg-[#F5EFE4] border border-[#E2D9C8] transition-colors cursor-pointer group active:scale-95"
-                >
-                  <span className="text-[10px] text-[#8C857B] block">Travelers</span>
-                  <span className="text-xs font-bold text-[#163E2B] tabular-nums">
-                    {allData.customers?.filter(c => (c.status || '').toLowerCase().includes('confirm')).length || allData.customers?.length || 0} pax
-                  </span>
+                        {/* Collapsed Dot Badge */}
+                        {sidebarCollapsed && item.badge !== undefined && (
+                          <span className="absolute top-1.5 right-2 w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
+                        )}
+                      </NavLink>
+                    );
+                  })}
                 </div>
               </div>
-
-              <button
-                type="button"
-                onClick={() => setIsCommandOpen(true)}
-                className="mt-2.5 w-full flex items-center justify-between px-2.5 py-2 rounded-xl bg-[#FDFBF7] hover:bg-[#F5EFE4] border border-[#E2D9C8] text-[11px] font-semibold text-[#5C584F] hover:text-[#163E2B] transition-colors group cursor-pointer active:scale-[0.985]"
-              >
-                <span className="flex items-center gap-1.5">
-                  <Search size={14} />
-                  <span>Command menu</span>
-                </span>
-                <kbd className="text-[9px] font-mono bg-[#FFFFFF] border border-[#E2D9C8] px-1.5 py-0.5 rounded text-[#8C857B]">
-                  ⌘K
-                </kbd>
-              </button>
-            </div>
-          </div>
+            ))}
+          </nav>
         </div>
 
-        {/* 5. Bottom Guidance & Operator Profile Dock (Double-Bezel Architecture) */}
-        <div className="flex flex-col gap-2 pt-2.5 border-t border-[#E2D9C8]">
+        {/* 4. Streamlined Footer Utility Dock (Zero Nested Chrome) */}
+        <div className="flex flex-col gap-2 pt-3 border-t border-[#E2D9C8] mt-4">
           
-          {/* Help Card */}
-          <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E2D9C8]">
-            <div 
-              onClick={() => navigate('/manual')}
-              className="p-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/30 hover:shadow-xs transition-all duration-150 cursor-pointer group active:scale-[0.985]"
-              title="Open Field Manual & Documentation"
-            >
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-[#FDFBF7] border border-[#E2D9C8] flex items-center justify-center shrink-0">
-                  <HelpCircle size={15} strokeWidth={2} />
-                </div>
-                <div className="flex flex-col text-left min-w-0 flex-1">
-                  <span className="text-xs font-bold text-[#163E2B] truncate leading-tight">
-                    Field manual
-                  </span>
-                  <span className="text-[10px] text-[#5C584F] flex items-center gap-1 truncate">
-                    Guide &amp; docs
-                  </span>
-                </div>
-                <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-150" />
-              </div>
+          {/* Compact Live Operations Strip */}
+          {!sidebarCollapsed && (
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => navigate('/experiences')}
+                className="px-2.5 py-2 rounded-xl bg-[#FFFFFF]/80 hover:bg-[#FFFFFF] border border-[#E2D9C8] text-left transition-colors cursor-pointer"
+                title="View active packages & routes"
+              >
+                <span className="text-[10px] text-[#8C857B] block">Active routes</span>
+                <span className="text-xs font-bold text-[#163E2B] tabular-nums">{allData.trips?.length || 0} trips</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/confirmed')}
+                className="px-2.5 py-2 rounded-xl bg-[#FFFFFF]/80 hover:bg-[#FFFFFF] border border-[#E2D9C8] text-left transition-colors cursor-pointer"
+                title="View confirmed departures"
+              >
+                <span className="text-[10px] text-[#8C857B] block">Confirmed</span>
+                <span className="text-xs font-bold text-[#163E2B] tabular-nums">{confirmedCount} pax</span>
+              </button>
             </div>
-          </div>
+          )}
 
-          {/* Operator Profile Dock */}
-          <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E2D9C8]">
-            <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center font-bold text-xs shrink-0">
-                  {displayName.charAt(0).toUpperCase()}
-                </div>
+          {/* Field Manual Link */}
+          <button
+            type="button"
+            onClick={() => navigate('/manual')}
+            title="Open Field Manual & Documentation"
+            className={`flex items-center ${sidebarCollapsed ? 'justify-center p-2' : 'justify-between px-2.5 py-2'} rounded-xl hover:bg-[#FFFFFF] border border-transparent hover:border-[#E2D9C8] transition-colors cursor-pointer group`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <HelpCircle size={17} className="shrink-0" />
+              {!sidebarCollapsed && (
+                <span className="text-xs font-semibold text-[#163E2B] truncate">Field manual &amp; docs</span>
+              )}
+            </div>
+            {!sidebarCollapsed && (
+              <ArrowUpRight size={14} className="shrink-0 opacity-70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-150" />
+            )}
+          </button>
+
+          {/* Operator Profile Strip */}
+          <div className={`flex items-center ${sidebarCollapsed ? 'justify-center p-1.5' : 'justify-between p-2'} rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs`}>
+            <div className="flex items-center gap-2 min-w-0">
+              <div
+                className="w-8 h-8 rounded-lg bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center font-bold text-xs shrink-0"
+                title={sidebarCollapsed ? `${displayName} (Lead dispatcher)` : undefined}
+              >
+                {displayName.charAt(0).toUpperCase()}
+              </div>
+              {!sidebarCollapsed && (
                 <div className="flex flex-col min-w-0 text-left">
                   <span className="text-xs font-bold text-[#163E2B] truncate leading-tight">
                     {displayName}
@@ -441,7 +477,9 @@ export default function Layout() {
                     Lead dispatcher
                   </span>
                 </div>
-              </div>
+              )}
+            </div>
+            {!sidebarCollapsed && (
               <button
                 type="button"
                 onClick={handleLogout}
@@ -451,13 +489,13 @@ export default function Layout() {
               >
                 <LogOut size={15} strokeWidth={2} />
               </button>
-            </div>
+            )}
           </div>
         </div>
       </aside>
 
       {/* ─── TOP HEADER BAR (RESPONSIVE DESKTOP & MOBILE BRAND DOCK) ─── */}
-      <header className="lg:ml-[260px] h-15 sm:h-16 border-b border-[#E2D9C8] bg-[#FFFFFF]/90 lg:bg-[#FDFBF7]/90 backdrop-blur-md px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30 shadow-2xs lg:shadow-none">
+      <header className={`${sidebarCollapsed ? 'lg:ml-[76px]' : 'lg:ml-[264px]'} h-15 sm:h-16 border-b border-[#E2D9C8] bg-[#FFFFFF]/90 lg:bg-[#FDFBF7]/90 backdrop-blur-md px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30 shadow-2xs lg:shadow-none transition-[margin-left] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]`}>
         
         {/* Left: Mobile Brand & Desktop Breadcrumb */}
         <div className="flex items-center gap-2 text-xs">
@@ -645,108 +683,118 @@ export default function Layout() {
       {/* ─── MOBILE DRAWER OVERLAY ─── */}
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div className="fixed inset-0 bg-[#163E2B]/40 backdrop-blur-xs" onClick={closeMenu} />
-          <div className="relative w-72 bg-[#F7F3EA] h-full p-4 flex flex-col justify-between z-10 shadow-2xl animate-fadeIn custom-scrollbar overflow-y-auto">
-            <div className="flex flex-col gap-5">
+          <div className="fixed inset-0 bg-[#163E2B]/40 backdrop-blur-xs animate-backdrop-fade" onClick={closeMenu} />
+          <div className="relative w-72 bg-[#F5EFE4] border-r border-[#E2D9C8] h-full p-4 flex flex-col justify-between z-10 shadow-2xl animate-drawer-left custom-scrollbar overflow-y-auto">
+            <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#163E2B] flex items-center justify-center text-[#FDFBF7]">
+                  <div className="w-9 h-9 rounded-xl bg-[#163E2B] flex items-center justify-center">
                     <Mountain size={18} strokeWidth={2.2} />
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[17px] font-bold tracking-tight text-[#163E2B] leading-none">olixora</span>
-                    <span className="text-[10px] text-[#6B8074] font-mono mt-0.5">CRM v2.4</span>
+                    <span className="text-[10.5px] text-[#8C857B] font-medium mt-0.5">Trip Operations CRM</span>
                   </div>
                 </div>
-                <button onClick={closeMenu} className="p-1.5 rounded-lg text-[#6B8074] hover:bg-[#FFFDF9] transition-colors">
-                  <X size={18} />
+                <button onClick={closeMenu} className="icon-btn-row" aria-label="Close navigation">
+                  <X size={16} />
                 </button>
               </div>
 
-              {/* Mobile Workspace Selector (Double-Bezel Architecture) */}
-              <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E6DFD1]">
-                <div 
-                  onClick={() => { closeMenu(); navigate('/organization'); }}
-                  className="p-2.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-[0_1px_3px_rgba(0,0,0,0.03)] cursor-pointer active:scale-[0.985] transition-all"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-6 h-6 rounded-md bg-gradient-to-br from-[#E8F0EC] to-[#D4E2DA] text-[#163E2B] flex items-center justify-center font-bold text-xs shrink-0 border border-[#163E2B]/15 shadow-2xs">
-                        {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
-                      </div>
-                      <span className="text-xs font-semibold text-[#163E2B] truncate">
-                        {settings?.company_name || 'Olixora Adventures'}
-                      </span>
-                    </div>
-                    <ChevronDown size={12} className="text-[#6B8074]" />
+              {/* Active Desk Card */}
+              <button
+                type="button"
+                onClick={() => { closeMenu(); navigate('/organization'); }}
+                className="w-full p-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs cursor-pointer active:scale-[0.985] transition-all text-left flex items-center justify-between"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-7 h-7 rounded-lg bg-[#F5EFE4] border border-[#E2D9C8] text-[#163E2B] flex items-center justify-center font-bold text-xs shrink-0">
+                    {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-xs font-bold text-[#163E2B] truncate block">
+                      {settings?.company_name || 'Olixora'}
+                    </span>
+                    <span className="text-[10px] text-[#5C584F] truncate block">HQ Desk · Settings</span>
                   </div>
                 </div>
-              </div>
+                <ArrowUpRight size={14} className="shrink-0" />
+              </button>
 
-              {/* Navigation Items */}
-              <nav className="flex flex-col gap-1">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const isItemActive = item.end 
-                    ? location.pathname === item.to 
-                    : (location.pathname.startsWith(item.to) || (item.to === '/enquiries' && location.pathname === '/customers'));
+              {/* Grouped Navigation Items */}
+              <nav className="flex flex-col gap-3.5">
+                {navGroups.map((group) => (
+                  <div key={group.id} className="flex flex-col gap-1">
+                    <span className="px-2 text-[10px] font-bold uppercase tracking-[0.09em] text-[#8C857B]">
+                      {group.label}
+                    </span>
+                    {group.items.map((item) => {
+                      const Icon = item.icon;
+                      const isItemActive = item.end 
+                        ? location.pathname === item.to 
+                        : (location.pathname.startsWith(item.to) || (item.to === '/enquiries' && location.pathname === '/customers'));
 
-                  return (
-                    <NavLink
-                      key={item.to}
-                      to={item.to}
-                      end={item.end}
-                      onClick={closeMenu}
-                      className={`group relative flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all active:scale-[0.985] ${
-                        isItemActive 
-                          ? 'bg-[#E8F0EC] text-[#163E2B] font-semibold border border-[#163E2B]/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.8),0_1px_2px_rgba(30,83,56,0.04)]' 
-                          : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#163E2B]/[0.025]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        {isItemActive && (
-                          <span className="absolute left-1.5 w-1 h-3.5 rounded-full bg-[#FF6F59] shadow-[0_0_6px_rgba(255,111,89,0.4)]" />
-                        )}
-                        <Icon size={16} strokeWidth={isItemActive ? 2.1 : 1.75} className="text-[#FF6F59]" />
-                        <span className="truncate">{item.label}</span>
-                      </div>
-                      {item.badge !== undefined && (
-                        <span className={`text-[10px] font-mono font-medium px-1.5 py-0.5 rounded tabular-nums ${
-                          isItemActive ? 'bg-[#FF6F59] text-[#FDFBF7] shadow-2xs' : 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/30'
-                        }`}>
-                          {item.badge}
-                        </span>
-                      )}
-                    </NavLink>
-                  );
-                })}
+                      return (
+                        <NavLink
+                          key={item.to}
+                          to={item.to}
+                          end={item.end}
+                          onClick={closeMenu}
+                          className={`group relative flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition-colors active:scale-[0.985] ${
+                            isItemActive 
+                              ? 'bg-[#FFFFFF] text-[#163E2B] font-bold border border-[#E2D9C8] shadow-2xs' 
+                              : 'text-[#5C584F] font-medium hover:text-[#163E2B] hover:bg-[#FFFFFF]/70 border border-transparent'
+                          }`}
+                        >
+                          {isItemActive && (
+                            <span className="absolute left-1 w-[3px] h-5 rounded-full bg-[#FF6F59]" />
+                          )}
+                          <div className="flex items-center gap-2.5 min-w-0 pl-1">
+                            <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                              isItemActive ? 'bg-[#FFEBE7]/90' : 'bg-transparent'
+                            }`}>
+                              <Icon size={17} strokeWidth={isItemActive ? 2.2 : 1.8} />
+                            </div>
+                            <span className="truncate">{item.label}</span>
+                          </div>
+                          {item.badge !== undefined && (
+                            <span className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md tabular-nums ${
+                              isItemActive ? 'bg-[#FF6F59] text-[#FDFBF7]' : 'bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30'
+                            }`}>
+                              {item.badge}
+                            </span>
+                          )}
+                        </NavLink>
+                      );
+                    })}
+                  </div>
+                ))}
               </nav>
             </div>
 
-            <div className="flex flex-col gap-2 pt-3 border-t border-[#E6DFD1]">
-              <div className="p-1 rounded-2xl bg-[#163E2B]/[0.02] border border-[#E6DFD1]">
-                <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#163E2B] to-[#0F2B1D] text-[#FDFBF7] flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs ring-1 ring-[#163E2B]/20">
-                      {displayName.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="flex flex-col min-w-0 text-left">
-                      <span className="text-xs font-semibold text-[#163E2B] truncate">
-                        {displayName}
-                      </span>
-                      <span className="text-[10px] text-[#6B8074] truncate font-normal">
-                        Lead dispatcher
-                      </span>
-                    </div>
+            <div className="flex flex-col gap-2 pt-3 border-t border-[#E2D9C8] mt-4">
+              <div className="flex items-center justify-between p-2 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center font-bold text-xs shrink-0">
+                    {displayName.charAt(0).toUpperCase()}
                   </div>
-                  <button
-                    onClick={() => { closeMenu(); handleLogout(); }}
-                    className="p-1.5 rounded-lg text-[#6B8074] hover:text-[#FF6F59] hover:bg-[#FFEBE7] transition-colors active:scale-90"
-                    title="Sign Out"
-                  >
-                    <LogOut size={13} strokeWidth={1.8} />
-                  </button>
+                  <div className="flex flex-col min-w-0 text-left">
+                    <span className="text-xs font-bold text-[#163E2B] truncate">
+                      {displayName}
+                    </span>
+                    <span className="text-[10px] text-[#5C584F] truncate font-normal">
+                      Lead dispatcher
+                    </span>
+                  </div>
                 </div>
+                <button
+                  onClick={() => { closeMenu(); handleLogout(); }}
+                  className="icon-btn-row shrink-0"
+                  title="Sign Out"
+                  aria-label="Sign Out"
+                >
+                  <LogOut size={15} strokeWidth={2} />
+                </button>
               </div>
             </div>
           </div>
@@ -754,7 +802,7 @@ export default function Layout() {
       )}
 
       {/* ─── MAIN CONTENT CANVAS ─── */}
-      <main className="lg:ml-[260px] flex-1 p-3.5 sm:p-6 lg:p-8 pb-28 lg:pb-8 bg-[#FDFBF7] max-w-[1600px] w-full mx-auto overflow-x-hidden">
+      <main className={`${sidebarCollapsed ? 'lg:ml-[76px]' : 'lg:ml-[264px]'} flex-1 p-3.5 sm:p-6 lg:p-8 pb-28 lg:pb-8 bg-[#FDFBF7] max-w-[1600px] w-full mx-auto overflow-x-hidden transition-[margin-left] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]`}>
         <div key={location.pathname} className="page-route-enter w-full">
           <Outlet />
         </div>
