@@ -215,7 +215,7 @@ export default function ShareInvoiceModal({
   const whatsAppUrl = createWhatsAppConfirmationUrl(invoiceData.customerPhone, plainText);
 
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-center justify-center p-0 sm:p-5 overflow-hidden">
+    <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-hidden">
       {/* Backdrop with Frosted Glass Fade */}
       <div 
         className="fixed inset-0 bg-[#163E2B]/70 backdrop-blur-md animate-backdrop-fade" 
@@ -223,7 +223,7 @@ export default function ShareInvoiceModal({
       />
 
       {/* Modal Dialog: Mobile Native Bottom-Sheet Slide Up / Desktop Spring Pop */}
-      <div className="relative w-full max-w-5xl h-[96dvh] sm:h-auto sm:max-h-[94vh] bg-[#FFFFFF] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#E2D9C8] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
+      <div className="relative w-full max-w-5xl h-[96dvh] sm:h-auto sm:max-h-[94vh] bg-[#FFFFFF] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#E2D9C8] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop sm:my-auto">
         
         {/* Header */}
         <div className="px-3.5 sm:px-6 py-3 sm:py-4 border-b border-[#E2D9C8] bg-[#F5EFE4] shrink-0">
@@ -284,10 +284,10 @@ export default function ShareInvoiceModal({
         </div>
 
         {/* Content Body (2 Columns on large screens: Form Controls on Left, Live Preview on Right) */}
-        <div className="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E2D9C8]">
+        <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-[#E2D9C8]">
           
           {/* Left Column: Email Configuration & Live Overrides */}
-          <div className={`lg:col-span-5 p-4 sm:p-6 space-y-4 bg-[#FFFFFF] overflow-y-auto ${mobileShareTab === 'preview' ? 'hidden lg:block' : 'block animate-tab-enter'}`}>
+          <div className={`flex-1 min-h-0 lg:flex-none lg:col-span-5 p-4 sm:p-6 pb-8 sm:pb-6 space-y-4 bg-[#FFFFFF] overflow-y-auto overscroll-contain ${mobileShareTab === 'preview' ? 'hidden lg:block' : 'block animate-tab-enter'}`}>
             
             {/* Pre-Flight PDF Attachment Health & Inspection Capsule */}
             <div className="p-3.5 rounded-xl bg-[#F5EFE4]/60 border border-[#163E2B]/15 text-xs">
@@ -540,7 +540,7 @@ export default function ShareInvoiceModal({
           </div>
 
           {/* Right Column: Live Email Preview with Device & Theme Switcher */}
-          <div className={`lg:col-span-7 flex flex-col bg-[#163E2B] overflow-hidden ${mobileShareTab === 'config' ? 'hidden lg:flex' : 'flex animate-tab-enter'}`}>
+          <div className={`flex-1 min-h-0 lg:flex-none lg:col-span-7 flex flex-col bg-[#163E2B] overflow-hidden ${mobileShareTab === 'config' ? 'hidden lg:flex' : 'flex animate-tab-enter'}`}>
             
             {/* Preview Toolbar */}
             <div className="px-3 sm:px-5 py-2.5 border-b border-[#1B4A34] bg-[#0F2B1D] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">

@@ -368,10 +368,10 @@ export default function CampaignComposerModal({
         </div>
 
         {/* ─── 3. SPLIT WORKBENCH: CODE CANVAS (LEFT) VS SANDBOX PREVIEW (RIGHT) ─── */}
-        <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden bg-[#FDFBF7]">
+        <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden bg-[#FDFBF7]">
           
           {/* LEFT COLUMN: CODE INJECTION CANVAS (6 cols) */}
-          <div className={`lg:col-span-6 lg:border-r border-[#E2D9C8] bg-[#F5EFE4] flex-col overflow-y-auto p-3.5 sm:p-4 gap-3 ${mobileStudioTab === 'code' ? 'flex' : 'hidden lg:flex'}`}>
+          <div className={`flex-1 min-h-0 lg:flex-none lg:col-span-6 lg:border-r border-[#E2D9C8] bg-[#F5EFE4] flex-col overflow-y-auto overscroll-contain p-3.5 sm:p-4 pb-8 sm:pb-4 gap-3 ${mobileStudioTab === 'code' ? 'flex' : 'hidden lg:flex'}`}>
             
             {/* Quick Starters Selector Bar */}
             <div>
@@ -510,7 +510,7 @@ export default function CampaignComposerModal({
           </div>
 
           {/* RIGHT COLUMN: REAL-TIME SANDBOXED PREVIEW (6 cols) */}
-          <div className={`lg:col-span-6 flex-col overflow-hidden bg-[#F5EFE4] ${mobileStudioTab === 'preview' ? 'flex' : 'hidden lg:flex'}`}>
+          <div className={`flex-1 min-h-0 lg:flex-none lg:col-span-6 flex-col overflow-hidden bg-[#F5EFE4] ${mobileStudioTab === 'preview' ? 'flex' : 'hidden lg:flex'}`}>
             
             {/* Preview Toolbar */}
             <div className="px-3 sm:px-4 py-2.5 border-b border-[#E2D9C8] bg-[#FFFFFF] flex flex-wrap items-center justify-between gap-2 shrink-0">

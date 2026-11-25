@@ -1670,12 +1670,12 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-0 sm:p-4 overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden">
       {/* Backdrop with Frosted Glass Fade */}
       <div className="fixed inset-0 bg-[#163E2B]/60 backdrop-blur-md animate-backdrop-fade" onClick={onClose} />
 
       {/* Main Studio Container: Mobile Native Bottom-Sheet Slide Up / Desktop Spring Pop */}
-      <div className="relative w-full max-w-7xl h-[96dvh] sm:h-[95vh] bg-[#FFFDF9] rounded-t-3xl sm:rounded-3xl shadow-2xl border-0 sm:border border-[#E6DFD1] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
+      <div className="relative w-full max-w-7xl h-[96dvh] sm:h-[95vh] bg-[#FFFDF9] rounded-t-3xl sm:rounded-3xl shadow-2xl border-0 sm:border border-[#E6DFD1] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop sm:my-auto">
         
         {/* ─── 1. TOP APP BAR ─── */}
         <div className="flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-[#E6DFD1] bg-[#F7F3EA] shrink-0">
@@ -1855,10 +1855,10 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         </div>
 
         {/* ─── 3. SPLIT WORKSPACE: CONTROLS & LIVE PREVIEW ─── */}
-        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
           
           {/* LEFT: CONFIGURATION SIDEBAR */}
-          <div className={`w-full lg:w-[390px] bg-[#F7F3EA] border-r border-[#E6DFD1] overflow-y-auto p-4 sm:p-5 space-y-5 shrink-0 ${mobileStudioTab === 'edit' ? 'block animate-tab-enter' : 'hidden lg:block'}`}>
+          <div className={`w-full lg:w-[390px] flex-1 min-h-0 lg:flex-none lg:shrink-0 bg-[#F7F3EA] border-r border-[#E6DFD1] overflow-y-auto overscroll-contain p-4 sm:p-5 pb-10 sm:pb-6 space-y-5 ${mobileStudioTab === 'edit' ? 'block animate-tab-enter' : 'hidden lg:block'}`}>
             
             {/* Quick Traveler Picker */}
             <div className="space-y-1.5">
@@ -2368,7 +2368,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           </div>
 
           {/* RIGHT: LIVE IFRAME PREVIEW CANVAS WITH DOCKED SUB-HEADER */}
-          <div className={`flex-1 bg-[#E6DFD1] flex flex-col overflow-hidden border-l border-[#E6DFD1] ${mobileStudioTab === 'preview' ? 'flex animate-tab-enter' : 'hidden lg:flex'}`}>
+          <div className={`flex-1 min-h-0 bg-[#E6DFD1] flex flex-col overflow-hidden border-l border-[#E6DFD1] ${mobileStudioTab === 'preview' ? 'flex animate-tab-enter' : 'hidden lg:flex'}`}>
             
             {/* 1. Dedicated Top Control Bar (Never overlaps the invoice document) */}
             <div className="px-3 sm:px-5 py-2 sm:py-2.5 bg-[#FFFDF9] border-b border-[#E6DFD1] flex flex-wrap sm:flex-nowrap items-center justify-between shrink-0 shadow-sm z-10 gap-2">
