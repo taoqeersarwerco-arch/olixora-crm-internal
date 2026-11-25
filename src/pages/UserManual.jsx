@@ -694,7 +694,7 @@ export default function UserManual() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
           {/* LEFT VERTICALLY-CENTERED STICKY PIPELINE RAIL (Desktop lg+) */}
-          <aside className="hidden lg:flex lg:col-span-4 flex-col lg:sticky lg:top-[max(80px,calc(50vh-235px))] z-10">
+          <aside className="hidden lg:flex lg:col-span-4 flex-col manual-navigator-sticky z-10">
             <div className="rounded-3xl bg-[#FFFFFF] border border-[#E2D9C8] p-4 shadow-[0_8px_28px_rgba(22,62,43,0.06)]">
               {/* Navigator Header + Live Radial Scroll Telemetry Ring */}
               <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2D9C8]">

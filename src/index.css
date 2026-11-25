@@ -1019,6 +1019,13 @@ select:not([multiple]) {
   will-change: opacity, transform;
 }
 
+@media (min-width: 1024px) {
+  .manual-navigator-sticky {
+    position: sticky;
+    top: max(84px, calc(50vh - 235px));
+  }
+}
+
 /* ═══════════════════════════════════════════════════
    REDUCED MOTION
    ═══════════════════════════════════════════════════ */
