@@ -1548,7 +1548,7 @@ export default function Customer360({ defaultView = 'all' }) {
                   </div>
 
                   {/* Dates Header with Checkbox for Unconfirmed/Tentative Dates */}
-                  <div className="sm:col-span-3 flex items-center justify-between pt-1">
+                  <div className="sm:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-1">
                     <span className="text-xs font-semibold text-[#2F4C3D]">Travel Dates</span>
                     <label className="flex items-center gap-2 text-xs text-[#2F4C3D] cursor-pointer hover:text-[#163E2B]">
                       <input 
@@ -1860,39 +1860,39 @@ export default function Customer360({ defaultView = 'all' }) {
               })()}
 
               {/* Form Buttons */}
-              <div className="pt-5 border-t border-[#E6DFD1] flex items-center justify-between">
+              <div className="pt-5 border-t border-[#E2D9C8] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 safe-bottom">
                 {editingCustomer ? (
                   <button
                     type="button"
                     onClick={() => handleDeleteCustomer(editingCustomer.id, editingCustomer.name)}
-                    className="text-xs font-medium text-[#FF6F59] hover:text-[#FF6F59] hover:bg-[#FFEBE7] px-3 py-2 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+                    className="text-xs font-semibold text-[#FF6F59] bg-[#FFEBE7]/70 hover:bg-[#FFEBE7] px-3.5 py-2.5 rounded-xl transition-colors flex items-center justify-center sm:justify-start gap-1.5 cursor-pointer"
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={15} />
                     <span>Delete Traveler</span>
                   </button>
-                ) : <div />}
+                ) : <div className="hidden sm:block" />}
 
-                <div className="flex items-center gap-2.5 flex-wrap">
+                <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2.5 rounded-xl border border-[#E6DFD1] hover:border-[#D4CBB8] hover:bg-[#FDFBF7] text-xs font-medium text-[#2F4C3D] transition-colors cursor-pointer"
+                    className="icon-btn-secondary w-full sm:w-auto justify-center"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-5 py-2.5 rounded-xl border border-[#163E2B] text-[#163E2B] hover:bg-[#E8F0EC] text-xs font-semibold transition-all cursor-pointer"
+                    className="icon-btn-secondary w-full sm:w-auto justify-center"
                   >
                     {editingCustomer ? 'Update Dossier' : 'Save Traveler'}
                   </button>
                   <button
                     type="button"
                     onClick={(e) => handleSaveCustomer(e, true)}
-                    className="px-5 py-2.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-semibold shadow-xs hover:shadow transition-all cursor-pointer flex items-center gap-1.5"
+                    className="icon-btn-primary w-full sm:w-auto justify-center"
                     title="Save traveler dossier and immediately open Invoice Studio with pre-filled details"
                   >
-                    <FileText size={14} />
+                    <FileText size={16} />
                     <span>Save &amp; Generate Invoice</span>
                   </button>
                 </div>

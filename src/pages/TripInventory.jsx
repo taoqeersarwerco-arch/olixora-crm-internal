@@ -1250,38 +1250,38 @@ export default function TripInventory() {
 
       {/* ─── ADD / EDIT EXPERIENCE MODAL (SHARED AT ROOT LEVEL) ─── */}
       {isModalOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-hidden">
           <div className="fixed inset-0 bg-[#163E2B]/60 backdrop-blur-md animate-backdrop-fade" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-lg bg-[#FFFDF9] rounded-2xl shadow-2xl border border-[#E6DFD1] p-6 flex flex-col gap-4 z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E6DFD1]">
-              <h3 className="text-xl font-serif text-[#163E2B]">
+          <div className="relative w-full max-w-lg bg-[#FFFFFF] rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#E2D9C8] p-5 sm:p-6 max-h-[92dvh] overflow-y-auto flex flex-col gap-4 z-10 animate-modal-sheet sm:animate-modal-desktop sm:my-auto safe-bottom">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E2D9C8]">
+              <h3 className="text-xl font-serif font-bold text-[#163E2B]">
                 {editingTrip ? 'Edit Experience' : 'Add New Experience'}
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="p-1 text-[#6B8074] hover:text-[#163E2B] cursor-pointer">
+              <button onClick={() => setIsModalOpen(false)} className="icon-btn-row" aria-label="Close">
                 <X size={16} />
               </button>
             </div>
 
-            <form onSubmit={handleSaveExperience} className="flex flex-col gap-3 text-xs">
+            <form onSubmit={handleSaveExperience} className="flex flex-col gap-3.5 text-xs">
               <div>
-                <label className="text-xs font-semibold text-[#2F4C3D] block mb-1">Route Name</label>
+                <label className="text-xs font-semibold text-[#5C584F] block mb-1">Route Name</label>
                 <input 
                   type="text"
                   required
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Pangarchula Peak Trek"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] text-xs outline-none focus:border-[#163E2B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-semibold text-[#2F4C3D] block mb-1">Category</label>
+                  <label className="text-xs font-semibold text-[#5C584F] block mb-1">Category</label>
                   <select
                     value={formData.product_category}
                     onChange={e => setFormData({ ...formData, product_category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] text-xs outline-none focus:border-[#163E2B] bg-[#FFFDF9] cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] text-xs text-[#163E2B] outline-none focus:border-[#163E2B] bg-[#FDFBF7] cursor-pointer"
                   >
                     <option value="Trek">Trek</option>
                     <option value="Expedition">Expedition</option>
@@ -1290,39 +1290,39 @@ export default function TripInventory() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs font-semibold text-[#2F4C3D] block mb-1">Duration (Days)</label>
+                  <label className="text-xs font-semibold text-[#5C584F] block mb-1">Duration (Days)</label>
                   <input 
                     type="number"
                     min="1"
                     value={formData.days}
                     onChange={e => setFormData({ ...formData, days: parseInt(e.target.value) || 1, nights: Math.max(0, (parseInt(e.target.value) || 1) - 1) })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] text-xs outline-none focus:border-[#163E2B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs font-semibold text-[#2F4C3D] block mb-1">Overview & Inclusions</label>
+                <label className="text-xs font-semibold text-[#5C584F] block mb-1">Overview &amp; Inclusions</label>
                 <textarea 
                   rows={4}
                   value={formData.notes}
                   onChange={e => setFormData({ ...formData, notes: e.target.value })}
                   placeholder="Itinerary, base camp logistics, terrain overview, permit protocols..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] text-xs outline-none focus:border-[#163E2B] leading-relaxed"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B] leading-relaxed"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#E6DFD1]">
+              <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-[#E2D9C8]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#E6DFD1] text-xs font-medium text-[#2F4C3D] cursor-pointer"
+                  className="icon-btn-secondary w-full sm:w-auto justify-center"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-semibold shadow-xs cursor-pointer active:scale-95"
+                  className="icon-btn-primary w-full sm:w-auto justify-center"
                 >
                   Save Route
                 </button>

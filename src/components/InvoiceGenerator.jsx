@@ -1271,9 +1271,17 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   const iframeRef = useRef(null);
 
   // Auto-calibrate zoom on smaller screens so document fits without clipping
+  const getMobileFitZoom = () => {
+    if (typeof window === 'undefined') return 0.44;
+    if (window.innerWidth < 640) {
+      return Math.max(0.36, Math.min(0.48, Number(((window.innerWidth - 28) / 794).toFixed(2))));
+    }
+    return window.innerWidth < 1024 ? 0.58 : 0.72;
+  };
+
   useEffect(() => {
     if (typeof window !== 'undefined' && window.innerWidth < 1024) {
-      setPreviewZoom(0.44);
+      setPreviewZoom(getMobileFitZoom());
     }
   }, []);
 
@@ -1667,7 +1675,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       <div className="fixed inset-0 bg-[#163E2B]/60 backdrop-blur-md animate-backdrop-fade" onClick={onClose} />
 
       {/* Main Studio Container: Mobile Native Bottom-Sheet Slide Up / Desktop Spring Pop */}
-      <div className="relative w-full max-w-7xl h-[94dvh] sm:h-[95vh] bg-[#FFFDF9] rounded-t-3xl sm:rounded-3xl shadow-2xl border-0 sm:border border-[#E6DFD1] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
+      <div className="relative w-full max-w-7xl h-[96dvh] sm:h-[95vh] bg-[#FFFDF9] rounded-t-3xl sm:rounded-3xl shadow-2xl border-0 sm:border border-[#E6DFD1] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
         
         {/* ─── 1. TOP APP BAR ─── */}
         <div className="flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-[#E6DFD1] bg-[#F7F3EA] shrink-0">
@@ -1770,6 +1778,50 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           </div>
         )}
 
+        {/* Mobile Sandbox / Live Mode Switcher + Studio Mode Switcher */}
+        <div className="sm:hidden px-3 pt-2 bg-[#FFFDF9] flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveMode('test');
+              setFormData(prev => ({
+                ...prev,
+                invoiceId: prev.invoiceId.startsWith('INV-TEST-')
+                  ? prev.invoiceId
+                  : `INV-TEST-${prev.invoiceId.replace(/^INV-/, '')}`
+              }));
+            }}
+            className={`flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer border ${
+              activeMode === 'test'
+                ? 'bg-[#FFEBE7] text-[#163E2B] border-[#FF6F59]/40 font-bold'
+                : 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
+            }`}
+          >
+            <FlaskConical size={12} />
+            <span>Test Sandbox</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveMode('live');
+              setFormData(prev => ({
+                ...prev,
+                invoiceId: prev.invoiceId.startsWith('INV-TEST-')
+                  ? (customer?.invoice_number || getNextInvoiceId(customers))
+                  : prev.invoiceId
+              }));
+            }}
+            className={`flex-1 py-1.5 px-2.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1 cursor-pointer border ${
+              activeMode === 'live'
+                ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] font-bold'
+                : 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
+            }`}
+          >
+            <CheckCircle2 size={12} />
+            <span>Live Save</span>
+          </button>
+        </div>
+
         {/* Mobile Studio Mode Switcher (Major E-commerce & Mobile App Pattern) */}
         <div className="lg:hidden px-3 py-2 bg-[#FFFDF9] border-b border-[#E6DFD1] flex items-center gap-2 shrink-0">
           <button
@@ -1846,7 +1898,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Email</label>
                   <input
@@ -2339,15 +2391,15 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPreviewZoom(0.44)}
-                  className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold border transition-all ${
-                    previewZoom === 0.44 
+                  onClick={() => setPreviewZoom(getMobileFitZoom())}
+                  className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold border transition-all cursor-pointer ${
+                    previewZoom <= 0.5 
                       ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-sm' 
                       : 'bg-[#FFFDF9] hover:bg-[#F7F3EA] text-[#2F4C3D] border-[#E6DFD1]'
                   }`}
                   title="Fit to mobile/tablet screen"
                 >
-                  Fit Mobile
+                  Fit Screen
                 </button>
                 <button
                   type="button"
@@ -2385,25 +2437,31 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               </div>
             </div>
 
-            {/* 2. Scrollable Canvas Viewport */}
-            <div className="flex-1 overflow-auto p-2 sm:p-6 flex flex-col items-center justify-start">
-              <div 
+            {/* 2. Scrollable Canvas Viewport (True Scaled Flow Box — Zero Clipping on 360px Phones) */}
+            <div className="flex-1 overflow-auto p-2.5 sm:p-6 flex flex-col items-center justify-start">
+              <div
                 style={{
-                  width: '794px',
-                  height: '1123px',
-                  transform: `scale(${previewZoom})`,
-                  transformOrigin: 'top center',
-                  marginBottom: `${Math.max(0, (1123 * previewZoom) - 1123) + 40}px`
+                  width: `${Math.round(794 * previewZoom)}px`,
+                  height: `${Math.round(1123 * previewZoom)}px`
                 }}
-                className="bg-[#FFFDF9] shadow-2xl rounded-sm border border-[#D4CBB8] transition-transform duration-150 shrink-0"
+                className="mx-auto shrink-0 overflow-hidden bg-[#FFFDF9] shadow-2xl rounded-sm border border-[#D4CBB8] transition-[width,height] duration-150"
               >
-                <iframe
-                  ref={iframeRef}
-                  srcDoc={invoiceHtml}
-                  title="Olixora Vector Invoice Preview"
-                  style={{ width: '794px', height: '1123px' }}
-                  className="border-none block"
-                />
+                <div
+                  style={{
+                    width: '794px',
+                    height: '1123px',
+                    transform: `scale(${previewZoom})`,
+                    transformOrigin: 'top left'
+                  }}
+                >
+                  <iframe
+                    ref={iframeRef}
+                    srcDoc={invoiceHtml}
+                    title="Olixora Vector Invoice Preview"
+                    style={{ width: '794px', height: '1123px' }}
+                    className="border-none block"
+                  />
+                </div>
               </div>
             </div>
           </div>
