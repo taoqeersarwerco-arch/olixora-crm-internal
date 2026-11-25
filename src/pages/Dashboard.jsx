@@ -78,29 +78,42 @@ export default function Dashboard() {
   const [chartMetric, setChartMetric] = useState('revenue'); // 'revenue' | 'bookings'
   const [isChartDropdownOpen, setIsChartDropdownOpen] = useState(false);
 
-  // Persistent Checklist via localStorage
+  // Persistent Checklist via localStorage (starts clean, user-managed)
   const [checklist, setChecklist] = useState(() => {
     try {
-      const saved = localStorage.getItem('olixora_ops_checklist');
+      const saved = localStorage.getItem('olixora_ops_checklist_v2');
       if (saved) return JSON.parse(saved);
-    } catch (e) {}
-    return [
-      { id: 1, title: 'Verify payments for Kedarkantha Trek', meta: '61 travelers · Operations active', done: false },
-      { id: 2, title: 'Review 3 pending invoices for Hampta Pass', meta: 'High volume route · 94 travelers', done: false },
-      { id: 3, title: 'Confirm winter equipment & guide allocation', meta: 'Gulmarg Ski & Chadar Winter', done: false },
-      { id: 4, title: 'Send altitude acclimatization briefing', meta: 'Pangarchula & Kuari Pass', done: true },
-      { id: 5, title: 'Finalize Sikkim & Darjeeling logistics', meta: '21 registered travelers', done: false },
-    ];
+    } catch {}
+    return [];
   });
+  const [newTaskTitle, setNewTaskTitle] = useState('');
+
+  const persistChecklist = (updated) => {
+    setChecklist(updated);
+    try {
+      localStorage.setItem('olixora_ops_checklist_v2', JSON.stringify(updated));
+    } catch {}
+  };
 
   const handleToggleTask = (id) => {
-    setChecklist(prev => {
-      const updated = prev.map(t => t.id === id ? { ...t, done: !t.done } : t);
-      try {
-        localStorage.setItem('olixora_ops_checklist', JSON.stringify(updated));
-      } catch (e) {}
-      return updated;
-    });
+    persistChecklist(checklist.map(t => t.id === id ? { ...t, done: !t.done } : t));
+  };
+
+  const handleAddTask = (e) => {
+    e.preventDefault();
+    const trimmed = newTaskTitle.trim();
+    if (!trimmed) return;
+    const next = [
+      { id: Date.now(), title: trimmed, meta: 'Added today', done: false },
+      ...checklist
+    ];
+    persistChecklist(next);
+    setNewTaskTitle('');
+  };
+
+  const handleDeleteTask = (id, e) => {
+    e.stopPropagation();
+    persistChecklist(checklist.filter(t => t.id !== id));
   };
 
   const { showAlert, showConfirm } = useDialog();
@@ -249,19 +262,25 @@ export default function Dashboard() {
   };
 
   // Filter active customer pool based on selected timeRange
+  const nowRef = new Date();
+  const curMonth = nowRef.getMonth();
+  const curYear = nowRef.getFullYear();
+  const curQuarter = Math.floor(curMonth / 3);
+
   const activeCustomerPool = (customers || []).filter(c => {
     if (timeRange === 'All time') return true;
     const dateStr = c.created_at || c.invoice_date;
     if (!dateStr) return true;
     const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return true;
     if (timeRange === 'This month') {
-      return (d.getMonth() === 10 && d.getFullYear() === 2026) || (d.getMonth() === new Date().getMonth() && d.getFullYear() === new Date().getFullYear());
+      return d.getMonth() === curMonth && d.getFullYear() === curYear;
     }
     if (timeRange === 'This quarter') {
-      return (d.getMonth() >= 9 && d.getMonth() <= 11 && d.getFullYear() === 2026);
+      return Math.floor(d.getMonth() / 3) === curQuarter && d.getFullYear() === curYear;
     }
     if (timeRange === 'Year to Date') {
-      return d.getFullYear() === 2026;
+      return d.getFullYear() === curYear;
     }
     return true;
   });
@@ -345,31 +364,32 @@ export default function Dashboard() {
     return buckets;
   }, [customers, chartTimeframe]);
 
-  // Real Expeditions with calculated traveler occupancy from the database
-  const liveExpeditions = (trips || []).slice(0, 5).map((trip) => {
+  // Real Expeditions with calculated traveler occupancy & dates from the database
+  const displayDepartures = (trips || []).slice(0, 5).map((trip) => {
     const matchedTravelers = (customers || []).filter(c => c.interested_trip_id === trip.id);
     const count = matchedTravelers.length;
     const capacity = count > 0 ? Math.max(count + 4, 16) : 16;
-    const missingDocs = matchedTravelers.filter(c => c.medical_flags && c.medical_flags.toLowerCase().includes('missing')).length;
-    
+    const missingDocs = matchedTravelers.filter(c =>
+      !c.invoice_number || (c.medical_flags && c.medical_flags.toLowerCase().includes('missing'))
+    ).length;
+
+    const startD = parseDateOnly(trip.campaign_start_date) ||
+      matchedTravelers.map(c => parseDateOnly(c.travel_start_date)).filter(Boolean).sort((a, b) => a - b)[0] ||
+      null;
+    const endD = parseDateOnly(trip.campaign_end_date);
+    const departureLabel = startD
+      ? (endD ? `${formatDateShort(startD)} – ${formatDateShort(endD)}` : formatDateShort(startD))
+      : `${trip.days || 6}D / ${trip.nights || 5}N · Dates TBC`;
+
     return {
       id: trip.id,
       name: trip.name,
-      departure: '18–30 Nov 2026',
+      departure: departureLabel,
       travelers: `${count} / ${capacity}`,
       readiness: missingDocs > 0 ? `${missingDocs} docs missing` : 'Ready to go',
       type: missingDocs > 0 ? 'warning' : 'success'
     };
   });
-
-  // Fallback to real trips from the database if slice is empty
-  const displayDepartures = liveExpeditions.length > 0 ? liveExpeditions : [
-    { id: '1', name: 'Hampta Pass Trek', departure: '18–24 Nov 2026', travelers: '94 / 100', readiness: 'Ready to go', type: 'success' },
-    { id: '2', name: 'Kedarkantha Trek', departure: '22–27 Nov 2026', travelers: '61 / 70', readiness: 'Ready to go', type: 'success' },
-    { id: '3', name: 'Darjeeling & Gangtok', departure: '24–30 Nov 2026', travelers: '20 / 25', readiness: 'Ready to go', type: 'success' },
-    { id: '4', name: 'Chopta-Chandrashila Trek', departure: '05–10 Dec 2026', travelers: '5 / 12', readiness: 'Ready to go', type: 'success' },
-    { id: '5', name: 'Gulmarg Winter Ski Course', departure: '15–22 Dec 2026', travelers: '1 / 10', readiness: 'Ready to go', type: 'success' },
-  ];
 
   const handleExport = async () => {
     try {
@@ -414,19 +434,19 @@ export default function Dashboard() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[460px] gap-3">
         <div className="w-8 h-8 rounded-full border-2 border-[#FFEBE7] border-t-[#FF6F59] animate-spin" />
-        <p className="text-xs font-semibold text-[#6B8074]">Connecting to live database telemetry...</p>
+        <p className="text-xs font-semibold text-[#5C584F]">Connecting to live database telemetry...</p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-12 font-sans">
+    <div className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-24 lg:pb-12 font-sans">
       
       {/* ─── 1. HERO HEADER ROW (OPERATIONAL CONTEXT) ─── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
         <div>
           <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#163E2B] tracking-tight">
-            Expedition Operations — November 2026
+            Expedition Operations — {new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
           </h1>
           <p className="text-xs text-[#5C584F] mt-1 font-normal">
             Live logistics status across {totalCustomers} travelers and {trips.length} active routes.
@@ -494,7 +514,7 @@ export default function Dashboard() {
                       setIsTimeDropdownOpen(false);
                     }}
                     className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
-                      timeRange === opt ? 'bg-[#E8F0EC] text-[#163E2B] font-semibold' : 'text-[#5C584F] hover:bg-[#F5EFE4] hover:text-[#163E2B]'
+                      timeRange === opt ? 'bg-[#F5EFE4] text-[#163E2B] font-semibold' : 'text-[#5C584F] hover:bg-[#F5EFE4] hover:text-[#163E2B]'
                     }`}
                   >
                     {opt}
@@ -636,7 +656,7 @@ export default function Dashboard() {
                             setIsChartDropdownOpen(false);
                           }}
                           className={`w-full text-left px-3 py-1.5 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
-                            chartTimeframe === opt ? 'bg-[#E8F0EC] text-[#163E2B] font-semibold' : 'text-[#5C584F] hover:bg-[#F5EFE4] hover:text-[#163E2B]'
+                            chartTimeframe === opt ? 'bg-[#F5EFE4] text-[#163E2B] font-semibold' : 'text-[#5C584F] hover:bg-[#F5EFE4] hover:text-[#163E2B]'
                           }`}
                         >
                           {opt}
@@ -759,6 +779,20 @@ export default function Dashboard() {
           </div>
 
           {/* Mobile Stacked Expedition Cards (<640px) */}
+          {displayDepartures.length === 0 ? (
+            <div className="py-10 px-4 text-center rounded-xl border border-dashed border-[#E2D9C8] bg-[#F5EFE4]/50 flex flex-col items-center gap-2.5">
+              <p className="text-xs text-[#5C584F]">No active expedition routes in inventory yet.</p>
+              <button
+                type="button"
+                onClick={() => navigate('/experiences')}
+                className="icon-btn-secondary h-9 text-xs"
+              >
+                <Plus size={14} />
+                <span>Add Experience</span>
+              </button>
+            </div>
+          ) : (
+          <>
           <div className="sm:hidden flex flex-col gap-2.5">
             {displayDepartures.map((item) => (
               <div
@@ -826,6 +860,8 @@ export default function Dashboard() {
               </tbody>
             </table>
           </div>
+          </>
+          )}
         </div>
 
         {/* Right: Operations & Upcoming Settlements (35% width) */}
@@ -1136,34 +1172,70 @@ export default function Dashboard() {
               )}
 
               {settlementView === 'checklist' && (
-                checklist.map((task) => (
-                  <div 
-                    key={task.id}
-                    onClick={() => handleToggleTask(task.id)}
-                    className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 select-none ${
-                      task.done 
-                        ? 'bg-[#FDFBF7] border-[#E2D9C8] opacity-60' 
-                        : 'bg-[#FFFFFF] border-[#E2D9C8] hover:border-[#163E2B]/30 hover:shadow-2xs'
-                    }`}
-                  >
-                    <div className={`w-5 h-5 rounded-md mt-0.5 flex items-center justify-center transition-colors shrink-0 ${
-                      task.done 
-                        ? 'bg-[#163E2B]' 
-                        : 'border border-[#D4CBB8] bg-[#FFFFFF]'
-                    }`}>
-                      {task.done && <Check size={12} strokeWidth={3} />}
-                    </div>
+                <div className="flex flex-col gap-2">
+                  <form onSubmit={handleAddTask} className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={newTaskTitle}
+                      onChange={(e) => setNewTaskTitle(e.target.value)}
+                      placeholder="Add operational task..."
+                      className="flex-1 h-9 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] focus:outline-none focus:border-[#163E2B]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!newTaskTitle.trim()}
+                      className="h-9 px-3 rounded-xl bg-[#163E2B] text-[#FDFBF7] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer shrink-0"
+                    >
+                      <Plus size={14} />
+                      <span>Add</span>
+                    </button>
+                  </form>
 
-                    <div className="flex flex-col text-left">
-                      <span className={`text-xs font-medium ${task.done ? 'line-through text-[#8C857B]' : 'text-[#163E2B]'}`}>
-                        {task.title}
-                      </span>
-                      <span className="text-[11px] text-[#5C584F] mt-0.5">
-                        {task.meta}
-                      </span>
+                  {checklist.length === 0 ? (
+                    <div className="py-6 px-4 text-center rounded-xl border border-dashed border-[#E2D9C8] bg-[#F5EFE4]/60 text-xs text-[#5C584F]">
+                      No operational tasks yet. Add one above.
                     </div>
-                  </div>
-                ))
+                  ) : (
+                    checklist.map((task) => (
+                      <div 
+                        key={task.id}
+                        onClick={() => handleToggleTask(task.id)}
+                        className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start justify-between gap-2 select-none ${
+                          task.done 
+                            ? 'bg-[#FDFBF7] border-[#E2D9C8] opacity-60' 
+                            : 'bg-[#FFFFFF] border-[#E2D9C8] hover:border-[#163E2B]/30 hover:shadow-2xs'
+                        }`}
+                      >
+                        <div className="flex items-start gap-3 min-w-0">
+                          <div className={`w-5 h-5 rounded-md mt-0.5 flex items-center justify-center transition-colors shrink-0 ${
+                            task.done 
+                              ? 'bg-[#163E2B] text-[#FDFBF7]' 
+                              : 'border border-[#E2D9C8] bg-[#FFFFFF]'
+                          }`}>
+                            {task.done && <Check size={12} strokeWidth={3} />}
+                          </div>
+
+                          <div className="flex flex-col text-left min-w-0">
+                            <span className={`text-xs font-medium ${task.done ? 'line-through text-[#8C857B]' : 'text-[#163E2B]'}`}>
+                              {task.title}
+                            </span>
+                            <span className="text-[11px] text-[#5C584F] mt-0.5">
+                              {task.meta}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => handleDeleteTask(task.id, e)}
+                          aria-label="Remove task"
+                          className="text-[11px] text-[#8C857B] hover:text-[#FF6F59] px-1.5 py-0.5 rounded cursor-pointer shrink-0"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
               )}
             </div>
           </div>

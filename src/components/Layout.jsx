@@ -3,21 +3,18 @@ import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Users, 
-  Map, 
   Settings, 
   Menu, 
   X, 
   Mountain, 
   LayoutGrid, 
   Mail, 
-  CheckCircle2, 
   RotateCcw, 
   Compass, 
   ShieldCheck, 
   Search, 
   Bell, 
   LogOut, 
-  ChevronDown, 
   HelpCircle,
   ArrowUpRight,
   UserCheck,
@@ -87,49 +84,78 @@ export default function Layout() {
     }).catch(() => setEnquiryCount(0));
   }, []);
 
-  // Actionable live operational notifications
-  const liveAlerts = [
-    {
-      id: 'doc-1',
-      title: 'Missing passport documents',
-      desc: 'Priya Sharma and 2 travelers have missing documents for Annapurna Base Camp.',
-      time: '2h ago',
-      link: '/confirmed',
-      icon: AlertCircle,
-      iconColor: 'text-[#FF6F59]',
-      bg: 'bg-[#FFEBE7]'
-    },
-    {
-      id: 'bal-1',
-      title: 'Outstanding balance pending',
-      desc: 'Zoe Mitchell has an uncollected balance of ₹12,450 for Northern Lights Escape.',
-      time: '4h ago',
-      link: '/confirmed',
-      icon: Clock,
-      iconColor: 'text-[#163E2B]',
-      bg: 'bg-[#E8F0EC]'
-    },
-    {
-      id: 'enq-1',
-      title: 'New enquiry awaiting reply',
-      desc: 'Maya Chen requested pricing for Annapurna Base Camp (2 pax).',
-      time: 'Today, 9:42 AM',
-      link: '/enquiries',
-      icon: Mail,
-      iconColor: 'text-[#FF6F59]',
-      bg: 'bg-[#FFEBE7]'
-    },
-    {
-      id: 'camp-1',
-      title: 'Seasonal marketing moment',
-      desc: 'Review upcoming festival campaign schedule in Content Command Centre.',
-      time: '1d ago',
-      link: '/content',
-      icon: Calendar,
-      iconColor: 'text-[#163E2B]',
-      bg: 'bg-[#E8F0EC]'
+  // Actionable live operational notifications derived from real CRM records
+  const liveAlerts = React.useMemo(() => {
+    const custs = allData.customers || [];
+    const tripsMap = {};
+    (allData.trips || []).forEach(t => { if (t?.id) tripsMap[t.id] = t.name; });
+
+    const alerts = [];
+
+    const confirmed = custs.filter(c => {
+      const s = (c.status || '').toLowerCase();
+      return s.includes('confirm') || s.includes('book');
+    });
+
+    const missingDocs = confirmed.filter(c =>
+      !c.invoice_number || (c.medical_flags && c.medical_flags.toLowerCase().includes('missing'))
+    );
+    if (missingDocs.length > 0) {
+      const lead = missingDocs[0];
+      const tripName = tripsMap[lead.interested_trip_id] || lead.customized_trip_name || 'upcoming trip';
+      alerts.push({
+        id: 'doc-live',
+        title: 'Missing documents / invoice',
+        desc: missingDocs.length === 1
+          ? `${lead.name} has pending invoice or medical documents for ${tripName}.`
+          : `${lead.name} and ${missingDocs.length - 1} other confirmed travelers need documents.`,
+        time: 'Live',
+        link: '/confirmed',
+        icon: AlertCircle
+      });
     }
-  ];
+
+    const withBalance = confirmed.filter(c => {
+      const total = parseFloat(String(c.total_amount || 0).replace(/[^0-9.-]+/g, '')) || 0;
+      const disc = parseFloat(String(c.budget || 0).replace(/[^0-9.-]+/g, '')) || 0;
+      const paid = parseFloat(String(c.amount_paid || 0).replace(/[^0-9.-]+/g, '')) || 0;
+      return Math.max(0, total - disc) - paid > 0;
+    });
+    if (withBalance.length > 0) {
+      const top = withBalance[0];
+      const total = parseFloat(String(top.total_amount || 0).replace(/[^0-9.-]+/g, '')) || 0;
+      const disc = parseFloat(String(top.budget || 0).replace(/[^0-9.-]+/g, '')) || 0;
+      const paid = parseFloat(String(top.amount_paid || 0).replace(/[^0-9.-]+/g, '')) || 0;
+      const due = Math.max(0, total - disc - paid);
+      alerts.push({
+        id: 'bal-live',
+        title: `${withBalance.length} outstanding balance${withBalance.length > 1 ? 's' : ''}`,
+        desc: `${top.name} has ₹${due.toLocaleString('en-IN')} pending${withBalance.length > 1 ? ` (+${withBalance.length - 1} more)` : ''}.`,
+        time: 'Live',
+        link: '/confirmed',
+        icon: Clock
+      });
+    }
+
+    const enquiries = custs.filter(c => {
+      const s = (c.status || '').toLowerCase();
+      return s.includes('lead') || s.includes('talk') || s.includes('new');
+    });
+    if (enquiries.length > 0) {
+      const latest = enquiries[0];
+      const tripName = tripsMap[latest.interested_trip_id] || latest.customized_trip_name || 'an expedition';
+      alerts.push({
+        id: 'enq-live',
+        title: `${enquiries.length} open enquir${enquiries.length === 1 ? 'y' : 'ies'}`,
+        desc: `${latest.name} enquired about ${tripName}${enquiries.length > 1 ? ` (+${enquiries.length - 1} more)` : ''}.`,
+        time: 'Pipeline',
+        link: '/enquiries',
+        icon: Mail
+      });
+    }
+
+    return alerts;
+  }, [allData]);
 
   const confirmedCount = allData.customers?.filter(c => (c.status || '').toLowerCase().includes('confirm')).length || 0;
 
@@ -332,7 +358,7 @@ export default function Layout() {
                       {settings?.company_name || 'Olixora'}
                     </span>
                     <span className="text-[10.5px] text-[#5C584F] truncate">
-                      HQ Desk · Govind Pashu
+                      {settings?.address ? `HQ · ${settings.address.split(',')[0].trim()}` : 'Operations HQ'}
                     </span>
                   </div>
                 </div>
@@ -602,34 +628,40 @@ export default function Layout() {
 
                   {/* List of Alerts */}
                   <div className="flex flex-col divide-y divide-[#E2D9C8] max-h-80 overflow-y-auto my-1">
-                    {liveAlerts.map(alert => {
-                      const Icon = alert.icon;
-                      return (
-                        <div
-                          key={alert.id}
-                          onClick={() => {
-                            setNotifOpen(false);
-                            navigate(alert.link);
-                          }}
-                          className="py-3 flex items-start gap-3 hover:bg-[#FDFBF7] rounded-xl px-2 -mx-2 transition-colors cursor-pointer group text-left"
-                        >
-                          <div className="w-8 h-8 rounded-lg bg-[#FFEBE7] flex items-center justify-center shrink-0 mt-0.5">
-                            <Icon size={16} />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-1">
-                              <span className="font-semibold text-xs text-[#163E2B] truncate">
-                                {alert.title}
-                              </span>
-                              <span className="text-[10px] text-[#8C857B] shrink-0">{alert.time}</span>
+                    {liveAlerts.length === 0 ? (
+                      <div className="py-6 text-center text-xs text-[#8C857B]">
+                        All caught up — no pending alerts.
+                      </div>
+                    ) : (
+                      liveAlerts.map(alert => {
+                        const Icon = alert.icon;
+                        return (
+                          <div
+                            key={alert.id}
+                            onClick={() => {
+                              setNotifOpen(false);
+                              navigate(alert.link);
+                            }}
+                            className="py-3 flex items-start gap-3 hover:bg-[#FDFBF7] rounded-xl px-2 -mx-2 transition-colors cursor-pointer group text-left"
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-[#FFEBE7] flex items-center justify-center shrink-0 mt-0.5">
+                              <Icon size={16} />
                             </div>
-                            <p className="text-[11px] text-[#5C584F] line-clamp-2 mt-0.5 leading-snug">
-                              {alert.desc}
-                            </p>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="font-semibold text-xs text-[#163E2B] truncate">
+                                  {alert.title}
+                                </span>
+                                <span className="text-[10px] text-[#8C857B] shrink-0">{alert.time}</span>
+                              </div>
+                              <p className="text-[11px] text-[#5C584F] line-clamp-2 mt-0.5 leading-snug">
+                                {alert.desc}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })
+                    )}
                   </div>
 
                   {/* Footer */}
@@ -667,26 +699,26 @@ export default function Layout() {
 
             {/* User Dropdown */}
             {userMenuOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-[#FFFDF9] border border-[#E6DFD1] rounded-xl shadow-lg p-1.5 z-50 text-xs animate-scaleUp">
-                <div className="px-3 py-2 border-b border-[#E6DFD1] mb-1">
+              <div className="absolute right-0 mt-2 w-48 bg-[#FFFFFF] border border-[#E2D9C8] rounded-xl shadow-lg p-1.5 z-50 text-xs animate-scaleUp">
+                <div className="px-3 py-2 border-b border-[#E2D9C8] mb-1">
                   <p className="font-semibold text-[#163E2B] truncate">{displayName}</p>
-                  <p className="text-[11px] text-[#6B8074] truncate">{currentUser?.email || 'admin@olixora.com'}</p>
+                  <p className="text-[11px] text-[#5C584F] truncate">{currentUser?.email || 'Authenticated Operator'}</p>
                 </div>
                 <button
                   onClick={() => { setUserMenuOpen(false); navigate('/organization'); }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#FDFBF7] text-left"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#5C584F] hover:text-[#163E2B] hover:bg-[#FDFBF7] text-left"
                 >
                   <Settings size={14} />
                   <span>Workspace Settings</span>
                 </button>
                 <button
                   onClick={() => { setUserMenuOpen(false); navigate('/manual'); }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#FDFBF7] text-left"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#5C584F] hover:text-[#163E2B] hover:bg-[#FDFBF7] text-left"
                 >
                   <HelpCircle size={14} />
                   <span>Help Center</span>
                 </button>
-                <div className="h-px bg-[#E6DFD1] my-1" />
+                <div className="h-px bg-[#E2D9C8] my-1" />
                 <button
                   onClick={() => { setUserMenuOpen(false); handleLogout(); }}
                   className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#FF6F59] hover:bg-[#FFEBE7] text-left"
@@ -735,7 +767,9 @@ export default function Layout() {
                     <span className="text-xs font-bold text-[#163E2B] truncate block">
                       {settings?.company_name || 'Olixora'}
                     </span>
-                    <span className="text-[10px] text-[#5C584F] truncate block">HQ Desk · Settings</span>
+                    <span className="text-[10px] text-[#5C584F] truncate block">
+                      {settings?.address ? `HQ · ${settings.address.split(',')[0].trim()}` : 'Operations HQ'}
+                    </span>
                   </div>
                 </div>
                 <ArrowUpRight size={14} className="shrink-0" />
@@ -1027,7 +1061,7 @@ export default function Layout() {
                   {/* Customers / Travelers */}
                   {searchResults.customers.length > 0 && (
                     <div>
-                      <div className="text-[10px] font-semibold text-[#6B8074] px-3 mb-1.5">
+                      <div className="text-[10px] font-semibold text-[#5C584F] px-3 mb-1.5">
                         Travelers &amp; enquiries
                       </div>
                       <div className="space-y-1">
@@ -1038,18 +1072,18 @@ export default function Layout() {
                               navigate('/enquiries');
                               setIsCommandOpen(false);
                             }}
-                            className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FDFBF7] cursor-pointer border border-transparent hover:border-[#E6DFD1] transition-all"
+                            className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FDFBF7] cursor-pointer border border-transparent hover:border-[#E2D9C8] transition-all"
                           >
                             <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-full bg-[#E8F0EC] text-[#163E2B] flex items-center justify-center font-bold text-xs">
+                              <div className="w-7 h-7 rounded-full bg-[#F5EFE4] text-[#163E2B] flex items-center justify-center font-bold text-xs">
                                 {c.name?.charAt(0) || 'T'}
                               </div>
                               <div>
                                 <span className="font-semibold text-[#163E2B] block text-xs">{c.name}</span>
-                                <span className="text-[11px] text-[#6B8074]">{c.email || c.phone || 'No email'}</span>
+                                <span className="text-[11px] text-[#5C584F]">{c.email || c.phone || 'No email'}</span>
                               </div>
                             </div>
-                            <span className="text-[10px] font-semibold text-[#163E2B] bg-[#E8F0EC] px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] font-semibold text-[#163E2B] bg-[#F5EFE4] px-2 py-0.5 rounded-full">
                               {c.status || 'Lead'}
                             </span>
                           </div>
@@ -1061,7 +1095,7 @@ export default function Layout() {
                   {/* Expeditions */}
                   {searchResults.trips.length > 0 && (
                     <div>
-                      <div className="text-[10px] font-semibold text-[#6B8074] px-3 mb-1.5">
+                      <div className="text-[10px] font-semibold text-[#5C584F] px-3 mb-1.5">
                         Experiences
                       </div>
                       <div className="space-y-1">
@@ -1072,15 +1106,15 @@ export default function Layout() {
                               navigate('/experiences');
                               setIsCommandOpen(false);
                             }}
-                            className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FDFBF7] cursor-pointer border border-transparent hover:border-[#E6DFD1] transition-all"
+                            className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FDFBF7] cursor-pointer border border-transparent hover:border-[#E2D9C8] transition-all"
                           >
                             <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-lg bg-[#E8F0EC] text-[#163E2B] flex items-center justify-center">
+                              <div className="w-7 h-7 rounded-lg bg-[#F5EFE4] text-[#163E2B] flex items-center justify-center">
                                 <Compass size={14} />
                               </div>
                               <span className="font-semibold text-[#163E2B] text-xs">{t.name}</span>
                             </div>
-                            <span className="text-[10px] font-semibold text-[#6B8074] bg-[#F7F3EA] px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] font-semibold text-[#5C584F] bg-[#F5EFE4] px-2 py-0.5 rounded-full">
                               {t.product_category || 'Expedition'}
                             </span>
                           </div>
@@ -1090,7 +1124,7 @@ export default function Layout() {
                   )}
 
                   {searchResults.customers.length === 0 && searchResults.trips.length === 0 && (
-                    <div className="text-center py-8 text-[#6B8074] text-xs">
+                    <div className="text-center py-8 text-[#5C584F] text-xs">
                       No matching records for "<span className="text-[#163E2B] font-semibold">{commandQuery}</span>"
                     </div>
                   )}
@@ -1099,9 +1133,9 @@ export default function Layout() {
             </div>
 
             {/* Footer */}
-            <div className="px-4 py-2 border-t border-[#E6DFD1] bg-[#FDFBF7] flex items-center justify-between text-[11px] text-[#6B8074]">
+            <div className="px-4 py-2 border-t border-[#E2D9C8] bg-[#FDFBF7] flex items-center justify-between text-[11px] text-[#5C584F]">
               <span>Olixora Quick Command</span>
-              <kbd className="font-mono bg-[#FFFDF9] border border-[#E6DFD1] px-1.5 py-0.5 rounded text-[10px]">ESC</kbd>
+              <kbd className="font-mono bg-[#FFFFFF] border border-[#E2D9C8] px-1.5 py-0.5 rounded text-[10px]">ESC</kbd>
             </div>
           </div>
         </div>,

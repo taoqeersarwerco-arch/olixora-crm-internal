@@ -961,7 +961,7 @@ export default function Settings({ defaultTab = 'team' }) {
                           <span
                             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border ${
                               m.id === 'founder'
-                                ? 'bg-[#E8F0EC] text-[#163E2B] border-[#163E2B]/30'
+                                ? 'bg-[#F5EFE4] text-[#163E2B] border-[#163E2B]/30'
                                 : 'bg-[#FFEBE7] text-[#163E2B] border-[#FF6F59]/35'
                             }`}
                           >
@@ -1210,7 +1210,7 @@ export default function Settings({ defaultTab = 'team' }) {
                 return (
                   <div
                     key={guide.id}
-                    className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#D4CBB8] shadow-2xs transition-all flex flex-col justify-between space-y-3.5"
+                    className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#E2D9C8] shadow-2xs transition-all flex flex-col justify-between space-y-3.5"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2 mb-2">

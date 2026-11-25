@@ -107,7 +107,7 @@ export default function Auth({ onLogin }) {
           <h2 className="text-xl font-serif text-[#FDFBF7] tracking-tight">
             From first hello to the next summit.
           </h2>
-          <p className="text-xs text-[#E6DFD1] max-w-sm leading-relaxed mt-1">
+          <p className="text-xs text-[#E2D9C8] max-w-sm leading-relaxed mt-1">
             One home for your team, your travelers, and every extraordinary journey in between.
           </p>
         </div>
@@ -120,7 +120,7 @@ export default function Auth({ onLogin }) {
         <div className="flex justify-end">
           <a 
             href="mailto:support@olixora.com" 
-            className="text-xs font-medium text-[#2F4C3D] hover:text-[#163E2B] flex items-center gap-1 transition-colors"
+            className="text-xs font-medium text-[#5C584F] hover:text-[#163E2B] flex items-center gap-1 transition-colors"
           >
             Need a hand? <span className="underline">Contact support</span> <ArrowUpRight size={12} className="text-[#FF6F59]" />
           </a>
@@ -138,7 +138,7 @@ export default function Auth({ onLogin }) {
           <h2 className="text-3xl sm:text-4xl font-serif text-[#163E2B] tracking-tight mb-2">
             {isLogin ? 'Sign in to Olixora' : 'Create your account'}
           </h2>
-          <p className="text-xs text-[#2F4C3D] mb-8">
+          <p className="text-xs text-[#5C584F] mb-8">
             {isLogin ? 'Enter your credentials to access operations.' : 'Sign up using your approved organizational email.'}
           </p>
 
@@ -154,7 +154,7 @@ export default function Auth({ onLogin }) {
                   value={formData.fullName}
                   onChange={e => setFormData({ ...formData, fullName: e.target.value })}
                   placeholder="Sofia Bennett"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] focus:border-[#163E2B] focus:ring-2 focus:ring-[#163E2B]/10 text-xs text-[#163E2B] placeholder:text-[#6B8074] outline-none transition-all"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] focus:border-[#163E2B] focus:ring-2 focus:ring-[#163E2B]/10 text-xs text-[#163E2B] placeholder:text-[#5C584F] outline-none transition-all"
                 />
               </div>
             )}
@@ -168,7 +168,7 @@ export default function Auth({ onLogin }) {
                 value={formData.email}
                 onChange={e => setFormData({ ...formData, email: e.target.value })}
                 placeholder="sofia@olixora.com"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] focus:border-[#163E2B] focus:ring-2 focus:ring-[#163E2B]/10 text-xs text-[#163E2B] placeholder:text-[#6B8074] outline-none transition-all"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] focus:border-[#163E2B] focus:ring-2 focus:ring-[#163E2B]/10 text-xs text-[#163E2B] placeholder:text-[#5C584F] outline-none transition-all"
               />
             </div>
 
@@ -182,7 +182,7 @@ export default function Auth({ onLogin }) {
                   value={formData.password}
                   onChange={e => setFormData({ ...formData, password: e.target.value })}
                   placeholder="••••••••••••"
-                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] focus:border-[#163E2B] focus:ring-2 focus:ring-[#163E2B]/10 text-xs text-[#163E2B] placeholder:text-[#6B8074] outline-none transition-all"
+                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] focus:border-[#163E2B] focus:ring-2 focus:ring-[#163E2B]/10 text-xs text-[#163E2B] placeholder:text-[#5C584F] outline-none transition-all"
                 />
                 <button
                   type="button"
@@ -196,12 +196,12 @@ export default function Auth({ onLogin }) {
 
             {/* Remember me & Forgot Password */}
             <div className="flex items-center justify-between text-xs pt-1">
-              <label className="flex items-center gap-2 cursor-pointer select-none text-[#2F4C3D]">
+              <label className="flex items-center gap-2 cursor-pointer select-none text-[#5C584F]">
                 <input 
                   type="checkbox"
                   checked={rememberMe}
                   onChange={e => setRememberMe(e.target.checked)}
-                  className="rounded border-[#D4CBB8] accent-[#163E2B] focus:ring-[#163E2B]"
+                  className="rounded border-[#E2D9C8] accent-[#163E2B] focus:ring-[#163E2B]"
                 />
                 <span>Remember me</span>
               </label>
@@ -209,7 +209,7 @@ export default function Auth({ onLogin }) {
               <button 
                 type="button" 
                 onClick={() => alert("Password reset instructions will be sent to your administrator or email.")}
-                className="text-[#2F4C3D] hover:text-[#163E2B] transition-colors cursor-pointer"
+                className="text-[#5C584F] hover:text-[#163E2B] transition-colors cursor-pointer"
               >
                 Forgot password?
               </button>
@@ -240,16 +240,16 @@ export default function Auth({ onLogin }) {
 
             {/* Divider */}
             <div className="flex items-center gap-3 my-2">
-              <div className="flex-1 h-px bg-[#E6DFD1]" />
-              <span className="text-[11px] text-[#6B8074]">or</span>
-              <div className="flex-1 h-px bg-[#E6DFD1]" />
+              <div className="flex-1 h-px bg-[#E2D9C8]" />
+              <span className="text-[11px] text-[#5C584F]">or</span>
+              <div className="flex-1 h-px bg-[#E2D9C8]" />
             </div>
 
             {/* Continue with Google */}
             <button
               type="button"
               onClick={() => alert("Google SSO is available for authorized team domains.")}
-              className="w-full py-2.5 rounded-xl border border-[#E6DFD1] hover:border-[#D4CBB8] bg-[#FFFDF9] hover:bg-[#F7F3EA] text-xs font-semibold text-[#163E2B] flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs"
+              className="w-full py-2.5 rounded-xl border border-[#E2D9C8] hover:border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] text-xs font-semibold text-[#163E2B] flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path fill="#FF6F59" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
@@ -261,10 +261,10 @@ export default function Auth({ onLogin }) {
             </button>
 
             {/* Invitation Helper Note */}
-            <p className="text-center text-xs text-[#2F4C3D] mt-4">
+            <p className="text-center text-xs text-[#5C584F] mt-4">
               New here? <span className="text-[#163E2B] font-semibold">Ask your admin for a workspace invitation.</span>
             </p>
-            <p className="text-center text-xs text-[#6B8074]">
+            <p className="text-center text-xs text-[#5C584F]">
               {isLogin ? "Need to setup invited account? " : "Already confirmed? "}
               <button 
                 type="button" 
@@ -278,7 +278,7 @@ export default function Auth({ onLogin }) {
         </div>
 
         {/* Bottom Footer */}
-        <div className="text-center text-xs text-[#6B8074]">
+        <div className="text-center text-xs text-[#5C584F]">
           Secure access. Extraordinary possibilities.
         </div>
       </div>

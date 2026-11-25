@@ -220,6 +220,10 @@ export default function Customer360({ defaultView = 'all' }) {
   }, 0);
   
   const pastCount = pastList.length;
+  const pastPaxMoved = pastList.reduce((sum, c) => sum + (parseInt(c.group_size, 10) || 1), 0);
+  const conversionRate = customers.length > 0
+    ? Math.round(((confirmedCount + pastCount) / customers.length) * 100)
+    : 0;
   const lifetimeValue = customers.reduce((sum, c) => sum + (parseFloat(c.amount_paid || c.total_amount || 0) || 0), 0);
 
   // Count missing documents from real database records
@@ -810,8 +814,8 @@ export default function Customer360({ defaultView = 'all' }) {
               <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">{trips.length}</h3>
             </div>
             <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
-              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Response rate</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">100%</h3>
+              <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Conversion rate</span>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">{conversionRate}%</h3>
             </div>
           </>
         )}
@@ -849,7 +853,7 @@ export default function Customer360({ defaultView = 'all' }) {
             </div>
             <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Total Pax moved</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">584</h3>
+              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#163E2B] tracking-tight tabular-nums leading-none mt-2">{pastPaxMoved}</h3>
             </div>
             <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#5C584F]">Total revenue</span>
@@ -870,7 +874,7 @@ export default function Customer360({ defaultView = 'all' }) {
             {activeTab === 'past' && `Past travelers directory (${filteredList.length})`}
           </span>
           {selectedCustomerIds.length > 0 && (
-            <span className="text-[11px] font-bold text-[#163E2B] bg-[#E8F0EC] px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-bold text-[#163E2B] bg-[#F5EFE4] px-2 py-0.5 rounded-full">
               {selectedCustomerIds.length} selected for campaign
             </span>
           )}
@@ -927,7 +931,7 @@ export default function Customer360({ defaultView = 'all' }) {
                     key={item.id}
                     onClick={() => setSelectedEnquiry(item)}
                     className={`p-3.5 flex items-start gap-3 cursor-pointer active:bg-[#F5EFE4]/60 transition-colors ${
-                      isChecked ? 'bg-[#FFEBE7]/40' : (isSelected ? 'bg-[#E8F0EC]/70' : '')
+                      isChecked ? 'bg-[#FFEBE7]/40' : (isSelected ? 'bg-[#F5EFE4]/70' : '')
                     }`}
                   >
                     <div className="pt-0.5 shrink-0" onClick={e => e.stopPropagation()}>
@@ -1050,7 +1054,7 @@ export default function Customer360({ defaultView = 'all' }) {
                           isChecked 
                             ? 'bg-[#FFEBE7]/40 font-medium' 
                             : (isSelected 
-                                ? 'bg-[#E8F0EC]/75 font-medium' 
+                                ? 'bg-[#F5EFE4]/75 font-medium' 
                                 : 'hover:bg-[#FDFBF7]')
                         }`}
                       >
@@ -1379,15 +1383,15 @@ export default function Customer360({ defaultView = 'all' }) {
           />
           
           {/* Modal Container: Mobile Native Bottom-Sheet Slide Up / Desktop Spring Pop */}
-          <div className="relative w-full max-w-3xl bg-[#FFFDF9] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#E6DFD1] overflow-hidden flex flex-col h-[94dvh] sm:h-auto sm:max-h-[92vh] z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
+          <div className="relative w-full max-w-3xl bg-[#FFFFFF] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#E2D9C8] overflow-hidden flex flex-col h-[94dvh] sm:h-auto sm:max-h-[92vh] z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
             
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5 border-b border-[#E6DFD1] bg-[#F7F3EA] shrink-0">
+            <div className="flex items-center justify-between px-5 sm:px-8 py-4 sm:py-5 border-b border-[#E2D9C8] bg-[#F5EFE4] shrink-0">
               <div>
                 <h3 className="text-xl sm:text-2xl font-serif text-[#163E2B] tracking-tight">
                   {editingCustomer ? 'Edit Traveler Dossier' : 'New Traveler Dossier'}
                 </h3>
-                <p className="text-xs text-[#6B8074] mt-0.5 font-normal">
+                <p className="text-xs text-[#5C584F] mt-0.5 font-normal">
                   Manage traveler identity, schedule confirmation, discounts, and payments in Indian Rupees (₹).
                 </p>
               </div>
@@ -1407,8 +1411,8 @@ export default function Customer360({ defaultView = 'all' }) {
               
               {/* SECTION 1: Personal Contact & Identity */}
               <div className="space-y-4">
-                <div className="flex items-center gap-2 pb-1 border-b border-[#F7F3EA]">
-                  <span className="w-5 h-5 rounded-full bg-[#E8F0EC] text-[#163E2B] text-[11px] font-bold flex items-center justify-center">
+                <div className="flex items-center gap-2 pb-1 border-b border-[#F5EFE4]">
+                  <span className="w-5 h-5 rounded-full bg-[#F5EFE4] text-[#163E2B] text-[11px] font-bold flex items-center justify-center">
                     1
                   </span>
                   <span className="text-xs font-semibold text-[#163E2B]">
@@ -1418,7 +1422,7 @@ export default function Customer360({ defaultView = 'all' }) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
                   <div>
-                    <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                       Full Name <span className="text-[#163E2B]">*</span>
                     </label>
                     <input 
@@ -1427,12 +1431,12 @@ export default function Customer360({ defaultView = 'all' }) {
                       value={formData.name}
                       onChange={e => setFormData({ ...formData, name: e.target.value })}
                       placeholder="e.g. Rahul Sharma"
-                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-sm text-[#163E2B] placeholder:text-[#6B8074] hover:border-[#D4CBB8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
+                      className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                       Email Address
                     </label>
                     <input 
@@ -1440,12 +1444,12 @@ export default function Customer360({ defaultView = 'all' }) {
                       value={formData.email}
                       onChange={e => setFormData({ ...formData, email: e.target.value })}
                       placeholder="rahul.sharma@example.com"
-                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-sm text-[#163E2B] placeholder:text-[#6B8074] hover:border-[#D4CBB8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
+                      className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                       Phone / WhatsApp
                     </label>
                     <input 
@@ -1453,13 +1457,13 @@ export default function Customer360({ defaultView = 'all' }) {
                       value={formData.phone}
                       onChange={e => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="+91 98765 43210"
-                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-sm text-[#163E2B] placeholder:text-[#6B8074] hover:border-[#D4CBB8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
+                      className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
                     />
                   </div>
 
                   {/* Interactive Selectable Icon Cards for Pipeline Status */}
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#2F4C3D] mb-2">
+                    <label className="block text-xs font-semibold text-[#5C584F] mb-2">
                       Pipeline Status
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -1492,10 +1496,10 @@ export default function Customer360({ defaultView = 'all' }) {
                             className={`px-3 py-2.5 rounded-xl border flex items-center justify-center gap-2 text-xs transition-all cursor-pointer ${
                               isSelected
                                 ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-xs font-semibold'
-                                : 'bg-[#F7F3EA]/70 text-[#2F4C3D] border-[#E6DFD1] hover:bg-[#F7F3EA] hover:border-[#D4CBB8] font-medium'
+                                : 'bg-[#F5EFE4]/70 text-[#5C584F] border-[#E2D9C8] hover:bg-[#F5EFE4] hover:border-[#E2D9C8] font-medium'
                             }`}
                           >
-                            <Icon size={14} className={isSelected ? 'text-[#FDFBF7]' : 'text-[#6B8074]'} />
+                            <Icon size={14} className={isSelected ? 'text-[#FDFBF7]' : 'text-[#5C584F]'} />
                             <span>{st.label}</span>
                           </button>
                         );
@@ -1507,8 +1511,8 @@ export default function Customer360({ defaultView = 'all' }) {
 
               {/* SECTION 2: Expedition Logistics */}
               <div className="space-y-4 pt-2">
-                <div className="flex items-center gap-2 pb-1 border-b border-[#F7F3EA]">
-                  <span className="w-5 h-5 rounded-full bg-[#E8F0EC] text-[#163E2B] text-[11px] font-bold flex items-center justify-center">
+                <div className="flex items-center gap-2 pb-1 border-b border-[#F5EFE4]">
+                  <span className="w-5 h-5 rounded-full bg-[#F5EFE4] text-[#163E2B] text-[11px] font-bold flex items-center justify-center">
                     2
                   </span>
                   <span className="text-xs font-semibold text-[#163E2B]">
@@ -1518,7 +1522,7 @@ export default function Customer360({ defaultView = 'all' }) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-1">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                       Expedition Route
                     </label>
                     <select
@@ -1534,7 +1538,7 @@ export default function Customer360({ defaultView = 'all' }) {
                           total_amount: trip?.price ? String(parseFloat(trip.price) * (prev.group_size || 1)) : prev.total_amount
                         }));
                       }}
-                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-sm text-[#163E2B] hover:border-[#D4CBB8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none cursor-pointer"
+                      className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none cursor-pointer"
                     >
                       <option value="">Select expedition destination...</option>
                       {trips.map(t => (
@@ -1544,7 +1548,7 @@ export default function Customer360({ defaultView = 'all' }) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                       Group Size (Pax)
                     </label>
                     <input 
@@ -1552,14 +1556,14 @@ export default function Customer360({ defaultView = 'all' }) {
                       min="1"
                       value={formData.group_size}
                       onChange={e => setFormData({ ...formData, group_size: parseInt(e.target.value) || 1 })}
-                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-sm text-[#163E2B] placeholder:text-[#6B8074] hover:border-[#D4CBB8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
+                      className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
                     />
                   </div>
 
                   {/* Dates Header with Checkbox for Unconfirmed/Tentative Dates */}
                   <div className="sm:col-span-3 flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <span className="text-xs font-semibold text-[#2F4C3D]">Travel Dates</span>
-                    <label className="flex items-center gap-2 text-xs text-[#2F4C3D] cursor-pointer hover:text-[#163E2B]">
+                    <span className="text-xs font-semibold text-[#5C584F]">Travel Dates</span>
+                    <label className="flex items-center gap-2 text-xs text-[#5C584F] cursor-pointer hover:text-[#163E2B]">
                       <input 
                         type="checkbox"
                         checked={formData.dates_unconfirmed}
@@ -1572,18 +1576,18 @@ export default function Customer360({ defaultView = 'all' }) {
                             travel_end_date: isChecked ? '' : formData.travel_end_date
                           });
                         }}
-                        className="w-4 h-4 rounded text-[#163E2B] border-[#D4CBB8] focus:ring-[#163E2B] cursor-pointer accent-[#163E2B]"
+                        className="w-4 h-4 rounded text-[#163E2B] border-[#E2D9C8] focus:ring-[#163E2B] cursor-pointer accent-[#163E2B]"
                       />
                       <span className="font-medium">Dates not yet confirmed (TBD / Tentative)</span>
                     </label>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                       Departure Date
                     </label>
                     {formData.dates_unconfirmed ? (
-                      <div className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-dashed border-[#FF6F59]/35 bg-[#FFEBE7] text-xs font-medium text-[#163E2B] flex items-center gap-1.5">
+                      <div className="w-full h-11 sm:h-10 px-4 rounded-xl border border-dashed border-[#FF6F59]/35 bg-[#FFEBE7] text-xs font-medium text-[#163E2B] flex items-center gap-1.5">
                         <Clock size={13} className="text-[#FF6F59]" />
                         <span>Pending confirmation (TBD)</span>
                       </div>
@@ -1592,17 +1596,17 @@ export default function Customer360({ defaultView = 'all' }) {
                         type="date"
                         value={formData.travel_start_date}
                         onChange={e => setFormData({ ...formData, travel_start_date: e.target.value })}
-                        className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-sm text-[#163E2B] hover:border-[#D4CBB8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
+                        className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
                       />
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                       Return Date
                     </label>
                     {formData.dates_unconfirmed ? (
-                      <div className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-dashed border-[#FF6F59]/35 bg-[#FFEBE7] text-xs font-medium text-[#163E2B] flex items-center gap-1.5">
+                      <div className="w-full h-11 sm:h-10 px-4 rounded-xl border border-dashed border-[#FF6F59]/35 bg-[#FFEBE7] text-xs font-medium text-[#163E2B] flex items-center gap-1.5">
                         <Clock size={13} className="text-[#FF6F59]" />
                         <span>Pending confirmation (TBD)</span>
                       </div>
@@ -1611,19 +1615,19 @@ export default function Customer360({ defaultView = 'all' }) {
                         type="date"
                         value={formData.travel_end_date}
                         onChange={e => setFormData({ ...formData, travel_end_date: e.target.value })}
-                        className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-sm text-[#163E2B] hover:border-[#D4CBB8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
+                        className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
                       />
                     )}
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                       Lead Acquisition Source
                     </label>
                     <select
                       value={formData.lead_source}
                       onChange={e => setFormData({ ...formData, lead_source: e.target.value })}
-                      className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-sm text-[#163E2B] hover:border-[#D4CBB8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none cursor-pointer"
+                      className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none cursor-pointer"
                     >
                       <option value="WhatsApp">WhatsApp</option>
                       <option value="Website">Website</option>
@@ -1634,20 +1638,20 @@ export default function Customer360({ defaultView = 'all' }) {
                   </div>
 
                   {/* ─── INVOICE & EXPERIENCE VARIATIONS ─── */}
-                  <div className="sm:col-span-3 pt-2 border-t border-[#F7F3EA]">
+                  <div className="sm:col-span-3 pt-2 border-t border-[#F5EFE4]">
                     <span className="text-xs font-semibold text-[#163E2B] block mb-3">
                       Invoice customization &amp; course tier
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       {/* Booking Type */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                        <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                           Booking Type (Invoice Pill)
                         </label>
                         <select
                           value={formData.booking_type}
                           onChange={e => setFormData({ ...formData, booking_type: e.target.value })}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-xs font-semibold text-[#163E2B] hover:border-[#D4CBB8] focus:border-[#163E2B] outline-none cursor-pointer"
+                          className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-xs font-semibold text-[#163E2B] hover:border-[#E2D9C8] focus:border-[#163E2B] outline-none cursor-pointer"
                         >
                           {BOOKING_TYPES.map(bt => (
                             <option key={bt.value} value={bt.value}>{bt.label}</option>
@@ -1657,13 +1661,13 @@ export default function Customer360({ defaultView = 'all' }) {
 
                       {/* Course Tier */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                        <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                           Course Tier (Color Capsule)
                         </label>
                         <select
                           value={formData.course_tier}
                           onChange={e => setFormData({ ...formData, course_tier: e.target.value })}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-xs font-semibold text-[#163E2B] hover:border-[#D4CBB8] focus:border-[#163E2B] outline-none cursor-pointer"
+                          className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-xs font-semibold text-[#163E2B] hover:border-[#E2D9C8] focus:border-[#163E2B] outline-none cursor-pointer"
                         >
                           {TIER_OPTIONS.map(to => (
                             <option key={to.value} value={to.value}>{to.label}</option>
@@ -1673,7 +1677,7 @@ export default function Customer360({ defaultView = 'all' }) {
 
                       {/* Transit Hub */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                        <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                           Pickup / Transit Hub
                         </label>
                         <input
@@ -1681,13 +1685,13 @@ export default function Customer360({ defaultView = 'all' }) {
                           value={formData.pickup_location}
                           onChange={e => setFormData({ ...formData, pickup_location: e.target.value })}
                           placeholder="e.g. DEHRADUN / DEHRADUN"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-xs text-[#163E2B] placeholder:text-[#6B8074] hover:border-[#D4CBB8] focus:border-[#163E2B] outline-none"
+                          className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-xs text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] outline-none"
                         />
                       </div>
 
                       {/* Invoice Table Line Description */}
                       <div className="sm:col-span-3">
-                        <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                        <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                           Printed Line Item Description (Invoice Table)
                         </label>
                         <input
@@ -1695,7 +1699,7 @@ export default function Customer360({ defaultView = 'all' }) {
                           value={formData.package_desc}
                           onChange={e => setFormData({ ...formData, package_desc: e.target.value })}
                           placeholder="e.g. Basic Ski Course – Gulmarg or Kedarkantha Winter Trek"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-xs text-[#163E2B] placeholder:text-[#6B8074] hover:border-[#D4CBB8] focus:border-[#163E2B] outline-none"
+                          className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-xs text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] outline-none"
                         />
                       </div>
                     </div>
@@ -1714,8 +1718,8 @@ export default function Customer360({ defaultView = 'all' }) {
 
                 return (
                   <div className="space-y-4 pt-2">
-                    <div className="flex items-center gap-2 pb-1 border-b border-[#F7F3EA]">
-                      <span className="w-5 h-5 rounded-full bg-[#E8F0EC] text-[#163E2B] text-[11px] font-bold flex items-center justify-center">
+                    <div className="flex items-center gap-2 pb-1 border-b border-[#F5EFE4]">
+                      <span className="w-5 h-5 rounded-full bg-[#F5EFE4] text-[#163E2B] text-[11px] font-bold flex items-center justify-center">
                         3
                       </span>
                       <span className="text-xs font-semibold text-[#163E2B]">
@@ -1726,24 +1730,24 @@ export default function Customer360({ defaultView = 'all' }) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
                       {/* Total Fee */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                        <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                           Total Fee (₹ INR)
                         </label>
                         <div className="relative">
-                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#6B8074]">₹</span>
+                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#5C584F]">₹</span>
                           <input 
                             type="number"
                             value={formData.total_amount}
                             onChange={e => setFormData({ ...formData, total_amount: e.target.value })}
                             placeholder="e.g. 12,000"
-                            className="w-full pl-9 pr-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-sm text-[#163E2B] placeholder:text-[#6B8074] hover:border-[#D4CBB8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
+                            className="w-full h-11 sm:h-10 pl-9 pr-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
                           />
                         </div>
                       </div>
 
                       {/* Discount Added Between Total Fee and Amount Collected */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                        <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                           Discount Applied (₹ INR)
                         </label>
                         <div className="relative">
@@ -1753,28 +1757,28 @@ export default function Customer360({ defaultView = 'all' }) {
                             value={formData.discount}
                             onChange={e => setFormData({ ...formData, discount: e.target.value })}
                             placeholder="e.g. 2,000"
-                            className="w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-sm text-[#163E2B] placeholder:text-[#6B8074] hover:border-[#D4CBB8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
+                            className="w-full h-11 sm:h-10 pl-10 pr-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
                           />
                         </div>
                       </div>
 
                       {/* Dynamic Settlement Summary Strip */}
-                      <div className="sm:col-span-2 p-3.5 rounded-xl bg-[#F7F3EA] border border-[#D4E2DA] flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <div className="sm:col-span-2 p-3.5 rounded-xl bg-[#F5EFE4] border border-[#E2D9C8] flex flex-wrap items-center justify-between gap-3 text-xs">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[#2F4C3D]">Total:</span>
+                          <span className="text-[#5C584F]">Total:</span>
                           <span className="font-semibold text-[#163E2B]">₹{totalVal.toLocaleString('en-IN')}</span>
                           {discountVal > 0 && (
                             <>
-                              <span className="text-[#6B8074]">-</span>
+                              <span className="text-[#5C584F]">-</span>
                               <span className="text-[#163E2B] font-semibold">Discount: ₹{discountVal.toLocaleString('en-IN')}</span>
-                              <span className="text-[#6B8074]">=</span>
+                              <span className="text-[#5C584F]">=</span>
                             </>
                           )}
                           <span className="text-[#163E2B] font-bold">Net Final: ₹{netPayable.toLocaleString('en-IN')}</span>
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className="text-[#6B8074]">Balance Due:</span>
+                          <span className="text-[#5C584F]">Balance Due:</span>
                           <span className={`font-semibold ${balanceDue > 0 ? 'text-[#FF6F59]' : 'text-[#163E2B]'}`}>
                             ₹{balanceDue.toLocaleString('en-IN')}
                           </span>
@@ -1792,20 +1796,20 @@ export default function Customer360({ defaultView = 'all' }) {
 
                       {/* Amount Collected */}
                       <div>
-                        <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                        <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                           Amount Collected / Paid (₹ INR)
                         </label>
                         <div className="relative">
-                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#6B8074]">₹</span>
+                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#5C584F]">₹</span>
                           <input 
                             type="number"
                             value={formData.amount_paid}
                             onChange={e => setFormData({ ...formData, amount_paid: e.target.value })}
                             placeholder="e.g. 1,000 (Advance) or full"
-                            className="w-full pl-9 pr-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-sm text-[#163E2B] placeholder:text-[#6B8074] hover:border-[#D4CBB8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
+                            className="w-full h-11 sm:h-10 pl-9 pr-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
                           />
                         </div>
-                        <span className="text-[11px] text-[#6B8074] mt-1 block">
+                        <span className="text-[11px] text-[#5C584F] mt-1 block">
                           {formData.status === 'Past Traveler' 
                             ? `Settled at net revenue ₹${netPayable.toLocaleString('en-IN')}`
                             : 'Advance deposit or partial payment received.'}
@@ -1815,7 +1819,7 @@ export default function Customer360({ defaultView = 'all' }) {
                       {/* Invoice Reference & Auto Sequence */}
                       <div>
                         <div className="flex items-center justify-between mb-1.5">
-                          <label className="block text-xs font-semibold text-[#2F4C3D]">
+                          <label className="block text-xs font-semibold text-[#5C584F]">
                             Invoice Reference / ID
                           </label>
                           <button
@@ -1832,16 +1836,16 @@ export default function Customer360({ defaultView = 'all' }) {
                           value={formData.invoice_number}
                           onChange={e => setFormData({ ...formData, invoice_number: e.target.value })}
                           placeholder="e.g. INV-250411"
-                          className="w-full px-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 focus:bg-[#FFFDF9] text-sm font-mono text-[#163E2B] placeholder:text-[#6B8074] hover:border-[#D4CBB8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
+                          className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm font-mono text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
                         />
-                        <span className="text-[10.5px] text-[#6B8074] mt-1 block">
+                        <span className="text-[10.5px] text-[#5C584F] mt-1 block">
                           Auto-sequences +1 from last invoice. Or enter a customized 3rd-party ID (e.g. from Canva) which CRM will track.
                         </span>
                       </div>
 
                       {/* Invoice Attachment */}
                       <div className="sm:col-span-2">
-                        <label className="block text-xs font-semibold text-[#2F4C3D] mb-1.5">
+                        <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                           Invoice Attachment
                         </label>
                         <div className="flex items-center gap-3">
@@ -1854,9 +1858,9 @@ export default function Customer360({ defaultView = 'all' }) {
                           <button
                             type="button"
                             onClick={() => invoiceFileInputRef.current?.click()}
-                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 rounded-xl border border-[#E6DFD1] bg-[#F7F3EA]/60 hover:bg-[#F7F3EA] hover:border-[#D4CBB8] text-xs font-medium text-[#2F4C3D] transition-all cursor-pointer truncate"
+                            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 hover:bg-[#F5EFE4] hover:border-[#E2D9C8] text-xs font-medium text-[#5C584F] transition-all cursor-pointer truncate"
                           >
-                            <Upload size={14} className="text-[#6B8074] shrink-0" />
+                            <Upload size={14} className="text-[#5C584F] shrink-0" />
                             <span className="truncate">
                               {invoiceFile ? invoiceFile.name : (formData.invoice_file_url ? 'Replace Document' : 'Upload invoice file')}
                             </span>
@@ -1946,7 +1950,7 @@ export default function Customer360({ defaultView = 'all' }) {
             </span>
           </div>
 
-          <div className="h-4 w-[1px] bg-[#FFFDF9]/20 hidden sm:block" />
+          <div className="h-4 w-[1px] bg-[#FFFFFF]/20 hidden sm:block" />
 
           <div className="flex items-center gap-2">
             <button
@@ -1965,7 +1969,7 @@ export default function Customer360({ defaultView = 'all' }) {
                 exportCampaignAudienceCsv(selected, trips);
                 showAlert('Audience Exported', `Exported ${selected.length} travelers to targeted campaign CSV.`, 'success');
               }}
-              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#FFFDF9]/10 hover:bg-[#FFFDF9]/20 text-[#FDFBF7] text-xs font-medium flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
+              className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#FFFFFF]/10 hover:bg-[#FFFFFF]/20 text-[#FDFBF7] text-xs font-medium flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
               title="Export selected recipients to targeted campaign CSV"
             >
               <Download size={13} className="shrink-0" />

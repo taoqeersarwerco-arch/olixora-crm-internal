@@ -135,7 +135,7 @@ export default function TripInventory() {
         totalBalanceDue += due;
       });
 
-      const avgTicket = bookedPax > 0 ? Math.round(totalNet / bookedPax) : 15000;
+      const avgTicket = bookedPax > 0 ? Math.round(totalNet / bookedPax) : 0;
 
       return {
         ...t,
@@ -295,7 +295,7 @@ export default function TripInventory() {
     return (
       <div className="flex flex-col items-center justify-center min-h-[460px] gap-3">
         <div className="w-8 h-8 rounded-full border-2 border-[#FFEBE7] border-t-[#FF6F59] animate-spin" />
-        <p className="text-xs font-semibold text-[#6B8074]">Loading expedition inventory & live telemetry...</p>
+        <p className="text-xs font-semibold text-[#5C584F]">Loading expedition inventory & live telemetry...</p>
       </div>
     );
   }
@@ -320,7 +320,7 @@ export default function TripInventory() {
   }
 
   return (
-    <div className="max-w-[1400px] mx-auto pb-16 font-sans">
+    <div className="max-w-[1400px] mx-auto pb-24 lg:pb-16 font-sans">
       
       {/* ─── DEEP-DIVE EXPERIENCE VIEW ─── */}
       {selectedExperience ? (
@@ -330,7 +330,7 @@ export default function TripInventory() {
           <button
             type="button"
             onClick={handleBackToCatalog}
-            className="flex items-center gap-1.5 text-xs text-[#6B8074] hover:text-[#163E2B] font-medium w-fit cursor-pointer transition-colors"
+            className="flex items-center gap-1.5 text-xs text-[#5C584F] hover:text-[#163E2B] font-medium w-fit cursor-pointer transition-colors"
           >
             <ArrowLeft size={14} />
             <span>Back to catalog</span>
@@ -342,7 +342,7 @@ export default function TripInventory() {
               <h1 className="text-3xl sm:text-4xl font-serif text-[#163E2B] tracking-tight">
                 {selectedExperience.name}
               </h1>
-              <p className="text-xs text-[#6B8074] mt-1">
+              <p className="text-xs text-[#5C584F] mt-1">
                 Himalayas / {selectedExperience.days || 6} days / {selectedExperience.product_category || 'Expedition'} / EXP-{String(selectedExperience.id).slice(0, 5)}
               </p>
             </div>
@@ -365,13 +365,13 @@ export default function TripInventory() {
           </div>
 
           {/* Sub-Tabs */}
-          <div className="flex items-center gap-6 text-xs border-b border-[#E6DFD1] pb-2">
+          <div className="flex items-center gap-6 text-xs border-b border-[#E2D9C8] pb-2">
             <button
               onClick={() => setDetailTab('overview')}
               className={`tab-pill font-semibold pb-1.5 cursor-pointer ${
                 detailTab === 'overview' 
                   ? 'border-b-2 border-[#163E2B] text-[#163E2B]' 
-                  : 'text-[#6B8074] hover:text-[#163E2B]'
+                  : 'text-[#5C584F] hover:text-[#163E2B]'
               }`}
             >
               Overview
@@ -381,11 +381,11 @@ export default function TripInventory() {
               className={`tab-pill font-semibold pb-1.5 cursor-pointer flex items-center gap-1.5 ${
                 detailTab === 'travelers' 
                   ? 'border-b-2 border-[#163E2B] text-[#163E2B]' 
-                  : 'text-[#6B8074] hover:text-[#163E2B]'
+                  : 'text-[#5C584F] hover:text-[#163E2B]'
               }`}
             >
               <span>Travelers</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#E8F0EC] text-[#163E2B] font-bold">
+              <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#F5EFE4] text-[#163E2B] font-bold">
                 {selectedExperience.bookedPax} pax
               </span>
             </button>
@@ -394,7 +394,7 @@ export default function TripInventory() {
               className={`tab-pill font-semibold pb-1.5 cursor-pointer ${
                 detailTab === 'logistics' 
                   ? 'border-b-2 border-[#163E2B] text-[#163E2B]' 
-                  : 'text-[#6B8074] hover:text-[#163E2B]'
+                  : 'text-[#5C584F] hover:text-[#163E2B]'
               }`}
             >
               Logistics & Inclusions
@@ -409,7 +409,7 @@ export default function TripInventory() {
               <div className="lg:col-span-8 flex flex-col gap-6">
                 
                 {/* Card 1: Experience Overview */}
-                <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs">
+                <div className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="text-sm font-semibold text-[#163E2B]">Expedition Overview</h3>
                     <button
@@ -421,38 +421,38 @@ export default function TripInventory() {
                       <Edit3 size={11} />
                     </button>
                   </div>
-                  <p className="text-xs text-[#2F4C3D] leading-relaxed mb-6">
+                  <p className="text-xs text-[#5C584F] leading-relaxed mb-6">
                     {selectedExperience.notes || `Curated high-altitude expedition across ${selectedExperience.name}. Complete trail management, professional guide oversight, and base camp accommodation included.`}
                   </p>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-[#E6DFD1]">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-[#E2D9C8]">
                     <div>
                       <h4 className="text-lg font-serif text-[#163E2B]">{selectedExperience.days || 6} days</h4>
-                      <span className="text-[11px] text-[#6B8074]">Duration</span>
+                      <span className="text-[11px] text-[#5C584F]">Duration</span>
                     </div>
                     <div>
                       <h4 className="text-lg font-serif text-[#163E2B]">{selectedExperience.capacityMax} max</h4>
-                      <span className="text-[11px] text-[#6B8074]">Batch capacity</span>
+                      <span className="text-[11px] text-[#5C584F]">Batch capacity</span>
                     </div>
                     <div>
                       <h4 className="text-lg font-serif text-[#163E2B]">{selectedExperience.bookedPax} pax</h4>
-                      <span className="text-[11px] text-[#6B8074]">Confirmed & Past</span>
+                      <span className="text-[11px] text-[#5C584F]">Confirmed & Past</span>
                     </div>
                     <div>
                       <h4 className="text-lg font-serif text-[#163E2B]">{selectedExperience.product_category || 'Trek'}</h4>
-                      <span className="text-[11px] text-[#6B8074]">Category</span>
+                      <span className="text-[11px] text-[#5C584F]">Category</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Card 2: Registered Travelers Snapshot */}
-                <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs">
+                <div className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
                   <div className="flex items-center justify-between mb-4">
                     <div>
                       <h3 className="text-sm font-semibold text-[#163E2B]">
                         Registered Travelers ({selectedExperience.matchedTravelers.length} groups · {selectedExperience.bookedPax} pax)
                       </h3>
-                      <p className="text-xs text-[#6B8074] mt-0.5">Live traveler roster linked with Supabase</p>
+                      <p className="text-xs text-[#5C584F] mt-0.5">Live traveler roster linked with Supabase</p>
                     </div>
 
                     <button
@@ -466,8 +466,8 @@ export default function TripInventory() {
                   </div>
 
                   {selectedExperience.matchedTravelers.length === 0 ? (
-                    <div className="py-8 text-center rounded-xl border border-dashed border-[#E6DFD1] bg-[#F7F3EA]">
-                      <p className="text-xs text-[#6B8074]">No travelers currently assigned to this expedition route.</p>
+                    <div className="py-8 text-center rounded-xl border border-dashed border-[#E2D9C8] bg-[#F5EFE4]">
+                      <p className="text-xs text-[#5C584F]">No travelers currently assigned to this expedition route.</p>
                       <button
                         type="button"
                         onClick={() => navigate('/travelers?new=true')}
@@ -477,10 +477,49 @@ export default function TripInventory() {
                       </button>
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
+                    <>
+                    {/* Mobile Stacked Cards (<640px) */}
+                    <div className="sm:hidden divide-y divide-[#E2D9C8] border border-[#E2D9C8] rounded-xl overflow-hidden">
+                      {selectedExperience.matchedTravelers.slice(0, 4).map((cust) => {
+                        const total = parseFloat(cust.total_amount || 0);
+                        const disc = parseFloat(cust.budget || 0);
+                        const net = Math.max(0, total - disc);
+                        const paid = parseFloat(cust.amount_paid || 0);
+                        const due = Math.max(0, net - paid);
+
+                        return (
+                          <div key={cust.id} className="p-3.5 bg-[#FFFFFF] flex flex-col gap-1.5">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <span className="font-bold text-xs text-[#163E2B] block truncate">{cust.name}</span>
+                                <span className="text-[11px] text-[#5C584F] block truncate">{cust.email || cust.phone || 'Direct'}</span>
+                              </div>
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${
+                                String(cust.status || '').toLowerCase().includes('confirm')
+                                  ? 'bg-[#FFEBE7] text-[#FF6F59]'
+                                  : 'bg-[#F5EFE4] text-[#5C584F]'
+                              }`}>
+                                {cust.status}
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between text-[11px] pt-1">
+                              <span className="text-[#5C584F]">{cust.group_size || 1} pax · Paid <span className="font-mono font-semibold text-[#163E2B]">₹{paid.toLocaleString('en-IN')}</span></span>
+                              {due > 0 ? (
+                                <span className="font-mono font-semibold text-[#FF6F59]">₹{due.toLocaleString('en-IN')} due</span>
+                              ) : (
+                                <span className="font-mono font-medium text-[#163E2B]">Settled</span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Desktop/Tablet Table (640px+) */}
+                    <div className="hidden sm:block overflow-x-auto">
                       <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="border-b border-[#E6DFD1] text-[11px] font-medium text-[#6B8074]">
+                          <tr className="border-b border-[#E2D9C8] text-[11px] font-medium text-[#5C584F]">
                             <th className="pb-2.5 font-medium">Traveler</th>
                             <th className="pb-2.5 font-medium">Status</th>
                             <th className="pb-2.5 font-medium">Pax</th>
@@ -488,7 +527,7 @@ export default function TripInventory() {
                             <th className="pb-2.5 text-right font-medium">Balance due</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#E6DFD1]">
+                        <tbody className="divide-y divide-[#E2D9C8]">
                           {selectedExperience.matchedTravelers.slice(0, 4).map((cust) => {
                             const total = parseFloat(cust.total_amount || 0);
                             const disc = parseFloat(cust.budget || 0);
@@ -500,18 +539,18 @@ export default function TripInventory() {
                               <tr key={cust.id} className="hover:bg-[#FDFBF7]">
                                 <td className="py-3 font-medium text-[#163E2B]">
                                   <span>{cust.name}</span>
-                                  <span className="block text-[11px] text-[#6B8074]">{cust.email || cust.phone || 'Direct'}</span>
+                                  <span className="block text-[11px] text-[#5C584F]">{cust.email || cust.phone || 'Direct'}</span>
                                 </td>
                                 <td className="py-3">
                                   <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
                                     String(cust.status || '').toLowerCase().includes('confirm')
-                                      ? 'bg-[#E8F0EC] text-[#163E2B]'
-                                      : 'bg-[#F7F3EA] text-[#2F4C3D]'
+                                      ? 'bg-[#F5EFE4] text-[#163E2B]'
+                                      : 'bg-[#F5EFE4] text-[#5C584F]'
                                   }`}>
                                     {cust.status}
                                   </span>
                                 </td>
-                                <td className="py-3 text-[#2F4C3D] font-medium">
+                                <td className="py-3 text-[#5C584F] font-medium">
                                   {cust.group_size || 1} pax
                                 </td>
                                 <td className="py-3 font-semibold text-[#163E2B] font-mono">
@@ -530,6 +569,7 @@ export default function TripInventory() {
                         </tbody>
                       </table>
                     </div>
+                    </>
                   )}
                 </div>
 
@@ -539,19 +579,19 @@ export default function TripInventory() {
               <div className="lg:col-span-4 flex flex-col gap-6">
                 
                 {/* Financial Volume Card */}
-                <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col gap-3.5">
+                <div className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs flex flex-col gap-3.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-medium text-[#6B8074]">
+                    <span className="text-[11px] font-medium text-[#5C584F]">
                       Financial volume (₹)
                     </span>
-                    <span className="text-[10px] font-semibold text-[#163E2B] bg-[#E8F0EC] px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-semibold text-[#163E2B] bg-[#F5EFE4] px-2 py-0.5 rounded">
                       Live synced
                     </span>
                   </div>
 
                   {/* Total Net Revenue */}
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#6B8074]">Total Net Revenue</span>
+                    <span className="text-[#5C584F]">Total Net Revenue</span>
                     <span className="font-bold text-[#163E2B] font-mono text-sm">
                       ₹{selectedExperience.totalRevenue.toLocaleString('en-IN')}
                     </span>
@@ -559,15 +599,15 @@ export default function TripInventory() {
 
                   {/* Revenue Collected */}
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#6B8074]">Revenue Collected (Paid)</span>
+                    <span className="text-[#5C584F]">Revenue Collected (Paid)</span>
                     <span className="font-bold text-[#163E2B] font-mono text-sm">
                       ₹{selectedExperience.totalCollected.toLocaleString('en-IN')}
                     </span>
                   </div>
 
                   {/* Outstanding Balance Left */}
-                  <div className="flex items-center justify-between text-xs pb-3 border-b border-[#E6DFD1]">
-                    <span className="text-[#6B8074]">Outstanding Balance Left</span>
+                  <div className="flex items-center justify-between text-xs pb-3 border-b border-[#E2D9C8]">
+                    <span className="text-[#5C584F]">Outstanding Balance Left</span>
                     <span className={`font-bold font-mono text-sm ${selectedExperience.totalBalanceDue > 0 ? 'text-[#FF6F59]' : 'text-[#163E2B]'}`}>
                       ₹{selectedExperience.totalBalanceDue.toLocaleString('en-IN')}
                     </span>
@@ -575,16 +615,16 @@ export default function TripInventory() {
 
                   {/* Average Ticket */}
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#6B8074]">Average Ticket / Pax</span>
+                    <span className="text-[#5C584F]">Average Ticket / Pax</span>
                     <span className="font-semibold text-[#163E2B] font-mono">
                       ₹{selectedExperience.price.toLocaleString('en-IN')}
                     </span>
                   </div>
 
                   {/* Occupancy */}
-                  <div className="pt-2 border-t border-[#E6DFD1]/80">
+                  <div className="pt-2 border-t border-[#E2D9C8]/80">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-medium text-[#6B8074]">
+                      <span className="text-[10px] font-medium text-[#5C584F]">
                         Booked occupancy
                       </span>
                       <span className="text-xs font-semibold text-[#163E2B]">
@@ -600,22 +640,22 @@ export default function TripInventory() {
                         style={{ width: `${Math.min(100, Math.round((selectedExperience.bookedPax / selectedExperience.capacityMax) * 100))}%` }}
                       />
                     </div>
-                    <span className="text-[11px] text-[#6B8074] mt-1 block">
+                    <span className="text-[11px] text-[#5C584F] mt-1 block">
                       {selectedExperience.bookedPax} seats allocated ({selectedExperience.matchedTravelers.length} traveler groups)
                     </span>
                   </div>
                 </div>
 
                 {/* Operations Support */}
-                <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col gap-3 text-xs">
+                <div className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs flex flex-col gap-3 text-xs">
                   <div className="flex items-center gap-1.5 text-[#163E2B] font-semibold">
                     <ShieldCheck size={16} />
                     <span className="text-xs text-[#163E2B]">Expedition Protocols</span>
                   </div>
-                  <p className="text-[#6B8074] leading-relaxed">
+                  <p className="text-[#5C584F] leading-relaxed">
                     Trail permits, local guide coordination, campsite allocations, and porter logistics are managed directly by Olixora CRM operations.
                   </p>
-                  <div className="pt-2 border-t border-[#E6DFD1] flex items-center justify-between text-[11px] text-[#6B8074]">
+                  <div className="pt-2 border-t border-[#E2D9C8] flex items-center justify-between text-[11px] text-[#5C584F]">
                     <span>Leave-No-Trace (LNT) certified</span>
                     <span>Safety compliant</span>
                   </div>
@@ -641,14 +681,14 @@ export default function TripInventory() {
 
                 <div className="flex items-center gap-2.5 flex-wrap">
                   {/* Search */}
-                  <div className="relative">
+                  <div className="relative w-full sm:w-52">
                     <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       value={travelerSearch}
                       onChange={e => setTravelerSearch(e.target.value)}
                       placeholder="Search traveler..."
-                      className="pl-8 pr-3 py-2 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] outline-none focus:border-[#163E2B] w-44"
+                      className="w-full h-11 sm:h-9 pl-8 pr-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] outline-none focus:border-[#163E2B]"
                     />
                   </div>
 
@@ -689,7 +729,7 @@ export default function TripInventory() {
                   className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                     travelerFilter === 'all'
                       ? 'bg-[#163E2B] text-[#FDFBF7] font-semibold shadow-2xs'
-                      : 'bg-[#F7F3EA] text-[#2F4C3D] hover:text-[#163E2B]'
+                      : 'bg-[#F5EFE4] text-[#5C584F] hover:text-[#163E2B]'
                   }`}
                 >
                   All ({selectedExperience.matchedTravelers.length})
@@ -700,7 +740,7 @@ export default function TripInventory() {
                   className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                     travelerFilter === 'confirmed'
                       ? 'bg-[#163E2B] text-[#FDFBF7] font-semibold shadow-2xs'
-                      : 'bg-[#F7F3EA] text-[#2F4C3D] hover:text-[#163E2B]'
+                      : 'bg-[#F5EFE4] text-[#5C584F] hover:text-[#163E2B]'
                   }`}
                 >
                   Confirmed ({selectedExperience.matchedTravelers.filter(c => (c.status || '').toLowerCase().includes('confirm')).length})
@@ -711,7 +751,7 @@ export default function TripInventory() {
                   className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                     travelerFilter === 'past'
                       ? 'bg-[#163E2B] text-[#FDFBF7] font-semibold shadow-2xs'
-                      : 'bg-[#F7F3EA] text-[#2F4C3D] hover:text-[#163E2B]'
+                      : 'bg-[#F5EFE4] text-[#5C584F] hover:text-[#163E2B]'
                   }`}
                 >
                   Past Travelers ({selectedExperience.matchedTravelers.filter(c => (c.status || '').toLowerCase().includes('past')).length})
@@ -722,7 +762,7 @@ export default function TripInventory() {
                   className={`px-3 py-1 rounded-lg font-medium transition-all cursor-pointer ${
                     travelerFilter === 'leads'
                       ? 'bg-[#163E2B] text-[#FDFBF7] font-semibold shadow-2xs'
-                      : 'bg-[#F7F3EA] text-[#2F4C3D] hover:text-[#163E2B]'
+                      : 'bg-[#F5EFE4] text-[#5C584F] hover:text-[#163E2B]'
                   }`}
                 >
                   Leads / In Talks ({selectedExperience.matchedTravelers.filter(c => !(c.status || '').toLowerCase().includes('confirm') && !(c.status || '').toLowerCase().includes('past')).length})
@@ -816,7 +856,7 @@ export default function TripInventory() {
               <div className="hidden sm:block overflow-x-auto border border-[#E2D9C8] rounded-xl">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E6DFD1] text-[11px] font-medium text-[#6B8074] bg-[#FDFBF7]">
+                    <tr className="border-b border-[#E2D9C8] text-[11px] font-medium text-[#5C584F] bg-[#FDFBF7]">
                       <th className="py-2.5 px-4 font-medium">Traveler</th>
                       <th className="py-2.5 px-4 font-medium">Status</th>
                       <th className="py-2.5 px-4 font-medium">Dates</th>
@@ -825,10 +865,10 @@ export default function TripInventory() {
                       <th className="py-2.5 px-4 text-right font-medium">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E6DFD1]">
+                  <tbody className="divide-y divide-[#E2D9C8]">
                     {displayedExpTravelers.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-xs text-[#6B8074]">
+                        <td colSpan={6} className="py-8 text-center text-xs text-[#5C584F]">
                           No travelers match this filter.
                         </td>
                       </tr>
@@ -851,7 +891,7 @@ export default function TripInventory() {
                               >
                                 {cust.name}
                               </span>
-                              <span className="text-[#6B8074] text-[11px] block">
+                              <span className="text-[#5C584F] text-[11px] block">
                                 {cust.group_size || 1} pax · {cust.email || cust.phone || 'Direct'}
                               </span>
                             </td>
@@ -859,16 +899,16 @@ export default function TripInventory() {
                             <td className="py-3.5 px-4">
                               <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
                                 String(cust.status || '').toLowerCase().includes('confirm')
-                                  ? 'bg-[#E8F0EC] text-[#163E2B]'
+                                  ? 'bg-[#F5EFE4] text-[#163E2B]'
                                   : (String(cust.status || '').toLowerCase().includes('past')
-                                      ? 'bg-[#F7F3EA] text-[#2F4C3D]'
+                                      ? 'bg-[#F5EFE4] text-[#5C584F]'
                                       : 'bg-[#FFEBE7] text-[#FF6F59]')
                               }`}>
                                 {cust.status}
                               </span>
                             </td>
 
-                            <td className="py-3.5 px-4 text-[#6B8074] text-[11px] whitespace-nowrap">
+                            <td className="py-3.5 px-4 text-[#5C584F] text-[11px] whitespace-nowrap">
                               {cust.travel_start_date ? (
                                 `${cust.travel_start_date}${cust.travel_end_date ? ` to ${cust.travel_end_date}` : ''}`
                               ) : (
@@ -927,7 +967,7 @@ export default function TripInventory() {
                                   <span>Settle</span>
                                 </button>
                               ) : (
-                                <span className="text-[11px] text-[#6B8074] font-medium">
+                                <span className="text-[11px] text-[#5C584F] font-medium">
                                   Complete
                                 </span>
                               )}
@@ -947,18 +987,18 @@ export default function TripInventory() {
             <div key="logistics" className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-tab-enter">
               
               {/* Card 1: Equipment & Gear Inclusions */}
-              <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col gap-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#E6DFD1]">
+              <div className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs flex flex-col gap-4">
+                <div className="flex items-center justify-between pb-3 border-b border-[#E2D9C8]">
                   <div className="flex items-center gap-2">
                     <Mountain size={18} className="text-[#163E2B]" />
                     <h3 className="text-sm font-semibold text-[#163E2B]">Standard Route Inclusions</h3>
                   </div>
-                  <span className="text-[10px] font-bold text-[#163E2B] bg-[#E8F0EC] px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] font-bold text-[#163E2B] bg-[#F5EFE4] px-2 py-0.5 rounded-full">
                     Verified Standard
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-2.5 text-xs text-[#2F4C3D]">
+                <div className="flex flex-col gap-2.5 text-xs text-[#5C584F]">
                   {[
                     'Certified Mountaineering / Ski Lead Guides & Camp Staff',
                     'Regional Forest Clearance & National Park Entry Permits',
@@ -968,7 +1008,7 @@ export default function TripInventory() {
                     'Emergency First-Aid Kit, Pulse Oximeter, and Portable Oxygen Cylinder'
                   ].map((item, idx) => (
                     <div key={idx} className="flex items-start gap-2.5">
-                      <div className="w-4 h-4 rounded-full bg-[#E8F0EC] text-[#163E2B] flex items-center justify-center shrink-0 mt-0.5">
+                      <div className="w-4 h-4 rounded-full bg-[#F5EFE4] text-[#163E2B] flex items-center justify-center shrink-0 mt-0.5">
                         <Check size={11} strokeWidth={3} />
                       </div>
                       <span className="leading-relaxed">{item}</span>
@@ -978,9 +1018,9 @@ export default function TripInventory() {
               </div>
 
               {/* Card 2: Regulatory Protocols & Operational Notes */}
-              <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col justify-between gap-4">
+              <div className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs flex flex-col justify-between gap-4">
                 <div>
-                  <div className="flex items-center justify-between pb-3 border-b border-[#E6DFD1] mb-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#E2D9C8] mb-4">
                     <div className="flex items-center gap-2">
                       <ShieldCheck size={18} className="text-[#163E2B]" />
                       <h3 className="text-sm font-semibold text-[#163E2B]">Regulatory Clearances & Safety</h3>
@@ -990,20 +1030,20 @@ export default function TripInventory() {
                     </span>
                   </div>
 
-                  <p className="text-xs text-[#2F4C3D] leading-relaxed mb-4">
+                  <p className="text-xs text-[#5C584F] leading-relaxed mb-4">
                     Operating strictly under National Park & Forest Department regulations. Includes mandatory baton check-ins, local ranger registration, and strict Leave-No-Trace (LNT) mountain protocol.
                   </p>
 
-                  <div className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#E6DFD1] text-xs">
+                  <div className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8] text-xs">
                     <span className="font-semibold text-[#163E2B] block mb-1">Operational Schedule Briefing:</span>
-                    <p className="text-[#6B8074] text-[11px] leading-relaxed">
+                    <p className="text-[#5C584F] text-[11px] leading-relaxed">
                       {selectedExperience.notes || 'Standard expedition itinerary with zero route alterations. Acclimatization schedules enforced at all high-altitude camps.'}
                     </p>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#E6DFD1] flex items-center justify-between">
-                  <span className="text-[11px] text-[#6B8074]">Managed via Olixora Operations</span>
+                <div className="pt-3 border-t border-[#E2D9C8] flex items-center justify-between">
+                  <span className="text-[11px] text-[#5C584F]">Managed via Olixora Operations</span>
                   <button
                     type="button"
                     onClick={() => handleOpenEditModal(selectedExperience)}
@@ -1104,15 +1144,15 @@ export default function TripInventory() {
               ))}
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="relative">
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="relative w-full sm:w-52">
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search route name..."
-                  className="pl-8 pr-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs text-[#163E2B] placeholder:text-[#8C857B] focus:outline-none focus:border-[#163E2B] shadow-2xs w-48"
+                  className="w-full h-11 sm:h-9 pl-8 pr-3 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs text-[#163E2B] placeholder:text-[#8C857B] focus:outline-none focus:border-[#163E2B] shadow-2xs"
                 />
               </div>
             </div>
@@ -1196,7 +1236,7 @@ export default function TripInventory() {
                           <span className="font-semibold text-[#163E2B] block group-hover:text-[#163E2B] transition-colors">
                             {exp.name}
                           </span>
-                          <span className="text-[#5C584F] text-[11px]">{exp.days || 6} days · Himalayas</span>
+                          <span className="text-[#5C584F] text-[11px]">{exp.days || 6} days · {exp.product_category || 'Expedition'}</span>
                         </td>
                         <td className="py-3.5 px-4 text-[#5C584F]">
                           {exp.product_category || 'Trek'}
@@ -1271,7 +1311,7 @@ export default function TripInventory() {
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. Pangarchula Peak Trek"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
+                  className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                 />
               </div>
 
@@ -1281,7 +1321,7 @@ export default function TripInventory() {
                   <select
                     value={formData.product_category}
                     onChange={e => setFormData({ ...formData, product_category: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] text-xs text-[#163E2B] outline-none focus:border-[#163E2B] bg-[#FDFBF7] cursor-pointer"
+                    className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] text-xs text-[#163E2B] outline-none focus:border-[#163E2B] bg-[#FDFBF7] cursor-pointer"
                   >
                     <option value="Trek">Trek</option>
                     <option value="Expedition">Expedition</option>
@@ -1296,7 +1336,7 @@ export default function TripInventory() {
                     min="1"
                     value={formData.days}
                     onChange={e => setFormData({ ...formData, days: parseInt(e.target.value) || 1, nights: Math.max(0, (parseInt(e.target.value) || 1) - 1) })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
               </div>
