@@ -49,6 +49,7 @@ import {
   deleteInvoiceByUrl 
 } from '../services/api';
 import { useDialog } from '../Store';
+import { useViewportTier, useBodyScrollLock } from '../hooks/useMobileViewport';
 import InvoiceGenerator, { BOOKING_TYPES, TIER_OPTIONS } from '../components/InvoiceGenerator';
 import CampaignComposerModal from '../components/CampaignComposerModal';
 import { 
@@ -111,6 +112,9 @@ export default function Customer360({ defaultView = 'all' }) {
   // Robust Export Dropdown State
   const [isExportMenuOpen, setIsExportMenuOpen] = useState(false);
   const exportMenuRef = useRef(null);
+
+  const { isDesktop } = useViewportTier();
+  useBodyScrollLock(isModalOpen || (!isDesktop && Boolean(selectedEnquiry)));
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -1166,10 +1170,10 @@ export default function Customer360({ defaultView = 'all' }) {
 
                 {/* Identity & Quick Status */}
                 <div>
-                  <h3 className="text-2xl font-serif font-bold text-[#163E2B] tracking-tight leading-snug">
+                  <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#163E2B] tracking-tight leading-snug break-words">
                     {selectedEnquiry.name}
                   </h3>
-                  <div className="flex items-center justify-between gap-2 mt-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
                     <span className="text-[11px] font-mono text-[#8C857B]">
                       ID: {String(selectedEnquiry.id).slice(0, 8)}
                     </span>
@@ -1213,7 +1217,7 @@ export default function Customer360({ defaultView = 'all' }) {
                       <span className="font-medium text-[#163E2B]">{selectedEnquiry.group_size || 1} Pax · {selectedEnquiry.lead_source || 'Direct'}</span>
                     </div>
                   </div>
-                  <div className="text-[11px] pt-1 border-t border-[#E2D9C8]/70 flex items-center justify-between">
+                  <div className="text-[11px] pt-1.5 border-t border-[#E2D9C8]/70 flex flex-wrap items-center justify-between gap-1.5">
                     <span className="text-[#8C857B]">Travel window:</span>
                     {selectedEnquiry.travel_start_date ? (
                       <span className="font-mono font-medium text-[#163E2B]">
@@ -1346,14 +1350,17 @@ export default function Customer360({ defaultView = 'all' }) {
                 {dossierContent}
               </aside>
 
-              {/* Mobile Responsive Slide-Up Sheet */}
-              <div className="lg:hidden fixed inset-0 z-50 flex items-end justify-center">
-                <div className="modal-backdrop animate-backdrop-fade" onClick={() => setSelectedEnquiry(null)} />
-                <div className="relative w-full max-h-[90dvh] bg-[#FFFFFF] rounded-t-3xl border-t border-[#E2D9C8] px-4 pt-2.5 pb-8 overflow-y-auto z-10 animate-modal-sheet safe-bottom shadow-2xl">
-                  <div className="w-10 h-1 rounded-full bg-[#E2D9C8] mx-auto mb-3" />
-                  {dossierContent}
-                </div>
-              </div>
+              {/* Mobile Responsive Slide-Up Sheet (Portaled to body to escape animate-tab-enter transform block) */}
+              {createPortal(
+                <div className="lg:hidden fixed inset-0 z-[80] flex items-end justify-center">
+                  <div className="fixed inset-0 bg-[#163E2B]/55 backdrop-blur-sm animate-backdrop-fade" onClick={() => setSelectedEnquiry(null)} />
+                  <div className="relative w-full max-h-[90dvh] bg-[#FFFFFF] rounded-t-3xl border-t border-[#E2D9C8] px-4 pt-3 pb-7 overflow-y-auto z-10 animate-modal-sheet safe-bottom shadow-2xl">
+                    <div className="w-10 h-1 rounded-full bg-[#E2D9C8] mx-auto mb-3 shrink-0" />
+                    {dossierContent}
+                  </div>
+                </div>,
+                document.body
+              )}
             </>
           );
         })()}
