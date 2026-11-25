@@ -1664,32 +1664,32 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-0 sm:p-4 overflow-hidden">
       {/* Backdrop with Frosted Glass Fade */}
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-md animate-backdrop-fade" onClick={onClose} />
+      <div className="fixed inset-0 bg-[#163E2B]/60 backdrop-blur-md animate-backdrop-fade" onClick={onClose} />
 
       {/* Main Studio Container: Mobile Native Bottom-Sheet Slide Up / Desktop Spring Pop */}
-      <div className="relative w-full max-w-7xl h-[94dvh] sm:h-[95vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border-0 sm:border border-[#EBECEB] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
+      <div className="relative w-full max-w-7xl h-[94dvh] sm:h-[95vh] bg-[#FFFDF9] rounded-t-3xl sm:rounded-3xl shadow-2xl border-0 sm:border border-[#E6DFD1] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop my-auto">
         
         {/* ─── 1. TOP APP BAR ─── */}
-        <div className="flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-[#EBECEB] bg-[#FAFBFA] shrink-0">
+        <div className="flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-[#E6DFD1] bg-[#F7F3EA] shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#1E5338] text-white flex items-center justify-center shadow-xs shrink-0">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shadow-xs shrink-0">
               <FileText size={16} />
             </div>
             <div>
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-[#111827]">Invoice Studio</h2>
-                <span className="text-[9px] sm:text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-[#EAF3ED] text-[#1E5338] font-mono">
+                <h2 className="text-sm sm:text-base font-bold text-[#163E2B]">Invoice Studio</h2>
+                <span className="text-[9px] sm:text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-[#E8F0EC] text-[#163E2B] font-mono">
                   Canva Engine
                 </span>
               </div>
-              <p className="text-[11px] text-[#6B7280] hidden md:block">
+              <p className="text-[11px] text-[#6B8074] hidden md:block">
                 Pixel-matched vector recreation with official brand logo, digital signature, and automated settlement.
               </p>
             </div>
           </div>
 
           {/* Center Mode Switcher (Test Sandbox vs Live Production) */}
-          <div className="hidden sm:flex items-center bg-[#E5E7EB]/60 p-1 rounded-xl text-xs font-semibold">
+          <div className="hidden sm:flex items-center bg-[#E6DFD1]/60 p-1 rounded-xl text-xs font-semibold">
             <button
               type="button"
               onClick={() => {
@@ -1703,8 +1703,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               }}
               className={`px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeMode === 'test'
-                  ? 'bg-white text-[#1E5338] shadow-xs font-bold'
-                  : 'text-[#6B7280] hover:text-[#111827]'
+                  ? 'bg-[#FFFDF9] text-[#163E2B] shadow-xs font-bold'
+                  : 'text-[#6B8074] hover:text-[#163E2B]'
               }`}
             >
               <FlaskConical size={13} />
@@ -1723,8 +1723,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               }}
               className={`px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeMode === 'live'
-                  ? 'bg-white text-[#1E5338] shadow-xs font-bold'
-                  : 'text-[#6B7280] hover:text-[#111827]'
+                  ? 'bg-[#FFFDF9] text-[#163E2B] shadow-xs font-bold'
+                  : 'text-[#6B8074] hover:text-[#163E2B]'
               }`}
             >
               <CheckCircle2 size={13} />
@@ -1734,7 +1734,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
           <button
             onClick={onClose}
-            className="p-1.5 sm:p-2 rounded-xl text-[#9CA3AF] hover:text-[#111827] hover:bg-[#F3F4F6] transition-colors cursor-pointer"
+            className="p-1.5 sm:p-2 rounded-xl text-[#6B8074] hover:text-[#163E2B] hover:bg-[#F7F3EA] transition-colors cursor-pointer"
             title="Close Invoice Studio"
           >
             <X size={18} />
@@ -1743,42 +1743,42 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
         {/* ─── 2. SANDBOX / LIVE ALERT BANNER ─── */}
         {activeMode === 'test' ? (
-          <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-amber-50/80 border-b border-amber-200/80 text-[11px] sm:text-[11.5px] text-amber-900 flex items-center justify-between shrink-0">
+          <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-[#FFEBE7] border-b border-[#FF6F59]/35 text-[11px] sm:text-[11.5px] text-[#163E2B] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-[#FF6F59] shrink-0" />
               <span className="font-semibold">Test Sandbox:</span>
               <span className="truncate">
                 Downloads are local. Zero DB records modified.
               </span>
             </div>
-            <div className="text-[10px] sm:text-[11px] font-mono text-amber-800 hidden sm:block shrink-0">
+            <div className="text-[10px] sm:text-[11px] font-mono text-[#163E2B] hidden sm:block shrink-0">
               ID: {formData.invoiceId}
             </div>
           </div>
         ) : (
-          <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-emerald-50/80 border-b border-emerald-200/80 text-[11px] sm:text-[11.5px] text-emerald-900 flex items-center justify-between shrink-0">
+          <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-[#FFEBE7] border-b border-[#FF6F59]/35 text-[11px] sm:text-[11.5px] text-[#163E2B] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-[#FF6F59] shrink-0" />
               <span className="font-semibold">Live Mode:</span>
               <span className="truncate">
                 Saves <strong>{formData.invoiceId}</strong> to <strong>{formData.customerName}</strong>.
               </span>
             </div>
-            <div className="text-[10px] sm:text-[11px] font-mono text-emerald-800 font-semibold hidden sm:block shrink-0">
+            <div className="text-[10px] sm:text-[11px] font-mono text-[#163E2B] font-semibold hidden sm:block shrink-0">
               ID: {formData.invoiceId}
             </div>
           </div>
         )}
 
         {/* Mobile Studio Mode Switcher (Major E-commerce & Mobile App Pattern) */}
-        <div className="lg:hidden px-3 py-2 bg-white border-b border-[#EBECEB] flex items-center gap-2 shrink-0">
+        <div className="lg:hidden px-3 py-2 bg-[#FFFDF9] border-b border-[#E6DFD1] flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setMobileStudioTab('edit')}
             className={`tab-pill flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
               mobileStudioTab === 'edit'
-                ? 'bg-[#1E5338] text-white shadow-xs'
-                : 'bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827]'
+                ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
+                : 'bg-[#F7F3EA] text-[#2F4C3D] hover:text-[#163E2B]'
             }`}
           >
             <Sliders size={13} />
@@ -1789,13 +1789,13 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             onClick={() => setMobileStudioTab('preview')}
             className={`tab-pill flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
               mobileStudioTab === 'preview'
-                ? 'bg-[#1E5338] text-white shadow-xs'
-                : 'bg-[#F3F4F6] text-[#4B5563] hover:text-[#111827]'
+                ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
+                : 'bg-[#F7F3EA] text-[#2F4C3D] hover:text-[#163E2B]'
             }`}
           >
             <Eye size={13} />
             <span>A4 Preview</span>
-            <span className={`text-[9px] px-1.5 py-0.2 rounded font-mono transition-colors ${mobileStudioTab === 'preview' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`}>
+            <span className={`text-[9px] px-1.5 py-0.2 rounded font-mono transition-colors ${mobileStudioTab === 'preview' ? 'bg-[#FFFDF9]/20 text-[#FDFBF7]' : 'bg-[#FFEBE7] text-[#163E2B]'}`}>
               Vector
             </span>
           </button>
@@ -1805,20 +1805,20 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
           
           {/* LEFT: CONFIGURATION SIDEBAR */}
-          <div className={`w-full lg:w-[390px] bg-[#FAFBFA] border-r border-[#EBECEB] overflow-y-auto p-4 sm:p-5 space-y-5 shrink-0 ${mobileStudioTab === 'edit' ? 'block animate-tab-enter' : 'hidden lg:block'}`}>
+          <div className={`w-full lg:w-[390px] bg-[#F7F3EA] border-r border-[#E6DFD1] overflow-y-auto p-4 sm:p-5 space-y-5 shrink-0 ${mobileStudioTab === 'edit' ? 'block animate-tab-enter' : 'hidden lg:block'}`}>
             
             {/* Quick Traveler Picker */}
             <div className="space-y-1.5">
-              <label className="text-[11px] font-semibold text-[#374151] flex items-center justify-between">
+              <label className="text-[11px] font-semibold text-[#2F4C3D] flex items-center justify-between">
                 <span>Select test subject</span>
-                <span className="text-[10px] text-[#1E5338] font-semibold cursor-pointer hover:underline" onClick={() => handleSelectCustomer('sample_canva')}>
+                <span className="text-[10px] text-[#163E2B] font-semibold cursor-pointer hover:underline" onClick={() => handleSelectCustomer('sample_canva')}>
                   Reset Canva Sample
                 </span>
               </label>
               <select
                 value={selectedCustomerId}
                 onChange={e => handleSelectCustomer(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-white text-xs font-medium text-[#111827] focus:border-[#1E5338] focus:ring-4 focus:ring-[#1E5338]/10 transition-all outline-none cursor-pointer shadow-2xs"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs font-medium text-[#163E2B] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none cursor-pointer shadow-2xs"
               >
                 <option value="sample_canva">Canva Sample: Rushi Patel (Kedarkantha Trek)</option>
                 {customers && customers.map(c => (
@@ -1830,64 +1830,64 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             </div>
 
             {/* Section A: Traveler Identity */}
-            <div className="space-y-3 pt-2 border-t border-[#EBECEB]">
-              <div className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
-                <User size={13} className="text-[#1E5338]" />
+            <div className="space-y-3 pt-2 border-t border-[#E6DFD1]">
+              <div className="text-xs font-semibold text-[#163E2B] flex items-center gap-1.5">
+                <User size={13} className="text-[#163E2B]" />
                 <span>01. Traveler identity</span>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Full Name</label>
+                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Full Name</label>
                 <input
                   type="text"
                   value={formData.customerName}
                   onChange={e => setFormData({ ...formData, customerName: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Email</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Email</label>
                   <input
                     type="email"
                     value={formData.customerEmail}
                     onChange={e => setFormData({ ...formData, customerEmail: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Phone / WhatsApp</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Phone / WhatsApp</label>
                   <input
                     type="text"
                     value={formData.customerPhone}
                     onChange={e => setFormData({ ...formData, customerPhone: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Party Size Display</label>
+                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Party Size Display</label>
                 <input
                   type="text"
                   value={formData.partySizeText}
                   onChange={e => setFormData({ ...formData, partySizeText: e.target.value })}
                   placeholder="e.g. 1 PERSON (SOLO)"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                 />
               </div>
             </div>
 
             {/* Section B: Expedition Logistics */}
-            <div className="space-y-3 pt-2 border-t border-[#EBECEB]">
-              <div className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
-                <Compass size={13} className="text-[#1E5338]" />
+            <div className="space-y-3 pt-2 border-t border-[#E6DFD1]">
+              <div className="text-xs font-semibold text-[#163E2B] flex items-center gap-1.5">
+                <Compass size={13} className="text-[#163E2B]" />
                 <span>02. Expedition logistics</span>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Expedition Banner Title</label>
+                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Expedition Banner Title</label>
                 <input
                   type="text"
                   value={formData.expeditionName}
@@ -1901,17 +1901,17 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     }));
                   }}
                   placeholder="e.g. Basic Ski Course – Gulmarg"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs font-bold text-[#111827] focus:border-[#1E5338] outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs font-bold text-[#163E2B] focus:border-[#163E2B] outline-none"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-semibold text-[#4B5563]">Line Item Description</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D]">Line Item Description</label>
                   <button
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, packageDesc: prev.expeditionName, autoSyncDesc: true }))}
-                    className="text-[10px] text-[#1E5338] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] text-[#163E2B] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                     title="Sync with Banner Title"
                   >
                     <RefreshCw size={10} />
@@ -1923,30 +1923,30 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   value={formData.packageDesc}
                   onChange={e => setFormData({ ...formData, packageDesc: e.target.value, autoSyncDesc: false })}
                   placeholder="e.g. Basic Ski Course – Gulmarg (9D/8N Training Plan)"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                 />
-                <p className="text-[10px] text-[#9CA3AF] mt-0.5">
+                <p className="text-[10px] text-[#6B8074] mt-0.5">
                   Reflected in the financial line items table under Expedition Description.
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Category Badge</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Category Badge</label>
                   <input
                     type="text"
                     value={formData.expeditionBadge}
                     onChange={e => setFormData({ ...formData, expeditionBadge: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Duration Box</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Duration Box</label>
                   <input
                     type="text"
                     value={formData.durationBadge}
                     onChange={e => setFormData({ ...formData, durationBadge: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                   />
                 </div>
               </div>
@@ -1954,7 +1954,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               {/* Booking Type & Tier Options */}
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Booking Type</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Booking Type</label>
                   <select
                     value={formData.bookingType}
                     onChange={e => {
@@ -1965,7 +1965,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                         operationalSchedule: prev.autoSyncNote ? getSmartOperationalNote(prev.expeditionName, bt, prev.selectedTier) : prev.operationalSchedule
                       }));
                     }}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none cursor-pointer"
                   >
                     {BOOKING_TYPES.map(bt => (
                       <option key={bt.value} value={bt.value}>{bt.label}</option>
@@ -1973,7 +1973,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Course Tier</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Course Tier</label>
                   <select
                     value={formData.selectedTier}
                     onChange={e => {
@@ -1984,7 +1984,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                         operationalSchedule: prev.autoSyncNote ? getSmartOperationalNote(prev.expeditionName, prev.bookingType, tier) : prev.operationalSchedule
                       }));
                     }}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none cursor-pointer font-medium"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none cursor-pointer font-medium"
                   >
                     {TIER_OPTIONS.map(to => (
                       <option key={to.value} value={to.value}>{to.label}</option>
@@ -1995,8 +1995,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
               {/* Live Tier Pill Preview */}
               {formData.selectedTier && formData.selectedTier !== 'None' && (
-                <div className="p-2.5 rounded-xl bg-white border border-[#E5E7EB] flex items-center justify-between shadow-2xs">
-                  <span className="text-[10.5px] font-medium text-[#6B7280]">Active Tier Pill:</span>
+                <div className="p-2.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] flex items-center justify-between shadow-2xs">
+                  <span className="text-[10.5px] font-medium text-[#6B8074]">Active Tier Pill:</span>
                   <span 
                     style={{
                       backgroundColor: TIER_OPTIONS.find(t => t.value === formData.selectedTier)?.bg,
@@ -2015,14 +2015,14 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               )}
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Pickup / Transit Hub</label>
+                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Pickup / Transit Hub</label>
                 <input
                   type="text"
                   list="transit-hubs-options"
                   value={formData.pickupLocation}
                   onChange={e => setFormData({ ...formData, pickupLocation: e.target.value })}
                   placeholder="e.g. DEHRADUN / DEHRADUN"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                 />
                 <datalist id="transit-hubs-options">
                   {(settings?.transit_hubs || [
@@ -2038,15 +2038,15 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               </div>
 
               {/* Rendezvous Date & Due Date Synchronization */}
-              <div className="p-3 rounded-xl bg-white border border-[#E5E7EB] space-y-2">
+              <div className="p-3 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-semibold text-[#374151]">Rendezvous Date</label>
-                  <label className="flex items-center gap-1.5 text-[11px] text-[#6B7280] cursor-pointer">
+                  <label className="text-[11px] font-semibold text-[#2F4C3D]">Rendezvous Date</label>
+                  <label className="flex items-center gap-1.5 text-[11px] text-[#6B8074] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={formData.rendezvousTbc}
                       onChange={e => setFormData({ ...formData, rendezvousTbc: e.target.checked })}
-                      className="rounded border-[#D1D5DB] text-[#1E5338] focus:ring-[#1E5338]"
+                      className="rounded border-[#D4CBB8] text-[#163E2B] focus:ring-[#163E2B]"
                     />
                     <span>Unscheduled / TBC</span>
                   </label>
@@ -2057,13 +2057,13 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   disabled={formData.rendezvousTbc}
                   value={formData.rendezvousDate}
                   onChange={e => setFormData({ ...formData, rendezvousDate: e.target.value })}
-                  className={`w-full px-3 py-2 rounded-xl border border-[#E5E7EB] text-xs text-[#111827] ${
-                    formData.rendezvousTbc ? 'bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed' : 'bg-white'
+                  className={`w-full px-3 py-2 rounded-xl border border-[#E6DFD1] text-xs text-[#163E2B] ${
+                    formData.rendezvousTbc ? 'bg-[#F7F3EA] text-[#6B8074] cursor-not-allowed' : 'bg-[#FFFDF9]'
                   }`}
                   placeholder="e.g. 30th Nov, 2026."
                 />
 
-                <div className="text-[10.5px] text-[#1E5338] font-medium pt-1 flex items-center gap-1">
+                <div className="text-[10.5px] text-[#163E2B] font-medium pt-1 flex items-center gap-1">
                   <CheckCircle2 size={12} />
                   <span>Due Date strictly matches: <strong>{dueDateDisplay}</strong></span>
                 </div>
@@ -2072,75 +2072,75 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             </div>
 
             {/* Section C: Financials & Settlement */}
-            <div className="space-y-3 pt-2 border-t border-[#EBECEB]">
-              <div className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
-                <DollarSign size={13} className="text-[#1E5338]" />
+            <div className="space-y-3 pt-2 border-t border-[#E6DFD1]">
+              <div className="text-xs font-semibold text-[#163E2B] flex items-center gap-1.5">
+                <DollarSign size={13} className="text-[#163E2B]" />
                 <span>03. Pricing &amp; settlement (₹ INR)</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Pax Count</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Pax Count</label>
                   <input
                     type="number"
                     min="1"
                     value={formData.pax}
                     onChange={e => setFormData({ ...formData, pax: parseInt(e.target.value) || 1 })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Price PP (₹)</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Price PP (₹)</label>
                   <input
                     type="number"
                     min="0"
                     value={formData.pricePerPax}
                     onChange={e => setFormData({ ...formData, pricePerPax: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Discount Applied (₹)</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Discount Applied (₹)</label>
                   <input
                     type="number"
                     min="0"
                     value={formData.discount}
                     onChange={e => setFormData({ ...formData, discount: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Advance Collected (₹)</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Advance Collected (₹)</label>
                   <input
                     type="number"
                     min="0"
                     value={formData.advancePaid}
                     onChange={e => setFormData({ ...formData, advancePaid: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                   />
                 </div>
               </div>
 
               {/* Settlement summary readout */}
-              <div className="p-3 rounded-xl bg-white border border-[#E5E7EB] space-y-1.5 text-xs">
-                <div className="flex justify-between text-[#6B7280]">
+              <div className="p-3 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] space-y-1.5 text-xs">
+                <div className="flex justify-between text-[#6B8074]">
                   <span>Package Total:</span>
-                  <span className="font-semibold text-[#111827]">{formatINR(packageTotal)}</span>
+                  <span className="font-semibold text-[#163E2B]">{formatINR(packageTotal)}</span>
                 </div>
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between text-[#163E2B]">
                   <span>Discount Applied:</span>
                   <span className="font-semibold">- {formatINR(formData.discount)}</span>
                 </div>
-                <div className="flex justify-between text-emerald-700">
+                <div className="flex justify-between text-[#163E2B]">
                   <span>Advance Paid:</span>
                   <span className="font-semibold">- {formatINR(formData.advancePaid)}</span>
                 </div>
-                <div className="flex justify-between pt-1 border-t border-[#EBECEB] font-bold">
-                  <span className="text-[#111827]">Balance Payable:</span>
-                  <span className={remainingDue > 0 ? 'text-[#054E2B]' : 'text-emerald-700'}>
+                <div className="flex justify-between pt-1 border-t border-[#E6DFD1] font-bold">
+                  <span className="text-[#163E2B]">Balance Payable:</span>
+                  <span className={remainingDue > 0 ? 'text-[#163E2B]' : 'text-[#163E2B]'}>
                     {formatINR(remainingDue)}
                   </span>
                 </div>
@@ -2149,10 +2149,10 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             </div>
 
             {/* Section D: Operational Schedule & Legal Terms */}
-            <div className="space-y-3 pt-2 border-t border-[#EBECEB]">
+            <div className="space-y-3 pt-2 border-t border-[#E6DFD1]">
               <div className="flex items-center justify-between">
-                <div className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
-                  <FileText size={13} className="text-[#1E5338]" />
+                <div className="text-xs font-semibold text-[#163E2B] flex items-center gap-1.5">
+                  <FileText size={13} className="text-[#163E2B]" />
                   <span>04. Operational notes &amp; terms</span>
                 </div>
                 <button
@@ -2165,7 +2165,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     }));
                   }}
                   title="Re-generate smart note based on trip title and booking type"
-                  className="text-[10.5px] font-medium text-[#1E5338] hover:text-[#143E2A] flex items-center gap-1 px-2 py-0.5 rounded-md hover:bg-emerald-50 transition-colors cursor-pointer"
+                  className="text-[10.5px] font-medium text-[#163E2B] hover:text-[#0F2B1D] flex items-center gap-1 px-2 py-0.5 rounded-md hover:bg-[#FFEBE7] transition-colors cursor-pointer"
                 >
                   <Sparkles size={11} />
                   <span>Reformulate</span>
@@ -2174,7 +2174,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
               {/* Preset Selector */}
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Operational Note Preset</label>
+                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Operational Note Preset</label>
                 <select
                   onChange={e => {
                     const presetId = e.target.value;
@@ -2188,7 +2188,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                       }
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none cursor-pointer"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none cursor-pointer"
                 >
                   {OPERATIONAL_PRESETS.map(preset => (
                     <option key={preset.id} value={preset.id}>
@@ -2200,7 +2200,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
               {/* Auto Sync Toggle */}
               <div className="flex items-center justify-between px-1">
-                <label className="flex items-center gap-1.5 text-[11px] text-[#4B5563] cursor-pointer">
+                <label className="flex items-center gap-1.5 text-[11px] text-[#2F4C3D] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.autoSyncNote}
@@ -2214,7 +2214,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                           : prev.operationalSchedule
                       }));
                     }}
-                    className="rounded border-[#D1D5DB] text-[#1E5338] focus:ring-[#1E5338]"
+                    className="rounded border-[#D4CBB8] text-[#163E2B] focus:ring-[#163E2B]"
                   />
                   <span>Auto-reformulate when Trip or Booking Type changes</span>
                 </label>
@@ -2222,14 +2222,14 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
               {/* Operational Schedule Textarea */}
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                   Expedition &amp; Operational Schedule (Note)
                 </label>
                 <textarea
                   rows={3}
                   value={formData.operationalSchedule}
                   onChange={e => setFormData({ ...formData, operationalSchedule: e.target.value, autoSyncNote: false })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none leading-relaxed resize-y"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none leading-relaxed resize-y"
                   placeholder="Operational schedule note..."
                 />
               </div>
@@ -2237,14 +2237,14 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               {/* Bespoke Inclusions / Add-Ons (Optional) */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-semibold text-[#4B5563]">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D]">
                     Bespoke Inclusions &amp; Add-On Notes (Optional)
                   </label>
                   {formData.customInclusions && (
                     <button
                       type="button"
                       onClick={() => setFormData({ ...formData, customInclusions: '' })}
-                      className="text-[10px] text-[#6B7280] hover:text-rose-600 transition-colors cursor-pointer"
+                      className="text-[10px] text-[#6B8074] hover:text-[#FF6F59] transition-colors cursor-pointer"
                     >
                       Clear
                     </button>
@@ -2254,10 +2254,10 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   type="text"
                   value={formData.customInclusions || ''}
                   onChange={e => setFormData({ ...formData, customInclusions: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                   placeholder="e.g. Complimentary Microspikes, Private Tent Allocation, Luggage Hold in Dehradun"
                 />
-                <p className="text-[10.5px] text-[#6B7280] mt-1 leading-normal">
+                <p className="text-[10.5px] text-[#6B8074] mt-1 leading-normal">
                   Itemized add-ons highlighted on booking confirmation email and noted on tax invoice. Leave empty if standard.
                 </p>
               </div>
@@ -2265,11 +2265,11 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               {/* Terms & Conditions Textarea */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-semibold text-[#4B5563]">Terms &amp; Conditions</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D]">Terms &amp; Conditions</label>
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, termsConditions: DEFAULT_TERMS_TEXT })}
-                    className="text-[10px] text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                    className="text-[10px] text-[#6B8074] hover:text-[#163E2B] cursor-pointer"
                   >
                     Reset default
                   </button>
@@ -2278,35 +2278,35 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   rows={2}
                   value={formData.termsConditions}
                   onChange={e => setFormData({ ...formData, termsConditions: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none leading-relaxed resize-y"
+                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none leading-relaxed resize-y"
                   placeholder="Terms and conditions..."
                 />
               </div>
             </div>
 
             {/* Section E: Meta */}
-            <div className="space-y-3 pt-2 border-t border-[#EBECEB]">
-              <div className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
-                <Calendar size={13} className="text-[#1E5338]" />
+            <div className="space-y-3 pt-2 border-t border-[#E6DFD1]">
+              <div className="text-xs font-semibold text-[#163E2B] flex items-center gap-1.5">
+                <Calendar size={13} className="text-[#163E2B]" />
                 <span>05. Invoice meta &amp; identifiers</span>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Invoice ID</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Invoice ID</label>
                   <input
                     type="text"
                     value={formData.invoiceId}
                     onChange={e => setFormData({ ...formData, invoiceId: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs font-mono text-[#111827] focus:border-[#1E5338] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs font-mono text-[#163E2B] focus:border-[#163E2B] outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">Invoice Date</label>
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Invoice Date</label>
                   <input
                     type="text"
                     value={formData.invoiceDate}
                     onChange={e => setFormData({ ...formData, invoiceDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E5E7EB] bg-white text-xs text-[#111827] focus:border-[#1E5338] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
                   />
                 </div>
               </div>
@@ -2315,14 +2315,14 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           </div>
 
           {/* RIGHT: LIVE IFRAME PREVIEW CANVAS WITH DOCKED SUB-HEADER */}
-          <div className={`flex-1 bg-[#EBECEB] flex flex-col overflow-hidden border-l border-[#E5E7EB] ${mobileStudioTab === 'preview' ? 'flex animate-tab-enter' : 'hidden lg:flex'}`}>
+          <div className={`flex-1 bg-[#E6DFD1] flex flex-col overflow-hidden border-l border-[#E6DFD1] ${mobileStudioTab === 'preview' ? 'flex animate-tab-enter' : 'hidden lg:flex'}`}>
             
             {/* 1. Dedicated Top Control Bar (Never overlaps the invoice document) */}
-            <div className="px-3 sm:px-5 py-2 sm:py-2.5 bg-white border-b border-[#E5E7EB] flex flex-wrap sm:flex-nowrap items-center justify-between shrink-0 shadow-sm z-10 gap-2">
+            <div className="px-3 sm:px-5 py-2 sm:py-2.5 bg-[#FFFDF9] border-b border-[#E6DFD1] flex flex-wrap sm:flex-nowrap items-center justify-between shrink-0 shadow-sm z-10 gap-2">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <Eye size={15} className="text-[#1E5338]" />
-                <span className="text-xs font-bold text-[#111827] tracking-tight">Invoice Preview</span>
-                <span className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#4B5563] font-mono border border-[#E5E7EB]">
+                <Eye size={15} className="text-[#163E2B]" />
+                <span className="text-xs font-bold text-[#163E2B] tracking-tight">Invoice Preview</span>
+                <span className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md bg-[#F7F3EA] text-[#2F4C3D] font-mono border border-[#E6DFD1]">
                   A4 Vector
                 </span>
               </div>
@@ -2332,7 +2332,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 <button
                   type="button"
                   onClick={() => setPreviewZoom(prev => Math.max(0.3, Number((prev - 0.06).toFixed(2))))}
-                  className="p-1 hover:bg-[#F3F4F6] rounded-md text-[#374151] border border-[#E5E7EB] transition-colors"
+                  className="p-1 hover:bg-[#F7F3EA] rounded-md text-[#2F4C3D] border border-[#E6DFD1] transition-colors"
                   title="Zoom Out"
                 >
                   <ZoomOut size={13} />
@@ -2342,8 +2342,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   onClick={() => setPreviewZoom(0.44)}
                   className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold border transition-all ${
                     previewZoom === 0.44 
-                      ? 'bg-[#1E5338] text-white border-[#1E5338] shadow-sm' 
-                      : 'bg-white hover:bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]'
+                      ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-sm' 
+                      : 'bg-[#FFFDF9] hover:bg-[#F7F3EA] text-[#2F4C3D] border-[#E6DFD1]'
                   }`}
                   title="Fit to mobile/tablet screen"
                 >
@@ -2354,8 +2354,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   onClick={() => setPreviewZoom(0.72)}
                   className={`hidden sm:inline-block px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-all ${
                     previewZoom === 0.72 
-                      ? 'bg-[#1E5338] text-white border-[#1E5338] shadow-sm' 
-                      : 'bg-white hover:bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]'
+                      ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-sm' 
+                      : 'bg-[#FFFDF9] hover:bg-[#F7F3EA] text-[#2F4C3D] border-[#E6DFD1]'
                   }`}
                 >
                   Fit Page (72%)
@@ -2365,8 +2365,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   onClick={() => setPreviewZoom(1.0)}
                   className={`px-2 py-1 rounded-md text-[10px] sm:text-[11px] font-semibold border transition-all ${
                     previewZoom === 1.0 
-                      ? 'bg-[#1E5338] text-white border-[#1E5338] shadow-sm' 
-                      : 'bg-white hover:bg-[#F3F4F6] text-[#374151] border-[#E5E7EB]'
+                      ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-sm' 
+                      : 'bg-[#FFFDF9] hover:bg-[#F7F3EA] text-[#2F4C3D] border-[#E6DFD1]'
                   }`}
                 >
                   100%
@@ -2374,12 +2374,12 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 <button
                   type="button"
                   onClick={() => setPreviewZoom(prev => Math.min(1.4, Number((prev + 0.06).toFixed(2))))}
-                  className="p-1 hover:bg-[#F3F4F6] rounded-md text-[#374151] border border-[#E5E7EB] transition-colors"
+                  className="p-1 hover:bg-[#F7F3EA] rounded-md text-[#2F4C3D] border border-[#E6DFD1] transition-colors"
                   title="Zoom In"
                 >
                   <ZoomIn size={13} />
                 </button>
-                <span className="text-[10px] sm:text-[11px] font-mono text-[#374151] min-w-[32px] text-right font-semibold">
+                <span className="text-[10px] sm:text-[11px] font-mono text-[#2F4C3D] min-w-[32px] text-right font-semibold">
                   {Math.round(previewZoom * 100)}%
                 </span>
               </div>
@@ -2395,7 +2395,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   transformOrigin: 'top center',
                   marginBottom: `${Math.max(0, (1123 * previewZoom) - 1123) + 40}px`
                 }}
-                className="bg-white shadow-2xl rounded-sm border border-[#D1D5DB] transition-transform duration-150 shrink-0"
+                className="bg-[#FFFDF9] shadow-2xl rounded-sm border border-[#D4CBB8] transition-transform duration-150 shrink-0"
               >
                 <iframe
                   ref={iframeRef}
@@ -2411,15 +2411,15 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         </div>
 
         {/* ─── 4. BOTTOM ACTION TOOLBAR (MOBILE THUMB-OPTIMIZED WITH SAFE AREA) ─── */}
-        <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 border-t border-[#EBECEB] bg-white flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0 safe-bottom">
+        <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 border-t border-[#E6DFD1] bg-[#FFFDF9] flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0 safe-bottom">
           <div className="flex items-center justify-between w-full sm:w-auto gap-2 text-xs">
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#EBECEB]">
-              <span className="text-[#6B7280]">Due:</span>
-              <span className="font-bold text-[#054E2B]">{formatINRShort(remainingDue)}</span>
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FDFBF7] border border-[#E6DFD1]">
+              <span className="text-[#6B8074]">Due:</span>
+              <span className="font-bold text-[#163E2B]">{formatINRShort(remainingDue)}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F9FA] border border-[#EBECEB]">
-              <span className="text-[#6B7280]">Status:</span>
-              <span className="font-bold text-emerald-800 truncate max-w-[140px]">{txStatus}</span>
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FDFBF7] border border-[#E6DFD1]">
+              <span className="text-[#6B8074]">Status:</span>
+              <span className="font-bold text-[#163E2B] truncate max-w-[140px]">{txStatus}</span>
             </div>
           </div>
 
@@ -2428,7 +2428,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             <button
               type="button"
               onClick={handleNativePrint}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#E5E7EB] hover:border-[#1E5338]/30 bg-white hover:bg-[#F8FAF9] text-[#374151] hover:text-[#1E5338] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#E6DFD1] hover:border-[#163E2B]/30 bg-[#FFFDF9] hover:bg-[#F7F3EA] text-[#2F4C3D] hover:text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
               title="Print Vector Invoice / Save as PDF"
               aria-label="Print or save as PDF"
             >
@@ -2439,7 +2439,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             <button
               type="button"
               onClick={() => setIsShareModalOpen(true)}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#1E5338]/30 bg-[#EAF3ED]/70 hover:bg-[#EAF3ED] text-[#1E5338] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
+              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl border border-[#163E2B]/30 bg-[#E8F0EC]/70 hover:bg-[#E8F0EC] text-[#163E2B] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
               title="Share Booking Confirmation & Invoice via Hostinger Domain Email"
               aria-label="Share voucher via email"
             >
@@ -2451,7 +2451,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               type="button"
               disabled={isGeneratingPdf}
               onClick={handleGenerateInvoice}
-              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer disabled:opacity-50 group"
+              className="w-9.5 h-9.5 sm:w-10 sm:h-10 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shadow-xs transition-all active:scale-90 cursor-pointer disabled:opacity-50 group"
               title={activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate & Associate Invoice (PDF)' : 'Download Test PDF'}
               aria-label={activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate & Associate Invoice' : 'Download Test PDF'}
             >

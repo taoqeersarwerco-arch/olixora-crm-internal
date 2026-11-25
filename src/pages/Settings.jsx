@@ -567,28 +567,28 @@ export default function Settings({ defaultTab = 'team' }) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-3xl sm:text-4xl font-serif text-[#111827] tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-serif text-[#163E2B] tracking-tight">
               Organization &amp; Standards Hub
             </h1>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono text-[#1E5338] bg-[#EAF3ED] border border-[#1E5338]/25">
+            <span className="px-2 py-0.5 rounded text-[10px] font-mono text-[#163E2B] bg-[#E8F0EC] border border-[#163E2B]/25">
               Operations center
             </span>
           </div>
-          <p className="text-xs text-[#6B7280] mt-1.5 font-normal">
+          <p className="text-xs text-[#6B8074] mt-1.5 font-normal">
             Enterprise administration: team permissions, field leaders, remittance ledgers, and communication gateways.
           </p>
         </div>
 
         {/* Status Indicators Pill */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-[#E5E7EB] text-xs shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span className="text-[#6B7280]">Status:</span>
-            <span className="font-bold text-[#111827]">{dbSyncStatus}</span>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] text-xs shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-[#FF6F59]" />
+            <span className="text-[#6B8074]">Status:</span>
+            <span className="font-bold text-[#163E2B]">{dbSyncStatus}</span>
           </div>
           
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EAF3ED] border border-[#1E5338]/20 text-xs text-[#1E5338] shadow-2xs">
-            <Shield size={13} className="text-[#1E5338]" />
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E8F0EC] border border-[#163E2B]/20 text-xs text-[#163E2B] shadow-2xs">
+            <Shield size={13} className="text-[#163E2B]" />
             <span className="font-semibold text-[11px] truncate max-w-[190px]">
               {currentUser?.email || 'taoqeersarwer.co@gmail.com'}
             </span>
@@ -597,21 +597,21 @@ export default function Settings({ defaultTab = 'team' }) {
       </div>
 
       {/* ── 2. THE 5 OPERATIONAL PILLARS (NAVIGATION TABS) ── */}
-      <div className="flex items-center gap-2 sm:gap-3 text-xs border-b border-[#EBECEB] pb-3 overflow-x-auto no-scrollbar flex-nowrap w-full">
+      <div className="flex items-center gap-2 sm:gap-3 text-xs border-b border-[#E6DFD1] pb-3 overflow-x-auto no-scrollbar flex-nowrap w-full">
         <button
           type="button"
           onClick={() => setActiveTab('team')}
           className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'team'
-              ? 'bg-[#1E5338] text-white shadow-xs'
-              : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
+              ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
+              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#F7F3EA]'
           }`}
         >
           <Users size={14} className="shrink-0" />
           <span className="hidden sm:inline">Team &amp; Access</span>
           <span className="sm:hidden">Team</span>
           <span className={`text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full ${
-            activeTab === 'team' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
+            activeTab === 'team' ? 'bg-[#FFFDF9]/20 text-[#FDFBF7]' : 'bg-[#E8F0EC] text-[#163E2B]'
           }`}>
             {allDisplayMembers.length}
           </span>
@@ -622,15 +622,15 @@ export default function Settings({ defaultTab = 'team' }) {
           onClick={() => setActiveTab('guides')}
           className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'guides'
-              ? 'bg-[#1E5338] text-white shadow-xs'
-              : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
+              ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
+              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#F7F3EA]'
           }`}
         >
           <Award size={14} className="shrink-0" />
           <span className="hidden sm:inline">Mountain Guides</span>
           <span className="sm:hidden">Guides</span>
           <span className={`text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full ${
-            activeTab === 'guides' ? 'bg-white/20 text-white' : 'bg-[#EAF3ED] text-[#1E5338]'
+            activeTab === 'guides' ? 'bg-[#FFFDF9]/20 text-[#FDFBF7]' : 'bg-[#E8F0EC] text-[#163E2B]'
           }`}>
             {mountainGuides.length}
           </span>
@@ -641,8 +641,8 @@ export default function Settings({ defaultTab = 'team' }) {
           onClick={() => setActiveTab('brand')}
           className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'brand'
-              ? 'bg-[#1E5338] text-white shadow-xs'
-              : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
+              ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
+              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#F7F3EA]'
           }`}
         >
           <Compass size={14} className="shrink-0" />
@@ -655,8 +655,8 @@ export default function Settings({ defaultTab = 'team' }) {
           onClick={() => setActiveTab('finance')}
           className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'finance'
-              ? 'bg-[#1E5338] text-white shadow-xs'
-              : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
+              ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
+              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#F7F3EA]'
           }`}
         >
           <CreditCard size={14} className="shrink-0" />
@@ -669,14 +669,14 @@ export default function Settings({ defaultTab = 'team' }) {
           onClick={() => setActiveTab('integrations')}
           className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
             activeTab === 'integrations'
-              ? 'bg-[#1E5338] text-white shadow-xs'
-              : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F3F4F6]'
+              ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
+              : 'text-[#2F4C3D] hover:text-[#163E2B] hover:bg-[#F7F3EA]'
           }`}
         >
           <Plug size={14} className="shrink-0" />
           <span className="hidden sm:inline">Gateways &amp; APIs</span>
           <span className="sm:hidden">Integrations</span>
-          <span className="w-2 h-2 rounded-full bg-[#1E5338]" />
+          <span className="w-2 h-2 rounded-full bg-[#FF6F59]" />
         </button>
       </div>
 
@@ -686,60 +686,60 @@ export default function Settings({ defaultTab = 'team' }) {
           
           {/* Left Column (8 cols): Staff Directory */}
           <div className="lg:col-span-8 space-y-6">
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
+            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                 <div>
-                  <h3 className="text-base font-serif font-bold text-[#111827]">Workspace Staff &amp; Operators</h3>
-                  <p className="text-xs text-[#6B7280]">Authenticated team members managing bookings, dossiers, and dispatch operations.</p>
+                  <h3 className="text-base font-serif font-bold text-[#163E2B]">Workspace Staff &amp; Operators</h3>
+                  <p className="text-xs text-[#6B8074]">Authenticated team members managing bookings, dossiers, and dispatch operations.</p>
                 </div>
                 <div className="relative">
-                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B8074]" />
                   <input
                     type="text"
                     value={memberSearch}
                     onChange={e => setMemberSearch(e.target.value)}
                     placeholder="Search operators..."
-                    className="pl-8 pr-3 py-1.5 rounded-xl border border-[#D1D5DB] text-xs text-[#111827] outline-none focus:border-[#1E5338] w-52"
+                    className="pl-8 pr-3 py-1.5 rounded-xl border border-[#D4CBB8] text-xs text-[#163E2B] outline-none focus:border-[#163E2B] w-52"
                   />
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-[#EBECEB]">
+              <div className="overflow-x-auto rounded-xl border border-[#E6DFD1]">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EBECEB] text-[11px] font-medium text-[#6B7280] bg-[#F9FAFB]">
+                    <tr className="border-b border-[#E6DFD1] text-[11px] font-medium text-[#6B8074] bg-[#F7F3EA]">
                       <th className="py-2.5 px-3.5 font-medium">Operator &amp; email</th>
                       <th className="py-2.5 px-3.5 font-medium">System role</th>
                       <th className="py-2.5 px-3.5 font-medium">Permission scope</th>
                       <th className="py-2.5 px-3.5 text-right font-medium"></th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EBECEB]">
+                  <tbody className="divide-y divide-[#E6DFD1]">
                     {allDisplayMembers.map((m) => (
-                      <tr key={m.id} className="hover:bg-[#F9FAFB] transition-colors">
+                      <tr key={m.id} className="hover:bg-[#F7F3EA] transition-colors">
                         <td className="py-3 px-3.5">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-full bg-[#1E5338]/10 text-[#1E5338] font-bold text-xs flex items-center justify-center shrink-0">
+                            <div className="w-7 h-7 rounded-full bg-[#163E2B]/10 text-[#163E2B] font-bold text-xs flex items-center justify-center shrink-0">
                               {(m.first_name || m.email || 'O')[0].toUpperCase()}
                             </div>
                             <div>
-                              <span className="font-bold text-[#111827] block text-xs">
+                              <span className="font-bold text-[#163E2B] block text-xs">
                                 {m.first_name} {m.last_name}
                               </span>
-                              <span className="text-[11px] text-[#6B7280] font-mono">{m.email}</span>
+                              <span className="text-[11px] text-[#6B8074] font-mono">{m.email}</span>
                             </div>
                           </div>
                         </td>
                         <td className="py-3 px-3.5">
                           <span className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${
                             m.id === 'founder' 
-                              ? 'bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/30' 
-                              : (m.role?.includes('Admin') ? 'bg-purple-50 text-purple-700 border border-purple-200' : 'bg-blue-50 text-blue-700 border border-blue-200')
+                              ? 'bg-[#E8F0EC] text-[#163E2B] border border-[#163E2B]/30' 
+                              : (m.role?.includes('Admin') ? 'bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/35' : 'bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/35')
                           }`}>
                             {m.role || 'Operations Lead'}
                           </span>
                         </td>
-                        <td className="py-3 px-3.5 text-[11px] text-[#4B5563] font-medium">
+                        <td className="py-3 px-3.5 text-[11px] text-[#2F4C3D] font-medium">
                           {m.id === 'founder' ? 'Full Authority (Root)' : 'Expedition Management & Invoices'}
                         </td>
                         <td className="py-3 px-3.5 text-right">
@@ -747,7 +747,7 @@ export default function Settings({ defaultTab = 'team' }) {
                             <button
                               type="button"
                               onClick={() => handleRemoveMember(m.id, `${m.first_name} ${m.last_name}`)}
-                              className="p-1.5 text-[#9CA3AF] hover:text-rose-600 transition-colors rounded-lg hover:bg-rose-50 cursor-pointer"
+                              className="p-1.5 text-[#6B8074] hover:text-[#FF6F59] transition-colors rounded-lg hover:bg-[#FFEBE7] cursor-pointer"
                               title="Revoke access"
                             >
                               <Trash2 size={13} />
@@ -766,17 +766,17 @@ export default function Settings({ defaultTab = 'team' }) {
           <div className="lg:col-span-4 space-y-6">
             
             {/* Grant Workspace Access Card */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs">
-              <h3 className="text-lg font-serif font-bold text-[#111827] tracking-tight">
+            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs">
+              <h3 className="text-lg font-serif font-bold text-[#163E2B] tracking-tight">
                 Grant Workspace Access
               </h3>
-              <p className="text-xs text-[#6B7280] mt-1 mb-4">
+              <p className="text-xs text-[#6B8074] mt-1 mb-4">
                 Register a new operational staff member into the Olixora organization.
               </p>
 
               <form onSubmit={handleAddMember} className="space-y-3.5 text-xs">
                 <div>
-                  <label className="text-[11px] font-semibold text-[#374151] block mb-1">
+                  <label className="text-[11px] font-semibold text-[#2F4C3D] block mb-1">
                     Work email *
                   </label>
                   <input
@@ -785,39 +785,39 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={inviteEmail}
                     onChange={e => setInviteEmail(e.target.value)}
                     placeholder="teammate@olixoratravels.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#D1D5DB] text-xs font-semibold outline-none focus:border-[#1E5338]"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4CBB8] text-xs font-semibold outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] font-semibold text-[#374151] block mb-1">First name</label>
+                    <label className="text-[11px] font-semibold text-[#2F4C3D] block mb-1">First name</label>
                     <input
                       type="text"
                       value={inviteFirstName}
                       onChange={e => setInviteFirstName(e.target.value)}
                       placeholder="e.g. Rahul"
-                      className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-[#374151] block mb-1">Last name</label>
+                    <label className="text-[11px] font-semibold text-[#2F4C3D] block mb-1">Last name</label>
                     <input
                       type="text"
                       value={inviteLastName}
                       onChange={e => setInviteLastName(e.target.value)}
                       placeholder="e.g. Verma"
-                      className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-[#374151] block mb-1">Operational role</label>
+                  <label className="text-[11px] font-semibold text-[#2F4C3D] block mb-1">Operational role</label>
                   <select
                     value={inviteRole}
                     onChange={e => setInviteRole(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs font-bold bg-white outline-none focus:border-[#1E5338] cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs font-bold bg-[#FFFDF9] outline-none focus:border-[#163E2B] cursor-pointer"
                   >
                     <option value="Operations Lead">Operations Lead</option>
                     <option value="Expedition Dispatcher">Expedition Dispatcher</option>
@@ -829,7 +829,7 @@ export default function Settings({ defaultTab = 'team' }) {
                 <button
                   type="submit"
                   disabled={isSendingInvite}
-                  className="w-full py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50 mt-2"
+                  className="w-full py-2.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-50 mt-2"
                 >
                   <span>{isSendingInvite ? 'Registering...' : 'Grant Access'}</span>
                   <ArrowRight size={13} />
@@ -838,12 +838,12 @@ export default function Settings({ defaultTab = 'team' }) {
             </div>
 
             {/* Operator Credentials Card */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs text-xs space-y-3">
+            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs text-xs space-y-3">
               <div className="flex items-center gap-2">
-                <Lock size={15} className="text-[#1E5338]" />
-                <h4 className="font-serif font-bold text-sm text-[#111827]">Security &amp; Password</h4>
+                <Lock size={15} className="text-[#163E2B]" />
+                <h4 className="font-serif font-bold text-sm text-[#163E2B]">Security &amp; Password</h4>
               </div>
-              <p className="text-[#6B7280] text-[11px]">Update your master login credentials for this CRM workstation.</p>
+              <p className="text-[#6B8074] text-[11px]">Update your master login credentials for this CRM workstation.</p>
               
               <form onSubmit={handleUpdatePassword} className="space-y-2.5 pt-1">
                 <input
@@ -851,19 +851,19 @@ export default function Settings({ defaultTab = 'team' }) {
                   placeholder="New Password (min 6 chars)"
                   value={passwordForm.newPassword}
                   onChange={e => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
                 />
                 <input
                   type="password"
                   placeholder="Confirm New Password"
                   value={passwordForm.confirmPassword}
                   onChange={e => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
                 />
                 <button
                   type="submit"
                   disabled={isUpdatingPassword}
-                  className="w-full py-2 rounded-xl bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#111827] text-xs font-bold transition-colors cursor-pointer"
+                  className="w-full py-2 rounded-xl bg-[#F7F3EA] hover:bg-[#E6DFD1] text-[#163E2B] text-xs font-bold transition-colors cursor-pointer"
                 >
                   {isUpdatingPassword ? 'Updating...' : 'Update Password'}
                 </button>
@@ -880,35 +880,35 @@ export default function Settings({ defaultTab = 'team' }) {
         <div key="guides" className="space-y-6 animate-tab-enter">
           
           {/* Top Filter & Register Bar */}
-          <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-serif font-bold text-[#111827]">Field Leadership Directory</h3>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/20">
+                <h3 className="text-base font-serif font-bold text-[#163E2B]">Field Leadership Directory</h3>
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F0EC] text-[#163E2B] border border-[#163E2B]/20">
                   {mountainGuides.length} Registered Leaders
                 </span>
               </div>
-              <p className="text-xs text-[#6B7280] mt-0.5">
+              <p className="text-xs text-[#6B8074] mt-0.5">
                 Certified high-altitude trek leaders, avalanche safety marshals, and ski instructors across Himalayan sectors.
               </p>
             </div>
 
             <div className="flex items-center gap-3">
               <div className="relative">
-                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
+                <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B8074]" />
                 <input
                   type="text"
                   value={guideSearch}
                   onChange={e => setGuideSearch(e.target.value)}
                   placeholder="Search by name, hub, route..."
-                  className="pl-8 pr-3 py-2 rounded-xl border border-[#D1D5DB] text-xs text-[#111827] outline-none focus:border-[#1E5338] w-64"
+                  className="pl-8 pr-3 py-2 rounded-xl border border-[#D4CBB8] text-xs text-[#163E2B] outline-none focus:border-[#163E2B] w-64"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={handleOpenAddGuide}
-                className="px-4 py-2 rounded-xl bg-[#1E5338] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs hover:bg-[#163E2B] transition-colors cursor-pointer shrink-0"
+                className="px-4 py-2 rounded-xl bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center gap-1.5 shadow-xs hover:bg-[#163E2B] transition-colors cursor-pointer shrink-0"
               >
                 <Plus size={14} />
                 <span>Register Guide</span>
@@ -921,14 +921,14 @@ export default function Settings({ defaultTab = 'team' }) {
             {filteredGuides.map(guide => (
               <div 
                 key={guide.id}
-                className="p-5 rounded-2xl bg-white border border-[#EBECEB] hover:border-[#CBD5E1] shadow-2xs transition-all flex flex-col justify-between space-y-4"
+                className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#D4CBB8] shadow-2xs transition-all flex flex-col justify-between space-y-4"
               >
                 <div>
                   {/* Card Header: Name, Role & Status */}
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div>
-                      <h4 className="font-bold text-sm text-[#111827]">{guide.name}</h4>
-                      <span className="text-[11.5px] font-semibold text-[#1E5338] block mt-0.5">
+                      <h4 className="font-bold text-sm text-[#163E2B]">{guide.name}</h4>
+                      <span className="text-[11.5px] font-semibold text-[#163E2B] block mt-0.5">
                         {guide.role}
                       </span>
                     </div>
@@ -939,8 +939,8 @@ export default function Settings({ defaultTab = 'team' }) {
                       onClick={() => handleToggleGuideStatus(guide)}
                       className={`px-2 py-0.5 rounded-full text-[10px] font-semibold font-mono transition-colors cursor-pointer ${
                         guide.status === 'Active'
-                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                          : (guide.status === 'On-Expedition' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-gray-100 text-gray-700')
+                          ? 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35'
+                          : (guide.status === 'On-Expedition' ? 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35' : 'bg-[#F7F3EA] text-[#163E2B]')
                       }`}
                       title="Click to cycle status: Active -> On-Expedition -> Off-Duty"
                     >
@@ -949,20 +949,20 @@ export default function Settings({ defaultTab = 'team' }) {
                   </div>
 
                   {/* Operational Meta */}
-                  <div className="space-y-1.5 text-xs text-[#4B5563] pt-2 border-t border-[#F1F5F9]">
+                  <div className="space-y-1.5 text-xs text-[#2F4C3D] pt-2 border-t border-[#F7F3EA]">
                     <div className="flex items-center gap-2">
-                      <MapPin size={12} className="text-[#9CA3AF] shrink-0" />
+                      <MapPin size={12} className="text-[#6B8074] shrink-0" />
                       <span>Base: <strong>{guide.base_hub}</strong></span>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <Phone size={12} className="text-[#9CA3AF] shrink-0" />
+                      <Phone size={12} className="text-[#6B8074] shrink-0" />
                       <span>
                         <a 
                           href={`https://wa.me/${(guide.phone || '').replace(/[^0-9]/g, '')}`} 
                           target="_blank" 
                           rel="noreferrer"
-                          className="hover:underline text-[#059669] font-semibold"
+                          className="hover:underline text-[#FF6F59] font-semibold"
                         >
                           {guide.phone}
                         </a>
@@ -971,8 +971,8 @@ export default function Settings({ defaultTab = 'team' }) {
 
                     {guide.certifications && (
                       <div className="flex items-start gap-2 pt-0.5">
-                        <Award size={12} className="text-[#1E5338] shrink-0 mt-0.5" />
-                        <span className="text-[11px] text-[#334155] leading-snug font-medium line-clamp-2">
+                        <Award size={12} className="text-[#163E2B] shrink-0 mt-0.5" />
+                        <span className="text-[11px] text-[#2E664B] leading-snug font-medium line-clamp-2">
                           {guide.certifications}
                         </span>
                       </div>
@@ -981,23 +981,23 @@ export default function Settings({ defaultTab = 'team' }) {
                 </div>
 
                 {/* Card Footer: Routes & Actions */}
-                <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
-                  <div className="text-[10.5px] text-[#64748B] truncate max-w-[180px]">
-                    Routes: <strong className="text-[#111827]">{guide.assigned_routes || 'All Routes'}</strong>
+                <div className="pt-3 border-t border-[#F7F3EA] flex items-center justify-between text-xs">
+                  <div className="text-[10.5px] text-[#6B8074] truncate max-w-[180px]">
+                    Routes: <strong className="text-[#163E2B]">{guide.assigned_routes || 'All Routes'}</strong>
                   </div>
 
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => handleOpenEditGuide(guide)}
-                      className="px-2.5 py-1 rounded-lg bg-[#F8F9FA] hover:bg-[#E5E7EB] text-[11px] font-bold text-[#4B5563] transition-colors cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-[#FDFBF7] hover:bg-[#E6DFD1] text-[11px] font-bold text-[#2F4C3D] transition-colors cursor-pointer"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteGuideConfirm(guide.id, guide.name)}
-                      className="p-1 rounded-lg text-[#9CA3AF] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                      className="p-1 rounded-lg text-[#6B8074] hover:text-[#FF6F59] hover:bg-[#FFEBE7] transition-colors cursor-pointer"
                       title="Remove guide"
                     >
                       <Trash2 size={13} />
@@ -1018,15 +1018,15 @@ export default function Settings({ defaultTab = 'team' }) {
           
           {/* Left Column (7 cols): Brand Profile & Tagline */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4">
+            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-4">
               <div>
-                <h3 className="text-base font-serif font-bold text-[#111827]">Brand Identity &amp; Communications</h3>
-                <p className="text-xs text-[#6B7280]">Official company credentials rendered on tax invoices, booking emails, and vouchers.</p>
+                <h3 className="text-base font-serif font-bold text-[#163E2B]">Brand Identity &amp; Communications</h3>
+                <p className="text-xs text-[#6B8074]">Official company credentials rendered on tax invoices, booking emails, and vouchers.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Company trade name
                   </label>
                   <input
@@ -1034,12 +1034,12 @@ export default function Settings({ defaultTab = 'team' }) {
                     required
                     value={brandForm.company_name}
                     onChange={e => setBrandForm({ ...brandForm, company_name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-bold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Official tagline (strict standard)
                   </label>
                   <input
@@ -1047,66 +1047,66 @@ export default function Settings({ defaultTab = 'team' }) {
                     required
                     value={brandForm.company_tagline}
                     onChange={e => setBrandForm({ ...brandForm, company_tagline: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-bold text-[#1E5338] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
-                  <span className="text-[10px] text-[#6B7280] mt-1 block">Strictly: "Plan Less, Explore More"</span>
+                  <span className="text-[10px] text-[#6B8074] mt-1 block">Strictly: "Plan Less, Explore More"</span>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Operations support email
                   </label>
                   <input
                     type="email"
                     value={brandForm.support_email}
                     onChange={e => setBrandForm({ ...brandForm, support_email: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Booking dispatch email
                   </label>
                   <input
                     type="email"
                     value={brandForm.booking_email}
                     onChange={e => setBrandForm({ ...brandForm, booking_email: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Official website URL
                   </label>
                   <input
                     type="url"
                     value={brandForm.company_website}
                     onChange={e => setBrandForm({ ...brandForm, company_website: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Headquarters / basecamp transit address
                   </label>
                   <textarea
                     rows={2}
                     value={brandForm.company_address}
                     onChange={e => setBrandForm({ ...brandForm, company_address: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
               </div>
             </div>
 
             {/* Operational Transit Hubs Manager */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4">
+            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-4">
               <div>
-                <h3 className="text-base font-serif font-bold text-[#111827]">Operational Transit Ports &amp; Hubs</h3>
-                <p className="text-xs text-[#6B7280]">Centralized rendezvous transit hubs dynamically available in the Invoice Studio and Trip Inventory.</p>
+                <h3 className="text-base font-serif font-bold text-[#163E2B]">Operational Transit Ports &amp; Hubs</h3>
+                <p className="text-xs text-[#6B8074]">Centralized rendezvous transit hubs dynamically available in the Invoice Studio and Trip Inventory.</p>
               </div>
 
               {/* Hub Tags */}
@@ -1114,13 +1114,13 @@ export default function Settings({ defaultTab = 'team' }) {
                 {brandForm.transit_hubs.map(hub => (
                   <span 
                     key={hub}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#EAF3ED] border border-[#1E5338]/25 text-xs font-bold text-[#1E5338]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E8F0EC] border border-[#163E2B]/25 text-xs font-bold text-[#163E2B]"
                   >
                     <span>{hub}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveHub(hub)}
-                      className="hover:text-rose-600 transition-colors cursor-pointer"
+                      className="hover:text-[#FF6F59] transition-colors cursor-pointer"
                     >
                       <X size={12} />
                     </button>
@@ -1135,12 +1135,12 @@ export default function Settings({ defaultTab = 'team' }) {
                   value={newHubInput}
                   onChange={e => setNewHubInput(e.target.value)}
                   placeholder="e.g. KARCHAM / SANGLA"
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#D1D5DB] text-xs font-semibold outline-none focus:border-[#1E5338]"
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#D4CBB8] text-xs font-semibold outline-none focus:border-[#163E2B]"
                 />
                 <button
                   type="button"
                   onClick={handleAddHub}
-                  className="px-4 py-2 rounded-xl bg-white border border-[#1E5338] text-[#1E5338] text-xs font-bold hover:bg-[#EAF3ED] transition-colors cursor-pointer shrink-0"
+                  className="px-4 py-2 rounded-xl bg-[#FFFDF9] border border-[#163E2B] text-[#163E2B] text-xs font-bold hover:bg-[#E8F0EC] transition-colors cursor-pointer shrink-0"
                 >
                   + Add Transit Port
                 </button>
@@ -1150,7 +1150,7 @@ export default function Settings({ defaultTab = 'team' }) {
             <button
               type="submit"
               disabled={isSavingBrand}
-              className="px-6 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
             >
               <Save size={14} />
               <span>{isSavingBrand ? 'Saving Brand...' : 'Save Brand Settings'}</span>
@@ -1159,12 +1159,12 @@ export default function Settings({ defaultTab = 'team' }) {
 
           {/* Right Column (5 cols): Visual Asset Vault */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4">
-              <h3 className="text-base font-serif font-bold text-[#111827]">Visual Asset Vault</h3>
-              <p className="text-xs text-[#6B7280]">Official vector logo and authorized director signature used in invoices and emails.</p>
+            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-4">
+              <h3 className="text-base font-serif font-bold text-[#163E2B]">Visual Asset Vault</h3>
+              <p className="text-xs text-[#6B8074]">Official vector logo and authorized director signature used in invoices and emails.</p>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                   Logo asset URL
                 </label>
                 <input
@@ -1172,33 +1172,33 @@ export default function Settings({ defaultTab = 'team' }) {
                   value={brandForm.logo_url}
                   onChange={e => setBrandForm({ ...brandForm, logo_url: e.target.value })}
                   placeholder="https://.../logo.png"
-                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
                 />
                 
                 {/* Logo Preview with Light/Dark Background Toggle */}
                 {brandForm.logo_url && (
                   <div className="mt-3">
                     <div className="flex items-center justify-between mb-1 text-[11px]">
-                      <span className="text-[#6B7280] font-semibold">Test render parity:</span>
+                      <span className="text-[#6B8074] font-semibold">Test render parity:</span>
                       <div className="flex gap-1">
                         <button
                           type="button"
                           onClick={() => setLogoPreviewBg('light')}
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${logoPreviewBg === 'light' ? 'bg-[#111827] text-white' : 'bg-gray-100 text-gray-700'}`}
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${logoPreviewBg === 'light' ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F7F3EA] text-[#163E2B]'}`}
                         >
                           Light
                         </button>
                         <button
                           type="button"
                           onClick={() => setLogoPreviewBg('dark')}
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${logoPreviewBg === 'dark' ? 'bg-[#111827] text-white' : 'bg-gray-100 text-gray-700'}`}
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${logoPreviewBg === 'dark' ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F7F3EA] text-[#163E2B]'}`}
                         >
                           Dark
                         </button>
                       </div>
                     </div>
-                    <div className={`p-4 rounded-xl border border-[#EBECEB] flex items-center justify-center transition-colors ${
-                      logoPreviewBg === 'dark' ? 'bg-[#0E1512]' : 'bg-[#F8F9FA]'
+                    <div className={`p-4 rounded-xl border border-[#E6DFD1] flex items-center justify-center transition-colors ${
+                      logoPreviewBg === 'dark' ? 'bg-[#0F2B1D]' : 'bg-[#FDFBF7]'
                     }`}>
                       <img src={brandForm.logo_url} alt="Logo Preview" className="h-10 object-contain max-w-[200px]" />
                     </div>
@@ -1207,7 +1207,7 @@ export default function Settings({ defaultTab = 'team' }) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                   Executive signature asset URL
                 </label>
                 <input
@@ -1215,10 +1215,10 @@ export default function Settings({ defaultTab = 'team' }) {
                   value={brandForm.signature_url}
                   onChange={e => setBrandForm({ ...brandForm, signature_url: e.target.value })}
                   placeholder="https://.../signature.png"
-                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
                 />
                 {brandForm.signature_url && (
-                  <div className="mt-2 p-3 bg-[#F8F9FA] rounded-xl border border-[#EBECEB] flex items-center justify-center">
+                  <div className="mt-2 p-3 bg-[#FDFBF7] rounded-xl border border-[#E6DFD1] flex items-center justify-center">
                     <img src={brandForm.signature_url} alt="Signature Preview" className="h-12 object-contain" />
                   </div>
                 )}
@@ -1235,15 +1235,15 @@ export default function Settings({ defaultTab = 'team' }) {
           
           {/* Left Column (7 cols): Bank Remittance & UPI */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4">
+            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-4">
               <div>
-                <h3 className="text-base font-serif font-bold text-[#111827]">Remittance &amp; Banking Ledger</h3>
-                <p className="text-xs text-[#6B7280]">Official bank details automatically rendered onto booking confirmations and A4 tax invoices.</p>
+                <h3 className="text-base font-serif font-bold text-[#163E2B]">Remittance &amp; Banking Ledger</h3>
+                <p className="text-xs text-[#6B8074]">Official bank details automatically rendered onto booking confirmations and A4 tax invoices.</p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Bank institution name
                   </label>
                   <input
@@ -1251,12 +1251,12 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={financeForm.bank_name}
                     onChange={e => setFinanceForm({ ...financeForm, bank_name: e.target.value })}
                     placeholder="HDFC Bank"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Beneficiary account name
                   </label>
                   <input
@@ -1264,12 +1264,12 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={financeForm.account_name}
                     onChange={e => setFinanceForm({ ...financeForm, account_name: e.target.value })}
                     placeholder="Olixora Travels"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Account number
                   </label>
                   <input
@@ -1277,12 +1277,12 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={financeForm.account_number}
                     onChange={e => setFinanceForm({ ...financeForm, account_number: e.target.value })}
                     placeholder="50200088912345"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-mono font-bold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-mono font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     IFSC routing code
                   </label>
                   <input
@@ -1290,12 +1290,12 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={financeForm.ifsc_code}
                     onChange={e => setFinanceForm({ ...financeForm, ifsc_code: e.target.value.toUpperCase() })}
                     placeholder="HDFC0001234"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-mono font-bold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-mono font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Official UPI ID (Instant VPA)
                   </label>
                   <input
@@ -1303,12 +1303,12 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={financeForm.upi_id}
                     onChange={e => setFinanceForm({ ...financeForm, upi_id: e.target.value })}
                     placeholder="olixora@okaxis"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-bold text-[#1E5338] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     GSTIN / Tax identification
                   </label>
                   <input
@@ -1316,31 +1316,31 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={financeForm.gstin}
                     onChange={e => setFinanceForm({ ...financeForm, gstin: e.target.value.toUpperCase() })}
                     placeholder="05AAAAO0000A1Z5"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-mono text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-mono text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
               </div>
             </div>
 
             {/* Standard Legal Protocol & Terms */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-3">
+            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-3">
               <div>
-                <h3 className="text-base font-serif font-bold text-[#111827]">Mountain Operational Protocols &amp; Legal Terms</h3>
-                <p className="text-xs text-[#6B7280]">Default forest clearance, park regulations, and Leave-No-Trace conditions printed on vouchers.</p>
+                <h3 className="text-base font-serif font-bold text-[#163E2B]">Mountain Operational Protocols &amp; Legal Terms</h3>
+                <p className="text-xs text-[#6B8074]">Default forest clearance, park regulations, and Leave-No-Trace conditions printed on vouchers.</p>
               </div>
 
               <textarea
                 rows={4}
                 value={financeForm.terms_text}
                 onChange={e => setFinanceForm({ ...financeForm, terms_text: e.target.value })}
-                className="w-full p-3.5 rounded-xl border border-[#D1D5DB] text-xs text-[#374151] leading-relaxed outline-none focus:border-[#1E5338]"
+                className="w-full p-3.5 rounded-xl border border-[#D4CBB8] text-xs text-[#2F4C3D] leading-relaxed outline-none focus:border-[#163E2B]"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSavingFinance}
-              className="px-6 py-2.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
             >
               <Save size={14} />
               <span>{isSavingFinance ? 'Saving...' : 'Save Remittance Standards'}</span>
@@ -1351,19 +1351,19 @@ export default function Settings({ defaultTab = 'team' }) {
           <div className="lg:col-span-5 space-y-6">
             
             {/* Live Interactive UPI QR Card */}
-            <div className="p-6 rounded-2xl bg-gradient-to-b from-[#0E1512] to-[#070B09] border border-[#1A2922] text-white shadow-xl text-xs space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-white/10">
+            <div className="p-6 rounded-2xl bg-gradient-to-b from-[#0F2B1D] to-[#0B2217] border border-[#23523B] text-[#FDFBF7] shadow-xl text-xs space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-[#FDFBF7]/10">
                 <div className="flex items-center gap-2">
-                  <QrCode size={16} className="text-[#34D399]" />
+                  <QrCode size={16} className="text-[#FF6F59]" />
                   <span className="font-bold text-sm tracking-tight">Live Dynamic UPI QR</span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold font-mono bg-white/10 text-emerald-300 border border-white/10">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold font-mono bg-[#FFFDF9]/10 text-[#FF6F59] border border-[#FDFBF7]/10">
                   NPCI standard
                 </span>
               </div>
 
               {/* QR Code Container */}
-              <div className="bg-white p-3.5 rounded-2xl mx-auto w-fit shadow-2xl">
+              <div className="bg-[#FFFDF9] p-3.5 rounded-2xl mx-auto w-fit shadow-2xl">
                 <img 
                   src={upiDetails.qrImageUrl} 
                   alt="UPI QR Code" 
@@ -1372,10 +1372,10 @@ export default function Settings({ defaultTab = 'team' }) {
               </div>
 
               {/* Scannable Details */}
-              <div className="space-y-1.5 text-center text-[11px] text-[#94A3B8]">
-                <div className="text-white font-bold text-xs">{upiDetails.cleanName}</div>
-                <div className="font-mono text-[#34D399] font-bold">{upiDetails.cleanUpi}</div>
-                <p className="text-[10px] text-[#64748B] pt-1">
+              <div className="space-y-1.5 text-center text-[11px] text-[#9BB0A3]">
+                <div className="text-[#FDFBF7] font-bold text-xs">{upiDetails.cleanName}</div>
+                <div className="font-mono text-[#FF6F59] font-bold">{upiDetails.cleanUpi}</div>
+                <p className="text-[10px] text-[#6B8074] pt-1">
                   Scannable by PhonePe, Google Pay, Paytm, or BHIM for direct advance settlements.
                 </p>
               </div>
@@ -1388,15 +1388,15 @@ export default function Settings({ defaultTab = 'team' }) {
                     setCopiedUpi(true);
                     setTimeout(() => setCopiedUpi(false), 2500);
                   }}
-                  className="flex-1 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="flex-1 py-2 rounded-xl bg-[#FFFDF9]/10 hover:bg-[#FFFDF9]/15 border border-[#FDFBF7]/10 text-xs font-semibold text-[#FDFBF7] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  {copiedUpi ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+                  {copiedUpi ? <Check size={13} className="text-[#FF6F59]" /> : <Copy size={13} />}
                   <span>{copiedUpi ? 'Copied VPA!' : 'Copy UPI ID'}</span>
                 </button>
 
                 <a
                   href={upiDetails.upiUrl}
-                  className="px-3.5 py-2 rounded-xl bg-[#054E2B] hover:bg-[#03381F] text-xs font-bold text-[#34D399] flex items-center justify-center gap-1 transition-colors"
+                  className="px-3.5 py-2 rounded-xl bg-[#163E2B] hover:bg-[#0F2B1D] text-xs font-bold text-[#FF6F59] flex items-center justify-center gap-1 transition-colors"
                 >
                   <Smartphone size={13} />
                   <span>Launch</span>
@@ -1405,33 +1405,33 @@ export default function Settings({ defaultTab = 'team' }) {
             </div>
 
             {/* Advance Booking Defaults */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-3.5 text-xs">
-              <h3 className="text-base font-serif font-bold text-[#111827]">Settlement Standards</h3>
+            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-3.5 text-xs">
+              <h3 className="text-base font-serif font-bold text-[#163E2B]">Settlement Standards</h3>
               
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                   Default advance booking deposit (₹ INR)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-2 font-bold text-[#6B7280]">₹</span>
+                  <span className="absolute left-3 top-2 font-bold text-[#6B8074]">₹</span>
                   <input
                     type="number"
                     value={financeForm.advance_amount_default}
                     onChange={e => setFinanceForm({ ...financeForm, advance_amount_default: Number(e.target.value) || 0 })}
-                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-[#D1D5DB] font-bold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-[#D4CBB8] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                   Rendezvous settlement due time
                 </label>
                 <input
                   type="text"
                   value={financeForm.settlement_timing}
                   onChange={e => setFinanceForm({ ...financeForm, settlement_timing: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] outline-none focus:border-[#1E5338]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                 />
               </div>
             </div>
@@ -1449,44 +1449,44 @@ export default function Settings({ defaultTab = 'team' }) {
           <div className="lg:col-span-7 space-y-6">
             
             {/* Meta Graph API Card */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4">
+            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 text-white flex items-center justify-center shadow-xs">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#FF6F59] via-[#FF6F59] to-[#E65A45] text-[#FDFBF7] flex items-center justify-center shadow-xs">
                     <InstagramIcon size={16} />
                   </div>
                   <div>
-                    <h3 className="text-base font-serif font-bold text-[#111827]">Meta Graph API (Instagram Social Tracker)</h3>
-                    <p className="text-xs text-[#6B7280]">Official Meta API connection for automated likes, comments, and reach analytics.</p>
+                    <h3 className="text-base font-serif font-bold text-[#163E2B]">Meta Graph API (Instagram Social Tracker)</h3>
+                    <p className="text-xs text-[#6B8074]">Official Meta API connection for automated likes, comments, and reach analytics.</p>
                   </div>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF3ED] text-[#1E5338] border border-[#1E5338]/20">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F0EC] text-[#163E2B] border border-[#163E2B]/20">
                   @{metaForm.ig_handle || 'olixora_travels'}
                 </span>
               </div>
 
               <form onSubmit={handleSaveMeta} className="space-y-3.5 text-xs pt-1">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Instagram account handle
                   </label>
                   <input
                     type="text"
                     value={metaForm.ig_handle}
                     onChange={e => setMetaForm({ ...metaForm, ig_handle: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-bold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] font-semibold text-[#4B5563]">
+                    <label className="text-[11px] font-semibold text-[#2F4C3D]">
                       Meta Graph access token (user / page token) *
                     </label>
                     <button
                       type="button"
                       onClick={() => setShowMetaToken(!showMetaToken)}
-                      className="text-[11px] font-bold text-[#1E5338] flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] font-bold text-[#163E2B] flex items-center gap-1 cursor-pointer"
                     >
                       {showMetaToken ? <EyeOff size={12} /> : <Eye size={12} />}
                       <span>{showMetaToken ? 'Hide' : 'Reveal'}</span>
@@ -1497,12 +1497,12 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={metaForm.meta_token}
                     onChange={e => setMetaForm({ ...metaForm, meta_token: e.target.value })}
                     placeholder="EAABwz..."
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-mono text-xs text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-mono text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Instagram business account ID (optional)
                   </label>
                   <input
@@ -1510,21 +1510,21 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={metaForm.ig_business_id}
                     onChange={e => setMetaForm({ ...metaForm, ig_business_id: e.target.value })}
                     placeholder="178414..."
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-mono text-xs text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-mono text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 {/* 24h Background Polling Toggle */}
-                <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#F8FAF9] border border-[#EBECEB]">
+                <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#F7F3EA] border border-[#E6DFD1]">
                   <div>
-                    <span className="text-xs font-bold text-[#111827] block">Daily 24-Hour Automated Refresh</span>
-                    <span className="text-[11px] text-[#6B7280]">Silently polls published reels for reach, engagement, and follower growth.</span>
+                    <span className="text-xs font-bold text-[#163E2B] block">Daily 24-Hour Automated Refresh</span>
+                    <span className="text-[11px] text-[#6B8074]">Silently polls published reels for reach, engagement, and follower growth.</span>
                   </div>
                   <input
                     type="checkbox"
                     checked={metaForm.auto_sync_24h}
                     onChange={e => setMetaForm({ ...metaForm, auto_sync_24h: e.target.checked })}
-                    className="rounded border-[#D1D5DB] text-[#1E5338] focus:ring-[#1E5338] w-4 h-4 cursor-pointer"
+                    className="rounded border-[#D4CBB8] text-[#163E2B] focus:ring-[#163E2B] w-4 h-4 cursor-pointer"
                   />
                 </div>
 
@@ -1534,7 +1534,7 @@ export default function Settings({ defaultTab = 'team' }) {
                     type="button"
                     onClick={handleTestMetaConnection}
                     disabled={isTestingMeta || !metaForm.meta_token}
-                    className="px-4 py-2 rounded-xl bg-white border border-[#1E5338] text-[#1E5338] text-xs font-bold flex items-center gap-1.5 hover:bg-[#EAF3ED] transition-colors cursor-pointer disabled:opacity-40"
+                    className="px-4 py-2 rounded-xl bg-[#FFFDF9] border border-[#163E2B] text-[#163E2B] text-xs font-bold flex items-center gap-1.5 hover:bg-[#E8F0EC] transition-colors cursor-pointer disabled:opacity-40"
                   >
                     <RefreshCw size={13} className={isTestingMeta ? "animate-spin" : ""} />
                     <span>{isTestingMeta ? "Testing Token..." : "Test Connection"}</span>
@@ -1543,7 +1543,7 @@ export default function Settings({ defaultTab = 'team' }) {
                   <button
                     type="submit"
                     disabled={isSavingMeta}
-                    className="px-5 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
+                    className="px-5 py-2 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
                   >
                     <Save size={14} />
                     <span>{isSavingMeta ? "Saving..." : "Save Meta Config"}</span>
@@ -1555,8 +1555,8 @@ export default function Settings({ defaultTab = 'team' }) {
               {metaTestResult && (
                 <div className={`p-3.5 rounded-xl border text-xs leading-relaxed ${
                   metaTestResult.success 
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800' 
-                    : 'bg-rose-50 border-rose-200 text-rose-800'
+                    ? 'bg-[#FFEBE7] border-[#FF6F59]/35 text-[#163E2B]' 
+                    : 'bg-[#FFEBE7] border-[#FF6F59]/35 text-[#163E2B]'
                 }`}>
                   {metaTestResult.success ? (
                     <div>
@@ -1573,13 +1573,13 @@ export default function Settings({ defaultTab = 'team' }) {
             </div>
 
             {/* SQL Migration Script Notice Card */}
-            <div className="p-5 rounded-2xl bg-gradient-to-r from-emerald-50/80 to-teal-50/60 border border-emerald-200/80 text-xs space-y-2">
+            <div className="p-5 rounded-2xl bg-gradient-to-r from-[#FFEBE7] to-[#F7F3EA] border border-[#FF6F59]/35 text-xs space-y-2">
               <div className="flex items-center gap-2">
-                <FileCode2 size={16} className="text-[#054E2B]" />
-                <h4 className="font-serif font-bold text-sm text-[#054E2B]">Database Migration Script Available</h4>
+                <FileCode2 size={16} className="text-[#163E2B]" />
+                <h4 className="font-serif font-bold text-sm text-[#163E2B]">Database Migration Script Available</h4>
               </div>
-              <p className="text-[#334155] text-[11.5px] leading-relaxed">
-                An enterprise database migration script is prepared at <code className="bg-white/80 px-1.5 py-0.5 rounded border border-emerald-200 font-mono text-[11px]">supabase/organization_schema.sql</code> to create the dedicated <code className="font-mono font-bold">mountain_guides</code> table and extend <code className="font-mono font-bold">company_settings</code>.
+              <p className="text-[#2E664B] text-[11.5px] leading-relaxed">
+                An enterprise database migration script is prepared at <code className="bg-[#FFFDF9]/80 px-1.5 py-0.5 rounded border border-[#FF6F59]/35 font-mono text-[11px]">supabase/organization_schema.sql</code> to create the dedicated <code className="font-mono font-bold">mountain_guides</code> table and extend <code className="font-mono font-bold">company_settings</code>.
               </p>
             </div>
 
@@ -1589,36 +1589,36 @@ export default function Settings({ defaultTab = 'team' }) {
           <div className="lg:col-span-5 space-y-6">
             
             {/* Hostinger SMTP Relay Card with Live Test Ping */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-4 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-[#EBECEB]">
+            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-4 text-xs">
+              <div className="flex items-center justify-between pb-2 border-b border-[#E6DFD1]">
                 <div className="flex items-center gap-1.5">
-                  <Mail size={15} className="text-[#1E5338]" />
-                  <span className="text-xs font-semibold text-[#111827]">Hostinger Mailbox Relay</span>
+                  <Mail size={15} className="text-[#163E2B]" />
+                  <span className="text-xs font-semibold text-[#163E2B]">Hostinger Mailbox Relay</span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EAF3ED] text-[#1E5338]">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F0EC] text-[#163E2B]">
                   Port 465 (SSL)
                 </span>
               </div>
 
               <div>
-                <span className="font-bold text-sm text-[#111827] block">smtp.hostinger.com</span>
-                <span className="text-[11px] text-[#6B7280]">Sender: bookings@olixoratravels.com</span>
+                <span className="font-bold text-sm text-[#163E2B] block">smtp.hostinger.com</span>
+                <span className="text-[11px] text-[#6B8074]">Sender: bookings@olixoratravels.com</span>
               </div>
 
-              <div className="space-y-1.5 pt-1 text-[11px] text-[#4B5563]">
+              <div className="space-y-1.5 pt-1 text-[11px] text-[#2F4C3D]">
                 <div className="flex justify-between">
                   <span>Auto-BCC Archive:</span>
-                  <span className="font-bold text-[#1E5338]">info@olixoratravels.com</span>
+                  <span className="font-bold text-[#163E2B]">info@olixoratravels.com</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Delivery Security:</span>
-                  <span className="font-bold text-[#111827]">SSL / TLS Enforced</span>
+                  <span className="font-bold text-[#163E2B]">SSL / TLS Enforced</span>
                 </div>
               </div>
 
               {/* Live SMTP Diagnostic Test Ping */}
-              <div className="pt-3 border-t border-[#EBECEB] space-y-2">
-                <label className="text-[11px] font-semibold text-[#374151] block mb-1">
+              <div className="pt-3 border-t border-[#E6DFD1] space-y-2">
+                <label className="text-[11px] font-semibold text-[#2F4C3D] block mb-1">
                   Test SMTP connection
                 </label>
                 <div className="flex gap-2">
@@ -1627,13 +1627,13 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={testRecipientEmail}
                     onChange={e => setTestRecipientEmail(e.target.value)}
                     placeholder="operator@example.com"
-                    className="flex-1 px-3 py-1.5 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                    className="flex-1 px-3 py-1.5 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
                   />
                   <button
                     type="button"
                     disabled={isSendingTestEmail}
                     onClick={handleSendTestSmtpPing}
-                    className="px-3.5 py-1.5 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold flex items-center gap-1 shadow-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                    className="px-3.5 py-1.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center gap-1 shadow-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                   >
                     {isSendingTestEmail ? <RefreshCw size={12} className="animate-spin" /> : <Send size={12} />}
                     <span>{isSendingTestEmail ? 'Sending...' : 'Send Ping'}</span>
@@ -1643,17 +1643,17 @@ export default function Settings({ defaultTab = 'team' }) {
                 {smtpTestResult && (
                   <div className={`p-2.5 rounded-xl text-[11px] leading-relaxed mt-2 ${
                     smtpTestResult.success 
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' 
-                      : 'bg-amber-50 text-amber-900 border border-amber-200'
+                      ? 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35' 
+                      : 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35'
                   }`}>
                     {smtpTestResult.success ? (
                       <div className="flex items-center gap-1.5">
-                        <CheckCircle2 size={13} className="text-emerald-700 shrink-0" />
+                        <CheckCircle2 size={13} className="text-[#163E2B] shrink-0" />
                         <span>{smtpTestResult.message}</span>
                       </div>
                     ) : (
                       <div className="flex items-start gap-1.5">
-                        <AlertCircle size={13} className="text-amber-700 shrink-0 mt-0.5" />
+                        <AlertCircle size={13} className="text-[#FF6F59] shrink-0 mt-0.5" />
                         <span>{smtpTestResult.error}</span>
                       </div>
                     )}
@@ -1663,31 +1663,31 @@ export default function Settings({ defaultTab = 'team' }) {
             </div>
 
             {/* Supabase Cloud Status Card */}
-            <div className="p-6 rounded-2xl bg-white border border-[#EBECEB] shadow-2xs space-y-3 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-[#EBECEB]">
-                <span className="text-[11px] font-semibold text-[#8B98A5]">Cloud backend</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
+            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-3 text-xs">
+              <div className="flex items-center justify-between pb-2 border-b border-[#E6DFD1]">
+                <span className="text-[11px] font-semibold text-[#6B8074]">Cloud backend</span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFEBE7] text-[#163E2B]">
                   Online
                 </span>
               </div>
 
               <div>
-                <span className="font-bold text-sm text-[#111827] block">Supabase Managed Postgres</span>
-                <span className="text-[11px] font-mono text-[#6B7280]">zhtflsdzawpmgsyastqa</span>
+                <span className="font-bold text-sm text-[#163E2B] block">Supabase Managed Postgres</span>
+                <span className="text-[11px] font-mono text-[#6B8074]">zhtflsdzawpmgsyastqa</span>
               </div>
 
-              <div className="space-y-1.5 pt-2 text-[11px] text-[#4B5563]">
+              <div className="space-y-1.5 pt-2 text-[11px] text-[#2F4C3D]">
                 <div className="flex justify-between">
                   <span>Edge Relay (Invoice):</span>
-                  <span className="font-bold text-[#1E5338]">send-booking-invoice</span>
+                  <span className="font-bold text-[#163E2B]">send-booking-invoice</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Edge Relay (Social):</span>
-                  <span className="font-bold text-[#1E5338]">sync-instagram-metrics</span>
+                  <span className="font-bold text-[#163E2B]">sync-instagram-metrics</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Active Storage:</span>
-                  <span className="font-bold text-[#111827]">avatars, invoices</span>
+                  <span className="font-bold text-[#163E2B]">avatars, invoices</span>
                 </div>
               </div>
             </div>
@@ -1700,19 +1700,19 @@ export default function Settings({ defaultTab = 'team' }) {
       {/* ── 8. REGISTER / EDIT MOUNTAIN GUIDE MODAL ── */}
       {isGuideModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-md animate-backdrop-fade" onClick={() => setIsGuideModalOpen(false)} />
-          <div className="relative bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border border-[#EBECEB] animate-modal-sheet sm:animate-modal-desktop z-10">
-            <div className="px-6 py-4 border-b border-[#EBECEB] flex items-center justify-between bg-[#F8F9FA]">
+          <div className="fixed inset-0 bg-[#163E2B]/60 backdrop-blur-md animate-backdrop-fade" onClick={() => setIsGuideModalOpen(false)} />
+          <div className="relative bg-[#FFFDF9] rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border border-[#E6DFD1] animate-modal-sheet sm:animate-modal-desktop z-10">
+            <div className="px-6 py-4 border-b border-[#E6DFD1] flex items-center justify-between bg-[#FDFBF7]">
               <div className="flex items-center gap-2">
-                <Award size={16} className="text-[#1E5338]" />
-                <h3 className="text-base font-serif font-bold text-[#111827]">
+                <Award size={16} className="text-[#163E2B]" />
+                <h3 className="text-base font-serif font-bold text-[#163E2B]">
                   {editingGuideId ? 'Edit Mountain Leader Profile' : 'Register Mountain Guide / Instructor'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsGuideModalOpen(false)}
-                className="text-[#9CA3AF] hover:text-[#111827] p-1 rounded-lg cursor-pointer"
+                className="text-[#6B8074] hover:text-[#163E2B] p-1 rounded-lg cursor-pointer"
               >
                 <X size={16} />
               </button>
@@ -1721,7 +1721,7 @@ export default function Settings({ defaultTab = 'team' }) {
             <form onSubmit={handleSaveGuideSubmit} className="p-6 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Full name *
                   </label>
                   <input
@@ -1730,11 +1730,11 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={guideFormData.name}
                     onChange={e => setGuideFormData({ ...guideFormData, name: e.target.value })}
                     placeholder="e.g. Virendra Rawat"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-bold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Phone / WhatsApp *
                   </label>
                   <input
@@ -1743,20 +1743,20 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={guideFormData.phone}
                     onChange={e => setGuideFormData({ ...guideFormData, phone: e.target.value })}
                     placeholder="+91 98765 43210"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Field operational role
                   </label>
                   <select
                     value={guideFormData.role}
                     onChange={e => setGuideFormData({ ...guideFormData, role: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] bg-white outline-none focus:border-[#1E5338] cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] bg-[#FFFDF9] outline-none focus:border-[#163E2B] cursor-pointer"
                   >
                     <option value="Senior High-Altitude Trek Leader">Senior High-Altitude Trek Leader</option>
                     <option value="Lead Alpine Ski & Avalanche Instructor">Lead Ski & Avalanche Instructor</option>
@@ -1766,7 +1766,7 @@ export default function Settings({ defaultTab = 'team' }) {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Base transit hub
                   </label>
                   <input
@@ -1774,13 +1774,13 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={guideFormData.base_hub}
                     onChange={e => setGuideFormData({ ...guideFormData, base_hub: e.target.value })}
                     placeholder="Sankri / Dehradun"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                   Certifications &amp; mountaineering institutes
                 </label>
                 <input
@@ -1788,13 +1788,13 @@ export default function Settings({ defaultTab = 'team' }) {
                   value={guideFormData.certifications}
                   onChange={e => setGuideFormData({ ...guideFormData, certifications: e.target.value })}
                   placeholder="e.g. NIM Uttarkashi (Advance), IMF Certified, Wilderness First Responder"
-                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Emergency base contact
                   </label>
                   <input
@@ -1802,17 +1802,17 @@ export default function Settings({ defaultTab = 'team' }) {
                     value={guideFormData.emergency_contact}
                     onChange={e => setGuideFormData({ ...guideFormData, emergency_contact: e.target.value })}
                     placeholder="+91 98765 00000"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                     Operational status
                   </label>
                   <select
                     value={guideFormData.status}
                     onChange={e => setGuideFormData({ ...guideFormData, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] font-semibold text-[#111827] bg-white outline-none focus:border-[#1E5338] cursor-pointer"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] bg-[#FFFDF9] outline-none focus:border-[#163E2B] cursor-pointer"
                   >
                     <option value="Active">Active</option>
                     <option value="On-Expedition">On-Expedition</option>
@@ -1822,7 +1822,7 @@ export default function Settings({ defaultTab = 'team' }) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#4B5563] mb-1">
+                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
                   Assigned routes / specialties
                 </label>
                 <input
@@ -1830,21 +1830,21 @@ export default function Settings({ defaultTab = 'team' }) {
                   value={guideFormData.assigned_routes}
                   onChange={e => setGuideFormData({ ...guideFormData, assigned_routes: e.target.value })}
                   placeholder="Kedarkantha, Pangarchulla Peak, Gulmarg Powder"
-                  className="w-full px-3 py-2 rounded-xl border border-[#D1D5DB] text-xs outline-none focus:border-[#1E5338]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#EBECEB]">
+              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#E6DFD1]">
                 <button
                   type="button"
                   onClick={() => setIsGuideModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#D1D5DB] text-xs font-semibold text-[#4B5563] hover:bg-[#F8F9FA] transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl border border-[#D4CBB8] text-xs font-semibold text-[#2F4C3D] hover:bg-[#FDFBF7] transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#1E5338] hover:bg-[#163E2B] text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold shadow-xs transition-all cursor-pointer"
                 >
                   {editingGuideId ? 'Update Guide' : 'Register Guide'}
                 </button>

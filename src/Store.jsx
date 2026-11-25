@@ -44,22 +44,18 @@ export function CRMProvider({ children }) {
           <div className="modal-panel animate-modal-desktop w-full max-w-sm">
             <div className="p-6">
               <div className="flex gap-4 items-start">
-                <div className={`shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm ${
-                  alertConfig.type === 'error' ? 'bg-red-50 text-danger border border-red-200/60' : 
-                  alertConfig.type === 'success' ? 'bg-emerald-50 text-emerald-600 border border-emerald-200/60' : 
-                  'bg-blue-50 text-accent border border-blue-200/60'
-                }`}>
+                <div className="shrink-0 w-11 h-11 rounded-2xl flex items-center justify-center shadow-sm bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30">
                   {alertConfig.type === 'error' ? <AlertCircle size={22} strokeWidth={2.2} /> :
                    alertConfig.type === 'success' ? <CheckCircle size={22} strokeWidth={2.2} /> :
                    <Info size={22} strokeWidth={2.2} />}
                 </div>
                 <div className="flex-1 mt-0.5">
-                  <h3 className="font-bold text-ink text-base tracking-tight mb-1">{alertConfig.title}</h3>
-                  <p className="text-ink-soft text-sm leading-relaxed">{alertConfig.message}</p>
+                  <h3 className="font-bold text-[#163E2B] text-base tracking-tight mb-1">{alertConfig.title}</h3>
+                  <p className="text-[#2F4C3D] text-sm leading-relaxed">{alertConfig.message}</p>
                 </div>
               </div>
             </div>
-            <div className="bg-surface-alt/70 px-6 py-3.5 flex justify-end border-t border-border">
+            <div className="bg-[#F7F3EA] px-6 py-3.5 flex justify-end border-t border-[#E6DFD1]">
               <button onClick={closeAlert} className="btn-primary !px-5 !py-2 text-xs font-semibold">
                 OK
               </button>
@@ -76,18 +72,16 @@ export function CRMProvider({ children }) {
           <div className="modal-panel animate-modal-desktop w-full max-w-md">
             <div className="p-6">
               <div className="flex gap-4 items-start">
-                <div className={`shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm ${
-                  confirmConfig.danger ? 'bg-red-50 text-danger border border-red-200/60' : 'bg-blue-50 text-accent border border-blue-200/60'
-                }`}>
+                <div className="shrink-0 w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30">
                   {confirmConfig.danger ? <AlertTriangle size={24} strokeWidth={2.2} /> : <Info size={24} strokeWidth={2.2} />}
                 </div>
                 <div className="flex-1 mt-0.5">
-                  <h3 className="font-bold text-ink text-lg tracking-tight mb-1.5">{confirmConfig.title}</h3>
-                  <p className="text-ink-soft text-sm leading-relaxed">{confirmConfig.message}</p>
+                  <h3 className="font-bold text-[#163E2B] text-lg tracking-tight mb-1.5">{confirmConfig.title}</h3>
+                  <p className="text-[#2F4C3D] text-sm leading-relaxed">{confirmConfig.message}</p>
                 </div>
               </div>
             </div>
-            <div className="bg-surface-alt/70 px-6 py-3.5 flex justify-end gap-2.5 border-t border-border">
+            <div className="bg-[#F7F3EA] px-6 py-3.5 flex justify-end gap-2.5 border-t border-[#E6DFD1]">
               <button onClick={confirmConfig.onCancel} className="btn-secondary !px-4 !py-2 text-xs">
                 Cancel
               </button>
