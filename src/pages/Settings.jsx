@@ -1,25 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Users, 
-  Compass, 
-  CreditCard, 
-  Plug, 
-  Plus, 
-  Trash2, 
-  Check, 
-  RefreshCw, 
-  ExternalLink, 
-  Eye, 
-  EyeOff, 
-  Save, 
-  AlertCircle, 
-  Building2, 
-  MapPin, 
-  Phone, 
-  Mail, 
-  Award, 
-  Lock, 
-  Sparkles, 
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Users,
+  Compass,
+  CreditCard,
+  Plug,
+  Plus,
+  Trash2,
+  Check,
+  RefreshCw,
+  Eye,
+  EyeOff,
+  Save,
+  AlertCircle,
+  MapPin,
+  Phone,
+  Mail,
+  Award,
+  Lock,
+  Sparkles,
   X,
   Search,
   ArrowRight,
@@ -30,63 +28,84 @@ import {
   Smartphone,
   Shield,
   FileCode2,
-  Layers
+  Upload,
+  SlidersHorizontal
 } from 'lucide-react';
-import { 
-  getTeamMembers, 
-  addTeamMember, 
-  removeTeamMember, 
+import {
+  getTeamMembers,
+  addTeamMember,
+  removeTeamMember,
   getCurrentUser,
-  updateUserPassword
+  updateUserPassword,
+  uploadCompanyAsset
 } from '../services/api';
-import { 
-  getOrganizationConfig, 
-  saveOrganizationConfig, 
-  getMountainGuides, 
+import {
+  getOrganizationConfig,
+  saveOrganizationConfig,
+  getMountainGuides,
   saveMountainGuide,
-  deleteMountainGuide, 
-  getMetaConfig, 
-  saveMetaConfig, 
+  deleteMountainGuide,
+  getMetaConfig,
+  saveMetaConfig,
   testMetaConnection,
   generateUpiPaymentDetails,
   sendHostingerDiagnosticPing,
-  DEFAULT_TRANSIT_HUBS
+  DEFAULT_TRANSIT_HUBS,
+  DEFAULT_BANK_DETAILS
 } from '../services/organizationService';
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
+import { useBodyScrollLock } from '../hooks/useMobileViewport';
+
+const CLEARED_SAMPLE_GUIDES_KEY = 'olixora_cleared_sample_guides_v1';
+const LAST_SYNC_MODE_KEY = 'olixora_org_sync_mode_v1';
 
 // Standalone Vector Instagram Icon
-function InstagramIcon({ size = 15, className = "" }) {
+function InstagramIcon({ size = 15, className = '' }) {
   return (
-    <svg 
-      width={size} 
-      height={size} 
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round" 
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
       className={className}
     >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5"/>
-      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/>
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
     </svg>
   );
 }
+
+const GUIDE_ROLE_OPTIONS = [
+  'Senior High-Altitude Trek Leader',
+  'Lead Alpine Ski & Avalanche Instructor',
+  'Senior Technical Route Marshal',
+  'Wilderness First Responder',
+  'Base Camp Logistics Director'
+];
 
 export default function Settings({ defaultTab = 'team' }) {
   const { showAlert, showConfirm } = useDialog();
   const { refreshSettings } = useCompanySettings();
 
-  // Normalize default tab ('members' / 'roles' / 'team' -> 'team')
-  const resolvedTab = (defaultTab === 'members' || defaultTab === 'roles') ? 'team' : (defaultTab || 'team');
+  const resolvedTab = defaultTab === 'members' || defaultTab === 'roles' ? 'team' : defaultTab || 'team';
   const [activeTab, setActiveTab] = useState(resolvedTab);
 
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
-  const [dbSyncStatus, setDbSyncStatus] = useState('Checking connection...');
+  const [dbSyncStatus, setDbSyncStatus] = useState('Checking sync...');
+  const [lastSyncMode, setLastSyncMode] = useState(() => {
+    try {
+      return localStorage.getItem(LAST_SYNC_MODE_KEY) || 'cloud';
+    } catch {
+      return 'cloud';
+    }
+  });
 
   // ── TAB 1: TEAM & ACCESS CONTROL ──
   const [teamMembers, setTeamMembers] = useState([]);
@@ -96,20 +115,22 @@ export default function Settings({ defaultTab = 'team' }) {
   const [inviteFirstName, setInviteFirstName] = useState('');
   const [inviteLastName, setInviteLastName] = useState('');
   const [isSendingInvite, setIsSendingInvite] = useState(false);
+  const [copiedPortalLink, setCopiedPortalLink] = useState(false);
 
   // ── TAB 2: MOUNTAIN GUIDES & FIELD LEADERS ──
   const [mountainGuides, setMountainGuides] = useState([]);
   const [guideSearch, setGuideSearch] = useState('');
+  const [guideStatusFilter, setGuideStatusFilter] = useState('All');
   const [isGuideModalOpen, setIsGuideModalOpen] = useState(false);
   const [editingGuideId, setEditingGuideId] = useState(null);
   const [guideFormData, setGuideFormData] = useState({
     name: '',
     phone: '',
-    role: 'High-Altitude Expedition Leader',
-    base_hub: 'Sankri / Dehradun',
-    certifications: 'NIM Uttarkashi (Advance), IMF Certified',
+    role: GUIDE_ROLE_OPTIONS[0],
+    base_hub: '',
+    certifications: '',
     emergency_contact: '',
-    assigned_routes: 'Kedarkantha, Har Ki Dun',
+    assigned_routes: '',
     status: 'Active'
   });
 
@@ -117,37 +138,39 @@ export default function Settings({ defaultTab = 'team' }) {
   const [brandForm, setBrandForm] = useState({
     company_name: 'Olixora',
     company_tagline: 'Plan Less, Explore More',
-    company_website: 'https://olixoratravels.com',
-    company_address: 'Giridih, Jharkhand - 815301',
-    support_email: 'info@olixoratravels.com',
-    booking_email: 'customercare@olixoratravels.com',
+    company_website: '',
+    company_address: '',
+    support_email: '',
+    booking_email: '',
     logo_url: '',
     signature_url: '',
     transit_hubs: DEFAULT_TRANSIT_HUBS
   });
   const [newHubInput, setNewHubInput] = useState('');
-  const [logoPreviewBg, setLogoPreviewBg] = useState('light'); // 'light' | 'dark'
+  const [logoPreviewBg, setLogoPreviewBg] = useState('light');
   const [isSavingBrand, setIsSavingBrand] = useState(false);
+  const [uploadingAsset, setUploadingAsset] = useState(''); // 'logo' | 'signature' | ''
 
   // ── TAB 4: REMITTANCE, INVOICING & LEGAL PROTOCOLS ──
   const [financeForm, setFinanceForm] = useState({
-    bank_name: 'HDFC Bank',
-    account_name: 'Olixora Travels',
-    account_number: '50200089123456',
-    ifsc_code: 'HDFC0001234',
-    branch: 'Dehradun Alpine Branch',
-    upi_id: 'olixora@okaxis',
-    gstin: '05AAAAO0000A1Z5',
+    bank_name: '',
+    account_name: '',
+    account_number: '',
+    ifsc_code: '',
+    branch: '',
+    upi_id: '',
+    gstin: '',
     advance_amount_default: 500,
-    settlement_timing: 'Day 01 Rendezvous arrival via UPI / Cash',
+    settlement_timing: '',
     terms_text: ''
   });
   const [isSavingFinance, setIsSavingFinance] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
+  const [showQrOnMobile, setShowQrOnMobile] = useState(false);
 
   // ── TAB 5: CONNECTED SYSTEMS & COMMUNICATIONS ──
   const [metaForm, setMetaForm] = useState({
-    ig_handle: 'olixora_travels',
+    ig_handle: '',
     meta_token: '',
     ig_business_id: '',
     auto_sync_24h: true
@@ -166,7 +189,8 @@ export default function Settings({ defaultTab = 'team' }) {
   const [passwordForm, setPasswordForm] = useState({ newPassword: '', confirmPassword: '' });
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
-  // Load Organization Data on Mount
+  useBodyScrollLock(isGuideModalOpen);
+
   useEffect(() => {
     loadAllOrganizationData();
   }, []);
@@ -183,36 +207,47 @@ export default function Settings({ defaultTab = 'team' }) {
       ]);
 
       setCurrentUser(user);
-      if (user?.email && !testRecipientEmail) {
-        setTestRecipientEmail(user.email);
+      if (user?.email) {
+        setTestRecipientEmail((prev) => prev || user.email);
       }
 
       setTeamMembers(Array.isArray(members) ? members : []);
-      setMountainGuides(Array.isArray(guides) ? guides : []);
+
+      // Filter out preplanted sample guides if user previously cleared sample presets
+      let sampleGuidesCleared = false;
+      try {
+        sampleGuidesCleared = localStorage.getItem(CLEARED_SAMPLE_GUIDES_KEY) === 'true';
+      } catch {}
+      const normalizedGuides = Array.isArray(guides) ? guides : [];
+      setMountainGuides(
+        sampleGuidesCleared
+          ? normalizedGuides.filter((g) => !String(g.id || '').startsWith('g-'))
+          : normalizedGuides
+      );
 
       if (orgConfig) {
         setBrandForm({
           company_name: orgConfig.company_name || 'Olixora',
           company_tagline: orgConfig.company_tagline || 'Plan Less, Explore More',
-          company_website: orgConfig.company_website || 'https://olixoratravels.com',
-          company_address: orgConfig.company_address || 'Giridih, Jharkhand - 815301',
-          support_email: orgConfig.support_email || 'info@olixoratravels.com',
-          booking_email: orgConfig.booking_email || 'customercare@olixoratravels.com',
+          company_website: orgConfig.company_website || '',
+          company_address: orgConfig.company_address || '',
+          support_email: orgConfig.support_email || '',
+          booking_email: orgConfig.booking_email || '',
           logo_url: orgConfig.logo_url || '',
           signature_url: orgConfig.signature_url || '',
-          transit_hubs: orgConfig.transit_hubs || DEFAULT_TRANSIT_HUBS
+          transit_hubs: Array.isArray(orgConfig.transit_hubs) ? orgConfig.transit_hubs : DEFAULT_TRANSIT_HUBS
         });
 
         setFinanceForm({
-          bank_name: orgConfig.bank_details?.bank_name || 'HDFC Bank',
-          account_name: orgConfig.bank_details?.account_name || 'Olixora Travels',
+          bank_name: orgConfig.bank_details?.bank_name || '',
+          account_name: orgConfig.bank_details?.account_name || '',
           account_number: orgConfig.bank_details?.account_number || '',
           ifsc_code: orgConfig.bank_details?.ifsc_code || '',
           branch: orgConfig.bank_details?.branch || '',
-          upi_id: orgConfig.bank_details?.upi_id || 'olixora@okaxis',
+          upi_id: orgConfig.bank_details?.upi_id || '',
           gstin: orgConfig.bank_details?.gstin || '',
           advance_amount_default: orgConfig.advance_amount_default ?? 500,
-          settlement_timing: orgConfig.settlement_timing || 'Day 01 Rendezvous arrival via UPI / Cash',
+          settlement_timing: orgConfig.settlement_timing || '',
           terms_text: orgConfig.terms_text || ''
         });
       }
@@ -221,7 +256,7 @@ export default function Settings({ defaultTab = 'team' }) {
         setMetaForm(meta);
       }
 
-      setDbSyncStatus('Cloud Synchronized');
+      setDbSyncStatus(lastSyncMode === 'hybrid' ? 'Hybrid Schema Sync' : lastSyncMode === 'local' ? 'Local Cache Mode' : 'Cloud Connected');
     } catch (err) {
       console.error('Error loading organization data:', err);
       setDbSyncStatus('Local Cache Mode');
@@ -229,6 +264,100 @@ export default function Settings({ defaultTab = 'team' }) {
       setLoading(false);
     }
   }
+
+  // ── DETECT PREPLANTED SAMPLE PRESETS ──
+  const sampleAudit = useMemo(() => {
+    const sampleAccount = financeForm.account_number === DEFAULT_BANK_DETAILS.account_number;
+    const sampleUpi = financeForm.upi_id === DEFAULT_BANK_DETAILS.upi_id;
+    const sampleGstin = financeForm.gstin === DEFAULT_BANK_DETAILS.gstin;
+    const sampleIfsc = financeForm.ifsc_code === DEFAULT_BANK_DETAILS.ifsc_code;
+    const hasSampleFinance = sampleAccount || sampleUpi || sampleGstin || sampleIfsc;
+    const sampleGuidesCount = mountainGuides.filter((g) => String(g.id || '').startsWith('g-')).length;
+    const missingVisualAssets = !brandForm.logo_url || !brandForm.signature_url;
+
+    const totalFlags =
+      (hasSampleFinance ? 1 : 0) +
+      (sampleGuidesCount > 0 ? 1 : 0) +
+      (missingVisualAssets ? 1 : 0);
+
+    return {
+      sampleAccount,
+      sampleUpi,
+      sampleGstin,
+      sampleIfsc,
+      hasSampleFinance,
+      sampleGuidesCount,
+      missingVisualAssets,
+      totalFlags,
+      readyPillars: 3 - totalFlags
+    };
+  }, [financeForm, mountainGuides, brandForm.logo_url, brandForm.signature_url]);
+
+  const handleClearSamplePresets = async () => {
+    const confirmed = await showConfirm(
+      'Clear Preplanted Sample Presets',
+      'This will wipe dummy banking/UPI/GST values (50200089123456, olixora@okaxis, 05AAAAO0000A1Z5) and sample template guides so you can input your verified live business records.',
+      'Clear Sample Data',
+      true
+    );
+    if (!confirmed) return;
+
+    try {
+      const cleanedFinance = {
+        ...financeForm,
+        bank_name: financeForm.bank_name === DEFAULT_BANK_DETAILS.bank_name ? '' : financeForm.bank_name,
+        account_number: sampleAudit.sampleAccount ? '' : financeForm.account_number,
+        ifsc_code: sampleAudit.sampleIfsc ? '' : financeForm.ifsc_code,
+        branch: financeForm.branch === DEFAULT_BANK_DETAILS.branch ? '' : financeForm.branch,
+        upi_id: sampleAudit.sampleUpi ? '' : financeForm.upi_id,
+        gstin: sampleAudit.sampleGstin ? '' : financeForm.gstin
+      };
+
+      setFinanceForm(cleanedFinance);
+
+      try {
+        localStorage.setItem(CLEARED_SAMPLE_GUIDES_KEY, 'true');
+      } catch {}
+      setMountainGuides((prev) => prev.filter((g) => !String(g.id || '').startsWith('g-')));
+
+      const res = await saveOrganizationConfig({
+        ...brandForm,
+        bank_details: {
+          bank_name: cleanedFinance.bank_name,
+          account_name: cleanedFinance.account_name,
+          account_number: cleanedFinance.account_number,
+          ifsc_code: cleanedFinance.ifsc_code,
+          branch: cleanedFinance.branch,
+          upi_id: cleanedFinance.upi_id,
+          gstin: cleanedFinance.gstin
+        },
+        advance_amount_default: cleanedFinance.advance_amount_default,
+        settlement_timing: cleanedFinance.settlement_timing,
+        terms_text: cleanedFinance.terms_text
+      });
+
+      updateSyncBadge(res?.mode);
+      refreshSettings();
+      showAlert('Sample Presets Cleared', 'Placeholder banking/UPI/GST data and sample guides removed. Enter your real business details in Finance & Guides.', 'success');
+    } catch (err) {
+      showAlert('Error', err.message, 'error');
+    }
+  };
+
+  const updateSyncBadge = (mode) => {
+    const cleanMode = mode || 'cloud';
+    setLastSyncMode(cleanMode);
+    try {
+      localStorage.setItem(LAST_SYNC_MODE_KEY, cleanMode);
+    } catch {}
+    setDbSyncStatus(
+      cleanMode === 'cloud'
+        ? 'Cloud Connected'
+        : cleanMode === 'hybrid'
+        ? 'Hybrid Schema Sync'
+        : 'Local Cache Mode'
+    );
+  };
 
   // ── TEAM MEMBER ACTIONS ──
   const handleAddMember = async (e) => {
@@ -247,11 +376,15 @@ export default function Settings({ defaultTab = 'team' }) {
         last_name: inviteLastName.trim() || ''
       });
 
-      showAlert('Team Member Added', `${inviteEmail} has been granted access with ${inviteRole} permissions.`, 'success');
+      showAlert(
+        'Access Whitelisted',
+        `${inviteEmail} is authorized with ${inviteRole} access. Share the workspace portal link so they can create their login password.`,
+        'success'
+      );
       setInviteEmail('');
       setInviteFirstName('');
       setInviteLastName('');
-      
+
       const updated = await getTeamMembers().catch(() => []);
       setTeamMembers(updated);
     } catch (err) {
@@ -261,11 +394,18 @@ export default function Settings({ defaultTab = 'team' }) {
     }
   };
 
+  const handleCopyPortalLink = () => {
+    const portalUrl = `${window.location.origin}/auth`;
+    navigator.clipboard.writeText(portalUrl);
+    setCopiedPortalLink(true);
+    setTimeout(() => setCopiedPortalLink(false), 2400);
+  };
+
   const handleRemoveMember = async (id, name) => {
     const confirmed = await showConfirm(
-      'Revoke Workspace Access', 
-      `Are you sure you want to revoke CRM access for ${name}?`, 
-      'Revoke Access', 
+      'Revoke Workspace Access',
+      `Are you sure you want to revoke CRM access for ${name}?`,
+      'Revoke Access',
       true
     );
     if (!confirmed) return;
@@ -273,7 +413,7 @@ export default function Settings({ defaultTab = 'team' }) {
     try {
       await removeTeamMember(id);
       showAlert('Access Revoked', `${name} has been removed from workspace operators.`, 'success');
-      setTeamMembers(prev => prev.filter(m => m.id !== id));
+      setTeamMembers((prev) => prev.filter((m) => m.id !== id));
     } catch (err) {
       showAlert('Error', err.message, 'error');
     }
@@ -308,9 +448,9 @@ export default function Settings({ defaultTab = 'team' }) {
     setGuideFormData({
       name: '',
       phone: '',
-      role: 'High-Altitude Expedition Leader',
-      base_hub: 'Sankri / Dehradun',
-      certifications: 'NIM Uttarkashi (Advance), IMF Certified',
+      role: GUIDE_ROLE_OPTIONS[0],
+      base_hub: brandForm.transit_hubs[0] || '',
+      certifications: '',
       emergency_contact: '',
       assigned_routes: '',
       status: 'Active'
@@ -323,8 +463,8 @@ export default function Settings({ defaultTab = 'team' }) {
     setGuideFormData({
       name: guide.name || '',
       phone: guide.phone || '',
-      role: guide.role || 'High-Altitude Expedition Leader',
-      base_hub: guide.base_hub || 'Sankri / Dehradun',
+      role: GUIDE_ROLE_OPTIONS.includes(guide.role) ? guide.role : GUIDE_ROLE_OPTIONS[0],
+      base_hub: guide.base_hub || '',
       certifications: guide.certifications || '',
       emergency_contact: guide.emergency_contact || '',
       assigned_routes: guide.assigned_routes || '',
@@ -349,12 +489,17 @@ export default function Settings({ defaultTab = 'team' }) {
       const saved = await saveMountainGuide(guidePayload);
       showAlert(
         editingGuideId ? 'Guide Updated' : 'Guide Registered',
-        `${saved.name} is saved to Olixora field operations.`,
+        `${saved.name} is saved to field operations.`,
         'success'
       );
 
       const refreshed = await getMountainGuides();
-      setMountainGuides(refreshed);
+      let sampleCleared = false;
+      try {
+        sampleCleared = localStorage.getItem(CLEARED_SAMPLE_GUIDES_KEY) === 'true';
+      } catch {}
+      const list = Array.isArray(refreshed) ? refreshed : [];
+      setMountainGuides(sampleCleared ? list.filter((g) => !String(g.id || '').startsWith('g-')) : list);
       setIsGuideModalOpen(false);
     } catch (err) {
       showAlert('Error', err.message, 'error');
@@ -364,30 +509,56 @@ export default function Settings({ defaultTab = 'team' }) {
   const handleDeleteGuideConfirm = async (id, name) => {
     const confirmed = await showConfirm(
       'Remove Mountain Guide',
-      `Are you sure you want to delete ${name} from field operations directory?`,
+      `Are you sure you want to delete ${name} from the field operations directory?`,
       'Remove',
       true
     );
     if (confirmed) {
       await deleteMountainGuide(id);
-      setMountainGuides(prev => prev.filter(g => g.id !== id));
+      setMountainGuides((prev) => prev.filter((g) => g.id !== id));
       showAlert('Removed', `${name} has been removed from active rosters.`, 'success');
     }
   };
 
   const handleToggleGuideStatus = async (guide) => {
-    const nextStatus = guide.status === 'Active' ? 'On-Expedition' : (guide.status === 'On-Expedition' ? 'Off-Duty' : 'Active');
+    const nextStatus =
+      guide.status === 'Active' ? 'On-Expedition' : guide.status === 'On-Expedition' ? 'Off-Duty' : 'Active';
     const updated = { ...guide, status: nextStatus };
     await saveMountainGuide(updated);
-    setMountainGuides(prev => prev.map(g => g.id === guide.id ? updated : g));
+    setMountainGuides((prev) => prev.map((g) => (g.id === guide.id ? updated : g)));
   };
 
-  // ── BRAND & TRANSIT HUBS ACTIONS ──
+  // ── BRAND & ASSET UPLOAD ACTIONS ──
+  const handleAssetFileUpload = async (file, type) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showAlert('Invalid File', 'Please select a PNG, JPG, SVG, or WebP image file.', 'warning');
+      return;
+    }
+    try {
+      setUploadingAsset(type);
+      const publicUrl = await uploadCompanyAsset(file, type);
+      setBrandForm((prev) => ({
+        ...prev,
+        [type === 'logo' ? 'logo_url' : 'signature_url']: publicUrl
+      }));
+      showAlert(
+        type === 'logo' ? 'Logo Uploaded' : 'Signature Uploaded',
+        'Image uploaded to Supabase Cloud Storage. Click Save Brand Settings to publish across invoices.',
+        'success'
+      );
+    } catch (err) {
+      showAlert('Upload Error', err.message, 'error');
+    } finally {
+      setUploadingAsset('');
+    }
+  };
+
   const handleAddHub = () => {
     if (!newHubInput.trim()) return;
     const clean = newHubInput.trim().toUpperCase();
     if (!brandForm.transit_hubs.includes(clean)) {
-      setBrandForm(prev => ({
+      setBrandForm((prev) => ({
         ...prev,
         transit_hubs: [...prev.transit_hubs, clean]
       }));
@@ -396,34 +567,39 @@ export default function Settings({ defaultTab = 'team' }) {
   };
 
   const handleRemoveHub = (hubToRemove) => {
-    setBrandForm(prev => ({
+    setBrandForm((prev) => ({
       ...prev,
-      transit_hubs: prev.transit_hubs.filter(h => h !== hubToRemove)
+      transit_hubs: prev.transit_hubs.filter((h) => h !== hubToRemove)
     }));
+  };
+
+  const persistOrgPayload = async (nextBrand, nextFinance) => {
+    const res = await saveOrganizationConfig({
+      ...nextBrand,
+      bank_details: {
+        bank_name: nextFinance.bank_name,
+        account_name: nextFinance.account_name,
+        account_number: nextFinance.account_number,
+        ifsc_code: nextFinance.ifsc_code,
+        branch: nextFinance.branch,
+        upi_id: nextFinance.upi_id,
+        gstin: nextFinance.gstin
+      },
+      advance_amount_default: nextFinance.advance_amount_default,
+      settlement_timing: nextFinance.settlement_timing,
+      terms_text: nextFinance.terms_text
+    });
+    updateSyncBadge(res?.mode);
+    refreshSettings();
+    return res;
   };
 
   const handleSaveBrand = async (e) => {
     e.preventDefault();
     try {
       setIsSavingBrand(true);
-      const res = await saveOrganizationConfig({
-        ...brandForm,
-        bank_details: {
-          bank_name: financeForm.bank_name,
-          account_name: financeForm.account_name,
-          account_number: financeForm.account_number,
-          ifsc_code: financeForm.ifsc_code,
-          branch: financeForm.branch,
-          upi_id: financeForm.upi_id,
-          gstin: financeForm.gstin
-        },
-        advance_amount_default: financeForm.advance_amount_default,
-        settlement_timing: financeForm.settlement_timing,
-        terms_text: financeForm.terms_text
-      });
-
-      refreshSettings();
-      showAlert('Brand Saved', `Brand settings and transit hubs updated successfully (${res.mode} mode).`, 'success');
+      const res = await persistOrgPayload(brandForm, financeForm);
+      showAlert('Brand Saved', `Brand identity and transit hubs updated (${res.mode} sync).`, 'success');
     } catch (err) {
       showAlert('Error', err.message, 'error');
     } finally {
@@ -431,29 +607,12 @@ export default function Settings({ defaultTab = 'team' }) {
     }
   };
 
-  // ── REMITTANCE & FINANCE ACTIONS ──
   const handleSaveFinance = async (e) => {
     e.preventDefault();
     try {
       setIsSavingFinance(true);
-      const res = await saveOrganizationConfig({
-        ...brandForm,
-        bank_details: {
-          bank_name: financeForm.bank_name,
-          account_name: financeForm.account_name,
-          account_number: financeForm.account_number,
-          ifsc_code: financeForm.ifsc_code,
-          branch: financeForm.branch,
-          upi_id: financeForm.upi_id,
-          gstin: financeForm.gstin
-        },
-        advance_amount_default: financeForm.advance_amount_default,
-        settlement_timing: financeForm.settlement_timing,
-        terms_text: financeForm.terms_text
-      });
-
-      refreshSettings();
-      showAlert('Remittance Standards Saved', `Bank remittance, UPI ID, and mountain legal protocols saved (${res.mode} mode).`, 'success');
+      const res = await persistOrgPayload(brandForm, financeForm);
+      showAlert('Remittance Standards Saved', `Bank details, UPI ID, and legal terms saved (${res.mode} sync).`, 'success');
     } catch (err) {
       showAlert('Error', err.message, 'error');
     } finally {
@@ -476,7 +635,7 @@ export default function Settings({ defaultTab = 'team' }) {
       setMetaTestResult(res);
 
       if (res.success) {
-        showAlert('Meta API Verified', `Successfully connected to ${res.accountName}!`, 'success');
+        showAlert('Meta API Verified', `Connected to ${res.accountName}.`, 'success');
       } else {
         showAlert('Meta Connection Failed', res.error, 'error');
       }
@@ -492,7 +651,7 @@ export default function Settings({ defaultTab = 'team' }) {
     try {
       setIsSavingMeta(true);
       saveMetaConfig(metaForm);
-      showAlert('Meta Settings Saved', 'Instagram Graph API configuration updated and active for live polling.', 'success');
+      showAlert('Meta Settings Saved', 'Instagram Graph API configuration updated for live polling.', 'success');
     } catch (err) {
       showAlert('Error', err.message, 'error');
     } finally {
@@ -500,7 +659,6 @@ export default function Settings({ defaultTab = 'team' }) {
     }
   };
 
-  // ── SMTP TEST DIAGNOSTIC ACTION ──
   const handleSendTestSmtpPing = async () => {
     if (!testRecipientEmail || !testRecipientEmail.includes('@')) {
       showAlert('Valid Email Required', 'Please enter a valid recipient email to receive the test ping.', 'warning');
@@ -527,7 +685,6 @@ export default function Settings({ defaultTab = 'team' }) {
     }
   };
 
-  // Founder super admin representation
   const founderRecord = {
     id: 'founder',
     first_name: 'Taoqeer',
@@ -539,177 +696,213 @@ export default function Settings({ defaultTab = 'team' }) {
 
   const allDisplayMembers = [
     founderRecord,
-    ...teamMembers.filter(m => m.email !== founderRecord.email)
-  ].filter(m => {
+    ...teamMembers.filter((m) => m.email !== founderRecord.email)
+  ].filter((m) => {
     if (!memberSearch.trim()) return true;
     const q = memberSearch.toLowerCase();
     return `${m.first_name || ''} ${m.last_name || ''} ${m.email || ''}`.toLowerCase().includes(q);
   });
 
-  const filteredGuides = mountainGuides.filter(g => {
+  const filteredGuides = mountainGuides.filter((g) => {
+    const matchesStatus = guideStatusFilter === 'All' || (g.status || 'Active') === guideStatusFilter;
+    if (!matchesStatus) return false;
     if (!guideSearch.trim()) return true;
     const q = guideSearch.toLowerCase();
     return `${g.name || ''} ${g.role || ''} ${g.base_hub || ''} ${g.assigned_routes || ''}`.toLowerCase().includes(q);
   });
 
-  // Real-time Dynamic UPI QR Code
   const upiDetails = generateUpiPaymentDetails({
-    upiId: financeForm.upi_id || 'olixora@okaxis',
-    payeeName: brandForm.company_name || 'Olixora Travels',
+    upiId: financeForm.upi_id || '',
+    payeeName: financeForm.account_name || brandForm.company_name || 'Olixora Travels',
     amount: financeForm.advance_amount_default,
-    transactionNote: 'Olixora Mountain Expedition Advance'
+    transactionNote: `${brandForm.company_name || 'Olixora'} Expedition Advance`
   });
 
+  const activeSenderEmail = brandForm.booking_email || 'bookings@olixoratravels.com';
+  const activeArchiveEmail = brandForm.support_email || 'info@olixoratravels.com';
+
   return (
-    <div className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-16 font-sans animate-fadeIn">
-      
-      {/* ── 1. PAGE HERO HEADER WITH METRICS & STATUS ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+    <div className="flex flex-col gap-4 sm:gap-6 max-w-[1400px] mx-auto pb-28 sm:pb-16 font-sans animate-fadeIn">
+
+      {/* ── 1. PAGE HERO HEADER (Responsive Downscaled Mobile Typography) ── */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 pt-1">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#163E2B] tracking-tight">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#163E2B] tracking-tight">
               Organization &amp; Standards Hub
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold text-[#FF6F59] bg-[#FFEBE7] border border-[#FF6F59]/30">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold text-[#FF6F59] bg-[#FFEBE7] border border-[#FF6F59]/30">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59]" />
               Operations center
             </span>
           </div>
-          <p className="text-xs text-[#5C584F] mt-1.5 font-normal">
-            Enterprise administration: team permissions, field leaders, remittance ledgers, and communication gateways.
+          <p className="text-xs sm:text-sm text-[#5C584F] mt-1 font-normal leading-relaxed">
+            Enterprise administration: operator access, mountain leaders, brand assets, UPI/bank remittance, and mail gateways.
           </p>
         </div>
 
-        {/* Status Indicators Pill */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-[#FF6F59]" />
-            <span className="text-[#8C857B]">Status:</span>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs shadow-2xs">
+            <span className="w-2 h-2 rounded-full bg-[#FF6F59] shrink-0" />
+            <span className="text-[#8C857B]">Sync:</span>
             <span className="font-bold text-[#163E2B]">{dbSyncStatus}</span>
           </div>
-          
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs text-[#163E2B] shadow-2xs">
-            <Shield size={15} />
-            <span className="font-semibold text-[11px] truncate max-w-[190px]">
+
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs text-[#163E2B] shadow-2xs">
+            <Shield size={14} className="shrink-0" />
+            <span className="font-semibold text-[11px] truncate max-w-[180px] sm:max-w-[220px]">
               {currentUser?.email || 'taoqeersarwer.co@gmail.com'}
             </span>
           </div>
         </div>
       </div>
 
-      {/* ── 2. THE 5 OPERATIONAL PILLARS (NAVIGATION TABS) ── */}
-      <div className="flex items-center gap-2 sm:gap-3 text-xs border-b border-[#E2D9C8] pb-3 overflow-x-auto no-scrollbar flex-nowrap w-full">
-        <button
-          type="button"
-          onClick={() => setActiveTab('team')}
-          className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
-            activeTab === 'team'
-              ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
-          }`}
-        >
-          <Users size={15} className="shrink-0" />
-          <span className="hidden sm:inline">Team &amp; Access</span>
-          <span className="sm:hidden">Team</span>
-          <span className={`text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full ${
-            activeTab === 'team' ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
-          }`}>
-            {allDisplayMembers.length}
-          </span>
-        </button>
+      {/* ── 2. INTERACTIVE SETUP READINESS & SAMPLE PRESET AUDIT STRIP ── */}
+      {!loading && sampleAudit.totalFlags > 0 && (
+        <div className="rounded-2xl bg-[#F5EFE4] border border-[#FF6F59]/35 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 shadow-2xs">
+          <div className="flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#FFEBE7] border border-[#FF6F59]/35 flex items-center justify-center shrink-0 mt-0.5">
+              <AlertCircle size={17} />
+            </div>
+            <div className="space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm sm:text-base font-serif font-bold text-[#163E2B]">
+                  Setup Readiness: {sampleAudit.readyPillars}/3 Core Pillars Verified
+                </h2>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFEBE7] border border-[#FF6F59]/35 text-[#163E2B]">
+                  Sample presets detected
+                </span>
+              </div>
+              <p className="text-xs text-[#5C584F] leading-relaxed">
+                {[
+                  sampleAudit.hasSampleFinance && 'Finance still contains preplanted bank/UPI/GST placeholders',
+                  sampleAudit.sampleGuidesCount > 0 && `${sampleAudit.sampleGuidesCount} demo guide rows active`,
+                  sampleAudit.missingVisualAssets && 'Logo or signature image URL missing'
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                .
+              </p>
+            </div>
+          </div>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('guides')}
-          className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
-            activeTab === 'guides'
-              ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
-          }`}
-        >
-          <Award size={15} className="shrink-0" />
-          <span className="hidden sm:inline">Mountain Guides</span>
-          <span className="sm:hidden">Guides</span>
-          <span className={`text-[10px] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full ${
-            activeTab === 'guides' ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
-          }`}>
-            {mountainGuides.length}
-          </span>
-        </button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {sampleAudit.missingVisualAssets && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('brand')}
+                className="icon-btn-secondary h-9 text-xs rounded-xl"
+              >
+                <Upload size={14} />
+                <span>Upload Logo</span>
+              </button>
+            )}
+            {(sampleAudit.hasSampleFinance || sampleAudit.sampleGuidesCount > 0) && (
+              <button
+                type="button"
+                onClick={handleClearSamplePresets}
+                className="icon-btn-primary h-9 text-xs rounded-xl"
+              >
+                <Sparkles size={14} />
+                <span>Clear Sample Presets</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
-        <button
-          type="button"
-          onClick={() => setActiveTab('brand')}
-          className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
-            activeTab === 'brand'
-              ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
-          }`}
-        >
-          <Compass size={15} className="shrink-0" />
-          <span className="hidden sm:inline">Brand &amp; Basecamps</span>
-          <span className="sm:hidden">Brand</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('finance')}
-          className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
-            activeTab === 'finance'
-              ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
-          }`}
-        >
-          <CreditCard size={15} className="shrink-0" />
-          <span className="hidden sm:inline">Remittance &amp; UPI</span>
-          <span className="sm:hidden">Finance</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('integrations')}
-          className={`tab-pill shrink-0 px-3 sm:px-3.5 py-2 rounded-xl font-bold cursor-pointer flex items-center gap-1.5 sm:gap-2 ${
-            activeTab === 'integrations'
-              ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-              : 'text-[#5C584F] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
-          }`}
-        >
-          <Plug size={14} className="shrink-0" />
-          <span className="hidden sm:inline">Gateways &amp; APIs</span>
-          <span className="sm:hidden">Integrations</span>
-          <span className="w-2 h-2 rounded-full bg-[#FF6F59]" />
-        </button>
+      {/* ── 3. STICKY 5-PILLAR SEGMENTED NAVIGATION BAR ── */}
+      <div className="sticky top-14 sm:top-16 lg:static z-20 -mx-3.5 px-3.5 sm:mx-0 sm:px-0 py-2 sm:py-0 sm:pb-3 bg-[#FDFBF7]/95 backdrop-blur-md lg:bg-transparent border-b border-[#E2D9C8]">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 text-xs overflow-x-auto no-scrollbar flex-nowrap w-full">
+          {[
+            { id: 'team', desktopLabel: 'Team & Access', mobileLabel: 'Team', icon: Users, badge: allDisplayMembers.length, alert: false },
+            { id: 'guides', desktopLabel: 'Mountain Guides', mobileLabel: 'Guides', icon: Award, badge: mountainGuides.length, alert: sampleAudit.sampleGuidesCount > 0 },
+            { id: 'brand', desktopLabel: 'Brand & Basecamps', mobileLabel: 'Brand', icon: Compass, alert: sampleAudit.missingVisualAssets },
+            { id: 'finance', desktopLabel: 'Remittance & UPI', mobileLabel: 'Finance', icon: CreditCard, alert: sampleAudit.hasSampleFinance },
+            { id: 'integrations', desktopLabel: 'Gateways & APIs', mobileLabel: 'Gateways', icon: Plug, dot: true }
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`tab-pill shrink-0 h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl font-bold cursor-pointer inline-flex items-center gap-1.5 sm:gap-2 border ${
+                  isActive
+                    ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-xs'
+                    : 'bg-[#FFFFFF] sm:bg-transparent text-[#5C584F] border-[#E2D9C8] sm:border-transparent hover:text-[#163E2B] hover:bg-[#F5EFE4]'
+                }`}
+              >
+                <Icon size={14} className="shrink-0" />
+                <span className="hidden sm:inline">{tab.desktopLabel}</span>
+                <span className="sm:hidden">{tab.mobileLabel}</span>
+                {tab.badge !== undefined && (
+                  <span
+                    className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded-full tabular-nums ${
+                      isActive ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
+                    }`}
+                  >
+                    {tab.badge}
+                  </span>
+                )}
+                {(tab.alert || tab.dot) && (
+                  <span
+                    className="w-2 h-2 rounded-full bg-[#FF6F59] shrink-0"
+                    title={tab.alert ? 'Needs verification' : 'Active'}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* ── 3. PILLAR 1: TEAM & ACCESS CONTROL ── */}
+      {/* ── PILLAR 1: TEAM & ACCESS CONTROL ── */}
       {activeTab === 'team' && (
-        <div key="team" className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-tab-enter">
-          
+        <div key="team" className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 animate-tab-enter">
+
           {/* Left Column (8 cols): Staff Directory */}
-          <div className="lg:col-span-8 space-y-6">
-            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div className="lg:col-span-8 space-y-4 sm:space-y-6">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 sm:mb-5">
                 <div>
-                  <h3 className="text-base font-serif font-bold text-[#163E2B]">Workspace Staff &amp; Operators</h3>
-                  <p className="text-xs text-[#6B8074]">Authenticated team members managing bookings, dossiers, and dispatch operations.</p>
+                  <h3 className="text-[15px] sm:text-base font-serif font-bold text-[#163E2B]">
+                    Workspace Staff &amp; Operators
+                  </h3>
+                  <p className="text-xs text-[#5C584F] mt-0.5">
+                    Whitelisted operators authorized to manage travelers, itineraries, and invoices.
+                  </p>
                 </div>
-                <div className="relative">
-                  <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6B8074]" />
+
+                <div className="relative w-full sm:w-56 shrink-0">
+                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={memberSearch}
-                    onChange={e => setMemberSearch(e.target.value)}
+                    onChange={(e) => setMemberSearch(e.target.value)}
                     placeholder="Search operators..."
-                    className="pl-8 pr-3 py-1.5 rounded-xl border border-[#D4CBB8] text-xs text-[#163E2B] outline-none focus:border-[#163E2B] w-52"
+                    className="w-full h-10 sm:h-9 pl-9 pr-8 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] outline-none focus:border-[#163E2B]"
                   />
+                  {memberSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setMemberSearch('')}
+                      aria-label="Clear search"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg inline-flex items-center justify-center hover:bg-[#F5EFE4] cursor-pointer"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
                 </div>
               </div>
 
               {/* Mobile Operator Cards (<640px) */}
-              <div className="sm:hidden divide-y divide-[#E2D9C8] rounded-xl border border-[#E2D9C8] overflow-hidden bg-[#FFFFFF]">
+              <div className="sm:hidden divide-y divide-[#E2D9C8] rounded-xl border border-[#E2D9C8] overflow-hidden bg-[#FDFBF7]">
                 {allDisplayMembers.map((m) => (
-                  <div key={m.id} className="p-3.5 flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-full bg-[#163E2B]/10 text-[#163E2B] font-bold text-xs flex items-center justify-center shrink-0">
+                  <div key={m.id} className="p-3.5 flex items-center justify-between gap-3 bg-[#FFFFFF]">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#F5EFE4] border border-[#E2D9C8] text-[#163E2B] font-bold text-xs flex items-center justify-center shrink-0">
                         {(m.first_name || m.email || 'O')[0].toUpperCase()}
                       </div>
                       <div className="min-w-0">
@@ -717,7 +910,7 @@ export default function Settings({ defaultTab = 'team' }) {
                           {m.first_name} {m.last_name}
                         </span>
                         <span className="text-[11px] text-[#5C584F] font-mono block truncate">{m.email}</span>
-                        <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30">
+                        <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/30">
                           {m.role || 'Operations Lead'}
                         </span>
                       </div>
@@ -737,45 +930,48 @@ export default function Settings({ defaultTab = 'team' }) {
                 ))}
               </div>
 
+              {/* Desktop Operator Table (sm+) */}
               <div className="hidden sm:block overflow-x-auto rounded-xl border border-[#E2D9C8]">
                 <table className="w-full text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#E6DFD1] text-[11px] font-medium text-[#6B8074] bg-[#F7F3EA]">
-                      <th className="py-2.5 px-3.5 font-medium">Operator &amp; email</th>
-                      <th className="py-2.5 px-3.5 font-medium">System role</th>
-                      <th className="py-2.5 px-3.5 font-medium">Permission scope</th>
-                      <th className="py-2.5 px-3.5 text-right font-medium"></th>
+                    <tr className="border-b border-[#E2D9C8] text-[11px] font-semibold text-[#5C584F] bg-[#F5EFE4]">
+                      <th className="py-2.5 px-4">Operator &amp; email</th>
+                      <th className="py-2.5 px-4">System role</th>
+                      <th className="py-2.5 px-4">Permission scope</th>
+                      <th className="py-2.5 px-4 text-right"></th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E6DFD1]">
+                  <tbody className="divide-y divide-[#E2D9C8]/70">
                     {allDisplayMembers.map((m) => (
-                      <tr key={m.id} className="hover:bg-[#F7F3EA] transition-colors">
-                        <td className="py-3 px-3.5">
+                      <tr key={m.id} className="hover:bg-[#FDFBF7] transition-colors">
+                        <td className="py-3 px-4">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-7 h-7 rounded-full bg-[#163E2B]/10 text-[#163E2B] font-bold text-xs flex items-center justify-center shrink-0">
+                            <div className="w-8 h-8 rounded-xl bg-[#F5EFE4] border border-[#E2D9C8] text-[#163E2B] font-bold text-xs flex items-center justify-center shrink-0">
                               {(m.first_name || m.email || 'O')[0].toUpperCase()}
                             </div>
                             <div>
                               <span className="font-bold text-[#163E2B] block text-xs">
                                 {m.first_name} {m.last_name}
                               </span>
-                              <span className="text-[11px] text-[#6B8074] font-mono">{m.email}</span>
+                              <span className="text-[11px] text-[#8C857B] font-mono">{m.email}</span>
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 px-3.5">
-                          <span className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-bold ${
-                            m.id === 'founder' 
-                              ? 'bg-[#E8F0EC] text-[#163E2B] border border-[#163E2B]/30' 
-                              : (m.role?.includes('Admin') ? 'bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/35' : 'bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/35')
-                          }`}>
+                        <td className="py-3 px-4">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold border ${
+                              m.id === 'founder'
+                                ? 'bg-[#E8F0EC] text-[#163E2B] border-[#163E2B]/30'
+                                : 'bg-[#FFEBE7] text-[#163E2B] border-[#FF6F59]/35'
+                            }`}
+                          >
                             {m.role || 'Operations Lead'}
                           </span>
                         </td>
-                        <td className="py-3 px-3.5 text-[11px] text-[#2F4C3D] font-medium">
+                        <td className="py-3 px-4 text-[11.5px] text-[#5C584F] font-medium">
                           {m.id === 'founder' ? 'Full Authority (Root)' : 'Expedition Management & Invoices'}
                         </td>
-                        <td className="py-3 px-3.5 text-right">
+                        <td className="py-3 px-4 text-right">
                           {m.id !== 'founder' && (
                             <button
                               type="button"
@@ -797,18 +993,29 @@ export default function Settings({ defaultTab = 'team' }) {
           </div>
 
           {/* Right Column (4 cols): Grant Access & Security */}
-          <div className="lg:col-span-4 space-y-6">
-            
-            {/* Grant Workspace Access Card */}
-            <div className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
-              <h3 className="text-lg font-serif font-bold text-[#163E2B] tracking-tight">
-                Grant Workspace Access
-              </h3>
-              <p className="text-xs text-[#5C584F] mt-1 mb-4">
-                Register a new operational staff member into the Olixora organization.
-              </p>
+          <div className="lg:col-span-4 space-y-4 sm:space-y-6">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
+              <div className="flex items-start justify-between gap-2 mb-3">
+                <div>
+                  <h3 className="text-[15px] sm:text-lg font-serif font-bold text-[#163E2B] tracking-tight">
+                    Grant Workspace Access
+                  </h3>
+                  <p className="text-xs text-[#5C584F] mt-0.5">
+                    Whitelist a teammate&apos;s work email to join the CRM.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyPortalLink}
+                  className="h-8 px-2.5 rounded-xl bg-[#F5EFE4] hover:bg-[#FFEBE7] border border-[#E2D9C8] text-[10.5px] font-bold text-[#163E2B] inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+                  title="Copy teammate login link"
+                >
+                  {copiedPortalLink ? <Check size={12} /> : <Copy size={12} />}
+                  <span>{copiedPortalLink ? 'Copied' : 'Copy Link'}</span>
+                </button>
+              </div>
 
-              <form onSubmit={handleAddMember} className="space-y-3.5 text-xs">
+              <form onSubmit={handleAddMember} className="space-y-3 text-xs">
                 <div>
                   <label className="text-[11px] font-semibold text-[#5C584F] block mb-1">
                     Work email *
@@ -817,21 +1024,21 @@ export default function Settings({ defaultTab = 'team' }) {
                     type="email"
                     required
                     value={inviteEmail}
-                    onChange={e => setInviteEmail(e.target.value)}
-                    placeholder="teammate@olixoratravels.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                    placeholder="teammate@yourdomain.com"
+                    className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-[11px] font-semibold text-[#5C584F] block mb-1">First name</label>
                     <input
                       type="text"
                       value={inviteFirstName}
-                      onChange={e => setInviteFirstName(e.target.value)}
-                      placeholder="e.g. Rahul"
-                      className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
+                      onChange={(e) => setInviteFirstName(e.target.value)}
+                      placeholder="First name"
+                      className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                     />
                   </div>
                   <div>
@@ -839,9 +1046,9 @@ export default function Settings({ defaultTab = 'team' }) {
                     <input
                       type="text"
                       value={inviteLastName}
-                      onChange={e => setInviteLastName(e.target.value)}
-                      placeholder="e.g. Verma"
-                      className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
+                      onChange={(e) => setInviteLastName(e.target.value)}
+                      placeholder="Last name"
+                      className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                     />
                   </div>
                 </div>
@@ -850,8 +1057,8 @@ export default function Settings({ defaultTab = 'team' }) {
                   <label className="text-[11px] font-semibold text-[#5C584F] block mb-1">Operational role</label>
                   <select
                     value={inviteRole}
-                    onChange={e => setInviteRole(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] text-xs font-bold bg-[#FDFBF7] text-[#163E2B] outline-none focus:border-[#163E2B] cursor-pointer"
+                    onChange={(e) => setInviteRole(e.target.value)}
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] text-xs font-bold bg-[#FDFBF7] text-[#163E2B] outline-none focus:border-[#163E2B] cursor-pointer"
                   >
                     <option value="Operations Lead">Operations Lead</option>
                     <option value="Expedition Dispatcher">Expedition Dispatcher</option>
@@ -863,300 +1070,351 @@ export default function Settings({ defaultTab = 'team' }) {
                 <button
                   type="submit"
                   disabled={isSendingInvite}
-                  className="icon-btn-primary w-full justify-center disabled:opacity-50 mt-2"
+                  className="icon-btn-primary w-full justify-center mt-1"
                 >
-                  <span>{isSendingInvite ? 'Registering...' : 'Grant Access'}</span>
-                  <ArrowRight size={16} />
+                  <span>{isSendingInvite ? 'Whitelisting...' : 'Grant Access'}</span>
+                  <ArrowRight size={15} />
                 </button>
               </form>
             </div>
 
-            {/* Operator Credentials Card */}
-            <div className="p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs text-xs space-y-3">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs text-xs space-y-3">
               <div className="flex items-center gap-2">
-                <Lock size={16} />
+                <Lock size={15} />
                 <h4 className="font-serif font-bold text-sm text-[#163E2B]">Security &amp; Password</h4>
               </div>
-              <p className="text-[#6B8074] text-[11px]">Update your master login credentials for this CRM workstation.</p>
-              
+              <p className="text-[#5C584F] text-[11px]">Update your operator password for this CRM workspace.</p>
+
               <form onSubmit={handleUpdatePassword} className="space-y-2.5 pt-1">
                 <input
                   type="password"
                   placeholder="New Password (min 6 chars)"
                   value={passwordForm.newPassword}
-                  onChange={e => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
+                  onChange={(e) => setPasswordForm({ ...passwordForm, newPassword: e.target.value })}
+                  className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                 />
                 <input
                   type="password"
                   placeholder="Confirm New Password"
                   value={passwordForm.confirmPassword}
-                  onChange={e => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
+                  onChange={(e) => setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })}
+                  className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                 />
                 <button
                   type="submit"
                   disabled={isUpdatingPassword}
-                  className="w-full py-2 rounded-xl bg-[#F7F3EA] hover:bg-[#E6DFD1] text-[#163E2B] text-xs font-bold transition-colors cursor-pointer"
+                  className="icon-btn-secondary w-full justify-center"
                 >
-                  {isUpdatingPassword ? 'Updating...' : 'Update Password'}
+                  <Lock size={14} />
+                  <span>{isUpdatingPassword ? 'Updating...' : 'Update Password'}</span>
                 </button>
               </form>
             </div>
-
           </div>
-
         </div>
       )}
 
-      {/* ── 4. PILLAR 2: MOUNTAIN GUIDES & FIELD LEADERS ── */}
+      {/* ── PILLAR 2: MOUNTAIN GUIDES & FIELD LEADERS ── */}
       {activeTab === 'guides' && (
-        <div key="guides" className="space-y-6 animate-tab-enter">
-          
-          {/* Top Filter & Register Bar */}
-          <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-serif font-bold text-[#163E2B]">Field Leadership Directory</h3>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F0EC] text-[#163E2B] border border-[#163E2B]/20">
-                  {mountainGuides.length} Registered Leaders
-                </span>
+        <div key="guides" className="space-y-4 sm:space-y-6 animate-tab-enter">
+          <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-[15px] sm:text-base font-serif font-bold text-[#163E2B]">
+                    Field Leadership Directory
+                  </h3>
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F5EFE4] text-[#163E2B] border border-[#E2D9C8] tabular-nums">
+                    {mountainGuides.length} Registered
+                  </span>
+                </div>
+                <p className="text-xs text-[#5C584F] mt-0.5">
+                  Tap a guide&apos;s status pill to cycle availability (Active → On-Expedition → Off-Duty).
+                </p>
               </div>
-              <p className="text-xs text-[#6B8074] mt-0.5">
-                Certified high-altitude trek leaders, avalanche safety marshals, and ski instructors across Himalayan sectors.
-              </p>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
+                <div className="relative flex-1 sm:w-64">
+                  <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={guideSearch}
+                    onChange={(e) => setGuideSearch(e.target.value)}
+                    placeholder="Search name, hub, route..."
+                    className="w-full h-11 sm:h-10 pl-9 pr-8 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] outline-none focus:border-[#163E2B]"
+                  />
+                  {guideSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setGuideSearch('')}
+                      aria-label="Clear guide search"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg inline-flex items-center justify-center hover:bg-[#F5EFE4] cursor-pointer"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleOpenAddGuide}
+                  className="icon-btn-primary w-full sm:w-auto justify-center shrink-0"
+                >
+                  <Plus size={16} />
+                  <span>Register Guide</span>
+                </button>
+              </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full sm:w-auto">
-              <div className="relative flex-1 sm:flex-initial">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={guideSearch}
-                  onChange={e => setGuideSearch(e.target.value)}
-                  placeholder="Search by name, hub, route..."
-                  className="pl-9 pr-3 py-2 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] outline-none focus:border-[#163E2B] w-full sm:w-64"
-                />
-              </div>
+            {/* Interactive Status Filter Pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-[#E2D9C8]/70">
+              {['All', 'Active', 'On-Expedition', 'Off-Duty'].map((status) => {
+                const isSelected = guideStatusFilter === status;
+                return (
+                  <button
+                    key={status}
+                    type="button"
+                    onClick={() => setGuideStatusFilter(status)}
+                    className={`tab-pill h-8 px-3 rounded-xl text-[11px] font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer border ${
+                      isSelected
+                        ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B]'
+                        : 'bg-[#FDFBF7] text-[#5C584F] border-[#E2D9C8] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
+                    }`}
+                  >
+                    <SlidersHorizontal size={11} className="shrink-0" />
+                    <span>{status}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-              <button
-                type="button"
-                onClick={handleOpenAddGuide}
-                className="icon-btn-primary justify-center shrink-0"
-              >
-                <Plus size={17} />
-                <span>Register Guide</span>
+          {filteredGuides.length === 0 ? (
+            <div className="rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] p-8 sm:p-10 text-center space-y-3">
+              <div className="w-10 h-10 rounded-2xl bg-[#FFEBE7] border border-[#FF6F59]/30 mx-auto flex items-center justify-center">
+                <Award size={18} />
+              </div>
+              <h4 className="text-base font-serif font-bold text-[#163E2B]">No field guides listed</h4>
+              <p className="text-xs text-[#5C584F] max-w-md mx-auto">
+                Add your verified mountain leaders and trek coordinators to track field availability and emergency contacts.
+              </p>
+              <button type="button" onClick={handleOpenAddGuide} className="icon-btn-primary mx-auto">
+                <Plus size={16} />
+                <span>Add First Guide</span>
               </button>
             </div>
-          </div>
-
-          {/* Bento Grid of Mountain Guides */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredGuides.map(guide => (
-              <div 
-                key={guide.id}
-                className="p-5 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] hover:border-[#D4CBB8] shadow-2xs transition-all flex flex-col justify-between space-y-4"
-              >
-                <div>
-                  {/* Card Header: Name, Role & Status */}
-                  <div className="flex items-start justify-between gap-2 mb-2">
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+              {filteredGuides.map((guide) => {
+                const isSampleGuide = String(guide.id || '').startsWith('g-');
+                return (
+                  <div
+                    key={guide.id}
+                    className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#D4CBB8] shadow-2xs transition-all flex flex-col justify-between space-y-3.5"
+                  >
                     <div>
-                      <h4 className="font-bold text-sm text-[#163E2B]">{guide.name}</h4>
-                      <span className="text-[11.5px] font-semibold text-[#163E2B] block mt-0.5">
-                        {guide.role}
-                      </span>
-                    </div>
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <h4 className="font-bold text-sm text-[#163E2B] truncate">{guide.name}</h4>
+                            {isSampleGuide && (
+                              <span className="px-1.5 py-0.5 rounded bg-[#F5EFE4] border border-[#E2D9C8] text-[9px] font-bold text-[#8C857B] shrink-0">
+                                Sample
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[11px] font-semibold text-[#5C584F] block mt-0.5 truncate">
+                            {guide.role}
+                          </span>
+                        </div>
 
-                    {/* Status Pill Toggle */}
-                    <button
-                      type="button"
-                      onClick={() => handleToggleGuideStatus(guide)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold font-mono leading-none transition-colors cursor-pointer shrink-0 ${
-                        guide.status === 'Active'
-                          ? 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35'
-                          : (guide.status === 'On-Expedition' ? 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35' : 'bg-[#F5EFE4] text-[#5C584F] border border-[#E2D9C8]')
-                      }`}
-                      title="Click to cycle status: Active -> On-Expedition -> Off-Duty"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59] shrink-0" />
-                      <span>{guide.status || 'Active'}</span>
-                    </button>
-                  </div>
-
-                  {/* Operational Meta */}
-                  <div className="space-y-1.5 text-xs text-[#2F4C3D] pt-2 border-t border-[#F7F3EA]">
-                    <div className="flex items-center gap-2">
-                      <MapPin size={12} className="text-[#6B8074] shrink-0" />
-                      <span>Base: <strong>{guide.base_hub}</strong></span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <Phone size={12} className="text-[#6B8074] shrink-0" />
-                      <span>
-                        <a 
-                          href={`https://wa.me/${(guide.phone || '').replace(/[^0-9]/g, '')}`} 
-                          target="_blank" 
-                          rel="noreferrer"
-                          className="hover:underline text-[#FF6F59] font-semibold"
+                        <button
+                          type="button"
+                          onClick={() => handleToggleGuideStatus(guide)}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold font-mono leading-none transition-colors cursor-pointer shrink-0 ${
+                            guide.status === 'Active' || guide.status === 'On-Expedition'
+                              ? 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35'
+                              : 'bg-[#F5EFE4] text-[#5C584F] border border-[#E2D9C8]'
+                          }`}
+                          title="Tap to cycle status"
                         >
-                          {guide.phone}
-                        </a>
-                      </span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59] shrink-0" />
+                          <span>{guide.status || 'Active'}</span>
+                        </button>
+                      </div>
+
+                      <div className="space-y-1.5 text-xs text-[#5C584F] pt-2.5 border-t border-[#E2D9C8]/70">
+                        <div className="flex items-center gap-2">
+                          <MapPin size={13} className="shrink-0" />
+                          <span className="truncate">
+                            Base: <strong className="text-[#163E2B]">{guide.base_hub || 'Unassigned'}</strong>
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <Phone size={13} className="shrink-0" />
+                          <a
+                            href={`https://wa.me/${(guide.phone || '').replace(/[^0-9]/g, '')}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="hover:underline text-[#FF6F59] font-semibold"
+                          >
+                            {guide.phone}
+                          </a>
+                        </div>
+
+                        {guide.certifications && (
+                          <div className="flex items-start gap-2 pt-0.5">
+                            <Award size={13} className="shrink-0 mt-0.5" />
+                            <span className="text-[11px] text-[#5C584F] leading-snug line-clamp-2">
+                              {guide.certifications}
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
-                    {guide.certifications && (
-                      <div className="flex items-start gap-2 pt-0.5">
-                        <Award size={12} className="text-[#163E2B] shrink-0 mt-0.5" />
-                        <span className="text-[11px] text-[#2E664B] leading-snug font-medium line-clamp-2">
-                          {guide.certifications}
-                        </span>
+                    <div className="pt-3 border-t border-[#E2D9C8]/70 flex items-center justify-between gap-2 text-xs">
+                      <div className="text-[11px] text-[#8C857B] truncate">
+                        Routes: <strong className="text-[#163E2B]">{guide.assigned_routes || 'All Routes'}</strong>
                       </div>
-                    )}
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenEditGuide(guide)}
+                          className="h-8 px-3 inline-flex items-center justify-center rounded-xl bg-[#FDFBF7] hover:bg-[#F5EFE4] border border-[#E2D9C8] text-[11px] font-bold text-[#163E2B] transition-colors cursor-pointer"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteGuideConfirm(guide.id, guide.name)}
+                          className="w-8 h-8 inline-flex items-center justify-center rounded-xl border border-[#E2D9C8] hover:bg-[#FFEBE7] transition-colors cursor-pointer shrink-0"
+                          title="Remove guide"
+                          aria-label="Remove guide"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                </div>
-
-                {/* Card Footer: Routes & Actions */}
-                <div className="pt-3 border-t border-[#F7F3EA] flex items-center justify-between text-xs">
-                  <div className="text-[10.5px] text-[#6B8074] truncate max-w-[180px]">
-                    Routes: <strong className="text-[#163E2B]">{guide.assigned_routes || 'All Routes'}</strong>
-                  </div>
-
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEditGuide(guide)}
-                      className="h-7 px-2.5 inline-flex items-center justify-center rounded-lg bg-[#FDFBF7] hover:bg-[#E2D9C8]/50 border border-[#E2D9C8] text-[11px] font-bold text-[#163E2B] transition-colors cursor-pointer"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteGuideConfirm(guide.id, guide.name)}
-                      className="w-7 h-7 inline-flex items-center justify-center rounded-lg border border-[#E2D9C8] hover:bg-[#FFEBE7] transition-colors cursor-pointer shrink-0"
-                      title="Remove guide"
-                      aria-label="Remove guide"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  </div>
-                </div>
-
-              </div>
-            ))}
-          </div>
-
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
-      {/* ── 5. PILLAR 3: BRAND IDENTITY & BASECAMPS ── */}
+      {/* ── PILLAR 3: BRAND IDENTITY & BASECAMPS ── */}
       {activeTab === 'brand' && (
-        <form key="brand" onSubmit={handleSaveBrand} className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-tab-enter">
-          
-          {/* Left Column (7 cols): Brand Profile & Tagline */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-4">
+        <form key="brand" onSubmit={handleSaveBrand} className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 animate-tab-enter">
+
+          {/* Left Column (7 cols): Brand Profile & Transit Hubs */}
+          <div className="lg:col-span-7 space-y-4 sm:space-y-6">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs space-y-4">
               <div>
-                <h3 className="text-base font-serif font-bold text-[#163E2B]">Brand Identity &amp; Communications</h3>
-                <p className="text-xs text-[#6B8074]">Official company credentials rendered on tax invoices, booking emails, and vouchers.</p>
+                <h3 className="text-[15px] sm:text-base font-serif font-bold text-[#163E2B]">
+                  Brand Identity &amp; Communications
+                </h3>
+                <p className="text-xs text-[#5C584F] mt-0.5">
+                  Synchronized into all A4 tax invoices, Hostinger booking vouchers, and campaign templates.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Company trade name
-                  </label>
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Company trade name</label>
                   <input
                     type="text"
                     required
                     value={brandForm.company_name}
-                    onChange={e => setBrandForm({ ...brandForm, company_name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setBrandForm({ ...brandForm, company_name: e.target.value })}
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Official tagline (strict standard)
-                  </label>
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Official tagline</label>
                   <input
                     type="text"
                     required
                     value={brandForm.company_tagline}
-                    onChange={e => setBrandForm({ ...brandForm, company_tagline: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setBrandForm({ ...brandForm, company_tagline: e.target.value })}
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
-                  <span className="text-[10px] text-[#6B8074] mt-1 block">Strictly: "Plan Less, Explore More"</span>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Operations support email
-                  </label>
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Operations support email</label>
                   <input
                     type="email"
                     value={brandForm.support_email}
-                    onChange={e => setBrandForm({ ...brandForm, support_email: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setBrandForm({ ...brandForm, support_email: e.target.value })}
+                    placeholder="support@yourdomain.com"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Booking dispatch email
-                  </label>
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Booking dispatch email</label>
                   <input
                     type="email"
                     value={brandForm.booking_email}
-                    onChange={e => setBrandForm({ ...brandForm, booking_email: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setBrandForm({ ...brandForm, booking_email: e.target.value })}
+                    placeholder="bookings@yourdomain.com"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Official website URL
-                  </label>
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Official website URL</label>
                   <input
                     type="url"
                     value={brandForm.company_website}
-                    onChange={e => setBrandForm({ ...brandForm, company_website: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setBrandForm({ ...brandForm, company_website: e.target.value })}
+                    placeholder="https://yourdomain.com"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Headquarters / basecamp transit address
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                    Headquarters / basecamp address
                   </label>
                   <textarea
                     rows={2}
                     value={brandForm.company_address}
-                    onChange={e => setBrandForm({ ...brandForm, company_address: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setBrandForm({ ...brandForm, company_address: e.target.value })}
+                    placeholder="City, State - PIN Code"
+                    className="w-full px-3 py-2.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
               </div>
             </div>
 
             {/* Operational Transit Hubs Manager */}
-            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-4">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs space-y-4">
               <div>
-                <h3 className="text-base font-serif font-bold text-[#163E2B]">Operational Transit Ports &amp; Hubs</h3>
-                <p className="text-xs text-[#6B8074]">Centralized rendezvous transit hubs dynamically available in the Invoice Studio and Trip Inventory.</p>
+                <h3 className="text-[15px] sm:text-base font-serif font-bold text-[#163E2B]">
+                  Operational Transit Ports &amp; Hubs
+                </h3>
+                <p className="text-xs text-[#5C584F] mt-0.5">
+                  Standardized pickup hubs shared with Customer Exports, Experiences, and Invoice Studio.
+                </p>
               </div>
 
-              {/* Hub Tags */}
-              <div className="flex flex-wrap gap-2 pt-1">
-                {brandForm.transit_hubs.map(hub => (
-                  <span 
+              <div className="flex flex-wrap gap-2">
+                {brandForm.transit_hubs.map((hub) => (
+                  <span
                     key={hub}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E8F0EC] border border-[#163E2B]/25 text-xs font-bold text-[#163E2B]"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F5EFE4] border border-[#E2D9C8] text-xs font-bold text-[#163E2B]"
                   >
                     <span>{hub}</span>
                     <button
                       type="button"
                       onClick={() => handleRemoveHub(hub)}
-                      className="w-4 h-4 rounded-full inline-flex items-center justify-center hover:bg-[#FF6F59]/15 transition-colors cursor-pointer shrink-0"
+                      className="w-5 h-5 rounded-full inline-flex items-center justify-center hover:bg-[#FFEBE7] transition-colors cursor-pointer shrink-0"
                       aria-label={`Remove ${hub}`}
                     >
                       <X size={12} />
@@ -1165,365 +1423,473 @@ export default function Settings({ defaultTab = 'team' }) {
                 ))}
               </div>
 
-              {/* Add New Hub Row */}
-              <div className="flex gap-2 pt-2">
+              <div className="flex flex-col sm:flex-row gap-2 pt-1">
                 <input
                   type="text"
                   value={newHubInput}
-                  onChange={e => setNewHubInput(e.target.value)}
+                  onChange={(e) => setNewHubInput(e.target.value)}
                   placeholder="e.g. KARCHAM / SANGLA"
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#D4CBB8] text-xs font-semibold outline-none focus:border-[#163E2B]"
+                  className="flex-1 h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                 />
                 <button
                   type="button"
                   onClick={handleAddHub}
-                  className="px-4 py-2 rounded-xl bg-[#FFFDF9] border border-[#163E2B] text-[#163E2B] text-xs font-bold hover:bg-[#E8F0EC] transition-colors cursor-pointer shrink-0"
+                  className="icon-btn-secondary w-full sm:w-auto justify-center shrink-0"
                 >
-                  + Add Transit Port
+                  <Plus size={15} />
+                  <span>Add Transit Port</span>
                 </button>
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={isSavingBrand}
-              className="px-6 py-2.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-            >
-              <Save size={14} />
-              <span>{isSavingBrand ? 'Saving Brand...' : 'Save Brand Settings'}</span>
-            </button>
+            {/* Sticky Mobile / Inline Desktop Save Button */}
+            <div className="sticky bottom-20 lg:static z-10">
+              <button
+                type="submit"
+                disabled={isSavingBrand}
+                className="icon-btn-primary w-full sm:w-auto justify-center shadow-md sm:shadow-none"
+              >
+                <Save size={15} />
+                <span>{isSavingBrand ? 'Saving Brand...' : 'Save Brand Settings'}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Right Column (5 cols): Visual Asset Vault */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-4">
-              <h3 className="text-base font-serif font-bold text-[#163E2B]">Visual Asset Vault</h3>
-              <p className="text-xs text-[#6B8074]">Official vector logo and authorized director signature used in invoices and emails.</p>
-
+          {/* Right Column (5 cols): Direct Upload Vault + Live Invoice Header Preview */}
+          <div className="lg:col-span-5 space-y-4 sm:space-y-6">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs space-y-4">
               <div>
-                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                  Logo asset URL
-                </label>
+                <h3 className="text-[15px] sm:text-base font-serif font-bold text-[#163E2B]">
+                  Visual Asset Vault
+                </h3>
+                <p className="text-xs text-[#5C584F] mt-0.5">
+                  Upload logo and authorized signatory directly to Supabase Storage or paste hosted URLs.
+                </p>
+              </div>
+
+              {/* Logo Upload + URL */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-semibold text-[#5C584F]">Official Brand Logo</label>
+                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5EFE4] hover:bg-[#FFEBE7] border border-[#E2D9C8] text-[11px] font-bold text-[#163E2B] cursor-pointer transition-colors">
+                    <Upload size={12} />
+                    <span>{uploadingAsset === 'logo' ? 'Uploading...' : 'Upload Image'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      disabled={uploadingAsset === 'logo'}
+                      onChange={(e) => handleAssetFileUpload(e.target.files?.[0], 'logo')}
+                    />
+                  </label>
+                </div>
                 <input
                   type="url"
                   value={brandForm.logo_url}
-                  onChange={e => setBrandForm({ ...brandForm, logo_url: e.target.value })}
+                  onChange={(e) => setBrandForm({ ...brandForm, logo_url: e.target.value })}
                   placeholder="https://.../logo.png"
-                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
+                  className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                 />
-                
-                {/* Logo Preview with Light/Dark Background Toggle */}
+
                 {brandForm.logo_url && (
-                  <div className="mt-3">
-                    <div className="flex items-center justify-between mb-1 text-[11px]">
-                      <span className="text-[#6B8074] font-semibold">Test render parity:</span>
+                  <div className="pt-1">
+                    <div className="flex items-center justify-between mb-1.5 text-[11px]">
+                      <span className="text-[#8C857B] font-semibold">Contrast check:</span>
                       <div className="flex gap-1">
                         <button
                           type="button"
                           onClick={() => setLogoPreviewBg('light')}
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${logoPreviewBg === 'light' ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F7F3EA] text-[#163E2B]'}`}
+                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer ${
+                            logoPreviewBg === 'light' ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
+                          }`}
                         >
                           Light
                         </button>
                         <button
                           type="button"
                           onClick={() => setLogoPreviewBg('dark')}
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${logoPreviewBg === 'dark' ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F7F3EA] text-[#163E2B]'}`}
+                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer ${
+                            logoPreviewBg === 'dark' ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
+                          }`}
                         >
                           Dark
                         </button>
                       </div>
                     </div>
-                    <div className={`p-4 rounded-xl border border-[#E6DFD1] flex items-center justify-center transition-colors ${
-                      logoPreviewBg === 'dark' ? 'bg-[#0F2B1D]' : 'bg-[#FDFBF7]'
-                    }`}>
+                    <div
+                      className={`p-4 rounded-xl border border-[#E2D9C8] flex items-center justify-center transition-colors ${
+                        logoPreviewBg === 'dark' ? 'bg-[#163E2B]' : 'bg-[#FDFBF7]'
+                      }`}
+                    >
                       <img src={brandForm.logo_url} alt="Logo Preview" className="h-10 object-contain max-w-[200px]" />
                     </div>
                   </div>
                 )}
               </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                  Executive signature asset URL
-                </label>
+              {/* Signature Upload + URL */}
+              <div className="space-y-2 pt-2 border-t border-[#E2D9C8]/70">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-semibold text-[#5C584F]">Authorized Signatory</label>
+                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5EFE4] hover:bg-[#FFEBE7] border border-[#E2D9C8] text-[11px] font-bold text-[#163E2B] cursor-pointer transition-colors">
+                    <Upload size={12} />
+                    <span>{uploadingAsset === 'signature' ? 'Uploading...' : 'Upload Signature'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      disabled={uploadingAsset === 'signature'}
+                      onChange={(e) => handleAssetFileUpload(e.target.files?.[0], 'signature')}
+                    />
+                  </label>
+                </div>
                 <input
                   type="url"
                   value={brandForm.signature_url}
-                  onChange={e => setBrandForm({ ...brandForm, signature_url: e.target.value })}
+                  onChange={(e) => setBrandForm({ ...brandForm, signature_url: e.target.value })}
                   placeholder="https://.../signature.png"
-                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
+                  className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                 />
                 {brandForm.signature_url && (
-                  <div className="mt-2 p-3 bg-[#FDFBF7] rounded-xl border border-[#E6DFD1] flex items-center justify-center">
+                  <div className="p-3 bg-[#FDFBF7] rounded-xl border border-[#E2D9C8] flex items-center justify-center">
                     <img src={brandForm.signature_url} alt="Signature Preview" className="h-12 object-contain" />
                   </div>
                 )}
               </div>
             </div>
-          </div>
 
+            {/* Live Invoice & Voucher Letterhead Strip */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#F5EFE4] border border-[#E2D9C8] space-y-2.5">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8C857B] block">
+                Live Invoice Letterhead Preview
+              </span>
+              <div className="rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] p-3.5 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-sm font-serif font-bold text-[#163E2B] truncate">
+                    {brandForm.company_name || 'Company Name'}
+                  </div>
+                  <div className="text-[11px] text-[#5C584F] truncate">
+                    {brandForm.company_tagline || 'Tagline'}
+                  </div>
+                  <div className="text-[10px] text-[#8C857B] truncate mt-0.5">
+                    {brandForm.company_address || 'Address pending'}
+                  </div>
+                </div>
+                {brandForm.logo_url ? (
+                  <img src={brandForm.logo_url} alt="Brand mark" className="h-9 max-w-[84px] object-contain shrink-0" />
+                ) : (
+                  <div className="w-9 h-9 rounded-lg bg-[#FFEBE7] border border-[#FF6F59]/30 flex items-center justify-center shrink-0 text-[10px] font-bold text-[#163E2B]">
+                    Logo
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </form>
       )}
 
-      {/* ── 6. PILLAR 4: REMITTANCE, INVOICING & PROTOCOLS ── */}
+      {/* ── PILLAR 4: REMITTANCE, INVOICING & PROTOCOLS ── */}
       {activeTab === 'finance' && (
-        <form key="finance" onSubmit={handleSaveFinance} className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-tab-enter">
-          
-          {/* Left Column (7 cols): Bank Remittance & UPI */}
-          <div className="lg:col-span-7 space-y-6">
-            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-4">
-              <div>
-                <h3 className="text-base font-serif font-bold text-[#163E2B]">Remittance &amp; Banking Ledger</h3>
-                <p className="text-xs text-[#6B8074]">Official bank details automatically rendered onto booking confirmations and A4 tax invoices.</p>
+        <form key="finance" onSubmit={handleSaveFinance} className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 animate-tab-enter">
+
+          {/* Left Column (7 cols): Bank Remittance & Legal Terms */}
+          <div className="lg:col-span-7 space-y-4 sm:space-y-6">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-[15px] sm:text-base font-serif font-bold text-[#163E2B]">
+                    Remittance &amp; Banking Ledger
+                  </h3>
+                  <p className="text-xs text-[#5C584F] mt-0.5">
+                    Rendered onto A4 GST invoices and customer payment confirmations.
+                  </p>
+                </div>
+                {sampleAudit.hasSampleFinance && (
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FFEBE7] border border-[#FF6F59]/35 text-[#163E2B]">
+                    Contains Sample Placeholders
+                  </span>
+                )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Bank institution name
-                  </label>
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Bank institution name</label>
                   <input
                     type="text"
                     value={financeForm.bank_name}
-                    onChange={e => setFinanceForm({ ...financeForm, bank_name: e.target.value })}
-                    placeholder="HDFC Bank"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setFinanceForm({ ...financeForm, bank_name: e.target.value })}
+                    placeholder="Enter your bank name"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Beneficiary account name
-                  </label>
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Beneficiary account name</label>
                   <input
                     type="text"
                     value={financeForm.account_name}
-                    onChange={e => setFinanceForm({ ...financeForm, account_name: e.target.value })}
-                    placeholder="Olixora Travels"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setFinanceForm({ ...financeForm, account_name: e.target.value })}
+                    placeholder="Registered business name"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Account number
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                    Account number {sampleAudit.sampleAccount && <span className="text-[#FF6F59]">(Sample!)</span>}
                   </label>
                   <input
                     type="text"
                     value={financeForm.account_number}
-                    onChange={e => setFinanceForm({ ...financeForm, account_number: e.target.value })}
-                    placeholder="50200088912345"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-mono font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setFinanceForm({ ...financeForm, account_number: e.target.value })}
+                    placeholder="Enter real bank account #"
+                    className={`w-full h-11 sm:h-10 px-3 rounded-xl border bg-[#FDFBF7] font-mono font-bold text-[#163E2B] outline-none focus:border-[#163E2B] ${
+                      sampleAudit.sampleAccount ? 'border-[#FF6F59]/60' : 'border-[#E2D9C8]'
+                    }`}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    IFSC routing code
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                    IFSC routing code {sampleAudit.sampleIfsc && <span className="text-[#FF6F59]">(Sample!)</span>}
                   </label>
                   <input
                     type="text"
                     value={financeForm.ifsc_code}
-                    onChange={e => setFinanceForm({ ...financeForm, ifsc_code: e.target.value.toUpperCase() })}
-                    placeholder="HDFC0001234"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-mono font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setFinanceForm({ ...financeForm, ifsc_code: e.target.value.toUpperCase() })}
+                    placeholder="e.g. HDFC000XXXX"
+                    className={`w-full h-11 sm:h-10 px-3 rounded-xl border bg-[#FDFBF7] font-mono font-bold text-[#163E2B] outline-none focus:border-[#163E2B] ${
+                      sampleAudit.sampleIfsc ? 'border-[#FF6F59]/60' : 'border-[#E2D9C8]'
+                    }`}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Official UPI ID (Instant VPA)
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                    Official UPI ID (VPA) {sampleAudit.sampleUpi && <span className="text-[#FF6F59]">(Sample!)</span>}
                   </label>
                   <input
                     type="text"
                     value={financeForm.upi_id}
-                    onChange={e => setFinanceForm({ ...financeForm, upi_id: e.target.value })}
-                    placeholder="olixora@okaxis"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setFinanceForm({ ...financeForm, upi_id: e.target.value })}
+                    placeholder="yourbusiness@bank"
+                    className={`w-full h-11 sm:h-10 px-3 rounded-xl border bg-[#FDFBF7] font-bold text-[#163E2B] outline-none focus:border-[#163E2B] ${
+                      sampleAudit.sampleUpi ? 'border-[#FF6F59]/60' : 'border-[#E2D9C8]'
+                    }`}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    GSTIN / Tax identification
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                    GSTIN / Tax ID {sampleAudit.sampleGstin && <span className="text-[#FF6F59]">(Sample!)</span>}
                   </label>
                   <input
                     type="text"
                     value={financeForm.gstin}
-                    onChange={e => setFinanceForm({ ...financeForm, gstin: e.target.value.toUpperCase() })}
-                    placeholder="05AAAAO0000A1Z5"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-mono text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setFinanceForm({ ...financeForm, gstin: e.target.value.toUpperCase() })}
+                    placeholder="15-char GSTIN (optional)"
+                    className={`w-full h-11 sm:h-10 px-3 rounded-xl border bg-[#FDFBF7] font-mono text-[#163E2B] outline-none focus:border-[#163E2B] ${
+                      sampleAudit.sampleGstin ? 'border-[#FF6F59]/60' : 'border-[#E2D9C8]'
+                    }`}
                   />
                 </div>
               </div>
             </div>
 
-            {/* Standard Legal Protocol & Terms */}
-            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-3">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs space-y-3">
               <div>
-                <h3 className="text-base font-serif font-bold text-[#163E2B]">Mountain Operational Protocols &amp; Legal Terms</h3>
-                <p className="text-xs text-[#6B8074]">Default forest clearance, park regulations, and Leave-No-Trace conditions printed on vouchers.</p>
+                <h3 className="text-[15px] sm:text-base font-serif font-bold text-[#163E2B]">
+                  Operational Protocols &amp; Legal Terms
+                </h3>
+                <p className="text-xs text-[#5C584F] mt-0.5">
+                  Default weather, forest clearance, and settlement clauses printed on customer invoices.
+                </p>
               </div>
 
               <textarea
                 rows={4}
                 value={financeForm.terms_text}
-                onChange={e => setFinanceForm({ ...financeForm, terms_text: e.target.value })}
-                className="w-full p-3.5 rounded-xl border border-[#D4CBB8] text-xs text-[#2F4C3D] leading-relaxed outline-none focus:border-[#163E2B]"
+                onChange={(e) => setFinanceForm({ ...financeForm, terms_text: e.target.value })}
+                className="w-full p-3.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] leading-relaxed outline-none focus:border-[#163E2B]"
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={isSavingFinance}
-              className="px-6 py-2.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center gap-2 shadow-sm cursor-pointer disabled:opacity-50"
-            >
-              <Save size={14} />
-              <span>{isSavingFinance ? 'Saving...' : 'Save Remittance Standards'}</span>
-            </button>
+            <div className="sticky bottom-20 lg:static z-10">
+              <button
+                type="submit"
+                disabled={isSavingFinance}
+                className="icon-btn-primary w-full sm:w-auto justify-center shadow-md sm:shadow-none"
+              >
+                <Save size={15} />
+                <span>{isSavingFinance ? 'Saving Standards...' : 'Save Remittance Standards'}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Right Column (5 cols): Dynamic Live UPI QR Code Generator */}
-          <div className="lg:col-span-5 space-y-6">
-            
-            {/* Live Interactive UPI QR Card */}
-            <div className="p-6 rounded-2xl bg-gradient-to-b from-[#0F2B1D] to-[#0B2217] border border-[#23523B] text-[#FDFBF7] shadow-xl text-xs space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-[#FDFBF7]/10">
+          {/* Right Column (5 cols): Harmonized Crema Ivory UPI QR Card & Defaults */}
+          <div className="lg:col-span-5 space-y-4 sm:space-y-6">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs text-xs space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-[#E2D9C8]">
                 <div className="flex items-center gap-2">
-                  <QrCode size={16} className="text-[#FF6F59]" />
-                  <span className="font-bold text-sm tracking-tight">Live Dynamic UPI QR</span>
+                  <QrCode size={16} />
+                  <span className="font-serif font-bold text-sm sm:text-base text-[#163E2B]">
+                    Live Dynamic UPI QR
+                  </span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold font-mono bg-[#FFFDF9]/10 text-[#FF6F59] border border-[#FDFBF7]/10">
-                  NPCI standard
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold font-mono bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/30">
+                    NPCI standard
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowQrOnMobile((prev) => !prev)}
+                    className="lg:hidden h-7 px-2.5 rounded-lg bg-[#F5EFE4] border border-[#E2D9C8] text-[10px] font-bold text-[#163E2B] cursor-pointer"
+                  >
+                    {showQrOnMobile ? 'Hide QR' : 'Show QR'}
+                  </button>
+                </div>
               </div>
 
-              {/* QR Code Container */}
-              <div className="bg-[#FFFDF9] p-3.5 rounded-2xl mx-auto w-fit shadow-2xl">
-                <img 
-                  src={upiDetails.qrImageUrl} 
-                  alt="UPI QR Code" 
-                  className="w-44 h-44 object-contain block mx-auto rounded-lg"
-                />
-              </div>
+              <div className={`${showQrOnMobile ? 'block' : 'hidden lg:block'} space-y-3`}>
+                {sampleAudit.sampleUpi && (
+                  <div className="p-2.5 rounded-xl bg-[#FFEBE7] border border-[#FF6F59]/35 text-[11px] text-[#163E2B] flex items-center gap-2">
+                    <AlertCircle size={14} className="shrink-0" />
+                    <span>Sample VPA active (`olixora@okaxis`). Replace with your real business UPI ID before sharing.</span>
+                  </div>
+                )}
 
-              {/* Scannable Details */}
-              <div className="space-y-1.5 text-center text-[11px] text-[#9BB0A3]">
-                <div className="text-[#FDFBF7] font-bold text-xs">{upiDetails.cleanName}</div>
-                <div className="font-mono text-[#FF6F59] font-bold">{upiDetails.cleanUpi}</div>
-                <p className="text-[10px] text-[#6B8074] pt-1">
-                  Scannable by PhonePe, Google Pay, Paytm, or BHIM for direct advance settlements.
-                </p>
-              </div>
+                {financeForm.upi_id ? (
+                  <>
+                    <div className="bg-[#FDFBF7] p-3.5 rounded-2xl mx-auto w-fit border border-[#E2D9C8]">
+                      <img
+                        src={upiDetails.qrImageUrl}
+                        alt="UPI QR Code"
+                        className="w-40 h-40 sm:w-44 sm:h-44 object-contain block mx-auto rounded-lg"
+                      />
+                    </div>
 
-              <div className="flex gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard.writeText(upiDetails.cleanUpi);
-                    setCopiedUpi(true);
-                    setTimeout(() => setCopiedUpi(false), 2500);
-                  }}
-                  className="flex-1 py-2 rounded-xl bg-[#FFFDF9]/10 hover:bg-[#FFFDF9]/15 border border-[#FDFBF7]/10 text-xs font-semibold text-[#FDFBF7] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  {copiedUpi ? <Check size={13} className="text-[#FF6F59]" /> : <Copy size={13} />}
-                  <span>{copiedUpi ? 'Copied VPA!' : 'Copy UPI ID'}</span>
-                </button>
+                    <div className="space-y-1 text-center">
+                      <div className="text-[#163E2B] font-bold text-xs">{upiDetails.cleanName}</div>
+                      <div className="font-mono text-[#FF6F59] font-bold">{upiDetails.cleanUpi}</div>
+                      <p className="text-[11px] text-[#8C857B]">
+                        Scannable via PhonePe, Google Pay, Paytm, or BHIM.
+                      </p>
+                    </div>
 
-                <a
-                  href={upiDetails.upiUrl}
-                  className="px-3.5 py-2 rounded-xl bg-[#163E2B] hover:bg-[#0F2B1D] text-xs font-bold text-[#FF6F59] flex items-center justify-center gap-1 transition-colors"
-                >
-                  <Smartphone size={13} />
-                  <span>Launch</span>
-                </a>
+                    <div className="flex gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(upiDetails.cleanUpi);
+                          setCopiedUpi(true);
+                          setTimeout(() => setCopiedUpi(false), 2400);
+                        }}
+                        className="icon-btn-secondary h-9 flex-1 text-xs rounded-xl"
+                      >
+                        {copiedUpi ? <Check size={13} /> : <Copy size={13} />}
+                        <span>{copiedUpi ? 'Copied VPA!' : 'Copy UPI ID'}</span>
+                      </button>
+
+                      <a href={upiDetails.upiUrl} className="icon-btn-primary h-9 px-3.5 text-xs rounded-xl">
+                        <Smartphone size={13} />
+                        <span>Launch App</span>
+                      </a>
+                    </div>
+                  </>
+                ) : (
+                  <div className="p-6 rounded-xl bg-[#F5EFE4] border border-[#E2D9C8] text-center text-xs text-[#5C584F]">
+                    Enter your Official UPI ID on the left to generate a live NPCI QR code.
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Advance Booking Defaults */}
-            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-3.5 text-xs">
-              <h3 className="text-base font-serif font-bold text-[#163E2B]">Settlement Standards</h3>
-              
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs space-y-3.5 text-xs">
+              <h3 className="text-[15px] sm:text-base font-serif font-bold text-[#163E2B]">Settlement Standards</h3>
+
               <div>
-                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
+                <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
                   Default advance booking deposit (₹ INR)
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-2 font-bold text-[#6B8074]">₹</span>
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-[#8C857B]">₹</span>
                   <input
                     type="number"
                     value={financeForm.advance_amount_default}
-                    onChange={e => setFinanceForm({ ...financeForm, advance_amount_default: Number(e.target.value) || 0 })}
-                    className="w-full pl-7 pr-3 py-2 rounded-xl border border-[#D4CBB8] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) =>
+                      setFinanceForm({ ...financeForm, advance_amount_default: Number(e.target.value) || 0 })
+                    }
+                    className="w-full h-11 sm:h-10 pl-7 pr-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
+                <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
                   Rendezvous settlement due time
                 </label>
                 <input
                   type="text"
                   value={financeForm.settlement_timing}
-                  onChange={e => setFinanceForm({ ...financeForm, settlement_timing: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                  onChange={(e) => setFinanceForm({ ...financeForm, settlement_timing: e.target.value })}
+                  placeholder="e.g. Day 01 Rendezvous arrival via UPI / Cash"
+                  className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
                 />
               </div>
             </div>
-
           </div>
-
         </form>
       )}
 
-      {/* ── 7. PILLAR 5: CONNECTED SYSTEMS & COMMUNICATIONS ── */}
+      {/* ── PILLAR 5: CONNECTED SYSTEMS & COMMUNICATIONS ── */}
       {activeTab === 'integrations' && (
-        <div key="integrations" className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-tab-enter">
-          
+        <div key="integrations" className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 animate-tab-enter">
+
           {/* Left Column (7 cols): Meta Graph API Integration */}
-          <div className="lg:col-span-7 space-y-6">
-            
-            {/* Meta Graph API Card */}
-            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#FF6F59] via-[#FF6F59] to-[#E65A45] text-[#FDFBF7] flex items-center justify-center shadow-xs">
-                    <InstagramIcon size={16} />
+          <div className="lg:col-span-7 space-y-4 sm:space-y-6">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-[#FFEBE7] border border-[#FF6F59]/35 text-[#FF6F59] flex items-center justify-center shrink-0">
+                    <InstagramIcon size={17} />
                   </div>
-                  <div>
-                    <h3 className="text-base font-serif font-bold text-[#163E2B]">Meta Graph API (Instagram Social Tracker)</h3>
-                    <p className="text-xs text-[#6B8074]">Official Meta API connection for automated likes, comments, and reach analytics.</p>
+                  <div className="min-w-0">
+                    <h3 className="text-[15px] sm:text-base font-serif font-bold text-[#163E2B] truncate">
+                      Meta Graph API (Instagram Tracker)
+                    </h3>
+                    <p className="text-xs text-[#5C584F] truncate">
+                      Automated likes, comments, and reel analytics polling.
+                    </p>
                   </div>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F0EC] text-[#163E2B] border border-[#163E2B]/20">
-                  @{metaForm.ig_handle || 'olixora_travels'}
-                </span>
+                {metaForm.ig_handle && (
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F5EFE4] text-[#163E2B] border border-[#E2D9C8]">
+                    @{metaForm.ig_handle}
+                  </span>
+                )}
               </div>
 
               <form onSubmit={handleSaveMeta} className="space-y-3.5 text-xs pt-1">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Instagram account handle
-                  </label>
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Instagram account handle</label>
                   <input
                     type="text"
                     value={metaForm.ig_handle}
-                    onChange={e => setMetaForm({ ...metaForm, ig_handle: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    onChange={(e) => setMetaForm({ ...metaForm, ig_handle: e.target.value })}
+                    placeholder="your_handle"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-[11px] font-semibold text-[#2F4C3D]">
-                      Meta Graph access token (user / page token) *
+                    <label className="text-[11px] font-semibold text-[#5C584F]">
+                      Meta Graph access token *
                     </label>
                     <button
                       type="button"
                       onClick={() => setShowMetaToken(!showMetaToken)}
-                      className="text-[11px] font-bold text-[#163E2B] flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] font-bold text-[#163E2B] inline-flex items-center gap-1 cursor-pointer"
                     >
                       {showMetaToken ? <EyeOff size={12} /> : <Eye size={12} />}
                       <span>{showMetaToken ? 'Hide' : 'Reveal'}</span>
@@ -1532,73 +1898,67 @@ export default function Settings({ defaultTab = 'team' }) {
                   <input
                     type={showMetaToken ? 'text' : 'password'}
                     value={metaForm.meta_token}
-                    onChange={e => setMetaForm({ ...metaForm, meta_token: e.target.value })}
+                    onChange={(e) => setMetaForm({ ...metaForm, meta_token: e.target.value })}
                     placeholder="EAABwz..."
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-mono text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-mono text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
                     Instagram business account ID (optional)
                   </label>
                   <input
                     type="text"
                     value={metaForm.ig_business_id}
-                    onChange={e => setMetaForm({ ...metaForm, ig_business_id: e.target.value })}
+                    onChange={(e) => setMetaForm({ ...metaForm, ig_business_id: e.target.value })}
                     placeholder="178414..."
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-mono text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-mono text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
 
-                {/* 24h Background Polling Toggle */}
-                <div className="flex items-center justify-between p-3.5 rounded-xl bg-[#F7F3EA] border border-[#E6DFD1]">
+                <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-[#F5EFE4] border border-[#E2D9C8]">
                   <div>
                     <span className="text-xs font-bold text-[#163E2B] block">Daily 24-Hour Automated Refresh</span>
-                    <span className="text-[11px] text-[#6B8074]">Silently polls published reels for reach, engagement, and follower growth.</span>
+                    <span className="text-[11px] text-[#5C584F]">
+                      Polls published reels for reach and engagement.
+                    </span>
                   </div>
                   <input
                     type="checkbox"
                     checked={metaForm.auto_sync_24h}
-                    onChange={e => setMetaForm({ ...metaForm, auto_sync_24h: e.target.checked })}
-                    className="rounded border-[#D4CBB8] text-[#163E2B] focus:ring-[#163E2B] w-4 h-4 cursor-pointer"
+                    onChange={(e) => setMetaForm({ ...metaForm, auto_sync_24h: e.target.checked })}
+                    className="rounded border-[#E2D9C8] text-[#163E2B] focus:ring-[#163E2B] w-4 h-4 cursor-pointer shrink-0"
                   />
                 </div>
 
-                {/* Action Buttons */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={handleTestMetaConnection}
                     disabled={isTestingMeta || !metaForm.meta_token}
-                    className="px-4 py-2 rounded-xl bg-[#FFFDF9] border border-[#163E2B] text-[#163E2B] text-xs font-bold flex items-center gap-1.5 hover:bg-[#E8F0EC] transition-colors cursor-pointer disabled:opacity-40"
+                    className="icon-btn-secondary w-full sm:w-auto justify-center"
                   >
-                    <RefreshCw size={13} className={isTestingMeta ? "animate-spin" : ""} />
-                    <span>{isTestingMeta ? "Testing Token..." : "Test Connection"}</span>
+                    <RefreshCw size={14} className={isTestingMeta ? 'animate-spin' : ''} />
+                    <span>{isTestingMeta ? 'Testing Token...' : 'Test Connection'}</span>
                   </button>
 
                   <button
                     type="submit"
                     disabled={isSavingMeta}
-                    className="px-5 py-2 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-50"
+                    className="icon-btn-primary w-full sm:w-auto justify-center"
                   >
                     <Save size={14} />
-                    <span>{isSavingMeta ? "Saving..." : "Save Meta Config"}</span>
+                    <span>{isSavingMeta ? 'Saving...' : 'Save Meta Config'}</span>
                   </button>
                 </div>
               </form>
 
-              {/* Test Result Display */}
               {metaTestResult && (
-                <div className={`p-3.5 rounded-xl border text-xs leading-relaxed ${
-                  metaTestResult.success 
-                    ? 'bg-[#FFEBE7] border-[#FF6F59]/35 text-[#163E2B]' 
-                    : 'bg-[#FFEBE7] border-[#FF6F59]/35 text-[#163E2B]'
-                }`}>
+                <div className="p-3.5 rounded-xl border bg-[#FFEBE7] border-[#FF6F59]/35 text-[#163E2B] text-xs leading-relaxed">
                   {metaTestResult.success ? (
                     <div>
                       <strong>Verified:</strong> Connected to {metaTestResult.accountName} (ID: {metaTestResult.accountId})
-                      <p className="text-[11px] mt-0.5">Automated sync will poll official Meta metrics seamlessly.</p>
                     </div>
                   ) : (
                     <div>
@@ -1609,88 +1969,81 @@ export default function Settings({ defaultTab = 'team' }) {
               )}
             </div>
 
-            {/* SQL Migration Script Notice Card */}
-            <div className="p-5 rounded-2xl bg-gradient-to-r from-[#FFEBE7] to-[#F7F3EA] border border-[#FF6F59]/35 text-xs space-y-2">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#F5EFE4] border border-[#E2D9C8] text-xs space-y-2">
               <div className="flex items-center gap-2">
-                <FileCode2 size={16} className="text-[#163E2B]" />
-                <h4 className="font-serif font-bold text-sm text-[#163E2B]">Database Migration Script Available</h4>
+                <FileCode2 size={16} />
+                <h4 className="font-serif font-bold text-sm text-[#163E2B]">
+                  Cloud Database Migration Status
+                </h4>
               </div>
-              <p className="text-[#2E664B] text-[11.5px] leading-relaxed">
-                An enterprise database migration script is prepared at <code className="bg-[#FFFDF9]/80 px-1.5 py-0.5 rounded border border-[#FF6F59]/35 font-mono text-[11px]">supabase/organization_schema.sql</code> to create the dedicated <code className="font-mono font-bold">mountain_guides</code> table and extend <code className="font-mono font-bold">company_settings</code>.
+              <p className="text-[#5C584F] text-[11.5px] leading-relaxed">
+                Ensure <code className="bg-[#FFFFFF] px-1.5 py-0.5 rounded border border-[#E2D9C8] font-mono text-[11px] text-[#163E2B]">supabase/organization_schema.sql</code> is applied in Supabase SQL Editor so <code className="font-mono font-bold text-[#163E2B]">mountain_guides</code>, <code className="font-mono font-bold text-[#163E2B]">bank_details</code>, and <code className="font-mono font-bold text-[#163E2B]">transit_hubs</code> sync across every mobile and desktop session.
               </p>
             </div>
-
           </div>
 
-          {/* Right Column (5 cols): Hostinger SMTP Diagnostics & Cloud Backend */}
-          <div className="lg:col-span-5 space-y-6">
-            
-            {/* Hostinger SMTP Relay Card with Live Test Ping */}
-            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-4 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E6DFD1]">
+          {/* Right Column (5 cols): Dynamic Hostinger SMTP Diagnostics & Cloud Backend */}
+          <div className="lg:col-span-5 space-y-4 sm:space-y-6">
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs space-y-4 text-xs">
+              <div className="flex items-center justify-between pb-2.5 border-b border-[#E2D9C8]">
                 <div className="flex items-center gap-1.5">
-                  <Mail size={15} className="text-[#163E2B]" />
-                  <span className="text-xs font-semibold text-[#163E2B]">Hostinger Mailbox Relay</span>
+                  <Mail size={15} />
+                  <span className="text-xs font-bold text-[#163E2B]">Hostinger Mailbox Relay</span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E8F0EC] text-[#163E2B]">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#F5EFE4] text-[#163E2B] border border-[#E2D9C8]">
                   Port 465 (SSL)
                 </span>
               </div>
 
               <div>
                 <span className="font-bold text-sm text-[#163E2B] block">smtp.hostinger.com</span>
-                <span className="text-[11px] text-[#6B8074]">Sender: bookings@olixoratravels.com</span>
+                <span className="text-[11px] text-[#5C584F] block truncate">Sender: {activeSenderEmail}</span>
               </div>
 
-              <div className="space-y-1.5 pt-1 text-[11px] text-[#2F4C3D]">
-                <div className="flex justify-between">
+              <div className="space-y-1.5 pt-1 text-[11px] text-[#5C584F]">
+                <div className="flex justify-between gap-2">
                   <span>Auto-BCC Archive:</span>
-                  <span className="font-bold text-[#163E2B]">info@olixoratravels.com</span>
+                  <span className="font-bold text-[#163E2B] truncate">{activeArchiveEmail}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-2">
                   <span>Delivery Security:</span>
                   <span className="font-bold text-[#163E2B]">SSL / TLS Enforced</span>
                 </div>
               </div>
 
-              {/* Live SMTP Diagnostic Test Ping */}
-              <div className="pt-3 border-t border-[#E6DFD1] space-y-2">
-                <label className="text-[11px] font-semibold text-[#2F4C3D] block mb-1">
-                  Test SMTP connection
+              <div className="pt-3 border-t border-[#E2D9C8] space-y-2.5">
+                <label className="text-[11px] font-semibold text-[#5C584F] block">
+                  Test live SMTP connection
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="email"
                     value={testRecipientEmail}
-                    onChange={e => setTestRecipientEmail(e.target.value)}
+                    onChange={(e) => setTestRecipientEmail(e.target.value)}
                     placeholder="operator@example.com"
-                    className="flex-1 px-3 py-1.5 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
+                    className="flex-1 h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                   <button
                     type="button"
                     disabled={isSendingTestEmail}
                     onClick={handleSendTestSmtpPing}
-                    className="px-3.5 py-1.5 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center gap-1 shadow-xs transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                    className="icon-btn-primary w-full sm:w-auto justify-center shrink-0"
                   >
-                    {isSendingTestEmail ? <RefreshCw size={12} className="animate-spin" /> : <Send size={12} />}
+                    {isSendingTestEmail ? <RefreshCw size={13} className="animate-spin" /> : <Send size={13} />}
                     <span>{isSendingTestEmail ? 'Sending...' : 'Send Ping'}</span>
                   </button>
                 </div>
 
                 {smtpTestResult && (
-                  <div className={`p-2.5 rounded-xl text-[11px] leading-relaxed mt-2 ${
-                    smtpTestResult.success 
-                      ? 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35' 
-                      : 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35'
-                  }`}>
+                  <div className="p-2.5 rounded-xl text-[11px] leading-relaxed bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35">
                     {smtpTestResult.success ? (
                       <div className="flex items-center gap-1.5">
-                        <CheckCircle2 size={13} className="text-[#163E2B] shrink-0" />
+                        <CheckCircle2 size={14} className="shrink-0" />
                         <span>{smtpTestResult.message}</span>
                       </div>
                     ) : (
                       <div className="flex items-start gap-1.5">
-                        <AlertCircle size={13} className="text-[#FF6F59] shrink-0 mt-0.5" />
+                        <AlertCircle size={14} className="shrink-0 mt-0.5" />
                         <span>{smtpTestResult.error}</span>
                       </div>
                     )}
@@ -1699,21 +2052,20 @@ export default function Settings({ defaultTab = 'team' }) {
               </div>
             </div>
 
-            {/* Supabase Cloud Status Card */}
-            <div className="p-6 rounded-2xl bg-[#FFFDF9] border border-[#E6DFD1] shadow-2xs space-y-3 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E6DFD1]">
-                <span className="text-[11px] font-semibold text-[#6B8074]">Cloud backend</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFEBE7] text-[#163E2B]">
-                  Online
+            <div className="p-4 sm:p-6 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs space-y-3 text-xs">
+              <div className="flex items-center justify-between pb-2 border-b border-[#E2D9C8]">
+                <span className="text-[11px] font-semibold text-[#5C584F]">Cloud Backend Relays</span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/30">
+                  {dbSyncStatus}
                 </span>
               </div>
 
               <div>
                 <span className="font-bold text-sm text-[#163E2B] block">Supabase Managed Postgres</span>
-                <span className="text-[11px] font-mono text-[#6B8074]">zhtflsdzawpmgsyastqa</span>
+                <span className="text-[11px] font-mono text-[#8C857B]">Edge &amp; Storage Infrastructure</span>
               </div>
 
-              <div className="space-y-1.5 pt-2 text-[11px] text-[#2F4C3D]">
+              <div className="space-y-1.5 pt-1 text-[11px] text-[#5C584F]">
                 <div className="flex justify-between">
                   <span>Edge Relay (Invoice):</span>
                   <span className="font-bold text-[#163E2B]">send-booking-invoice</span>
@@ -1723,27 +2075,28 @@ export default function Settings({ defaultTab = 'team' }) {
                   <span className="font-bold text-[#163E2B]">sync-instagram-metrics</span>
                 </div>
                 <div className="flex justify-between">
-                  <span>Active Storage:</span>
+                  <span>Storage Buckets:</span>
                   <span className="font-bold text-[#163E2B]">avatars, invoices</span>
                 </div>
               </div>
             </div>
-
           </div>
-
         </div>
       )}
 
-      {/* ── 8. REGISTER / EDIT MOUNTAIN GUIDE MODAL ── */}
+      {/* ── REGISTER / EDIT MOUNTAIN GUIDE BOTTOM SHEET / MODAL ── */}
       {isGuideModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="fixed inset-0 bg-[#163E2B]/60 backdrop-blur-md animate-backdrop-fade" onClick={() => setIsGuideModalOpen(false)} />
-          <div className="relative bg-[#FFFDF9] rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border border-[#E6DFD1] animate-modal-sheet sm:animate-modal-desktop z-10">
-            <div className="px-6 py-4 border-b border-[#E6DFD1] flex items-center justify-between bg-[#FDFBF7]">
+        <div className="fixed inset-0 z-[70] flex items-end sm:items-center justify-center sm:p-4">
+          <div
+            className="fixed inset-0 bg-[#163E2B]/55 backdrop-blur-sm animate-backdrop-fade"
+            onClick={() => setIsGuideModalOpen(false)}
+          />
+          <div className="relative bg-[#FFFFFF] rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden border border-[#E2D9C8] animate-modal-sheet sm:animate-modal-desktop z-10">
+            <div className="px-5 sm:px-6 py-4 border-b border-[#E2D9C8] flex items-center justify-between bg-[#FDFBF7] shrink-0">
               <div className="flex items-center gap-2">
-                <Award size={16} className="text-[#163E2B]" />
+                <Award size={16} />
                 <h3 className="text-base font-serif font-bold text-[#163E2B]">
-                  {editingGuideId ? 'Edit Mountain Leader Profile' : 'Register Mountain Guide / Instructor'}
+                  {editingGuideId ? 'Edit Mountain Leader' : 'Register Field Guide'}
                 </h3>
               </div>
               <button
@@ -1756,142 +2109,132 @@ export default function Settings({ defaultTab = 'team' }) {
               </button>
             </div>
 
-            <form onSubmit={handleSaveGuideSubmit} className="p-6 space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+            <form onSubmit={handleSaveGuideSubmit} className="flex flex-col flex-1 overflow-hidden">
+              <div className="p-5 sm:p-6 space-y-3.5 text-xs overflow-y-auto custom-scrollbar flex-1">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Full name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={guideFormData.name}
+                      onChange={(e) => setGuideFormData({ ...guideFormData, name: e.target.value })}
+                      placeholder="Leader full name"
+                      className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Phone / WhatsApp *</label>
+                    <input
+                      type="tel"
+                      required
+                      value={guideFormData.phone}
+                      onChange={(e) => setGuideFormData({ ...guideFormData, phone: e.target.value })}
+                      placeholder="+91 ..."
+                      className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Field operational role</label>
+                    <select
+                      value={guideFormData.role}
+                      onChange={(e) => setGuideFormData({ ...guideFormData, role: e.target.value })}
+                      className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] font-semibold text-[#163E2B] bg-[#FDFBF7] outline-none focus:border-[#163E2B] cursor-pointer"
+                    >
+                      {GUIDE_ROLE_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Base transit hub</label>
+                    <input
+                      type="text"
+                      value={guideFormData.base_hub}
+                      onChange={(e) => setGuideFormData({ ...guideFormData, base_hub: e.target.value })}
+                      placeholder="e.g. DEHRADUN"
+                      className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    />
+                  </div>
+                </div>
+
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Full name *
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                    Certifications &amp; mountaineering institutes
                   </label>
                   <input
                     type="text"
-                    required
-                    value={guideFormData.name}
-                    onChange={e => setGuideFormData({ ...guideFormData, name: e.target.value })}
-                    placeholder="e.g. Virendra Rawat"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-bold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    value={guideFormData.certifications}
+                    onChange={(e) => setGuideFormData({ ...guideFormData, certifications: e.target.value })}
+                    placeholder="e.g. NIM Advance, Wilderness First Responder"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Phone / WhatsApp *
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    value={guideFormData.phone}
-                    onChange={e => setGuideFormData({ ...guideFormData, phone: e.target.value })}
-                    placeholder="+91 98765 43210"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
-                  />
-                </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Field operational role
-                  </label>
-                  <select
-                    value={guideFormData.role}
-                    onChange={e => setGuideFormData({ ...guideFormData, role: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] bg-[#FFFDF9] outline-none focus:border-[#163E2B] cursor-pointer"
-                  >
-                    <option value="Senior High-Altitude Trek Leader">Senior High-Altitude Trek Leader</option>
-                    <option value="Lead Alpine Ski & Avalanche Instructor">Lead Ski & Avalanche Instructor</option>
-                    <option value="Senior Technical Route Marshal">Senior Technical Route Marshal</option>
-                    <option value="Wilderness First Responder">Wilderness First Responder</option>
-                    <option value="Base Camp Logistics Director">Base Camp Logistics Director</option>
-                  </select>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Emergency contact</label>
+                    <input
+                      type="tel"
+                      value={guideFormData.emergency_contact}
+                      onChange={(e) => setGuideFormData({ ...guideFormData, emergency_contact: e.target.value })}
+                      placeholder="+91 ..."
+                      className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Operational status</label>
+                    <select
+                      value={guideFormData.status}
+                      onChange={(e) => setGuideFormData({ ...guideFormData, status: e.target.value })}
+                      className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] font-semibold text-[#163E2B] bg-[#FDFBF7] outline-none focus:border-[#163E2B] cursor-pointer"
+                    >
+                      <option value="Active">Active</option>
+                      <option value="On-Expedition">On-Expedition</option>
+                      <option value="Off-Duty">Off-Duty</option>
+                    </select>
+                  </div>
                 </div>
+
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Base transit hub
+                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                    Assigned routes / specialties
                   </label>
                   <input
                     type="text"
-                    value={guideFormData.base_hub}
-                    onChange={e => setGuideFormData({ ...guideFormData, base_hub: e.target.value })}
-                    placeholder="Sankri / Dehradun"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    value={guideFormData.assigned_routes}
+                    onChange={(e) => setGuideFormData({ ...guideFormData, assigned_routes: e.target.value })}
+                    placeholder="Comma-separated expedition routes"
+                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                  Certifications &amp; mountaineering institutes
-                </label>
-                <input
-                  type="text"
-                  value={guideFormData.certifications}
-                  onChange={e => setGuideFormData({ ...guideFormData, certifications: e.target.value })}
-                  placeholder="e.g. NIM Uttarkashi (Advance), IMF Certified, Wilderness First Responder"
-                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Emergency base contact
-                  </label>
-                  <input
-                    type="tel"
-                    value={guideFormData.emergency_contact}
-                    onChange={e => setGuideFormData({ ...guideFormData, emergency_contact: e.target.value })}
-                    placeholder="+91 98765 00000"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                    Operational status
-                  </label>
-                  <select
-                    value={guideFormData.status}
-                    onChange={e => setGuideFormData({ ...guideFormData, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] font-semibold text-[#163E2B] bg-[#FFFDF9] outline-none focus:border-[#163E2B] cursor-pointer"
-                  >
-                    <option value="Active">Active</option>
-                    <option value="On-Expedition">On-Expedition</option>
-                    <option value="Off-Duty">Off-Duty</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">
-                  Assigned routes / specialties
-                </label>
-                <input
-                  type="text"
-                  value={guideFormData.assigned_routes}
-                  onChange={e => setGuideFormData({ ...guideFormData, assigned_routes: e.target.value })}
-                  placeholder="Kedarkantha, Pangarchulla Peak, Gulmarg Powder"
-                  className="w-full px-3 py-2 rounded-xl border border-[#D4CBB8] text-xs outline-none focus:border-[#163E2B]"
-                />
-              </div>
-
-              <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-[#E6DFD1]">
+              <div className="px-5 sm:px-6 py-3.5 border-t border-[#E2D9C8] bg-[#FDFBF7] safe-bottom flex items-center justify-end gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsGuideModalOpen(false)}
-                  className="px-4 py-2 rounded-xl border border-[#D4CBB8] text-xs font-semibold text-[#2F4C3D] hover:bg-[#FDFBF7] transition-colors cursor-pointer"
+                  className="icon-btn-secondary h-10 px-4 flex-1 sm:flex-initial justify-center"
                 >
-                  Cancel
+                  <span>Cancel</span>
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold shadow-xs transition-all cursor-pointer"
+                  className="icon-btn-primary h-10 px-5 flex-1 sm:flex-initial justify-center"
                 >
-                  {editingGuideId ? 'Update Guide' : 'Register Guide'}
+                  <Check size={15} />
+                  <span>{editingGuideId ? 'Update Guide' : 'Register Guide'}</span>
                 </button>
               </div>
             </form>
           </div>
         </div>
       )}
-
     </div>
   );
 }
