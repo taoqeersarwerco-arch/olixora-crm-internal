@@ -33,6 +33,7 @@ import {
 } from '../services/emailService.js';
 import { exportCampaignAudienceCsv } from '../services/exportService.js';
 import { useBodyScrollLock } from '../hooks/useMobileViewport.js';
+import EmailDispatchModal from './EmailDispatchModal.jsx';
 
 export default function CampaignComposerModal({
   isOpen,
@@ -64,6 +65,7 @@ export default function CampaignComposerModal({
   const [isSending, setIsSending] = useState(false);
   const [dispatchProgress, setDispatchProgress] = useState({ current: 0, total: 0, recipientName: '' });
   const [dispatchResult, setDispatchResult] = useState(null); // { success: boolean, sentCount: number, errors: string[] }
+  const [dispatchModalOpen, setDispatchModalOpen] = useState(false);
   const [copiedHtml, setCopiedHtml] = useState(false);
 
   // Textarea Ref for cursor-aware tag insertion
@@ -192,6 +194,7 @@ export default function CampaignComposerModal({
 
     setIsSending(true);
     setDispatchResult(null);
+    setDispatchModalOpen(true);
     let sentCount = 0;
     const errors = [];
 
@@ -683,6 +686,45 @@ export default function CampaignComposerModal({
         )}
 
       </div>
+
+      {/* Live Batch Campaign Progress & Completion Popup */}
+      <EmailDispatchModal
+        isOpen={dispatchModalOpen}
+        status={
+          isSending
+            ? 'processing'
+            : (dispatchResult?.success ? 'success' : 'error')
+        }
+        progress={
+          isSending
+            ? Math.max(8, Math.round(((Math.max(1, dispatchProgress.current) - 0.35) / Math.max(1, dispatchProgress.total)) * 100))
+            : 100
+        }
+        title="Broadcasting Campaign"
+        stageLabel={
+          isSending
+            ? `Sending ${dispatchProgress.current} of ${dispatchProgress.total}...`
+            : 'Campaign complete'
+        }
+        subLabel={
+          isSending && dispatchProgress.recipientName
+            ? `Delivering personalized email to ${dispatchProgress.recipientName}`
+            : ''
+        }
+        successTitle="Campaign Emails Shared!"
+        successDetail={
+          dispatchResult
+            ? `Successfully relayed ${dispatchResult.sentCount} of ${dispatchResult.total} personalized emails via Hostinger SMTP.`
+            : ''
+        }
+        errorDetail={
+          dispatchResult?.errors?.length
+            ? dispatchResult.errors[0]
+            : 'Hostinger SMTP relay could not complete the campaign broadcast.'
+        }
+        onClose={() => setDispatchModalOpen(false)}
+        onCloseParent={onClose}
+      />
     </div>,
     document.body
   );

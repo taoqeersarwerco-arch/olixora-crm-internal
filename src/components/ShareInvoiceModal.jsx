@@ -36,6 +36,7 @@ import {
 } from '../services/emailService';
 import { useBodyScrollLock } from '../hooks/useMobileViewport';
 import { useCompanySettings } from '../CompanyContext';
+import EmailDispatchModal from './EmailDispatchModal';
 
 const DEFAULT_OPERATIONS_CC = [
   'olixoratravels@gmail.com',
@@ -106,6 +107,13 @@ export default function ShareInvoiceModal({
   // Async States
   const [isSending, setIsSending] = useState(false);
   const [sendResult, setSendResult] = useState(null);
+  const [dispatchModal, setDispatchModal] = useState({
+    open: false,
+    status: 'processing',
+    progress: 0,
+    stageLabel: '',
+    subLabel: '',
+  });
   const [copiedRich, setCopiedRich] = useState(false);
   const [copiedPlain, setCopiedPlain] = useState(false);
   const [isInspectingPdf, setIsInspectingPdf] = useState(false);
@@ -159,6 +167,16 @@ export default function ShareInvoiceModal({
   const handleSendViaHostinger = async () => {
     setIsSending(true);
     setSendResult(null);
+    const normalizedCc = normalizeCcString(ccEmail);
+    setDispatchModal({
+      open: true,
+      status: 'processing',
+      progress: 14,
+      stageLabel: typeof getPdfBase64 === 'function' ? 'Rendering single-page A4 PDF...' : 'Preparing branded email...',
+      subLabel: `To: ${recipientEmail}`,
+    });
+
+    let progressTimer = null;
 
     try {
       let pdfBase64 = null;
@@ -169,8 +187,27 @@ export default function ShareInvoiceModal({
         }
       }
 
+      setDispatchModal(prev => ({
+        ...prev,
+        progress: 48,
+        stageLabel: 'Connecting to Hostinger SMTP...',
+        subLabel: normalizedCc ? `CC: ${normalizedCc}` : `To: ${recipientEmail}`,
+      }));
+
+      // Smoothly advance percentage while awaiting SMTP relay response
+      progressTimer = window.setInterval(() => {
+        setDispatchModal(prev => {
+          if (!prev.open || prev.status !== 'processing' || prev.progress >= 92) return prev;
+          const next = Math.min(92, prev.progress + 7);
+          return {
+            ...prev,
+            progress: next,
+            stageLabel: next >= 75 ? 'Delivering voucher & CC copies...' : 'Authenticating & relaying email...',
+          };
+        });
+      }, 320);
+
       const cleanId = String(invoiceData.invoiceId || 'INV').trim();
-      const normalizedCc = normalizeCcString(ccEmail);
       const result = await sendBookingConfirmationEmail({
         to: recipientEmail,
         cc: normalizedCc,
@@ -182,12 +219,38 @@ export default function ShareInvoiceModal({
       });
 
       setSendResult(result);
+      if (result.success) {
+        setDispatchModal({
+          open: true,
+          status: 'success',
+          progress: 100,
+          stageLabel: 'Email shared!',
+          subLabel: '',
+        });
+      } else {
+        setDispatchModal({
+          open: true,
+          status: 'error',
+          progress: 100,
+          stageLabel: 'SMTP Notice',
+          subLabel: '',
+        });
+      }
     } catch (err) {
+      const errMsg = err.message || 'Dispatch error occurred';
       setSendResult({
         success: false,
-        error: err.message || 'Dispatch error occurred'
+        error: errMsg
+      });
+      setDispatchModal({
+        open: true,
+        status: 'error',
+        progress: 100,
+        stageLabel: 'Dispatch failed',
+        subLabel: '',
       });
     } finally {
+      if (progressTimer) window.clearInterval(progressTimer);
       setIsSending(false);
     }
   };
@@ -826,6 +889,26 @@ export default function ShareInvoiceModal({
         </div>
 
       </div>
+
+      {/* Live Dispatch Progress & Completion Popup */}
+      <EmailDispatchModal
+        isOpen={dispatchModal.open}
+        status={dispatchModal.status}
+        progress={dispatchModal.progress}
+        title="Sharing Confirmation Email"
+        stageLabel={dispatchModal.stageLabel}
+        subLabel={dispatchModal.subLabel}
+        successTitle="Email Shared Successfully!"
+        successDetail={`Dispatched to ${recipientEmail}${normalizeCcString(ccEmail) ? ` with CC to ${normalizeCcString(ccEmail)}` : ''}.`}
+        errorDetail={
+          sendResult?.isPendingEdgeDeployment
+            ? 'Direct SMTP Edge Function requires Hostinger credentials in Supabase. You can open your Mail App or copy the branded HTML email.'
+            : sendResult?.error
+        }
+        fallbackMailtoUrl={sendResult?.fallbackMailtoUrl || null}
+        onClose={() => setDispatchModal(prev => ({ ...prev, open: false }))}
+        onCloseParent={onClose}
+      />
     </div>,
     document.body
   );
