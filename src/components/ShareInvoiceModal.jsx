@@ -37,6 +37,39 @@ import {
 import { useBodyScrollLock } from '../hooks/useMobileViewport';
 import { useCompanySettings } from '../CompanyContext';
 
+const DEFAULT_OPERATIONS_CC = [
+  'olixoratravels@gmail.com',
+  'customercare@olixoratravels.com',
+];
+
+function buildDefaultCcList(companySettings) {
+  const candidates = [...DEFAULT_OPERATIONS_CC];
+  const orgEmail = (companySettings?.booking_email || companySettings?.support_email || '').trim();
+  if (orgEmail && orgEmail.includes('@')) {
+    const lowerSet = new Set(candidates.map(e => e.toLowerCase()));
+    if (!lowerSet.has(orgEmail.toLowerCase())) {
+      candidates.push(orgEmail);
+    }
+  }
+  return candidates.join(', ');
+}
+
+function normalizeCcString(rawCc) {
+  if (!rawCc || typeof rawCc !== 'string') return '';
+  const seen = new Set();
+  return rawCc
+    .split(/[,;|]+/)
+    .map(part => part.trim())
+    .filter(part => {
+      if (!part || !part.includes('@')) return false;
+      const key = part.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .join(', ');
+}
+
 export default function ShareInvoiceModal({
   isOpen,
   onClose,
@@ -50,13 +83,14 @@ export default function ShareInvoiceModal({
   // Resolved Initial State derived from invoiceData
   const initialTripName = invoiceData.tripName || invoiceData.packageDesc || 'Kedarkantha Trek';
   const defaultPresetKey = detectExperiencePreset(initialTripName);
+  const defaultCcValue = buildDefaultCcList(settings);
   
   const [tripName, setTripName] = useState(initialTripName);
   const [bookingType, setBookingType] = useState(invoiceData.bookingType || 'GENERAL');
   const [courseTier, setCourseTier] = useState(invoiceData.courseTier || 'None');
   const [selectedPreset, setSelectedPreset] = useState(defaultPresetKey);
   const [recipientEmail, setRecipientEmail] = useState(invoiceData.customerEmail || '');
-  const [ccEmail, setCcEmail] = useState(() => settings?.booking_email || settings?.support_email || '');
+  const [ccEmail, setCcEmail] = useState(defaultCcValue);
   const [subject, setSubject] = useState(
     getPresetEmailSubject(initialTripName, invoiceData.invoiceId)
   );
@@ -136,9 +170,10 @@ export default function ShareInvoiceModal({
       }
 
       const cleanId = String(invoiceData.invoiceId || 'INV').trim();
+      const normalizedCc = normalizeCcString(ccEmail);
       const result = await sendBookingConfirmationEmail({
         to: recipientEmail,
-        cc: ccEmail,
+        cc: normalizedCc,
         subject: subject,
         invoiceData: compiledData,
         customHtml: previewHtml,
@@ -204,7 +239,7 @@ export default function ShareInvoiceModal({
   const handleOpenMailClient = () => {
     const mailto = createMailtoUrl({
       to: recipientEmail,
-      cc: ccEmail,
+      cc: normalizeCcString(ccEmail),
       subject: subject,
       body: plainText
     });
@@ -340,16 +375,31 @@ export default function ShareInvoiceModal({
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
-                  Operations copy (cc)
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-[11px] font-semibold text-[#5C584F]">
+                    Operations copy (cc)
+                  </label>
+                  {ccEmail !== defaultCcValue && (
+                    <button
+                      type="button"
+                      onClick={() => setCcEmail(defaultCcValue)}
+                      className="text-[10.5px] font-semibold text-[#163E2B] hover:text-[#FF6F59] transition-colors cursor-pointer"
+                    >
+                      Reset defaults
+                    </button>
+                  )}
+                </div>
                 <input
                   type="email"
+                  multiple
                   value={ccEmail}
                   onChange={e => setCcEmail(e.target.value)}
-                  placeholder="info@olixoratravels.com"
-                  className="w-full px-3.5 py-2 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4] text-xs text-[#5C584F] focus:border-[#163E2B] outline-none"
+                  placeholder="olixoratravels@gmail.com, customercare@olixoratravels.com"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] text-xs font-medium text-[#163E2B] focus:border-[#163E2B] focus:ring-1 focus:ring-[#163E2B] outline-none"
                 />
+                <p className="text-[10px] text-[#8C857B] mt-1">
+                  Comma-separated recipients included automatically. Edit anytime.
+                </p>
               </div>
             </div>
 
