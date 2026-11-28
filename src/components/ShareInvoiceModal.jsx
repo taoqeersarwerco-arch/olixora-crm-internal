@@ -189,23 +189,24 @@ export default function ShareInvoiceModal({
 
       setDispatchModal(prev => ({
         ...prev,
-        progress: 48,
+        progress: 42,
         stageLabel: 'Connecting to Hostinger SMTP...',
         subLabel: normalizedCc ? `CC: ${normalizedCc}` : `To: ${recipientEmail}`,
       }));
 
-      // Smoothly advance percentage while awaiting SMTP relay response
+      // Smooth asymptotic creep so progress never hits a hard wall while awaiting SMTP
       progressTimer = window.setInterval(() => {
         setDispatchModal(prev => {
-          if (!prev.open || prev.status !== 'processing' || prev.progress >= 92) return prev;
-          const next = Math.min(92, prev.progress + 7);
+          if (!prev.open || prev.status !== 'processing' || prev.progress >= 95) return prev;
+          const step = Math.max(0.8, (95 - prev.progress) * 0.14);
+          const next = Math.min(95, prev.progress + step);
           return {
             ...prev,
             progress: next,
             stageLabel: next >= 75 ? 'Delivering voucher & CC copies...' : 'Authenticating & relaying email...',
           };
         });
-      }, 320);
+      }, 220);
 
       const cleanId = String(invoiceData.invoiceId || 'INV').trim();
       const result = await sendBookingConfirmationEmail({
@@ -218,8 +219,19 @@ export default function ShareInvoiceModal({
         pdfFileName: `${cleanId}.pdf`
       });
 
+      if (progressTimer) {
+        window.clearInterval(progressTimer);
+        progressTimer = null;
+      }
+
       setSendResult(result);
       if (result.success) {
+        setDispatchModal(prev => ({
+          ...prev,
+          progress: 100,
+          stageLabel: 'Delivered! Finalizing...',
+        }));
+        await new Promise(resolve => setTimeout(resolve, 360));
         setDispatchModal({
           open: true,
           status: 'success',

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   CheckCircle2,
@@ -13,6 +13,8 @@ import {
 /**
  * Centered dispatch progress & completion popup for Hostinger SMTP
  * email sharing (single voucher dispatch & batch campaign broadcasts).
+ * Uses 60fps requestAnimationFrame interpolation so percentage, radial ring,
+ * and progress bar glide continuously without feeling stuck.
  */
 export default function EmailDispatchModal({
   isOpen,
@@ -28,12 +30,48 @@ export default function EmailDispatchModal({
   onClose,
   onCloseParent = null,
 }) {
+  const targetProgress = Math.max(0, Math.min(100, Number(progress) || 0));
+  const [displayProgress, setDisplayProgress] = useState(targetProgress);
+  const displayRef = useRef(targetProgress);
+
+  useEffect(() => {
+    if (!isOpen) {
+      displayRef.current = 0;
+      return undefined;
+    }
+
+    let rafId = 0;
+    const tick = () => {
+      const current = displayRef.current;
+      const diff = targetProgress - current;
+
+      if (Math.abs(diff) < 0.25) {
+        displayRef.current = targetProgress;
+        setDisplayProgress(targetProgress);
+        return;
+      }
+
+      // Smooth exponential ease toward targetProgress (faster when close to 100%)
+      const factor = targetProgress >= 99 ? 0.22 : 0.12;
+      const next = current + diff * factor;
+      displayRef.current = next;
+      setDisplayProgress(next);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [isOpen, targetProgress]);
+
   if (!isOpen) return null;
 
-  const clampedProgress = Math.max(0, Math.min(100, Math.round(progress)));
+  const clampedProgress = Math.max(0, Math.min(100, Math.round(displayProgress)));
+  const exactProgress = Math.max(0, Math.min(100, displayProgress));
   const radius = 32;
   const circumference = 2 * Math.PI * radius;
-  const strokeOffset = circumference * (1 - clampedProgress / 100);
+  const strokeOffset = circumference * (1 - exactProgress / 100);
 
   return createPortal(
     <div
@@ -84,7 +122,6 @@ export default function EmailDispatchModal({
                   strokeLinecap="round"
                   strokeDasharray={circumference}
                   strokeDashoffset={strokeOffset}
-                  className="transition-[stroke-dashoffset] duration-300 ease-out"
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
@@ -115,9 +152,11 @@ export default function EmailDispatchModal({
             {/* Linear Progress Bar */}
             <div className="w-full h-2 rounded-full bg-[#F5EFE4] border border-[#E2D9C8] overflow-hidden">
               <div
-                className="h-full bg-[#FF6F59] rounded-full transition-[width] duration-300 ease-out"
-                style={{ width: `${Math.max(6, clampedProgress)}%` }}
-              />
+                className="h-full bg-gradient-to-r from-[#FF6F59] to-[#FF8A76] rounded-full relative overflow-hidden"
+                style={{ width: `${Math.max(6, exactProgress)}%` }}
+              >
+                <span className="absolute inset-0 bg-[#FFFFFF]/25 animate-pulse" />
+              </div>
             </div>
 
             <p className="text-[10.5px] text-[#8C857B]">
