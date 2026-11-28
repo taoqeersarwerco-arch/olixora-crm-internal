@@ -49,13 +49,13 @@ export default function EmailDispatchModal({
       />
 
       {/* Popup Card */}
-      <div className="relative w-full max-w-sm bg-[#FFFFFF] border border-[#E2D9C8] rounded-3xl shadow-2xl p-6 z-10 animate-modal-desktop text-center">
+      <div className="relative w-full max-w-sm bg-[#FFFFFF] border border-[#E2D9C8] rounded-3xl shadow-2xl p-5 sm:p-6 max-h-[88dvh] overflow-y-auto overscroll-contain z-10 animate-modal-desktop text-center">
         {status !== 'processing' && (
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dispatch status"
-            className="icon-btn-row absolute top-3.5 right-3.5"
+            className="icon-btn-row w-10 h-10 absolute top-3 right-3"
           >
             <X size={16} />
           </button>
@@ -106,7 +106,7 @@ export default function EmailDispatchModal({
                 {stageLabel}
               </p>
               {subLabel && (
-                <p className="text-[11px] text-[#5C584F] leading-relaxed">
+                <p className="text-[11px] text-[#5C584F] leading-relaxed break-words">
                   {subLabel}
                 </p>
               )}
@@ -142,17 +142,17 @@ export default function EmailDispatchModal({
                 {successTitle}
               </h3>
               {successDetail && (
-                <p className="text-xs text-[#5C584F] leading-relaxed">
+                <p className="text-xs text-[#5C584F] leading-relaxed break-words">
                   {successDetail}
                 </p>
               )}
             </div>
 
-            <div className="flex items-center gap-2.5 w-full pt-2">
+            <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5 w-full pt-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="icon-btn-secondary flex-1 justify-center"
+                className="icon-btn-secondary h-11 w-full sm:flex-1 justify-center"
               >
                 <span>Back to Studio</span>
               </button>
@@ -163,7 +163,7 @@ export default function EmailDispatchModal({
                     onClose();
                     onCloseParent();
                   }}
-                  className="icon-btn-primary flex-1 justify-center"
+                  className="icon-btn-primary h-11 w-full sm:flex-1 justify-center"
                 >
                   <span>Done</span>
                 </button>
@@ -187,7 +187,7 @@ export default function EmailDispatchModal({
               <h3 className="text-lg font-serif font-bold text-[#163E2B]">
                 Could Not Complete SMTP Relay
               </h3>
-              <p className="text-xs text-[#5C584F] leading-relaxed">
+              <p className="text-xs text-[#5C584F] leading-relaxed break-words">
                 {errorDetail || 'Hostinger SMTP relay could not complete the request. You can retry or open your mail client.'}
               </p>
             </div>
@@ -196,7 +196,7 @@ export default function EmailDispatchModal({
               {fallbackMailtoUrl && (
                 <a
                   href={fallbackMailtoUrl}
-                  className="icon-btn-primary w-full sm:flex-1 justify-center"
+                  className="icon-btn-primary h-11 w-full sm:flex-1 justify-center"
                 >
                   <ExternalLink size={15} />
                   <span>Open Mail App</span>
@@ -205,7 +205,7 @@ export default function EmailDispatchModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="icon-btn-secondary w-full sm:flex-1 justify-center"
+                className="icon-btn-secondary h-11 w-full sm:flex-1 justify-center"
               >
                 <span>Dismiss</span>
               </button>
