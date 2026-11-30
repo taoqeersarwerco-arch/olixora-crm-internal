@@ -730,7 +730,7 @@ export default function Settings({ defaultTab = 'team' }) {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 pt-1">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#163E2B] tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#163E2B] tracking-tight">
               Organization &amp; Standards Hub
             </h1>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold text-[#FF6F59] bg-[#FFEBE7] border border-[#FF6F59]/30">

@@ -447,7 +447,7 @@ export default function Layout() {
             </button>
             <div
               onClick={() => navigate('/')}
-              className="w-8 h-8 rounded-lg bg-[#163E2B] flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-8 h-8 rounded-lg bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shrink-0 cursor-pointer"
             >
               <Mountain size={16} strokeWidth={2.2} />
             </div>
@@ -646,7 +646,7 @@ export default function Layout() {
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#163E2B] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center">
                     <Mountain size={18} strokeWidth={2.2} />
                   </div>
                   <div className="flex flex-col">

@@ -53,6 +53,8 @@ import { useViewportTier, useBodyScrollLock } from '../hooks/useMobileViewport';
 import { DateRangeInput } from '@astryxdesign/core/DateRangeInput';
 import OlixoraSelect from '../components/OlixoraSelect';
 import { Button } from '@astryxdesign/core/Button';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
 import InvoiceGenerator, { BOOKING_TYPES, TIER_OPTIONS } from '../components/InvoiceGenerator';
 import CampaignComposerModal from '../components/CampaignComposerModal';
 import { 
@@ -875,14 +877,18 @@ export default function Customer360({ defaultView = 'all' }) {
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <div className="relative flex-1 sm:flex-none">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
+          <div className="flex-1 sm:flex-none sm:w-64">
+            <TextInput
+              type="search"
+              label="Search travelers"
+              isLabelHidden
+              size="sm"
+              hasClear
+              startIcon={<Search size={14} />}
               value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
+              onChange={setSearchQuery}
               placeholder="Search traveler name, phone, email..."
-              className="h-9 pl-8 pr-3 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs text-[#163E2B] placeholder:text-[#8C857B] focus:outline-none focus:border-[#163E2B] shadow-2xs w-full sm:w-64"
+              width="100%"
             />
           </div>
 
@@ -911,8 +917,12 @@ export default function Customer360({ defaultView = 'all' }) {
           {/* Mobile Tactile Card Directory (<640px) */}
           <div className="sm:hidden divide-y divide-[#E2D9C8]/70">
             {filteredList.length === 0 ? (
-              <div className="py-12 px-4 text-center text-xs text-[#8C857B]">
-                No travelers found matching your criteria.
+              <div className="py-8 px-4">
+                <EmptyState
+                  isCompact
+                  title="No travelers match your filters"
+                  description="Try clearing the search query or switching expedition filters."
+                />
               </div>
             ) : (
               filteredList.map((item) => {
@@ -1029,8 +1039,12 @@ export default function Customer360({ defaultView = 'all' }) {
               <tbody className="divide-y divide-[#E2D9C8]/70">
                 {filteredList.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-12 text-center text-xs text-[#8C857B]">
-                      No travelers found matching your criteria.
+                    <td colSpan={6} className="py-10 px-4">
+                      <EmptyState
+                        isCompact
+                        title="No travelers match your filters"
+                        description="Try clearing the search query or switching expedition filters."
+                      />
                     </td>
                   </tr>
                 ) : (
@@ -1425,43 +1439,33 @@ export default function Customer360({ defaultView = 'all' }) {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
-                      Full Name <span className="text-[#163E2B]">*</span>
-                    </label>
-                    <input 
-                      type="text"
-                      required
-                      value={formData.name}
-                      onChange={e => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="e.g. Rahul Sharma"
-                      className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
-                    />
-                  </div>
+                  <TextInput
+                    label="Full Name"
+                    type="text"
+                    isRequired
+                    value={formData.name}
+                    onChange={val => setFormData({ ...formData, name: val })}
+                    placeholder="e.g. Rahul Sharma"
+                    width="100%"
+                  />
 
-                  <div>
-                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
-                      Email Address
-                    </label>
-                    <input 
-                      type="email"
-                      value={formData.email}
-                      onChange={e => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="rahul.sharma@example.com"
-                      className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
-                    />
-                  </div>
+                  <TextInput
+                    label="Email Address"
+                    type="email"
+                    value={formData.email}
+                    onChange={val => setFormData({ ...formData, email: val })}
+                    placeholder="rahul.sharma@example.com"
+                    width="100%"
+                  />
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
-                      Phone / WhatsApp
-                    </label>
-                    <input 
+                    <TextInput
+                      label="Phone / WhatsApp"
                       type="tel"
                       value={formData.phone}
-                      onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                      onChange={val => setFormData({ ...formData, phone: val })}
                       placeholder="+91 98765 43210"
-                      className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] placeholder:text-[#5C584F] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
+                      width="100%"
                     />
                   </div>
 

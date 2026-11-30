@@ -32,6 +32,10 @@ import { useDialog } from '../Store';
 import InvoiceGenerator from '../components/InvoiceGenerator';
 import OlixoraSelect from '../components/OlixoraSelect';
 import { Button } from '@astryxdesign/core/Button';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { TextArea } from '@astryxdesign/core/TextArea';
+import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { exportExpeditionRosterCsv, exportInventorySummaryCsv } from '../services/exportService';
 
 export default function TripInventory() {
@@ -466,15 +470,20 @@ export default function TripInventory() {
                   </div>
 
                   {selectedExperience.matchedTravelers.length === 0 ? (
-                    <div className="py-8 text-center rounded-xl border border-dashed border-[#E2D9C8] bg-[#F5EFE4]">
-                      <p className="text-xs text-[#5C584F]">No travelers currently assigned to this expedition route.</p>
-                      <button
-                        type="button"
-                        onClick={() => navigate('/travelers?new=true')}
-                        className="mt-2 text-xs font-semibold text-[#163E2B] hover:underline cursor-pointer"
-                      >
-                        + Add new traveler to this route
-                      </button>
+                    <div className="py-6 px-4 rounded-xl border border-dashed border-[#E2D9C8] bg-[#F5EFE4]">
+                      <EmptyState
+                        isCompact
+                        title="No travelers on this route yet"
+                        description="Assign a traveler from the pipeline to populate this expedition roster."
+                        actions={
+                          <Button
+                            label="Add new traveler"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => navigate('/travelers?new=true')}
+                          />
+                        }
+                      />
                     </div>
                   ) : (
                     <>
@@ -681,14 +690,18 @@ export default function TripInventory() {
 
                 <div className="flex items-center gap-2.5 flex-wrap">
                   {/* Search */}
-                  <div className="relative w-full sm:w-52">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
+                  <div className="w-full sm:w-52">
+                    <TextInput
+                      type="search"
+                      label="Search traveler"
+                      isLabelHidden
+                      size="sm"
+                      hasClear
+                      startIcon={<Search size={14} />}
                       value={travelerSearch}
-                      onChange={e => setTravelerSearch(e.target.value)}
+                      onChange={setTravelerSearch}
                       placeholder="Search traveler..."
-                      className="w-full h-11 sm:h-9 pl-8 pr-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] outline-none focus:border-[#163E2B]"
+                      width="100%"
                     />
                   </div>
 
@@ -772,8 +785,12 @@ export default function TripInventory() {
               {/* Assigned Travelers Roster (Mobile Cards + Desktop Table) */}
               <div className="sm:hidden border border-[#E2D9C8] rounded-xl divide-y divide-[#E2D9C8] overflow-hidden">
                 {displayedExpTravelers.length === 0 ? (
-                  <div className="py-8 px-4 text-center text-xs text-[#8C857B]">
-                    No travelers match this filter.
+                  <div className="py-6 px-4">
+                    <EmptyState
+                      isCompact
+                      title="No travelers match this filter"
+                      description="Adjust your search or status filter to view travelers."
+                    />
                   </div>
                 ) : (
                   displayedExpTravelers.map((cust) => {
@@ -868,8 +885,12 @@ export default function TripInventory() {
                   <tbody className="divide-y divide-[#E2D9C8]">
                     {displayedExpTravelers.length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="py-8 text-center text-xs text-[#5C584F]">
-                          No travelers match this filter.
+                        <td colSpan={6} className="py-8 px-4">
+                          <EmptyState
+                            isCompact
+                            title="No travelers match this filter"
+                            description="Adjust your search or status filter to view travelers."
+                          />
                         </td>
                       </tr>
                     ) : (
@@ -1141,14 +1162,18 @@ export default function TripInventory() {
             </div>
 
             <div className="flex items-center gap-2 w-full sm:w-auto">
-              <div className="relative w-full sm:w-52">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
+              <div className="w-full sm:w-52">
+                <TextInput
+                  type="search"
+                  label="Search route name"
+                  isLabelHidden
+                  size="sm"
+                  hasClear
+                  startIcon={<Search size={14} />}
                   value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
+                  onChange={setSearchQuery}
                   placeholder="Search route name..."
-                  className="w-full h-11 sm:h-9 pl-8 pr-3 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs text-[#163E2B] placeholder:text-[#8C857B] focus:outline-none focus:border-[#163E2B] shadow-2xs"
+                  width="100%"
                 />
               </div>
             </div>
@@ -1284,87 +1309,77 @@ export default function TripInventory() {
         </div>
       )}
 
-      {/* ─── ADD / EDIT EXPERIENCE MODAL (SHARED AT ROOT LEVEL) ─── */}
-      {isModalOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-hidden">
-          <div className="fixed inset-0 bg-[#163E2B]/60 backdrop-blur-md animate-backdrop-fade" onClick={() => setIsModalOpen(false)} />
-          <div className="relative w-full max-w-lg bg-[#FFFFFF] rounded-t-3xl sm:rounded-2xl shadow-2xl border border-[#E2D9C8] p-5 sm:p-6 max-h-[92dvh] overflow-y-auto flex flex-col gap-4 z-10 animate-modal-sheet sm:animate-modal-desktop sm:my-auto safe-bottom">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E2D9C8]">
-              <h3 className="text-xl font-serif font-bold text-[#163E2B]">
-                {editingTrip ? 'Edit Experience' : 'Add New Experience'}
-              </h3>
-              <button onClick={() => setIsModalOpen(false)} className="icon-btn-row" aria-label="Close">
-                <X size={16} />
-              </button>
+      {/* ─── ADD / EDIT EXPERIENCE MODAL (ASTRYX DIALOG) ─── */}
+      <Dialog
+        isOpen={isModalOpen}
+        onOpenChange={setIsModalOpen}
+        width={520}
+        purpose="form"
+        padding={5}
+      >
+        <DialogHeader
+          title={editingTrip ? 'Edit Experience' : 'Add New Experience'}
+          subtitle="Configure route metadata, category, duration, and base camp inclusions."
+          onOpenChange={setIsModalOpen}
+        />
+
+        <form onSubmit={handleSaveExperience} className="flex flex-col gap-4 pt-4 text-xs">
+          <TextInput
+            label="Route Name"
+            isRequired
+            value={formData.name}
+            onChange={val => setFormData({ ...formData, name: val })}
+            placeholder="e.g. Pangarchula Peak Trek"
+            width="100%"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-semibold text-[#163E2B] block mb-1.5">Category</label>
+              <OlixoraSelect
+                label="Category"
+                value={formData.product_category}
+                onChange={val => setFormData({ ...formData, product_category: val })}
+                options={['Trek', 'Expedition', 'Course', 'Tour']}
+                width="100%"
+              />
             </div>
-
-            <form onSubmit={handleSaveExperience} className="flex flex-col gap-3.5 text-xs">
-              <div>
-                <label className="text-xs font-semibold text-[#5C584F] block mb-1">Route Name</label>
-                <input 
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={e => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g. Pangarchula Peak Trek"
-                  className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-xs font-semibold text-[#5C584F] block mb-1">Category</label>
-                  <OlixoraSelect
-                    label="Category"
-                    value={formData.product_category}
-                    onChange={val => setFormData({ ...formData, product_category: val })}
-                    options={['Trek', 'Expedition', 'Course', 'Tour']}
-                    controlClassName="!bg-[#FDFBF7] !h-11 sm:!h-10"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-[#5C584F] block mb-1">Duration (Days)</label>
-                  <input 
-                    type="number"
-                    min="1"
-                    value={formData.days}
-                    onChange={e => setFormData({ ...formData, days: parseInt(e.target.value) || 1, nights: Math.max(0, (parseInt(e.target.value) || 1) - 1) })}
-                    className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-[#5C584F] block mb-1">Overview &amp; Inclusions</label>
-                <textarea 
-                  rows={4}
-                  value={formData.notes}
-                  onChange={e => setFormData({ ...formData, notes: e.target.value })}
-                  placeholder="Itinerary, base camp logistics, terrain overview, permit protocols..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] outline-none focus:border-[#163E2B] leading-relaxed"
-                />
-              </div>
-
-              <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-[#E2D9C8]">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="icon-btn-secondary w-full sm:w-auto justify-center"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="icon-btn-primary w-full sm:w-auto justify-center"
-                >
-                  Save Route
-                </button>
-              </div>
-            </form>
+            <TextInput
+              label="Duration (Days)"
+              inputMode="numeric"
+              value={String(formData.days ?? 1)}
+              onChange={val => {
+                const days = Math.max(1, parseInt(val, 10) || 1);
+                setFormData({ ...formData, days, nights: Math.max(0, days - 1) });
+              }}
+              width="100%"
+            />
           </div>
-        </div>,
-        document.body
-      )}
+
+          <TextArea
+            label="Overview & Inclusions"
+            rows={4}
+            value={formData.notes}
+            onChange={val => setFormData({ ...formData, notes: val })}
+            placeholder="Itinerary, base camp logistics, terrain overview, permit protocols..."
+            width="100%"
+          />
+
+          <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-2 pt-3 border-t border-[#E2D9C8]">
+            <Button
+              type="button"
+              label="Cancel"
+              variant="secondary"
+              onClick={() => setIsModalOpen(false)}
+            />
+            <Button
+              type="submit"
+              label="Save Route"
+              variant="primary"
+            />
+          </div>
+        </form>
+      </Dialog>
 
       {/* ─── INVOICE STUDIO MODAL (DIRECT ACTION FROM EXPEDITION ROSTER) ─── */}
       {isInvoiceStudioOpen && (

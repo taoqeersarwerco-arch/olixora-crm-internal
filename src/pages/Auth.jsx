@@ -4,6 +4,8 @@ import { ArrowRight, Loader2, Mountain, Eye, EyeOff, ArrowUpRight } from 'lucide
 import { signInUser, signUpUser } from '../services/api';
 import AlpineThreeCanvas from '../components/AlpineThreeCanvas';
 import { Button } from '@astryxdesign/core/Button';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 
 export default function Auth({ onLogin }) {
   const [loading, setLoading] = useState(false);
@@ -149,65 +151,57 @@ export default function Auth({ onLogin }) {
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             
             {!isLogin && (
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-[#163E2B]">Full Name</label>
-                <input 
-                  type="text"
-                  required={!isLogin}
-                  value={formData.fullName}
-                  onChange={e => setFormData({ ...formData, fullName: e.target.value })}
-                  placeholder="Sofia Bennett"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] focus:border-[#163E2B] focus:ring-2 focus:ring-[#163E2B]/10 text-xs text-[#163E2B] placeholder:text-[#5C584F] outline-none transition-all"
-                />
-              </div>
+              <TextInput
+                label="Full Name"
+                type="text"
+                isRequired={!isLogin}
+                value={formData.fullName}
+                onChange={val => setFormData({ ...formData, fullName: val })}
+                placeholder="Sofia Bennett"
+                width="100%"
+              />
             )}
 
             {/* Work email */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-[#163E2B]">Work email</label>
-              <input 
-                type="email"
-                required
-                value={formData.email}
-                onChange={e => setFormData({ ...formData, email: e.target.value })}
-                placeholder="sofia@olixora.com"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] focus:border-[#163E2B] focus:ring-2 focus:ring-[#163E2B]/10 text-xs text-[#163E2B] placeholder:text-[#5C584F] outline-none transition-all"
-              />
-            </div>
+            <TextInput
+              label="Work email"
+              type="email"
+              isRequired
+              value={formData.email}
+              onChange={val => setFormData({ ...formData, email: val })}
+              placeholder="sofia@olixora.com"
+              width="100%"
+            />
 
             {/* Password */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-[#163E2B]">Password</label>
-              <div className="relative">
-                <input 
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={formData.password}
-                  onChange={e => setFormData({ ...formData, password: e.target.value })}
-                  placeholder="••••••••••••"
-                  className="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] focus:border-[#163E2B] focus:ring-2 focus:ring-[#163E2B]/10 text-xs text-[#163E2B] placeholder:text-[#5C584F] outline-none transition-all"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#FF6F59] hover:text-[#E65A45] cursor-pointer"
-                >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
-              </div>
+            <div className="relative">
+              <TextInput
+                label="Password"
+                type={showPassword ? 'text' : 'password'}
+                isRequired
+                value={formData.password}
+                onChange={val => setFormData({ ...formData, password: val })}
+                placeholder="••••••••••••"
+                width="100%"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 bottom-2.5 text-[#5C584F] hover:text-[#163E2B] cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+              </button>
             </div>
 
             {/* Remember me & Forgot Password */}
             <div className="flex items-center justify-between text-xs pt-1">
-              <label className="flex items-center gap-2 cursor-pointer select-none text-[#5C584F]">
-                <input 
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={e => setRememberMe(e.target.checked)}
-                  className="rounded border-[#E2D9C8] accent-[#163E2B] focus:ring-[#163E2B]"
-                />
-                <span>Remember me</span>
-              </label>
+              <CheckboxInput
+                label="Remember me"
+                size="sm"
+                value={rememberMe}
+                onChange={checked => setRememberMe(checked)}
+              />
 
               <button 
                 type="button" 

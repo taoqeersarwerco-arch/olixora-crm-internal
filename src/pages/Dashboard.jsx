@@ -25,6 +25,7 @@ import { useDialog } from '../Store';
 import { exportCustomersToCsv, exportInventorySummaryCsv } from '../services/exportService';
 import RevenueLineChart from '../components/RevenueLineChart';
 import { Button } from '@astryxdesign/core/Button';
+import { TextInput } from '@astryxdesign/core/TextInput';
 
 // Fluid 60fps Ease-Out Exponential Curve for Counters
 function easeOutExpo(x) {
@@ -446,7 +447,7 @@ export default function Dashboard() {
       {/* ─── 1. HERO HEADER ROW (OPERATIONAL CONTEXT) ─── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#163E2B] tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#163E2B] tracking-tight">
             Expedition Operations — {new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}
           </h1>
           <p className="text-xs text-[#5C584F] mt-1 font-normal">
@@ -1164,21 +1165,25 @@ export default function Dashboard() {
               {settlementView === 'checklist' && (
                 <div className="flex flex-col gap-2">
                   <form onSubmit={handleAddTask} className="flex items-center gap-1.5">
-                    <input
-                      type="text"
-                      value={newTaskTitle}
-                      onChange={(e) => setNewTaskTitle(e.target.value)}
-                      placeholder="Add operational task..."
-                      className="flex-1 h-9 px-3 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] focus:outline-none focus:border-[#163E2B]"
-                    />
-                    <button
+                    <div className="flex-1">
+                      <TextInput
+                        label="Add operational task"
+                        isLabelHidden
+                        size="sm"
+                        value={newTaskTitle}
+                        onChange={setNewTaskTitle}
+                        placeholder="Add operational task..."
+                        width="100%"
+                      />
+                    </div>
+                    <Button
                       type="submit"
-                      disabled={!newTaskTitle.trim()}
-                      className="h-9 px-3 rounded-xl bg-[#163E2B] text-[#FDFBF7] text-xs font-semibold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer shrink-0"
-                    >
-                      <Plus size={14} />
-                      <span>Add</span>
-                    </button>
+                      label="Add"
+                      variant="primary"
+                      size="sm"
+                      isDisabled={!newTaskTitle.trim()}
+                      startContent={<Plus size={14} />}
+                    />
                   </form>
 
                   {checklist.length === 0 ? (

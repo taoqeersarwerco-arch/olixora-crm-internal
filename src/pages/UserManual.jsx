@@ -29,6 +29,7 @@ import {
   SlidersHorizontal
 } from 'lucide-react';
 import { Button } from '@astryxdesign/core/Button';
+import { TextInput } from '@astryxdesign/core/TextInput';
 
 const FOCUS_LENSES = [
   { id: 'all', label: 'Full pipeline', desc: 'All 6 operational stages' },
@@ -611,25 +612,19 @@ export default function UserManual() {
             })}
           </div>
 
-          <div className="relative w-full md:w-72 shrink-0">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
+          <div className="w-full md:w-72 shrink-0">
+            <TextInput
+              type="search"
+              label="Jump to topic"
+              isLabelHidden
+              size="sm"
+              hasClear
+              startIcon={<Search size={14} />}
               value={searchQuery}
-              onChange={(e) => handleSearchChange(e.target.value)}
+              onChange={handleSearchChange}
               placeholder="Jump to topic (e.g. SMTP, A4, KYC)..."
-              className="w-full h-9 pl-9 pr-9 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8] text-xs font-medium text-[#163E2B] placeholder:text-[#8C857B] focus:outline-none focus:border-[#163E2B] input-smooth"
+              width="100%"
             />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => handleSearchChange('')}
-                aria-label="Clear manual search"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg inline-flex items-center justify-center hover:bg-[#F5EFE4] cursor-pointer"
-              >
-                <X size={13} />
-              </button>
-            )}
           </div>
         </div>
       </section>

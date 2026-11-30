@@ -783,13 +783,10 @@
   50%      { transform: scale(1.03); }
 }
 
-/* Unlayered Lucide Global Icon Rule (prevents Tailwind @layer purge) */
+/* Lucide icons inherit parent text color by default so coral (#FF6F59) stays reserved for signals and CTAs */
 svg.lucide {
-  color: #FF6F59;
+  color: currentColor;
   transition: transform 200ms var(--ease-out), color 150ms ease;
-}
-.btn-danger:hover svg.lucide {
-  color: #FDFBF7;
 }
 
 /* Uniform Coral Rocket Dropdown Carets & Text Clearance for All <select> Elements */
