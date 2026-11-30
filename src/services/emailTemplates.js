@@ -139,11 +139,11 @@ export function generateBookingEmailHtml({
   const FONT_STACK = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
   const MONO_STACK = "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
-  // Theme palettes (60-30-10 Pumice Ceramic, Hunter Velvet & Vermilion Volt aligned)
+  // Theme palettes (colorless outer backdrop + 60-30-10 card system)
   const t = isDark ? {
-    bodyBg: '#080C0A',
+    bodyBg: 'transparent',
     cardBg: '#0E1512',
-    cardBorder: '#1A2922',
+    cardBorder: '#1E2D23',
     textPrimary: '#F1F5F9',
     textSecondary: '#94A3B8',
     textMuted: '#64748B',
@@ -151,7 +151,7 @@ export function generateBookingEmailHtml({
     accentEmeraldDark: '#1D3B2C',
     accentEmeraldDeep: '#062617',
     accentVolt: '#FF4A1C',
-    taglineColor: '#34D399',
+    taglineColor: '#94A3B8',
     heroSubtitle: '#CBD5E1',
     innerBoxBg: '#131D18',
     innerBoxBorder: '#1F3328',
@@ -164,17 +164,17 @@ export function generateBookingEmailHtml({
     advisoryBg: '#0B130F',
     advisoryBorder: '#182B21',
     advisoryText: '#94A3B8',
-    attachmentBg: '#09140E',
-    attachmentBorder: '#183324',
-    footerBg: '#060A08',
-    footerText: '#64748B',
-    footerSubText: '#475569',
-    dividerColor: '#17241D',
+    attachmentBg: '#131D18',
+    attachmentBorder: '#1F3328',
+    footerBg: '#0B120F',
+    footerText: '#94A3B8',
+    footerSubText: '#64748B',
+    dividerColor: '#1A2821',
     tierStyle: tierColorsDark[courseTier] || { bg: '#131D18', text: '#34D399', border: '#1F3328' }
   } : {
-    bodyBg: '#E9E4DA',
+    bodyBg: 'transparent',
     cardBg: '#FFFFFF',
-    cardBorder: '#D4CEC2',
+    cardBorder: '#E2DDD3',
     textPrimary: '#1D3B2C',
     textSecondary: '#4E5D55',
     textMuted: '#7A857E',
@@ -182,25 +182,25 @@ export function generateBookingEmailHtml({
     accentEmeraldDark: '#142B1F',
     accentEmeraldDeep: '#E6EFEA',
     accentVolt: '#FF4A1C',
-    taglineColor: '#1D3B2C',
+    taglineColor: '#7A857E',
     heroSubtitle: '#4E5D55',
-    innerBoxBg: '#F7F4EE',
-    innerBoxBorder: '#D4CEC2',
-    tableBorder: '#E5DFD3',
-    tableLabel: '#4E5D55',
+    innerBoxBg: '#FAF8F4',
+    innerBoxBorder: '#E6E1D7',
+    tableBorder: '#EAE5DC',
+    tableLabel: '#5C6B63',
     tableValue: '#1D3B2C',
     dueCardBg: '#1D3B2C',
     dueCardText: '#FFFFFF',
-    dueCardSub: '#D5E3D8',
-    advisoryBg: '#F7F4EE',
-    advisoryBorder: '#D4CEC2',
+    dueCardSub: '#D8E6DD',
+    advisoryBg: '#FAF8F4',
+    advisoryBorder: '#E6E1D7',
     advisoryText: '#4E5D55',
-    attachmentBg: '#F7F4EE',
-    attachmentBorder: '#D4CEC2',
-    footerBg: '#F7F4EE',
+    attachmentBg: '#FAF8F4',
+    attachmentBorder: '#E6E1D7',
+    footerBg: '#FAF8F4',
     footerText: '#4E5D55',
     footerSubText: '#7A857E',
-    dividerColor: '#E5DFD3',
+    dividerColor: '#EFECE5',
     tierStyle: tierColorsLight[courseTier] || { bg: '#E6EFEA', text: '#1D3B2C', border: '#A9C3B5' }
   };
 
@@ -212,6 +212,7 @@ export function generateBookingEmailHtml({
   <meta name="x-apple-disable-message-reformatting">
   <title>Booking Confirmed: ${resolvedTripName} (#${invoiceId})</title>
   <style type="text/css">
+    * { box-sizing: border-box; }
     body, table, td, div, p, span, a {
       font-family: ${FONT_STACK} !important;
       -webkit-text-size-adjust: 100% !important;
@@ -226,43 +227,53 @@ export function generateBookingEmailHtml({
       line-height: inherit !important;
     }
     @media only screen and (max-width: 600px) {
-      .ox-outer-pad { padding: 8px 4px 20px 4px !important; }
+      .ox-outer-pad { padding: 8px 4px 14px 4px !important; }
+      .ox-card { width: 100% !important; max-width: 100% !important; border-radius: 16px !important; }
       .ox-sec-pad { padding-left: 14px !important; padding-right: 14px !important; }
-      .ox-box-pad { padding: 14px 14px !important; }
-      .ox-h1 { font-size: 21px !important; line-height: 1.25 !important; }
-      .ox-due-amt { font-size: 25px !important; }
-      .ox-ledger { font-size: 12.5px !important; }
+      .ox-box-pad { padding: 14px 12px !important; }
+      .ox-h1 { font-size: 20px !important; line-height: 1.25 !important; }
+      .ox-due-amt { font-size: 24px !important; }
+      .ox-ledger { font-size: 12px !important; }
     }
   </style>
 </head>
-<body id="body" style="margin: 0; padding: 0; width: 100% !important; background-color: ${t.bodyBg}; font-family: ${FONT_STACK}; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; -webkit-text-size-adjust: 100%;">
+<body id="body" style="margin: 0; padding: 0; width: 100% !important; background-color: transparent; font-family: ${FONT_STACK}; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; -webkit-text-size-adjust: 100%;">
   
-  <!-- OUTER WRAPPER TABLE -->
-  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: ${t.bodyBg}; width: 100% !important; margin: 0; padding: 0; border-collapse: collapse;">
+  <!-- OUTER WRAPPER TABLE (COLORLESS — BLENDS WITH ANY EMAIL CLIENT) -->
+  <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color: transparent; width: 100% !important; margin: 0; padding: 0; border-collapse: collapse;">
     <tr>
-      <td align="center" class="ox-outer-pad" style="padding: 16px 8px 36px 8px; font-family: ${FONT_STACK};">
+      <td align="center" class="ox-outer-pad" style="padding: 12px 8px 16px 8px; background-color: transparent; font-family: ${FONT_STACK};">
         
-        <!-- BENTO CONTAINER (MAX 600PX) -->
-        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; width: 100%; margin: 0 auto; background-color: ${t.cardBg}; border: 1px solid ${t.cardBorder}; border-radius: 20px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,${isDark ? '0.5' : '0.06'});">
+        <!-- STANDALONE VOUCHER CARD (MAX 580PX) -->
+        <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" class="ox-card" style="max-width: 580px; width: 100%; margin: 0 auto; background-color: ${t.cardBg}; border: 1px solid ${t.cardBorder}; border-radius: 18px; overflow: hidden; box-shadow: 0 8px 28px rgba(${isDark ? '0,0,0,0.45' : '29,59,44,0.06'});">
           
           <!-- TOP HUNTER VELVET & VERMILION ACCENT BEAM -->
           <tr>
-            <td style="height: 4px; background: linear-gradient(90deg, #1D3B2C 0%, #FF4A1C 50%, #1D3B2C 100%); line-height: 4px; font-size: 1px;">
+            <td style="height: 3px; background: linear-gradient(90deg, #1D3B2C 0%, #FF4A1C 55%, #1D3B2C 100%); line-height: 3px; font-size: 1px;">
               &nbsp;
             </td>
           </tr>
 
-          <!-- 1. BRAND HEADER & TAGLINE (CENTERED & BALANCED) -->
+          <!-- 1. COMPACT SPLIT-ROW BRAND HEADER & INVOICE PILL -->
           <tr>
-            <td align="center" class="ox-sec-pad" style="padding: 26px 24px 18px 24px; text-align: center; font-family: ${FONT_STACK};">
-              <a href="https://olixoratravels.com" target="_blank" style="text-decoration: none; display: inline-block;">
-                <img src="${logoSrc}" alt="Olixora" style="height: 44px; max-height: 48px; width: auto; max-width: 185px; display: block; margin: 0 auto; border: 0;" />
-              </a>
-              
-              <!-- STRICT TAGLINE: Plan Less, Explore More -->
-              <div style="font-family: ${FONT_STACK}; font-size: 10.5px; font-weight: 800; letter-spacing: 2.2px; text-transform: uppercase; color: ${t.taglineColor}; margin-top: 10px; text-align: center; line-height: 1.4;">
-                Plan Less, Explore More
-              </div>
+            <td class="ox-sec-pad" style="padding: 22px 24px 16px 24px; font-family: ${FONT_STACK};">
+              <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="width: 100%; border-collapse: collapse;">
+                <tr>
+                  <td align="left" valign="middle" style="text-align: left; vertical-align: middle; font-family: ${FONT_STACK};">
+                    <a href="https://olixoratravels.com" target="_blank" style="text-decoration: none; display: inline-block;">
+                      <img src="${logoSrc}" alt="Olixora" style="height: 38px; max-height: 42px; width: auto; max-width: 160px; display: block; border: 0;" />
+                    </a>
+                    <div style="font-family: ${FONT_STACK}; font-size: 9.5px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: ${t.taglineColor}; margin-top: 5px; line-height: 1.3;">
+                      Plan Less, Explore More
+                    </div>
+                  </td>
+                  <td align="right" valign="middle" style="text-align: right; vertical-align: middle; font-family: ${FONT_STACK};">
+                    <span style="display: inline-block; padding: 5px 10px; border-radius: 9999px; background-color: ${isDark ? 'rgba(52, 211, 153, 0.12)' : '#F7F4EE'}; border: 1px solid ${isDark ? 'rgba(52, 211, 153, 0.3)' : '#E2DDD3'}; font-family: ${MONO_STACK}; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; color: ${t.accentEmerald}; line-height: 1.3; white-space: nowrap;">
+                      <span style="color: ${t.accentVolt};">●</span> #${invoiceId}
+                    </span>
+                  </td>
+                </tr>
+              </table>
 
               <!-- Hairline Divider -->
               <div style="height: 1px; background-color: ${t.dividerColor}; margin-top: 16px; width: 100%;"></div>
@@ -272,21 +283,16 @@ export function generateBookingEmailHtml({
           <!-- 2. HERO GREETING & CONFIRMATION -->
           <tr>
             <td class="ox-sec-pad" style="padding: 0 24px 18px 24px; text-align: left; font-family: ${FONT_STACK};">
-              <!-- Eyebrow Pill -->
-              <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: 12px;">
-                <tr>
-                  <td style="padding: 5px 12px; border-radius: 9999px; background-color: ${isDark ? 'rgba(52, 211, 153, 0.12)' : '#F7F4EE'}; border: 1px solid ${isDark ? 'rgba(52, 211, 153, 0.3)' : '#D4CEC2'}; font-family: ${FONT_STACK}; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.9px; color: ${t.accentEmerald}; line-height: 1.3; white-space: nowrap;">
-                    <span style="color: ${t.accentVolt};">●</span> CONFIRMED VOUCHER · #${invoiceId}
-                  </td>
-                </tr>
-              </table>
+              <div style="font-family: ${FONT_STACK}; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.1px; color: ${t.accentVolt}; margin-bottom: 6px; line-height: 1.3;">
+                Confirmed Expedition Voucher
+              </div>
 
-              <h1 class="ox-h1" style="font-family: ${FONT_STACK}; font-size: 24px; font-weight: 800; color: ${t.textPrimary}; margin: 0 0 10px 0; letter-spacing: -0.5px; line-height: 1.24; text-align: left;">
+              <h1 class="ox-h1" style="font-family: ${FONT_STACK}; font-size: 23px; font-weight: 800; color: ${t.textPrimary}; margin: 0 0 8px 0; letter-spacing: -0.5px; line-height: 1.24; text-align: left;">
                 Booking Confirmed, ${customerName}!
               </h1>
               
-              <p style="font-family: ${FONT_STACK}; font-size: 13.5px; line-height: 1.62; color: ${t.heroSubtitle}; margin: 0; text-align: left;">
-                We are thrilled to welcome you to the mountains. Your slot for <strong style="font-family: ${FONT_STACK}; color: ${t.textPrimary}; font-weight: 700;">${resolvedTripName}</strong> is officially registered with Team Olixora. Below is your expedition summary, financial ledger, and operational schedule.
+              <p style="font-family: ${FONT_STACK}; font-size: 13.5px; line-height: 1.58; color: ${t.heroSubtitle}; margin: 0; text-align: left;">
+                We are thrilled to welcome you to the mountains. Your slot for <strong style="font-family: ${FONT_STACK}; color: ${t.textPrimary}; font-weight: 700;">${resolvedTripName}</strong> is officially registered with Team Olixora. Below is your expedition pass, financial ledger, and operational schedule.
               </p>
             </td>
           </tr>
