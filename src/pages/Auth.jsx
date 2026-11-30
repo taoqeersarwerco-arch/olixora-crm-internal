@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Loader2, Mountain, Eye, EyeOff, ArrowUpRight } from 'lucide-react';
 import { signInUser, signUpUser } from '../services/api';
 import AlpineThreeCanvas from '../components/AlpineThreeCanvas';
+import { Button } from '@astryxdesign/core/Button';
 
 export default function Auth({ onLogin }) {
   const [loading, setLoading] = useState(false);
@@ -224,21 +225,18 @@ export default function Auth({ onLogin }) {
               </div>
             )}
 
-            {/* Primary Sign In Button (Pine Velvet with Coral Rocket Icon) */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full mt-2 py-3 rounded-xl bg-[#163E2B] hover:bg-[#0F2B1D] text-[#FDFBF7] text-xs font-semibold flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-all disabled:opacity-50"
-            >
-              {loading ? (
-                <Loader2 size={16} className="animate-spin text-[#FF6F59]" />
-              ) : (
-                <>
-                  <span>{isLogin ? 'Sign in' : 'Create account'}</span>
-                  <ArrowRight size={14} className="text-[#FF6F59]" />
-                </>
-              )}
-            </button>
+            {/* Primary Sign In Button (Astryx Button) */}
+            <div className="mt-2">
+              <Button
+                type="submit"
+                label={isLogin ? 'Sign in' : 'Create account'}
+                variant="primary"
+                size="lg"
+                width="100%"
+                isLoading={loading}
+                endContent={<ArrowRight size={14} className="text-[#FF6F59]" />}
+              />
+            </div>
 
             {/* Divider */}
             <div className="flex items-center gap-3 my-2">

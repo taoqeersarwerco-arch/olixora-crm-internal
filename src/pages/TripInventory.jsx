@@ -31,6 +31,7 @@ import { getTrips, getBookingsWithDetails, createTrip, updateTrip, getCustomers,
 import { useDialog } from '../Store';
 import InvoiceGenerator from '../components/InvoiceGenerator';
 import OlixoraSelect from '../components/OlixoraSelect';
+import { Button } from '@astryxdesign/core/Button';
 import { exportExpeditionRosterCsv, exportInventorySummaryCsv } from '../services/exportService';
 
 export default function TripInventory() {
@@ -352,16 +353,14 @@ export default function TripInventory() {
               <span className="px-2.5 py-1 rounded-full bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30 text-xs font-semibold">
                 Published
               </span>
-              <button
-                type="button"
+              <Button
+                label="Edit Expedition"
+                variant="primary"
+                size="md"
+                icon={<Edit3 size={17} />}
+                tooltip="Edit expedition details"
                 onClick={() => handleOpenEditModal(selectedExperience)}
-                className="icon-btn-primary group"
-                title="Edit expedition details"
-                aria-label="Edit experience"
-              >
-                <Edit3 size={18} className="transition-transform duration-200 ease-spring group-hover:-rotate-12 group-hover:scale-110" />
-                <span>Edit Expedition</span>
-              </button>
+              />
             </div>
           </div>
 
@@ -1077,30 +1076,26 @@ export default function TripInventory() {
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                type="button"
+              <Button
+                label="Export Catalog"
+                variant="secondary"
+                size="md"
+                icon={<Download size={17} />}
+                tooltip="Export catalog inventory & capacity metrics to CSV"
                 onClick={() => {
                   exportInventorySummaryCsv(trips, customers);
                   showAlert('Inventory Exported', `Expedition catalog and capacity metrics for ${trips.length} routes exported to CSV.`, 'success');
                 }}
-                className="icon-btn-secondary group"
-                title="Export catalog inventory & capacity metrics to CSV"
-                aria-label="Export catalog inventory to CSV"
-              >
-                <Download size={18} className="transition-transform duration-200 ease-spring group-hover:translate-y-0.5" />
-                <span className="hidden sm:inline">Export Catalog</span>
-              </button>
+              />
 
-              <button
-                type="button"
+              <Button
+                label="Add Experience"
+                variant="primary"
+                size="md"
+                icon={<Plus size={18} />}
+                tooltip="Publish new expedition experience"
                 onClick={handleOpenAddModal}
-                className="icon-btn-primary group"
-                title="Publish new expedition experience"
-                aria-label="Add experience"
-              >
-                <Plus size={19} strokeWidth={2.4} className="transition-transform duration-200 ease-spring group-hover:rotate-90" />
-                <span>Add Experience</span>
-              </button>
+              />
             </div>
           </div>
 

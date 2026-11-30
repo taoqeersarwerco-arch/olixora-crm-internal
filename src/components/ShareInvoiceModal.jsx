@@ -38,6 +38,7 @@ import { useBodyScrollLock } from '../hooks/useMobileViewport';
 import { useCompanySettings } from '../CompanyContext';
 import EmailDispatchModal from './EmailDispatchModal';
 import OlixoraSelect from './OlixoraSelect';
+import { Button } from '@astryxdesign/core/Button';
 
 const DEFAULT_OPERATIONS_CC = [
   'olixoratravels@gmail.com',
@@ -355,14 +356,14 @@ export default function ShareInvoiceModal({
                 </p>
               </div>
             </div>
-            <button 
-              type="button"
+            <Button
+              label="Close"
+              variant="ghost"
+              size="sm"
+              isIconOnly
+              icon={<X size={17} />}
               onClick={onClose}
-              className="icon-btn-row shrink-0"
-              aria-label="Close"
-            >
-              <X size={17} />
-            </button>
+            />
           </div>
 
           {/* Mobile Segmented Mode Switcher */}
@@ -816,89 +817,75 @@ export default function ShareInvoiceModal({
           <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
             
             {/* Primary Copy Button: Copies Rich HTML directly to clipboard with full inline styles */}
-            <button
-              type="button"
+            <Button
+              label={copiedRich ? 'Copied' : 'Copy HTML'}
+              variant="secondary"
+              size="md"
+              icon={copiedRich ? <Check size={16} /> : <Copy size={16} />}
+              tooltip={copiedRich ? 'Design copied to clipboard' : 'Copy branded HTML email (paste into Outlook/Hostinger Webmail)'}
               onClick={handleCopyRichHtml}
-              className="icon-btn-secondary group"
-              title={copiedRich ? 'Design copied to clipboard' : 'Copy branded HTML email (paste into Outlook/Hostinger Webmail)'}
-              aria-label="Copy branded email"
-            >
-              {copiedRich ? (
-                <Check size={17} className="animate-in zoom-in" />
-              ) : (
-                <Copy size={17} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:-rotate-6" />
-              )}
-              <span className="hidden md:inline">{copiedRich ? 'Copied' : 'Copy HTML'}</span>
-            </button>
+            />
 
             {/* Secondary Copy Button: Plain Text */}
-            <button
-              type="button"
+            <Button
+              label={copiedPlain ? 'Copied plain text' : 'Copy plain text'}
+              variant="secondary"
+              size="md"
+              isIconOnly
+              icon={copiedPlain ? <Check size={16} /> : <FileText size={17} />}
+              tooltip={copiedPlain ? 'Plain text copied to clipboard' : 'Copy plain text (for SMS or WhatsApp)'}
               onClick={handleCopyPlainDraft}
-              className="w-11 h-11 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
-              title={copiedPlain ? 'Plain text copied to clipboard' : 'Copy plain text (for SMS or WhatsApp)'}
-              aria-label="Copy plain text"
-            >
-              {copiedPlain ? (
-                <Check size={17} className="animate-in zoom-in" />
-              ) : (
-                <FileText size={18} className="transition-transform duration-200 ease-spring group-hover:scale-110" />
-              )}
-            </button>
+            />
 
             {/* WhatsApp Link */}
             {whatsAppUrl && (
-              <a
+              <Button
+                label="Send via WhatsApp Web"
+                variant="secondary"
+                size="md"
+                isIconOnly
+                icon={<MessageSquare size={17} className="text-[#FF6F59]" />}
+                tooltip="Send confirmation via WhatsApp Web"
                 href={whatsAppUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="w-11 h-11 rounded-xl border border-[#FF6F59]/30 bg-[#FFEBE7] hover:bg-[#FFEBE7]/80 flex items-center justify-center shadow-2xs transition-all active:scale-90 group"
-                title="Send confirmation via WhatsApp Web"
-                aria-label="Send via WhatsApp Web"
-              >
-                <MessageSquare size={18} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:rotate-6" />
-              </a>
+              />
             )}
 
             {/* Open Mail App */}
-            <button
-              type="button"
+            <Button
+              label="Open mail client"
+              variant="secondary"
+              size="md"
+              isIconOnly
+              icon={<ExternalLink size={17} />}
+              tooltip="Open default email application"
               onClick={handleOpenMailClient}
-              className="w-11 h-11 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
-              title="Open default email application"
-              aria-label="Open mail client"
-            >
-              <ExternalLink size={18} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </button>
+            />
           </div>
 
           {/* Right Actions: Close / Send via Hostinger */}
           <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-            <button
-              type="button"
+            <Button
+              label="Close"
+              variant="secondary"
+              size="md"
+              isIconOnly
+              icon={<X size={18} />}
+              tooltip="Close dispatch studio"
               onClick={onClose}
-              className="w-11 h-11 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
-              title="Close dispatch studio"
-              aria-label="Close"
-            >
-              <X size={19} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:rotate-90" />
-            </button>
+            />
 
-            <button
-              type="button"
-              disabled={isSending || !recipientEmail}
+            <Button
+              label={isSending ? 'Sending...' : 'Send via Hostinger'}
+              variant="primary"
+              size="md"
+              isLoading={isSending}
+              isDisabled={!recipientEmail}
+              icon={<Send size={17} />}
+              tooltip="Relay official branded voucher directly via Hostinger SMTP"
               onClick={handleSendViaHostinger}
-              className="icon-btn-primary disabled:opacity-50 disabled:cursor-not-allowed group"
-              title="Relay official branded voucher directly via Hostinger SMTP (bookings@olixoratravels.com)"
-              aria-label="Send via Hostinger SMTP"
-            >
-              {isSending ? (
-                <RefreshCw size={18} className="animate-spin" />
-              ) : (
-                <Send size={18} className="transition-transform duration-200 ease-spring group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:scale-110" />
-              )}
-              <span>{isSending ? 'Sending...' : 'Send via Hostinger'}</span>
-            </button>
+            />
           </div>
 
         </div>

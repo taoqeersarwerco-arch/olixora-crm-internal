@@ -32,51 +32,143 @@
     },
     {
       "thing": "background-color",
-      "value": "#ffffff",
+      "value": "#163e2b",
       "source": "property",
-      "on": "selector-popup",
-      "mode": "light"
+      "on": "selector-popup"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#fdfbf7",
+      "source": "token",
+      "on": "selector-popup"
+    },
+    {
+      "thing": "--color-text-secondary",
+      "value": "#b8cbbd",
+      "source": "token",
+      "on": "selector-popup"
     },
     {
       "thing": "background-color",
-      "value": "#f5efe4",
+      "value": "#1f5139",
       "source": "property",
-      "on": "selector-option",
+      "on": "selector-option-row",
       "state": "hover"
     },
     {
-      "thing": "color",
-      "value": "#163e2b",
+      "thing": "background-color",
+      "value": "#23523b",
       "source": "property",
-      "on": "selector",
-      "only": true,
+      "on": "selector-option-row",
+      "state": "selected"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#fdfbf7",
+      "source": "token",
+      "on": "selector-option-row",
       "mode": "light"
     },
     {
-      "thing": "background-color",
-      "value": "#f5efe4",
-      "source": "property",
-      "on": "selector-option",
+      "thing": "--color-text-primary",
+      "value": "#fdfbf7",
+      "source": "token",
+      "on": "selector-option-row",
       "state": "hover",
       "mode": "light"
     },
     {
-      "thing": "background-color",
-      "value": "#ffebe7",
-      "source": "property",
+      "thing": "--color-text-primary",
+      "value": "#fdfbf7",
+      "source": "token",
       "on": "selector-option-row",
       "state": "selected",
       "mode": "light"
     },
     {
       "thing": "--color-text-primary",
-      "value": "#163e2b",
+      "value": "#fdfbf7",
       "source": "token",
-      "on": "selector-option",
-      "state": "hover",
+      "on": "selector-search"
+    },
+    {
+      "thing": "--color-text-secondary",
+      "value": "#d5e3d8",
+      "source": "token",
+      "on": "selector-search"
+    },
+    {
+      "thing": "--color-text-secondary",
+      "value": "#d5e3d8",
+      "source": "token",
+      "on": "selector-popup",
       "mode": "dark"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#fdfbf7",
+      "source": "token",
+      "on": "selector-popup",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#ffffff",
+      "source": "property",
+      "on": "button",
+      "when": "variant:secondary",
+      "mode": "light"
+    },
+    {
+      "thing": "border-color",
+      "value": "#e2d9c8",
+      "source": "property",
+      "on": "button",
+      "when": "variant:secondary",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "var(--color-neutral)",
+      "source": "property",
+      "on": "button",
+      "when": "variant:primary",
+      "state": "disabled"
+    },
+    {
+      "thing": "color",
+      "value": "var(--color-text-primary)",
+      "source": "property",
+      "on": "button",
+      "when": "variant:primary",
+      "state": "disabled"
+    },
+    {
+      "thing": "background-color",
+      "value": "#f5efe4",
+      "source": "property",
+      "on": "side-nav",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#ffffff",
+      "source": "property",
+      "on": "side-nav-item",
+      "state": "selected",
+      "mode": "light"
+    },
+    {
+      "thing": "color",
+      "value": "#163e2b",
+      "source": "property",
+      "on": "side-nav-item",
+      "state": "selected",
+      "mode": "light"
     }
   ],
-  "lifted": [],
+  "lifted": [
+    "selector-option-row selected:selected:hover background-color"
+  ],
   "palette": "309e3b71f2f9dc7beef5d21160c8198d59332b046c85d139c6bcbecdc726069a"
 }

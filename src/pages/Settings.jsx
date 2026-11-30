@@ -57,6 +57,7 @@ import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
 import { useBodyScrollLock } from '../hooks/useMobileViewport';
 import OlixoraSelect from '../components/OlixoraSelect';
+import { Button } from '@astryxdesign/core/Button';
 
 const CLEARED_SAMPLE_GUIDES_KEY = 'olixora_cleared_sample_guides_v1';
 const LAST_SYNC_MODE_KEY = 'olixora_org_sync_mode_v1';
@@ -789,24 +790,22 @@ export default function Settings({ defaultTab = 'team' }) {
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {sampleAudit.missingVisualAssets && (
-              <button
-                type="button"
+              <Button
+                label="Upload Logo"
+                variant="secondary"
+                size="sm"
+                icon={<Upload size={14} />}
                 onClick={() => setActiveTab('brand')}
-                className="icon-btn-secondary h-9 text-xs rounded-xl"
-              >
-                <Upload size={14} />
-                <span>Upload Logo</span>
-              </button>
+              />
             )}
             {(sampleAudit.hasSampleFinance || sampleAudit.sampleGuidesCount > 0) && (
-              <button
-                type="button"
+              <Button
+                label="Clear Sample Presets"
+                variant="primary"
+                size="sm"
+                icon={<Sparkles size={14} />}
                 onClick={handleClearSamplePresets}
-                className="icon-btn-primary h-9 text-xs rounded-xl"
-              >
-                <Sparkles size={14} />
-                <span>Clear Sample Presets</span>
-              </button>
+              />
             )}
           </div>
         </div>

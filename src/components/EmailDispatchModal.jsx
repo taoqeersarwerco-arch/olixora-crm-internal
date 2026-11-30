@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Button } from '@astryxdesign/core/Button';
 import {
   CheckCircle2,
   AlertCircle,
@@ -89,14 +90,16 @@ export default function EmailDispatchModal({
       {/* Popup Card */}
       <div className="relative w-full max-w-sm bg-[#FFFFFF] border border-[#E2D9C8] rounded-3xl shadow-2xl p-5 sm:p-6 max-h-[88dvh] overflow-y-auto overscroll-contain z-10 animate-modal-desktop text-center">
         {status !== 'processing' && (
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close dispatch status"
-            className="icon-btn-row w-10 h-10 absolute top-3 right-3"
-          >
-            <X size={16} />
-          </button>
+          <div className="absolute top-3 right-3">
+            <Button
+              label="Close dispatch status"
+              variant="ghost"
+              size="sm"
+              isIconOnly
+              icon={<X size={16} />}
+              onClick={onClose}
+            />
+          </div>
         )}
 
         {/* ─── PROCESSING STATE ─── */}
@@ -188,24 +191,24 @@ export default function EmailDispatchModal({
             </div>
 
             <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5 w-full pt-2">
-              <button
-                type="button"
+              <Button
+                label="Back to Studio"
+                variant="secondary"
+                size="lg"
+                width="100%"
                 onClick={onClose}
-                className="icon-btn-secondary h-11 w-full sm:flex-1 justify-center"
-              >
-                <span>Back to Studio</span>
-              </button>
+              />
               {typeof onCloseParent === 'function' && (
-                <button
-                  type="button"
+                <Button
+                  label="Done"
+                  variant="primary"
+                  size="lg"
+                  width="100%"
                   onClick={() => {
                     onClose();
                     onCloseParent();
                   }}
-                  className="icon-btn-primary h-11 w-full sm:flex-1 justify-center"
-                >
-                  <span>Done</span>
-                </button>
+                />
               )}
             </div>
           </div>
@@ -233,21 +236,22 @@ export default function EmailDispatchModal({
 
             <div className="flex flex-col sm:flex-row items-center gap-2 w-full pt-2">
               {fallbackMailtoUrl && (
-                <a
+                <Button
+                  label="Open Mail App"
+                  variant="primary"
+                  size="lg"
+                  width="100%"
+                  icon={<ExternalLink size={15} />}
                   href={fallbackMailtoUrl}
-                  className="icon-btn-primary h-11 w-full sm:flex-1 justify-center"
-                >
-                  <ExternalLink size={15} />
-                  <span>Open Mail App</span>
-                </a>
+                />
               )}
-              <button
-                type="button"
+              <Button
+                label="Dismiss"
+                variant="secondary"
+                size="lg"
+                width="100%"
                 onClick={onClose}
-                className="icon-btn-secondary h-11 w-full sm:flex-1 justify-center"
-              >
-                <span>Dismiss</span>
-              </button>
+              />
             </div>
           </div>
         )}

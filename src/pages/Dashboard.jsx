@@ -24,6 +24,7 @@ import { getCustomers, getTrips, getWorkspaceExportData, updateCustomer } from '
 import { useDialog } from '../Store';
 import { exportCustomersToCsv, exportInventorySummaryCsv } from '../services/exportService';
 import RevenueLineChart from '../components/RevenueLineChart';
+import { Button } from '@astryxdesign/core/Button';
 
 // Fluid 60fps Ease-Out Exponential Curve for Counters
 function easeOutExpo(x) {
@@ -454,34 +455,23 @@ export default function Dashboard() {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          {/* Tier 2 Secondary Action */}
-          <button
-            type="button"
+          <Button
+            label="Export"
+            variant="secondary"
+            size="md"
+            isLoading={exporting}
+            icon={<Download size={17} />}
+            tooltip="Export master workspace report (.csv & .json)"
             onClick={handleExport}
-            disabled={exporting}
-            className="icon-btn-secondary group"
-            title="Export master workspace report (.csv & .json)"
-            aria-label="Export workspace report"
-          >
-            {exporting ? (
-              <RefreshCw size={19} className="animate-spin" />
-            ) : (
-              <Download size={19} className="transition-transform duration-200 ease-spring group-hover:translate-y-0.5" />
-            )}
-            <span className="hidden sm:inline">Export</span>
-          </button>
-
-          {/* Tier 1 Primary Action */}
-          <button
-            type="button"
+          />
+          <Button
+            label="New enquiry"
+            variant="primary"
+            size="md"
+            icon={<Plus size={18} />}
+            tooltip="Add new expedition enquiry"
             onClick={() => navigate('/enquiries?new=true')}
-            className="icon-btn-primary group"
-            title="Add new expedition enquiry"
-            aria-label="New enquiry"
-          >
-            <Plus size={20} strokeWidth={2.3} className="transition-transform duration-200 ease-spring group-hover:rotate-90" />
-            <span>New enquiry</span>
-          </button>
+          />
         </div>
       </div>
 

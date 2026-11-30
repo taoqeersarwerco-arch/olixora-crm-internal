@@ -35,6 +35,7 @@ import { exportCampaignAudienceCsv } from '../services/exportService.js';
 import { useBodyScrollLock } from '../hooks/useMobileViewport.js';
 import EmailDispatchModal from './EmailDispatchModal.jsx';
 import OlixoraSelect from './OlixoraSelect.jsx';
+import { Button } from '@astryxdesign/core/Button';
 
 export default function CampaignComposerModal({
   isOpen,
@@ -280,15 +281,15 @@ export default function CampaignComposerModal({
             </div>
           </div>
 
-          <button
-            type="button"
+          <Button
+            label="Close"
+            variant="ghost"
+            size="sm"
+            isIconOnly
+            icon={<X size={16} />}
+            tooltip="Close creative studio"
             onClick={onClose}
-            className="icon-btn-row shrink-0"
-            title="Close creative studio"
-            aria-label="Close"
-          >
-            <X size={16} />
-          </button>
+          />
         </div>
 
         {/* ─── 2. RECIPIENTS SCROLLABLE CHIP TRAY ─── */}
@@ -602,30 +603,24 @@ export default function CampaignComposerModal({
           
           {/* Left Actions: Copy Rich HTML / Export CSV */}
           <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
-            <button
-              type="button"
+            <Button
+              label={copiedHtml ? 'Copied' : 'Copy HTML'}
+              variant="secondary"
+              size="md"
+              icon={copiedHtml ? <Check size={16} /> : <Copy size={16} />}
+              tooltip={copiedHtml ? 'HTML copied to clipboard' : 'Copy compiled HTML for active recipient'}
               onClick={handleCopyCurrentHtml}
-              className="icon-btn-secondary group"
-              title={copiedHtml ? 'HTML copied to clipboard' : 'Copy compiled HTML for active recipient (for webmail/manual client)'}
-              aria-label="Copy compiled HTML"
-            >
-              {copiedHtml ? (
-                <Check size={17} className="animate-in zoom-in" />
-              ) : (
-                <Copy size={17} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:-rotate-6" />
-              )}
-              <span className="hidden sm:inline">{copiedHtml ? 'Copied' : 'Copy HTML'}</span>
-            </button>
+            />
 
-            <button
-              type="button"
+            <Button
+              label="Export campaign CSV"
+              variant="secondary"
+              size="md"
+              isIconOnly
+              icon={<Download size={17} />}
+              tooltip="Export campaign audience segment to CSV"
               onClick={handleExportAudience}
-              className="w-11 h-11 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
-              title="Export campaign audience segment to CSV"
-              aria-label="Export campaign CSV"
-            >
-              <Download size={18} className="transition-transform duration-200 ease-spring group-hover:translate-y-0.5" />
-            </button>
+            />
 
             <span className="text-[11px] text-[#5C584F] ml-2 hidden md:inline">
               Ready to broadcast to <strong className="text-[#163E2B]">{validRecipients.length}</strong> validated recipients
@@ -634,39 +629,30 @@ export default function CampaignComposerModal({
 
           {/* Right Actions: Live Hostinger SMTP Dispatch */}
           <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-            <button
-              type="button"
+            <Button
+              label="Close"
+              variant="secondary"
+              size="md"
+              isIconOnly
+              icon={<X size={18} />}
+              tooltip="Close campaign studio"
               onClick={onClose}
-              className="w-11 h-11 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] flex items-center justify-center shadow-2xs transition-all active:scale-90 cursor-pointer group"
-              title="Close campaign studio"
-              aria-label="Close"
-            >
-              <X size={19} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:rotate-90" />
-            </button>
+            />
 
-            <button
-              type="button"
-              disabled={isSending || validRecipients.length === 0}
+            <Button
+              label={
+                isSending
+                  ? `Broadcasting ${dispatchProgress.current}/${dispatchProgress.total}...`
+                  : `Send Campaign (${validRecipients.length})`
+              }
+              variant="primary"
+              size="md"
+              isLoading={isSending}
+              isDisabled={validRecipients.length === 0}
+              icon={<Send size={16} />}
+              tooltip={`Broadcast personalized HTML to ${validRecipients.length} travelers via Hostinger SMTP`}
               onClick={handleDispatchCampaign}
-              className="icon-btn-primary disabled:opacity-50 disabled:cursor-not-allowed group"
-              title={`Broadcast personalized HTML to ${validRecipients.length} travelers via Hostinger SMTP`}
-            >
-              {isSending ? (
-                <>
-                  <RefreshCw size={17} className="animate-spin" />
-                  <span>
-                    Broadcasting {dispatchProgress.current}/{dispatchProgress.total} ({dispatchProgress.recipientName})...
-                  </span>
-                </>
-              ) : (
-                <>
-                  <Send size={17} className="transition-transform duration-200 ease-spring group-hover:rotate-12 group-hover:scale-110" />
-                  <span>
-                    Send Campaign ({validRecipients.length})
-                  </span>
-                </>
-              )}
-            </button>
+            />
           </div>
 
         </div>

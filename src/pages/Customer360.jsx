@@ -52,6 +52,7 @@ import { useDialog } from '../Store';
 import { useViewportTier, useBodyScrollLock } from '../hooks/useMobileViewport';
 import { DateRangeInput } from '@astryxdesign/core/DateRangeInput';
 import OlixoraSelect from '../components/OlixoraSelect';
+import { Button } from '@astryxdesign/core/Button';
 import InvoiceGenerator, { BOOKING_TYPES, TIER_OPTIONS } from '../components/InvoiceGenerator';
 import CampaignComposerModal from '../components/CampaignComposerModal';
 import { 
@@ -622,34 +623,29 @@ export default function Customer360({ defaultView = 'all' }) {
 
         <div className="flex items-center gap-2.5 shrink-0">
           {/* Tier 2 Secondary Utility: Invoice Studio */}
-          <button
-            type="button"
+          <Button
+            label="Invoice Studio"
+            variant="secondary"
+            size="md"
+            icon={<FileText size={17} />}
+            tooltip="Open Invoice Studio (Test Sandbox & Live PDF)"
             onClick={() => {
               setInvoiceStudioCustomer(null);
               setIsInvoiceStudioOpen(true);
             }}
-            className="icon-btn-secondary relative group"
-            title="Open Invoice Studio (Test Sandbox & Live PDF)"
-            aria-label="Invoice Studio"
-          >
-            <FileText size={19} className="transition-transform duration-200 ease-spring group-hover:scale-110 group-hover:-rotate-6" />
-            <span className="hidden md:inline">Invoice Studio</span>
-            <span className="w-2 h-2 rounded-full bg-[#FF6F59] shrink-0" title="Test Sandbox Ready" />
-          </button>
+          />
 
           {/* Tier 2 Secondary Utility: Robust Export Dropdown */}
           <div className="relative" ref={exportMenuRef}>
-            <button
-              type="button"
+            <Button
+              label="Export"
+              variant="secondary"
+              size="md"
+              icon={<Download size={17} />}
+              endContent={<ChevronDown size={14} className={`transition-transform duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`} />}
+              tooltip="Export customer directory to CSV or JSON"
               onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
-              className="icon-btn-secondary group"
-              title="Export customer directory to CSV or JSON"
-              aria-label="Export customer directory"
-            >
-              <Download size={19} className="transition-transform duration-200 ease-spring group-hover:translate-y-0.5" />
-              <span className="hidden sm:inline">Export</span>
-              <ChevronDown size={14} className={`transition-transform duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`} />
-            </button>
+            />
 
             {isExportMenuOpen && (
               <div className="absolute right-0 mt-1.5 w-64 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-xl p-1.5 z-40 text-xs animate-dropdown">
@@ -760,18 +756,14 @@ export default function Customer360({ defaultView = 'all' }) {
           </div>
 
           {/* Tier 1 Primary Action: Clear Labeled CTA */}
-          <button
-            type="button"
+          <Button
+            label={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
+            variant="primary"
+            size="md"
+            icon={<Plus size={18} />}
+            tooltip={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
             onClick={() => handleOpenCreateModal()}
-            className="icon-btn-primary group"
-            title={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
-            aria-label={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
-          >
-            <Plus size={20} strokeWidth={2.3} className="transition-transform duration-200 ease-spring group-hover:rotate-90" />
-            <span>
-              {activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
-            </span>
-          </button>
+          />
         </div>
       </div>
 

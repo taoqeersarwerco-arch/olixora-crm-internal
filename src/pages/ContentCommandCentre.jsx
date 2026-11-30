@@ -49,6 +49,7 @@ import {
 } from '../services/socialTrackerService';
 import { createPortal } from 'react-dom';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
+import { Button } from '@astryxdesign/core/Button';
 import { useDialog } from '../Store';
 import OlixoraSelect from '../components/OlixoraSelect';
 
@@ -693,90 +694,79 @@ export default function ContentCommandCentre() {
 
           {activeTab === 'campaigns' ? (
             <>
-              <button
-                type="button"
+              <Button
+                label="Refresh"
+                variant="secondary"
+                size="md"
+                isLoading={loading}
+                icon={<RefreshCw size={17} />}
+                tooltip="Refresh traveler audience list"
                 onClick={fetchMarketingData}
-                disabled={loading}
-                className="icon-btn-secondary group disabled:opacity-50"
-                title="Refresh traveler audience list"
-                aria-label="Refresh audience"
-              >
-                <RefreshCw size={18} className={`transition-transform duration-300 ease-spring group-hover:rotate-90 ${loading ? 'animate-spin' : ''}`} />
-                <span className="hidden sm:inline">Refresh</span>
-              </button>
+              />
 
-              <a
+              <Button
+                label="Hostinger Inbox"
+                variant="secondary"
+                size="md"
+                icon={<ExternalLink size={17} />}
+                tooltip="Monitor campaign replies in Hostinger Webmail"
                 href="https://mail.hostinger.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="icon-btn-secondary group"
-                title="Monitor campaign replies in Hostinger Webmail"
-              >
-                <ExternalLink size={18} className="transition-transform duration-200 ease-spring group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                <span className="hidden md:inline">Hostinger Inbox</span>
-              </a>
+              />
 
-              <button
-                type="button"
+              <Button
+                label={`Compose Campaign (${selectedAudienceTravelers.length})`}
+                variant="primary"
+                size="md"
+                icon={<Send size={17} />}
+                tooltip="Open Branded HTML/CSS Campaign Composer"
                 onClick={() => setIsCampaignModalOpen(true)}
-                className="icon-btn-primary group"
-                title="Open Branded HTML/CSS Campaign Composer"
-              >
-                <Send size={18} className="transition-transform duration-200 ease-spring group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                <span>Compose Campaign ({selectedAudienceTravelers.length})</span>
-              </button>
+              />
             </>
           ) : (
             <>
-              <button
-                type="button"
+              <Button
+                label="Import XLSX"
+                variant="secondary"
+                size="md"
+                isDisabled={loading}
+                icon={<UploadCloud size={17} />}
+                tooltip="Upload master XLSX content calendar"
                 onClick={() => fileInputRef.current?.click()}
-                disabled={loading}
-                className="icon-btn-secondary group disabled:opacity-50"
-                title="Upload master XLSX content calendar"
-                aria-label="Import XLSX"
-              >
-                <UploadCloud size={19} className="transition-transform duration-200 ease-spring group-hover:-translate-y-0.5" />
-                <span className="hidden md:inline">Import XLSX</span>
-              </button>
+              />
 
               {activeTab === 'moments' ? (
-                <button
-                  type="button"
+                <Button
+                  label="Sync Moments"
+                  variant="secondary"
+                  size="md"
+                  isLoading={isSyncingMoments}
+                  icon={<Calendar size={17} />}
+                  tooltip="Sync yearly cultural moments"
                   onClick={handleSyncMoments}
-                  disabled={isSyncingMoments}
-                  className="icon-btn-secondary group disabled:opacity-50"
-                  title="Sync yearly cultural moments"
-                  aria-label="Sync cultural moments"
-                >
-                  <Calendar size={18} className={`transition-transform duration-200 ease-spring group-hover:scale-110 ${isSyncingMoments ? 'animate-spin' : ''}`} />
-                  <span className="hidden sm:inline">Sync Moments</span>
-                </button>
+                />
               ) : (
-                <button
-                  type="button"
+                <Button
+                  label="Sync Meta"
+                  variant="secondary"
+                  size="md"
+                  isLoading={isSyncingAllIg}
+                  isDisabled={loading}
+                  icon={<InstagramIcon size={17} />}
+                  tooltip="Batch sync real metrics for all Instagram posts via Meta Graph API"
                   onClick={handleSyncAllInstagramPosts}
-                  disabled={isSyncingAllIg || loading}
-                  className="icon-btn-secondary group disabled:opacity-50"
-                  title="Batch sync real metrics for all Instagram posts via Meta Graph API"
-                  aria-label="Sync Meta live metrics"
-                >
-                  <InstagramIcon size={18} className={`transition-transform duration-300 ease-spring group-hover:rotate-12 group-hover:scale-110 ${isSyncingAllIg ? 'animate-spin' : ''}`} />
-                  <span className="hidden sm:inline">Sync Meta</span>
-                </button>
+                />
               )}
 
-              {/* Tier-1 Primary Create Post Button */}
-              <button
-                type="button"
+              <Button
+                label="New post"
+                variant="primary"
+                size="md"
+                icon={<Plus size={18} />}
+                tooltip="Create new content post"
                 onClick={() => handleOpenCreateModal()}
-                className="icon-btn-primary group"
-                title="Create new content post"
-                aria-label="New post"
-              >
-                <Plus size={19} strokeWidth={2.4} className="transition-transform duration-200 ease-spring group-hover:rotate-90" />
-                <span>New post</span>
-              </button>
+              />
             </>
           )}
         </div>

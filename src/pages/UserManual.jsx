@@ -28,6 +28,7 @@ import {
   UserCheck,
   SlidersHorizontal
 } from 'lucide-react';
+import { Button } from '@astryxdesign/core/Button';
 
 const FOCUS_LENSES = [
   { id: 'all', label: 'Full pipeline', desc: 'All 6 operational stages' },
@@ -845,23 +846,23 @@ export default function UserManual() {
                 </button>
 
                 <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    disabled={activeIndex <= 0}
+                  <Button
+                    label="Prev"
+                    variant="secondary"
+                    size="sm"
+                    width="100%"
+                    isDisabled={activeIndex <= 0}
                     onClick={() => scrollToStage(visibleStages[Math.max(0, activeIndex - 1)].id)}
-                    className="icon-btn-secondary h-8 flex-1 text-xs rounded-xl"
-                  >
-                    <span>Prev</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={activeIndex >= visibleStages.length - 1}
+                  />
+                  <Button
+                    label="Next stage"
+                    variant="primary"
+                    size="sm"
+                    width="100%"
+                    endContent={<ArrowRight size={12} />}
+                    isDisabled={activeIndex >= visibleStages.length - 1}
                     onClick={() => scrollToStage(visibleStages[Math.min(visibleStages.length - 1, activeIndex + 1)].id)}
-                    className="icon-btn-primary h-8 flex-1 text-xs rounded-xl"
-                  >
-                    <span>Next stage</span>
-                    <ArrowRight size={12} />
-                  </button>
+                  />
                 </div>
               </div>
 

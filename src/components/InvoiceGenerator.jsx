@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import ShareInvoiceModal from './ShareInvoiceModal';
 import OlixoraSelect from './OlixoraSelect';
+import { Button } from '@astryxdesign/core/Button';
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
 import { CANVA_LOGO_B64, CANVA_SIGNATURE_B64 } from '../assets/embedded_assets.js';
@@ -1741,14 +1742,15 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             </button>
           </div>
 
-          <button
+          <Button
+            label="Close Invoice Studio"
+            variant="ghost"
+            size="sm"
+            isIconOnly
+            icon={<X size={17} />}
+            tooltip="Close Invoice Studio"
             onClick={onClose}
-            className="icon-btn-row shrink-0"
-            title="Close Invoice Studio"
-            aria-label="Close Invoice Studio"
-          >
-            <X size={17} />
-          </button>
+          />
         </div>
 
         {/* ─── 2. SANDBOX / LIVE ALERT BANNER ─── */}
@@ -2483,46 +2485,33 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           </div>
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-            {/* 1. Print / Save PDF Button */}
-            <button
-              type="button"
+            <Button
+              label="Print"
+              variant="secondary"
+              size="md"
+              icon={<Printer size={17} />}
+              tooltip="Print Vector Invoice / Save as PDF"
               onClick={handleNativePrint}
-              className="icon-btn-secondary group"
-              title="Print Vector Invoice / Save as PDF"
-              aria-label="Print or save as PDF"
-            >
-              <Printer size={18} className="transition-transform duration-200 ease-spring group-hover:-translate-y-0.5 group-hover:scale-110" />
-              <span className="hidden md:inline">Print</span>
-            </button>
+            />
 
-            {/* 2. Share Voucher & Invoice Email Button */}
-            <button
-              type="button"
+            <Button
+              label="Email Voucher"
+              variant="secondary"
+              size="md"
+              icon={<Send size={17} />}
+              tooltip="Share Booking Confirmation & Invoice via Hostinger Domain Email"
               onClick={() => setIsShareModalOpen(true)}
-              className="icon-btn-secondary group"
-              title="Share Booking Confirmation & Invoice via Hostinger Domain Email"
-              aria-label="Share voucher via email"
-            >
-              <Send size={18} className="transition-transform duration-200 ease-spring group-hover:rotate-12 group-hover:scale-110" />
-              <span className="hidden sm:inline">Email Voucher</span>
-            </button>
+            />
 
-            {/* 3. Primary Generate & Associate / Download PDF Button */}
-            <button
-              type="button"
-              disabled={isGeneratingPdf}
+            <Button
+              label={activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate PDF' : 'Download Test PDF'}
+              variant="primary"
+              size="md"
+              isLoading={isGeneratingPdf}
+              icon={<Download size={17} />}
+              tooltip={activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate & Associate Invoice (PDF)' : 'Download Test PDF'}
               onClick={handleGenerateInvoice}
-              className="icon-btn-primary disabled:opacity-50 group"
-              title={activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate & Associate Invoice (PDF)' : 'Download Test PDF'}
-              aria-label={activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate & Associate Invoice' : 'Download Test PDF'}
-            >
-              {isGeneratingPdf ? (
-                <RefreshCw size={18} className="animate-spin" />
-              ) : (
-                <Download size={18} className="transition-transform duration-200 ease-spring group-hover:translate-y-0.5" />
-              )}
-              <span>{activeMode === 'live' && selectedCustomerId !== 'sample_canva' ? 'Generate PDF' : 'Download Test PDF'}</span>
-            </button>
+            />
           </div>
         </div>
 

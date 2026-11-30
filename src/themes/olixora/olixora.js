@@ -345,6 +345,18 @@ export const olixoraTheme = {
       "variant:destructive": {
         "backgroundColor": "var(--color-error-muted)",
         "color": "var(--color-on-error-muted)"
+      },
+      "variant:secondary": {
+        "@light": {
+          "backgroundColor": "#ffffff",
+          "borderColor": "#e2d9c8"
+        }
+      },
+      "variant:primary": {
+        ":is(:disabled,[aria-disabled=\"true\"])": {
+          "backgroundColor": "var(--color-neutral)",
+          "color": "var(--color-text-primary)"
+        }
       }
     },
     "badge": {
@@ -482,50 +494,59 @@ export const olixoraTheme = {
     },
     "selector-popup": {
       "base": {
-        "@light": {
-          "backgroundColor": "#ffffff"
-        }
-      }
-    },
-    "selector-option": {
-      "base": {
-        "@light": {
-          ":hover": {
-            "backgroundColor": "#f5efe4"
-          }
-        },
+        "backgroundColor": "#163e2b",
+        "--color-text-primary": "#fdfbf7",
+        "--color-text-secondary": "#b8cbbd",
         "@dark": {
-          ":hover": {
-            "--color-text-primary": "#163e2b"
-          }
+          "--color-text-secondary": "#d5e3d8"
         },
-        ":hover": {
-          "backgroundColor": "#f5efe4"
-        }
-      }
-    },
-    "selector": {
-      "base": {},
-      "variant:input": {
         "@light": {
-          "color": "#163e2b"
-        }
-      },
-      "variant:secondary": {
-        "@light": {
-          "color": "#163e2b"
-        }
-      },
-      "variant:ghost": {
-        "@light": {
-          "color": "#163e2b"
+          "--color-text-primary": "#fdfbf7"
         }
       }
     },
     "selector-option-row": {
+      "base": {
+        "@light": {
+          "--color-text-primary": "#fdfbf7",
+          ":hover": {
+            "--color-text-primary": "#fdfbf7"
+          }
+        },
+        ":hover": {
+          "backgroundColor": "#1f5139"
+        }
+      },
+      "selected": {
+        "backgroundColor": "#23523b",
+        "@light": {
+          "--color-text-primary": "#fdfbf7"
+        }
+      },
+      "selected:selected": {
+        ":hover": {
+          "backgroundColor": "#1f5139"
+        }
+      }
+    },
+    "selector-search": {
+      "base": {
+        "--color-text-primary": "#fdfbf7",
+        "--color-text-secondary": "#d5e3d8"
+      }
+    },
+    "side-nav": {
+      "base": {
+        "@light": {
+          "backgroundColor": "#f5efe4"
+        }
+      }
+    },
+    "side-nav-item": {
       "selected": {
         "@light": {
-          "backgroundColor": "#ffebe7"
+          "backgroundColor": "#ffffff",
+          "color": "#163e2b"
         }
       }
     }
