@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Loader2, Mountain, Eye, EyeOff, ArrowUpRight } from 'lucide-react';
 import { signInUser, signUpUser } from '../services/api';
+import AlpineThreeCanvas from '../components/AlpineThreeCanvas';
 
 export default function Auth({ onLogin }) {
   const [loading, setLoading] = useState(false);
@@ -45,6 +46,7 @@ export default function Auth({ onLogin }) {
       
       {/* ─── LEFT HERO PANEL (PINE VELVET #163E2B) ─── */}
       <div className="w-full md:w-1/2 bg-[#163E2B] text-[#FDFBF7] flex flex-col justify-between p-8 sm:p-12 lg:p-16 relative overflow-hidden select-none">
+        <AlpineThreeCanvas />
         
         {/* Top Brand Logo */}
         <div className="flex items-center gap-2.5 z-10">

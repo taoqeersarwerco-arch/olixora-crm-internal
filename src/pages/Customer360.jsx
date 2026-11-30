@@ -50,6 +50,7 @@ import {
 } from '../services/api';
 import { useDialog } from '../Store';
 import { useViewportTier, useBodyScrollLock } from '../hooks/useMobileViewport';
+import { DateRangeInput } from '@astryxdesign/core/DateRangeInput';
 import InvoiceGenerator, { BOOKING_TYPES, TIER_OPTIONS } from '../components/InvoiceGenerator';
 import CampaignComposerModal from '../components/CampaignComposerModal';
 import { 
@@ -1582,40 +1583,36 @@ export default function Customer360({ defaultView = 'all' }) {
                     </label>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
-                      Departure Date
-                    </label>
+                  <div className="sm:col-span-2">
                     {formData.dates_unconfirmed ? (
-                      <div className="w-full h-11 sm:h-10 px-4 rounded-xl border border-dashed border-[#FF6F59]/35 bg-[#FFEBE7] text-xs font-medium text-[#163E2B] flex items-center gap-1.5">
-                        <Clock size={13} className="text-[#FF6F59]" />
-                        <span>Pending confirmation (TBD)</span>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
+                          Departure → Return Dates
+                        </label>
+                        <div className="w-full h-11 sm:h-10 px-4 rounded-xl border border-dashed border-[#FF6F59]/35 bg-[#FFEBE7] text-xs font-medium text-[#163E2B] flex items-center gap-1.5">
+                          <Clock size={13} className="text-[#FF6F59]" />
+                          <span>Pending confirmation (TBD)</span>
+                        </div>
                       </div>
                     ) : (
-                      <input 
-                        type="date"
-                        value={formData.travel_start_date}
-                        onChange={e => setFormData({ ...formData, travel_start_date: e.target.value })}
-                        className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
-                      />
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
-                      Return Date
-                    </label>
-                    {formData.dates_unconfirmed ? (
-                      <div className="w-full h-11 sm:h-10 px-4 rounded-xl border border-dashed border-[#FF6F59]/35 bg-[#FFEBE7] text-xs font-medium text-[#163E2B] flex items-center gap-1.5">
-                        <Clock size={13} className="text-[#FF6F59]" />
-                        <span>Pending confirmation (TBD)</span>
-                      </div>
-                    ) : (
-                      <input 
-                        type="date"
-                        value={formData.travel_end_date}
-                        onChange={e => setFormData({ ...formData, travel_end_date: e.target.value })}
-                        className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none"
+                      <DateRangeInput
+                        label="Departure → Return Dates"
+                        size="md"
+                        width="100%"
+                        numberOfMonths={isDesktop ? 2 : 1}
+                        placeholder="Select departure & return dates"
+                        value={
+                          formData.travel_start_date && formData.travel_end_date
+                            ? { start: formData.travel_start_date, end: formData.travel_end_date }
+                            : null
+                        }
+                        onChange={(range) =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            travel_start_date: range?.start || '',
+                            travel_end_date: range?.end || '',
+                          }))
+                        }
                       />
                     )}
                   </div>

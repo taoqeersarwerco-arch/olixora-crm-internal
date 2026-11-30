@@ -48,6 +48,7 @@ import {
   calculateEngagementRate 
 } from '../services/socialTrackerService';
 import { createPortal } from 'react-dom';
+import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { useDialog } from '../Store';
 
 // Standalone Vector Instagram Icon (feathers/lucide-compatible)
@@ -933,36 +934,15 @@ export default function ContentCommandCentre() {
 
         {/* Right: Grid vs Table View Mode Controls (when in Calendar tab) */}
         {activeTab === 'calendar' && (
-          <div className="flex items-center gap-2">
-            <div className="flex items-center p-0.5 bg-[#F5EFE4] rounded-xl border border-[#E2D9C8]">
-              <button
-                type="button"
-                onClick={() => setViewMode('grid')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  viewMode === 'grid'
-                    ? 'bg-[#FFFFFF] text-[#163E2B] shadow-2xs'
-                    : 'text-[#5C584F] hover:text-[#163E2B]'
-                }`}
-                title="Visual Month Grid View"
-              >
-                <Grid size={14} />
-                <span>Calendar</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('table')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                  viewMode === 'table'
-                    ? 'bg-[#FFFFFF] text-[#163E2B] shadow-2xs'
-                    : 'text-[#5C584F] hover:text-[#163E2B]'
-                }`}
-                title="Performance Analytics Table"
-              >
-                <List size={14} />
-                <span>List / Analytics</span>
-              </button>
-            </div>
-          </div>
+          <SegmentedControl
+            value={viewMode}
+            onChange={setViewMode}
+            label="Calendar display mode"
+            size="sm"
+          >
+            <SegmentedControlItem value="grid" label="Calendar" icon={<Grid size={14} />} />
+            <SegmentedControlItem value="table" label="List / Analytics" icon={<List size={14} />} />
+          </SegmentedControl>
         )}
       </div>
 

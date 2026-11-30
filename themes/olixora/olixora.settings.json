@@ -1,0 +1,36 @@
+{
+  "name": "olixora",
+  "like": "neutral",
+  "mode": "both",
+  "settings": [
+    {
+      "thing": "accent",
+      "value": "#163e2b",
+      "source": "dial"
+    },
+    {
+      "thing": "--color-border",
+      "value": "#e2d9c8",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#ffffff",
+      "source": "property",
+      "on": "card",
+      "when": "variant:default",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#f5efe4",
+      "source": "property",
+      "on": "card",
+      "when": "variant:muted",
+      "mode": "light"
+    }
+  ],
+  "lifted": [],
+  "palette": "309e3b71f2f9dc7beef5d21160c8198d59332b046c85d139c6bcbecdc726069a"
+}
