@@ -12,10 +12,8 @@ import { useDialog } from './Store';
 import { supabase } from './services/supabase';
 import { checkTeamMembership, signOutUser } from './services/api';
 import { CompanyProvider } from './CompanyContext';
-import { useLenisMotion } from './lib/motionEngine';
 
 function App() {
-  useLenisMotion();
   const { showAlert } = useDialog();
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
