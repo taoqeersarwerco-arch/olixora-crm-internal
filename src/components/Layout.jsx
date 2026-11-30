@@ -29,6 +29,7 @@ import { useCompanySettings } from '../CompanyContext';
 import { signOutUser, getCustomers, getTrips, getCurrentUser } from '../services/api';
 import { useDialog } from '../Store';
 import { useViewportTier, useBodyScrollLock } from '../hooks/useMobileViewport';
+import { useRouteMotionSync } from '../lib/motionEngine';
 import { SideNav, SideNavHeading, SideNavSection, SideNavItem } from '@astryxdesign/core/SideNav';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
@@ -64,6 +65,7 @@ export default function Layout() {
   const { isKeyboardOpen } = useViewportTier();
 
   useBodyScrollLock(mobileMenuOpen || isCommandOpen);
+  useRouteMotionSync(location.pathname);
 
   const closeMenu = () => setMobileMenuOpen(false);
 
@@ -284,10 +286,10 @@ export default function Layout() {
   const displayName = currentUser?.user_metadata?.full_name || currentUser?.email?.split('@')[0] || 'Admin';
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#163E2B] flex flex-col font-sans antialiased">
+    <div className="min-h-screen bg-[#E9E4DA] text-[#1D3B2C] flex flex-col font-sans antialiased">
       
       {/* ─── DESKTOP FIXED LEFT SIDEBAR (ASTRYX SIDENAV) ─── */}
-      <div className="hidden lg:flex fixed left-0 top-0 bottom-0 z-40 border-r border-[#E2D9C8] bg-[#F5EFE4] select-none">
+      <div className="hidden lg:flex fixed left-0 top-0 bottom-0 z-40 border-r border-[#D4CEC2] bg-[#E9E4DA] select-none">
         <SideNav
           collapsible={{
             isCollapsed: sidebarCollapsed,
@@ -303,7 +305,7 @@ export default function Layout() {
               heading="olixora"
               subheading="Trip Operations CRM"
               icon={
-                <div className="w-8 h-8 rounded-lg bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#1D3B2C] text-[#F7F4EE] flex items-center justify-center shrink-0">
                   <Mountain size={17} strokeWidth={2.2} />
                 </div>
               }
@@ -314,19 +316,19 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={() => navigate('/organization')}
-                className="w-full p-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/35 hover:shadow-xs transition-all cursor-pointer group text-left"
+                className="w-full p-2.5 rounded-xl bg-[#FFFFFF] border border-[#D4CEC2] hover:border-[#1D3B2C]/35 hover:shadow-xs transition-all cursor-pointer group text-left"
                 title="Configure Workspace & Organization Settings"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-[#F5EFE4] border border-[#E2D9C8] text-[#163E2B] flex items-center justify-center font-bold text-xs shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-[#E9E4DA] border border-[#D4CEC2] text-[#1D3B2C] flex items-center justify-center font-bold text-xs shrink-0">
                       {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <span className="text-xs font-bold text-[#163E2B] truncate">
+                      <span className="text-xs font-bold text-[#1D3B2C] truncate">
                         {settings?.company_name || 'Olixora'}
                       </span>
-                      <span className="text-[10.5px] text-[#5C584F] truncate">
+                      <span className="text-[10.5px] text-[#4E5D55] truncate">
                         {settings?.address ? `HQ · ${settings.address.split(',')[0].trim()}` : 'Operations HQ'}
                       </span>
                     </div>
@@ -343,20 +345,20 @@ export default function Layout() {
                   <button
                     type="button"
                     onClick={() => navigate('/experiences')}
-                    className="px-2.5 py-2 rounded-xl bg-[#FFFFFF]/80 hover:bg-[#FFFFFF] border border-[#E2D9C8] text-left transition-colors cursor-pointer"
+                    className="px-2.5 py-2 rounded-xl bg-[#FFFFFF]/80 hover:bg-[#FFFFFF] border border-[#D4CEC2] text-left transition-colors cursor-pointer"
                     title="View active packages & routes"
                   >
-                    <span className="text-[10px] text-[#8C857B] block">Active routes</span>
-                    <span className="text-xs font-bold text-[#163E2B] tabular-nums">{allData.trips?.length || 0} trips</span>
+                    <span className="text-[10px] text-[#7A857E] block">Active routes</span>
+                    <span className="text-xs font-bold text-[#1D3B2C] tabular-nums">{allData.trips?.length || 0} trips</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => navigate('/confirmed')}
-                    className="px-2.5 py-2 rounded-xl bg-[#FFFFFF]/80 hover:bg-[#FFFFFF] border border-[#E2D9C8] text-left transition-colors cursor-pointer"
+                    className="px-2.5 py-2 rounded-xl bg-[#FFFFFF]/80 hover:bg-[#FFFFFF] border border-[#D4CEC2] text-left transition-colors cursor-pointer"
                     title="View confirmed departures"
                   >
-                    <span className="text-[10px] text-[#8C857B] block">Confirmed</span>
-                    <span className="text-xs font-bold text-[#163E2B] tabular-nums">{confirmedCount} pax</span>
+                    <span className="text-[10px] text-[#7A857E] block">Confirmed</span>
+                    <span className="text-xs font-bold text-[#1D3B2C] tabular-nums">{confirmedCount} pax</span>
                   </button>
                 </div>
               )}
@@ -368,20 +370,20 @@ export default function Layout() {
                 onClick={() => navigate('/manual')}
               />
 
-              <div className={`flex items-center ${sidebarCollapsed ? 'justify-center p-1' : 'justify-between p-2'} rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs`}>
+              <div className={`flex items-center ${sidebarCollapsed ? 'justify-center p-1' : 'justify-between p-2'} rounded-xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs`}>
                 <div className="flex items-center gap-2 min-w-0">
                   <div
-                    className="w-8 h-8 rounded-lg bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center font-bold text-xs shrink-0"
+                    className="w-8 h-8 rounded-lg bg-[#1D3B2C] text-[#F7F4EE] flex items-center justify-center font-bold text-xs shrink-0"
                     title={sidebarCollapsed ? `${displayName} (Lead dispatcher)` : undefined}
                   >
                     {displayName.charAt(0).toUpperCase()}
                   </div>
                   {!sidebarCollapsed && (
                     <div className="flex flex-col min-w-0 text-left">
-                      <span className="text-xs font-bold text-[#163E2B] truncate leading-tight">
+                      <span className="text-xs font-bold text-[#1D3B2C] truncate leading-tight">
                         {displayName}
                       </span>
-                      <span className="text-[10px] text-[#5C584F] truncate font-normal">
+                      <span className="text-[10px] text-[#4E5D55] truncate font-normal">
                         Lead dispatcher
                       </span>
                     </div>
@@ -431,7 +433,7 @@ export default function Layout() {
       </div>
 
       {/* ─── TOP HEADER BAR (RESPONSIVE DESKTOP & MOBILE BRAND DOCK) ─── */}
-      <header className={`${sidebarCollapsed ? 'lg:ml-[76px]' : 'lg:ml-[264px]'} h-14 sm:h-16 border-b border-[#E2D9C8] bg-[#FFFFFF]/95 lg:bg-[#FDFBF7]/90 backdrop-blur-md px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30 shadow-2xs lg:shadow-none transition-[margin-left] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]`}>
+      <header className={`${sidebarCollapsed ? 'lg:ml-[76px]' : 'lg:ml-[264px]'} h-14 sm:h-16 border-b border-[#D4CEC2] bg-[#FFFFFF]/95 lg:bg-[#E9E4DA]/90 backdrop-blur-md px-3 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-30 shadow-2xs lg:shadow-none transition-[margin-left] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]`}>
         
         {/* Left: Mobile Drawer Trigger + Brand/Route & Desktop Breadcrumb */}
         <div className="flex items-center gap-2 text-xs min-w-0">
@@ -440,22 +442,22 @@ export default function Layout() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="w-10 h-10 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8] flex items-center justify-center shrink-0 active:scale-95 transition-transform cursor-pointer"
+              className="w-10 h-10 rounded-xl bg-[#E9E4DA] border border-[#D4CEC2] flex items-center justify-center shrink-0 active:scale-95 transition-transform cursor-pointer"
               aria-label="Open navigation menu"
             >
               <Menu size={18} />
             </button>
             <div
               onClick={() => navigate('/')}
-              className="w-8 h-8 rounded-lg bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shrink-0 cursor-pointer"
+              className="w-8 h-8 rounded-lg bg-[#1D3B2C] text-[#F7F4EE] flex items-center justify-center shrink-0 cursor-pointer"
             >
               <Mountain size={16} strokeWidth={2.2} />
             </div>
             <div className="flex flex-col min-w-0">
-              <span className="text-sm font-bold tracking-tight text-[#163E2B] leading-tight truncate">
+              <span className="text-sm font-bold tracking-tight text-[#1D3B2C] leading-tight truncate">
                 {getBreadcrumbLabel()}
               </span>
-              <span className="text-[10px] text-[#8C857B] leading-none truncate">
+              <span className="text-[10px] text-[#7A857E] leading-none truncate">
                 olixora CRM
               </span>
             </div>
@@ -463,9 +465,9 @@ export default function Layout() {
 
           {/* Desktop Breadcrumb */}
           <div className="hidden lg:flex items-center gap-2">
-            <span className="text-[#8C857B]">Workspace</span>
-            <span className="text-[#E2D9C8]">/</span>
-            <span className="font-bold text-[#163E2B]">{getBreadcrumbLabel()}</span>
+            <span className="text-[#7A857E]">Workspace</span>
+            <span className="text-[#D4CEC2]">/</span>
+            <span className="font-bold text-[#1D3B2C]">{getBreadcrumbLabel()}</span>
           </div>
         </div>
 
@@ -476,13 +478,13 @@ export default function Layout() {
           <button
             type="button"
             onClick={() => setIsCommandOpen(true)}
-            className="flex items-center justify-center sm:justify-start gap-2 w-10 h-10 sm:w-auto sm:h-10 sm:px-3 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/30 text-xs text-[#5C584F] hover:text-[#163E2B] transition-all active:scale-[0.96] group cursor-pointer shadow-2xs"
+            className="flex items-center justify-center sm:justify-start gap-2 w-10 h-10 sm:w-auto sm:h-10 sm:px-3 rounded-xl bg-[#FFFFFF] border border-[#D4CEC2] hover:border-[#1D3B2C]/30 text-xs text-[#4E5D55] hover:text-[#1D3B2C] transition-all active:scale-[0.96] group cursor-pointer shadow-2xs"
             title="Search CRM (⌘K)"
             aria-label="Search CRM"
           >
             <Search size={17} />
             <span className="hidden sm:inline font-medium">Search</span>
-            <kbd className="hidden sm:inline-block text-[10px] font-mono text-[#8C857B] bg-[#FDFBF7] border border-[#E2D9C8] px-1.5 py-0.5 rounded">
+            <kbd className="hidden sm:inline-block text-[10px] font-mono text-[#7A857E] bg-[#E9E4DA] border border-[#D4CEC2] px-1.5 py-0.5 rounded">
               ⌘K
             </kbd>
           </button>
@@ -495,13 +497,13 @@ export default function Layout() {
                 setNotifOpen(!notifOpen);
                 setUserMenuOpen(false);
               }}
-              className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#FFFFFF] hover:bg-[#F5EFE4] border border-[#E2D9C8] hover:border-[#163E2B]/30 transition-all duration-fast active:scale-[0.92] relative cursor-pointer shadow-2xs"
+              className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#FFFFFF] hover:bg-[#E9E4DA] border border-[#D4CEC2] hover:border-[#1D3B2C]/30 transition-all duration-fast active:scale-[0.92] relative cursor-pointer shadow-2xs"
               title="Notifications"
               aria-label="Notifications"
             >
               <Bell size={18} />
               {hasUnread && (
-                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF6F59] ring-2 ring-[#FFFFFF]" />
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#FF4A1C] ring-2 ring-[#FFFFFF]" />
               )}
             </button>
 
@@ -509,14 +511,14 @@ export default function Layout() {
             {notifOpen && (
               <>
                 <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
-                <div className="absolute right-0 mt-2 w-[min(22rem,calc(100vw-24px))] sm:w-96 bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-xl p-4 z-50 animate-dropdown origin-top-right">
+                <div className="absolute right-0 mt-2 w-[min(22rem,calc(100vw-24px))] sm:w-96 bg-[#FFFFFF] border border-[#D4CEC2] rounded-2xl shadow-xl p-4 z-50 animate-dropdown origin-top-right">
                   
                   {/* Header */}
-                  <div className="flex items-center justify-between pb-3 border-b border-[#E2D9C8]">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#D4CEC2]">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#163E2B]">Notifications</span>
+                      <span className="text-xs font-bold text-[#1D3B2C]">Notifications</span>
                       {hasUnread && (
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FFEBE5] text-[#FF4A1C] border border-[#FF4A1C]/30">
                           {liveAlerts.length} new
                         </span>
                       )}
@@ -525,7 +527,7 @@ export default function Layout() {
                       <button
                         type="button"
                         onClick={() => setHasUnread(false)}
-                        className="text-[11px] font-semibold text-[#163E2B] hover:underline cursor-pointer"
+                        className="text-[11px] font-semibold text-[#1D3B2C] hover:underline cursor-pointer"
                       >
                         Mark all read
                       </button>
@@ -533,9 +535,9 @@ export default function Layout() {
                   </div>
 
                   {/* List of Alerts */}
-                  <div className="flex flex-col divide-y divide-[#E2D9C8] max-h-80 overflow-y-auto my-1">
+                  <div className="flex flex-col divide-y divide-[#D4CEC2] max-h-80 overflow-y-auto my-1">
                     {liveAlerts.length === 0 ? (
-                      <div className="py-6 text-center text-xs text-[#8C857B]">
+                      <div className="py-6 text-center text-xs text-[#7A857E]">
                         All caught up — no pending alerts.
                       </div>
                     ) : (
@@ -548,19 +550,19 @@ export default function Layout() {
                               setNotifOpen(false);
                               navigate(alert.link);
                             }}
-                            className="py-3 flex items-start gap-3 hover:bg-[#FDFBF7] rounded-xl px-2 -mx-2 transition-colors cursor-pointer group text-left"
+                            className="py-3 flex items-start gap-3 hover:bg-[#E9E4DA] rounded-xl px-2 -mx-2 transition-colors cursor-pointer group text-left"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-[#FFEBE7] flex items-center justify-center shrink-0 mt-0.5">
+                            <div className="w-8 h-8 rounded-lg bg-[#FFEBE5] flex items-center justify-center shrink-0 mt-0.5">
                               <Icon size={16} />
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
-                                <span className="font-semibold text-xs text-[#163E2B] truncate">
+                                <span className="font-semibold text-xs text-[#1D3B2C] truncate">
                                   {alert.title}
                                 </span>
-                                <span className="text-[10px] text-[#8C857B] shrink-0">{alert.time}</span>
+                                <span className="text-[10px] text-[#7A857E] shrink-0">{alert.time}</span>
                               </div>
-                              <p className="text-[11px] text-[#5C584F] line-clamp-2 mt-0.5 leading-snug">
+                              <p className="text-[11px] text-[#4E5D55] line-clamp-2 mt-0.5 leading-snug">
                                 {alert.desc}
                               </p>
                             </div>
@@ -571,12 +573,12 @@ export default function Layout() {
                   </div>
 
                   {/* Footer */}
-                  <div className="pt-2.5 border-t border-[#E2D9C8] flex items-center justify-between text-[11px]">
-                    <span className="text-[#8C857B]">Operations telemetry</span>
+                  <div className="pt-2.5 border-t border-[#D4CEC2] flex items-center justify-between text-[11px]">
+                    <span className="text-[#7A857E]">Operations telemetry</span>
                     <button
                       type="button"
                       onClick={() => { setNotifOpen(false); navigate('/confirmed'); }}
-                      className="font-semibold text-[#163E2B] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="font-semibold text-[#1D3B2C] hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <span>Review checklist</span>
                       <ArrowUpRight size={13} />
@@ -593,41 +595,41 @@ export default function Layout() {
             <button
               type="button"
               onClick={() => setUserMenuOpen(!userMenuOpen)}
-              className="flex items-center gap-2 p-1 pr-2.5 rounded-full bg-[#FFFFFF] border border-[#E2D9C8] hover:border-[#163E2B]/30 cursor-pointer transition-all shadow-2xs"
+              className="flex items-center gap-2 p-1 pr-2.5 rounded-full bg-[#FFFFFF] border border-[#D4CEC2] hover:border-[#1D3B2C]/30 cursor-pointer transition-all shadow-2xs"
             >
-              <div className="w-8 h-8 rounded-full bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center text-xs font-bold">
+              <div className="w-8 h-8 rounded-full bg-[#1D3B2C] text-[#F7F4EE] flex items-center justify-center text-xs font-bold">
                 {displayName.charAt(0).toUpperCase()}
               </div>
-              <span className="text-xs font-semibold text-[#163E2B] hidden sm:inline">
+              <span className="text-xs font-semibold text-[#1D3B2C] hidden sm:inline">
                 {displayName}
               </span>
             </button>
 
             {/* User Dropdown */}
             {userMenuOpen && (
-              <div className="absolute right-0 mt-2 w-48 bg-[#FFFFFF] border border-[#E2D9C8] rounded-xl shadow-lg p-1.5 z-50 text-xs animate-scaleUp">
-                <div className="px-3 py-2 border-b border-[#E2D9C8] mb-1">
-                  <p className="font-semibold text-[#163E2B] truncate">{displayName}</p>
-                  <p className="text-[11px] text-[#5C584F] truncate">{currentUser?.email || 'Authenticated Operator'}</p>
+              <div className="absolute right-0 mt-2 w-48 bg-[#FFFFFF] border border-[#D4CEC2] rounded-xl shadow-lg p-1.5 z-50 text-xs animate-scaleUp">
+                <div className="px-3 py-2 border-b border-[#D4CEC2] mb-1">
+                  <p className="font-semibold text-[#1D3B2C] truncate">{displayName}</p>
+                  <p className="text-[11px] text-[#4E5D55] truncate">{currentUser?.email || 'Authenticated Operator'}</p>
                 </div>
                 <button
                   onClick={() => { setUserMenuOpen(false); navigate('/organization'); }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#5C584F] hover:text-[#163E2B] hover:bg-[#FDFBF7] text-left"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#4E5D55] hover:text-[#1D3B2C] hover:bg-[#E9E4DA] text-left"
                 >
                   <Settings size={14} />
                   <span>Workspace Settings</span>
                 </button>
                 <button
                   onClick={() => { setUserMenuOpen(false); navigate('/manual'); }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#5C584F] hover:text-[#163E2B] hover:bg-[#FDFBF7] text-left"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#4E5D55] hover:text-[#1D3B2C] hover:bg-[#E9E4DA] text-left"
                 >
                   <HelpCircle size={14} />
                   <span>Help Center</span>
                 </button>
-                <div className="h-px bg-[#E2D9C8] my-1" />
+                <div className="h-px bg-[#D4CEC2] my-1" />
                 <button
                   onClick={() => { setUserMenuOpen(false); handleLogout(); }}
-                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#FF6F59] hover:bg-[#FFEBE7] text-left"
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-[#FF4A1C] hover:bg-[#FFEBE5] text-left"
                 >
                   <LogOut size={14} />
                   <span>Sign Out</span>
@@ -641,17 +643,17 @@ export default function Layout() {
       {/* ─── MOBILE DRAWER OVERLAY ─── */}
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div className="fixed inset-0 bg-[#163E2B]/40 backdrop-blur-xs animate-backdrop-fade" onClick={closeMenu} />
-          <div className="relative w-[min(288px,85vw)] bg-[#F5EFE4] border-r border-[#E2D9C8] h-full p-4 flex flex-col justify-between z-10 shadow-2xl animate-drawer-left custom-scrollbar overflow-y-auto safe-bottom">
+          <div className="fixed inset-0 bg-[#1D3B2C]/40 backdrop-blur-xs animate-backdrop-fade" onClick={closeMenu} />
+          <div className="relative w-[min(288px,85vw)] bg-[#E9E4DA] border-r border-[#D4CEC2] h-full p-4 flex flex-col justify-between z-10 shadow-2xl animate-drawer-left custom-scrollbar overflow-y-auto safe-bottom">
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-[#1D3B2C] text-[#F7F4EE] flex items-center justify-center">
                     <Mountain size={18} strokeWidth={2.2} />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[17px] font-bold tracking-tight text-[#163E2B] leading-none">olixora</span>
-                    <span className="text-[10.5px] text-[#8C857B] font-medium mt-0.5">Trip Operations CRM</span>
+                    <span className="text-[17px] font-bold tracking-tight text-[#1D3B2C] leading-none">olixora</span>
+                    <span className="text-[10.5px] text-[#7A857E] font-medium mt-0.5">Trip Operations CRM</span>
                   </div>
                 </div>
                 <button onClick={closeMenu} className="icon-btn-row" aria-label="Close navigation">
@@ -663,17 +665,17 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={() => { closeMenu(); navigate('/organization'); }}
-                className="w-full p-2.5 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs cursor-pointer active:scale-[0.985] transition-all text-left flex items-center justify-between"
+                className="w-full p-2.5 rounded-xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs cursor-pointer active:scale-[0.985] transition-all text-left flex items-center justify-between"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-[#F5EFE4] border border-[#E2D9C8] text-[#163E2B] flex items-center justify-center font-bold text-xs shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-[#E9E4DA] border border-[#D4CEC2] text-[#1D3B2C] flex items-center justify-center font-bold text-xs shrink-0">
                     {settings?.company_name ? settings.company_name.charAt(0).toUpperCase() : 'O'}
                   </div>
                   <div className="min-w-0">
-                    <span className="text-xs font-bold text-[#163E2B] truncate block">
+                    <span className="text-xs font-bold text-[#1D3B2C] truncate block">
                       {settings?.company_name || 'Olixora'}
                     </span>
-                    <span className="text-[10px] text-[#5C584F] truncate block">
+                    <span className="text-[10px] text-[#4E5D55] truncate block">
                       {settings?.address ? `HQ · ${settings.address.split(',')[0].trim()}` : 'Operations HQ'}
                     </span>
                   </div>
@@ -685,7 +687,7 @@ export default function Layout() {
               <nav className="flex flex-col gap-3.5">
                 {navGroups.map((group) => (
                   <div key={group.id} className="flex flex-col gap-1">
-                    <span className="px-2 text-[10px] font-bold uppercase tracking-[0.09em] text-[#8C857B]">
+                    <span className="px-2 text-[10px] font-bold uppercase tracking-[0.09em] text-[#7A857E]">
                       {group.label}
                     </span>
                     {group.items.map((item) => {
@@ -702,16 +704,16 @@ export default function Layout() {
                           onClick={closeMenu}
                           className={`group relative flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition-colors active:scale-[0.985] ${
                             isItemActive 
-                              ? 'bg-[#FFFFFF] text-[#163E2B] font-bold border border-[#E2D9C8] shadow-2xs' 
-                              : 'text-[#5C584F] font-medium hover:text-[#163E2B] hover:bg-[#FFFFFF]/70 border border-transparent'
+                              ? 'bg-[#FFFFFF] text-[#1D3B2C] font-bold border border-[#D4CEC2] shadow-2xs' 
+                              : 'text-[#4E5D55] font-medium hover:text-[#1D3B2C] hover:bg-[#FFFFFF]/70 border border-transparent'
                           }`}
                         >
                           {isItemActive && (
-                            <span className="absolute left-1 w-[3px] h-5 rounded-full bg-[#FF6F59]" />
+                            <span className="absolute left-1 w-[3px] h-5 rounded-full bg-[#FF4A1C]" />
                           )}
                           <div className="flex items-center gap-2.5 min-w-0 pl-1">
                             <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                              isItemActive ? 'bg-[#FFEBE7]/90' : 'bg-transparent'
+                              isItemActive ? 'bg-[#FFEBE5]/90' : 'bg-transparent'
                             }`}>
                               <Icon size={17} strokeWidth={isItemActive ? 2.2 : 1.8} />
                             </div>
@@ -719,7 +721,7 @@ export default function Layout() {
                           </div>
                           {item.badge !== undefined && (
                             <span className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-md tabular-nums ${
-                              isItemActive ? 'bg-[#FF6F59] text-[#FDFBF7]' : 'bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30'
+                              isItemActive ? 'bg-[#FF4A1C] text-[#F7F4EE]' : 'bg-[#FFEBE5] text-[#FF4A1C] border border-[#FF4A1C]/30'
                             }`}>
                               {item.badge}
                             </span>
@@ -732,17 +734,17 @@ export default function Layout() {
               </nav>
             </div>
 
-            <div className="flex flex-col gap-2 pt-3 border-t border-[#E2D9C8] mt-4">
-              <div className="flex items-center justify-between p-2 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
+            <div className="flex flex-col gap-2 pt-3 border-t border-[#D4CEC2] mt-4">
+              <div className="flex items-center justify-between p-2 rounded-xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs">
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center font-bold text-xs shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-[#1D3B2C] text-[#F7F4EE] flex items-center justify-center font-bold text-xs shrink-0">
                     {displayName.charAt(0).toUpperCase()}
                   </div>
                   <div className="flex flex-col min-w-0 text-left">
-                    <span className="text-xs font-bold text-[#163E2B] truncate">
+                    <span className="text-xs font-bold text-[#1D3B2C] truncate">
                       {displayName}
                     </span>
-                    <span className="text-[10px] text-[#5C584F] truncate font-normal">
+                    <span className="text-[10px] text-[#4E5D55] truncate font-normal">
                       Lead dispatcher
                     </span>
                   </div>
@@ -762,7 +764,7 @@ export default function Layout() {
       )}
 
       {/* ─── MAIN CONTENT CANVAS (overflow-x-clip preserves viewport position:sticky) ─── */}
-      <main className={`${sidebarCollapsed ? 'lg:ml-[76px]' : 'lg:ml-[264px]'} flex-1 p-3.5 sm:p-6 lg:p-8 pb-28 lg:pb-8 bg-[#FDFBF7] max-w-[1600px] w-full mx-auto overflow-x-clip transition-[margin-left] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]`}>
+      <main className={`${sidebarCollapsed ? 'lg:ml-[76px]' : 'lg:ml-[264px]'} flex-1 p-3.5 sm:p-6 lg:p-8 pb-28 lg:pb-8 bg-[#E9E4DA] max-w-[1600px] w-full mx-auto overflow-x-clip transition-[margin-left] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]`}>
         <div key={location.pathname} className="page-route-enter w-full">
           <Outlet />
         </div>
@@ -771,7 +773,7 @@ export default function Layout() {
       {/* ─── MOBILE FIXED BOTTOM NAVIGATION BAR (YIELDS DURING SOFT KEYBOARD) ─── */}
       {!isKeyboardOpen && (
         <nav 
-          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E2D9C8] shadow-[0_-4px_24px_rgba(22,62,43,0.08)] safe-bottom select-none"
+          className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#D4CEC2] shadow-[0_-4px_24px_rgba(29, 59, 44,0.08)] safe-bottom select-none"
           aria-label="Mobile Navigation Bar"
         >
           <div className="flex items-center justify-around h-16 px-1">
@@ -782,13 +784,13 @@ export default function Layout() {
               end
               className={({ isActive }) => `
                 flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
-                ${isActive ? 'text-[#163E2B] font-bold' : 'text-[#5C584F] font-medium hover:text-[#163E2B]'}
+                ${isActive ? 'text-[#1D3B2C] font-bold' : 'text-[#4E5D55] font-medium hover:text-[#1D3B2C]'}
               `}
             >
               {({ isActive }) => (
                 <>
                   {isActive && (
-                    <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
+                    <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF4A1C]" />
                   )}
                   <LayoutGrid size={18} strokeWidth={isActive ? 2.2 : 1.8} />
                   <span className="text-[10px] mt-1 tracking-tight">Overview</span>
@@ -803,7 +805,7 @@ export default function Layout() {
                 const active = isActive || location.pathname.startsWith('/enquiries');
                 return `
                   flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
-                  ${active ? 'text-[#163E2B] font-bold' : 'text-[#5C584F] font-medium hover:text-[#163E2B]'}
+                  ${active ? 'text-[#1D3B2C] font-bold' : 'text-[#4E5D55] font-medium hover:text-[#1D3B2C]'}
                 `;
               }}
             >
@@ -812,12 +814,12 @@ export default function Layout() {
                 return (
                   <>
                     {active && (
-                      <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
+                      <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF4A1C]" />
                     )}
                     <div className="relative">
                       <Mail size={18} strokeWidth={active ? 2.2 : 1.8} />
                       {enquiryCount > 0 && (
-                        <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#FF6F59] text-[#FDFBF7] text-[9px] font-mono font-medium flex items-center justify-center">
+                        <span className="absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-[#FF4A1C] text-[#F7F4EE] text-[9px] font-mono font-medium flex items-center justify-center">
                           {enquiryCount}
                         </span>
                       )}
@@ -835,7 +837,7 @@ export default function Layout() {
                 const active = isActive || location.pathname.startsWith('/travelers') || location.pathname.startsWith('/confirmed') || (location.pathname.startsWith('/customers') && !location.search.includes('view=enquiries'));
                 return `
                   flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
-                  ${active ? 'text-[#163E2B] font-bold' : 'text-[#5C584F] font-medium hover:text-[#163E2B]'}
+                  ${active ? 'text-[#1D3B2C] font-bold' : 'text-[#4E5D55] font-medium hover:text-[#1D3B2C]'}
                 `;
               }}
             >
@@ -844,7 +846,7 @@ export default function Layout() {
                 return (
                   <>
                     {active && (
-                      <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
+                      <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF4A1C]" />
                     )}
                     <UserCheck size={18} strokeWidth={active ? 2.2 : 1.8} />
                     <span className="text-[10px] mt-1 tracking-tight">Travelers</span>
@@ -860,7 +862,7 @@ export default function Layout() {
                 const active = isActive || location.pathname.startsWith('/experiences') || location.pathname.startsWith('/inventory');
                 return `
                   flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
-                  ${active ? 'text-[#163E2B] font-bold' : 'text-[#5C584F] font-medium hover:text-[#163E2B]'}
+                  ${active ? 'text-[#1D3B2C] font-bold' : 'text-[#4E5D55] font-medium hover:text-[#1D3B2C]'}
                 `;
               }}
             >
@@ -869,7 +871,7 @@ export default function Layout() {
                 return (
                   <>
                     {active && (
-                      <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
+                      <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF4A1C]" />
                     )}
                     <Compass size={18} strokeWidth={active ? 2.2 : 1.8} />
                     <span className="text-[10px] mt-1 tracking-tight">Trips</span>
@@ -885,13 +887,13 @@ export default function Layout() {
               className={`
                 flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 cursor-pointer relative
                 ${mobileMenuOpen || location.pathname.startsWith('/organization') || location.pathname.startsWith('/content') || location.pathname.startsWith('/manual') || location.pathname.startsWith('/past-travelers')
-                  ? 'text-[#163E2B] font-bold'
-                  : 'text-[#5C584F] font-medium hover:text-[#163E2B]'
+                  ? 'text-[#1D3B2C] font-bold'
+                  : 'text-[#4E5D55] font-medium hover:text-[#1D3B2C]'
                 }
               `}
             >
               {(mobileMenuOpen || location.pathname.startsWith('/organization') || location.pathname.startsWith('/content') || location.pathname.startsWith('/manual') || location.pathname.startsWith('/past-travelers')) && (
-                <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF6F59]" />
+                <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF4A1C]" />
               )}
               <Layers size={18} strokeWidth={mobileMenuOpen ? 2.2 : 1.8} className="shrink-0" />
               <span className="text-[10px] mt-1 leading-none tracking-tight">More</span>
@@ -903,13 +905,13 @@ export default function Layout() {
 
       {/* ─── GLOBAL COMMAND PALETTE MODAL (⌘K) ─── */}
       {isCommandOpen && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-start justify-center pt-4 sm:pt-20 p-3 sm:p-4 bg-[#163E2B]/40 backdrop-blur-xs animate-fade">
+        <div className="fixed inset-0 z-[100] flex items-start justify-center pt-4 sm:pt-20 p-3 sm:p-4 bg-[#1D3B2C]/40 backdrop-blur-xs animate-fade">
           <div className="fixed inset-0" onClick={() => setIsCommandOpen(false)} />
           
-          <div className="relative w-full max-w-xl bg-[#FFFFFF] rounded-2xl shadow-2xl border border-[#E2D9C8] overflow-hidden flex flex-col max-h-[85dvh] sm:max-h-[75vh] animate-modal">
+          <div className="relative w-full max-w-xl bg-[#FFFFFF] rounded-2xl shadow-2xl border border-[#D4CEC2] overflow-hidden flex flex-col max-h-[85dvh] sm:max-h-[75vh] animate-modal">
             
             {/* Search Input */}
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E2D9C8] bg-[#FDFBF7]">
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#D4CEC2] bg-[#E9E4DA]">
               <Search size={19} className="shrink-0" />
               <input 
                 ref={searchInputRef}
@@ -917,19 +919,19 @@ export default function Layout() {
                 value={commandQuery}
                 onChange={e => setCommandQuery(e.target.value)}
                 placeholder="Search travelers, enquiries, expeditions..."
-                className="w-full bg-transparent text-sm font-medium text-[#163E2B] focus:outline-none placeholder:text-[#8C857B]"
+                className="w-full bg-transparent text-sm font-medium text-[#1D3B2C] focus:outline-none placeholder:text-[#7A857E]"
               />
               {commandQuery && (
                 <button
                   type="button"
                   onClick={() => setCommandQuery('')}
-                  className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-[#F5EFE4] cursor-pointer shrink-0"
+                  className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-[#E9E4DA] cursor-pointer shrink-0"
                   aria-label="Clear search"
                 >
                   <X size={16} />
                 </button>
               )}
-              <kbd className="text-[10px] font-mono text-[#8C857B] bg-[#FFFFFF] border border-[#E2D9C8] px-1.5 py-0.5 rounded">
+              <kbd className="text-[10px] font-mono text-[#7A857E] bg-[#FFFFFF] border border-[#D4CEC2] px-1.5 py-0.5 rounded">
                 ESC
               </kbd>
             </div>
@@ -938,7 +940,7 @@ export default function Layout() {
             <div className="p-3 overflow-y-auto space-y-4 text-xs">
               {!commandQuery.trim() ? (
                 <div>
-                  <div className="text-[10px] font-semibold text-[#8C857B] px-3 mb-1.5">
+                  <div className="text-[10px] font-semibold text-[#7A857E] px-3 mb-1.5">
                     Jump to module
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -951,12 +953,12 @@ export default function Layout() {
                             navigate(item.to);
                             setIsCommandOpen(false);
                           }}
-                          className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#F5EFE4] cursor-pointer border border-transparent hover:border-[#E2D9C8] transition-all group"
+                          className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#E9E4DA] cursor-pointer border border-transparent hover:border-[#D4CEC2] transition-all group"
                         >
-                          <div className="w-9 h-9 rounded-lg bg-[#FDFBF7] border border-[#E2D9C8] flex items-center justify-center transition-colors">
+                          <div className="w-9 h-9 rounded-lg bg-[#E9E4DA] border border-[#D4CEC2] flex items-center justify-center transition-colors">
                             <Icon size={17} />
                           </div>
-                          <span className="font-semibold text-[#163E2B]">{item.label}</span>
+                          <span className="font-semibold text-[#1D3B2C]">{item.label}</span>
                         </div>
                       );
                     })}
@@ -967,7 +969,7 @@ export default function Layout() {
                   {/* Customers / Travelers */}
                   {searchResults.customers.length > 0 && (
                     <div>
-                      <div className="text-[10px] font-semibold text-[#5C584F] px-3 mb-1.5">
+                      <div className="text-[10px] font-semibold text-[#4E5D55] px-3 mb-1.5">
                         Travelers &amp; enquiries
                       </div>
                       <div className="space-y-1">
@@ -978,18 +980,18 @@ export default function Layout() {
                               navigate('/enquiries');
                               setIsCommandOpen(false);
                             }}
-                            className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FDFBF7] cursor-pointer border border-transparent hover:border-[#E2D9C8] transition-all"
+                            className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#E9E4DA] cursor-pointer border border-transparent hover:border-[#D4CEC2] transition-all"
                           >
                             <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-full bg-[#F5EFE4] text-[#163E2B] flex items-center justify-center font-bold text-xs">
+                              <div className="w-7 h-7 rounded-full bg-[#E9E4DA] text-[#1D3B2C] flex items-center justify-center font-bold text-xs">
                                 {c.name?.charAt(0) || 'T'}
                               </div>
                               <div>
-                                <span className="font-semibold text-[#163E2B] block text-xs">{c.name}</span>
-                                <span className="text-[11px] text-[#5C584F]">{c.email || c.phone || 'No email'}</span>
+                                <span className="font-semibold text-[#1D3B2C] block text-xs">{c.name}</span>
+                                <span className="text-[11px] text-[#4E5D55]">{c.email || c.phone || 'No email'}</span>
                               </div>
                             </div>
-                            <span className="text-[10px] font-semibold text-[#163E2B] bg-[#F5EFE4] px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] font-semibold text-[#1D3B2C] bg-[#E9E4DA] px-2 py-0.5 rounded-full">
                               {c.status || 'Lead'}
                             </span>
                           </div>
@@ -1001,7 +1003,7 @@ export default function Layout() {
                   {/* Expeditions */}
                   {searchResults.trips.length > 0 && (
                     <div>
-                      <div className="text-[10px] font-semibold text-[#5C584F] px-3 mb-1.5">
+                      <div className="text-[10px] font-semibold text-[#4E5D55] px-3 mb-1.5">
                         Experiences
                       </div>
                       <div className="space-y-1">
@@ -1012,15 +1014,15 @@ export default function Layout() {
                               navigate('/experiences');
                               setIsCommandOpen(false);
                             }}
-                            className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FDFBF7] cursor-pointer border border-transparent hover:border-[#E2D9C8] transition-all"
+                            className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#E9E4DA] cursor-pointer border border-transparent hover:border-[#D4CEC2] transition-all"
                           >
                             <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 rounded-lg bg-[#F5EFE4] text-[#163E2B] flex items-center justify-center">
+                              <div className="w-7 h-7 rounded-lg bg-[#E9E4DA] text-[#1D3B2C] flex items-center justify-center">
                                 <Compass size={14} />
                               </div>
-                              <span className="font-semibold text-[#163E2B] text-xs">{t.name}</span>
+                              <span className="font-semibold text-[#1D3B2C] text-xs">{t.name}</span>
                             </div>
-                            <span className="text-[10px] font-semibold text-[#5C584F] bg-[#F5EFE4] px-2 py-0.5 rounded-full">
+                            <span className="text-[10px] font-semibold text-[#4E5D55] bg-[#E9E4DA] px-2 py-0.5 rounded-full">
                               {t.product_category || 'Expedition'}
                             </span>
                           </div>
@@ -1030,8 +1032,8 @@ export default function Layout() {
                   )}
 
                   {searchResults.customers.length === 0 && searchResults.trips.length === 0 && (
-                    <div className="text-center py-8 text-[#5C584F] text-xs">
-                      No matching records for "<span className="text-[#163E2B] font-semibold">{commandQuery}</span>"
+                    <div className="text-center py-8 text-[#4E5D55] text-xs">
+                      No matching records for "<span className="text-[#1D3B2C] font-semibold">{commandQuery}</span>"
                     </div>
                   )}
                 </>
@@ -1039,9 +1041,9 @@ export default function Layout() {
             </div>
 
             {/* Footer */}
-            <div className="px-4 py-2 border-t border-[#E2D9C8] bg-[#FDFBF7] flex items-center justify-between text-[11px] text-[#5C584F]">
+            <div className="px-4 py-2 border-t border-[#D4CEC2] bg-[#E9E4DA] flex items-center justify-between text-[11px] text-[#4E5D55]">
               <span>Olixora Quick Command</span>
-              <kbd className="font-mono bg-[#FFFFFF] border border-[#E2D9C8] px-1.5 py-0.5 rounded text-[10px]">ESC</kbd>
+              <kbd className="font-mono bg-[#FFFFFF] border border-[#D4CEC2] px-1.5 py-0.5 rounded text-[10px]">ESC</kbd>
             </div>
           </div>
         </div>,

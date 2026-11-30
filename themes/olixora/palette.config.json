@@ -5,12 +5,12 @@
     {
       "id": "accent",
       "name": "Accent",
-      "seed": "#163e2b",
+      "seed": "#1d3b2c",
       "anchors": [
         {
           "mode": "light",
           "stop": 20,
-          "color": "#163e2b",
+          "color": "#1d3b2c",
           "policy": "exact"
         }
       ]

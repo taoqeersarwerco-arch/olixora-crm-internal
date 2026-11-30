@@ -4,8 +4,8 @@
 // prettier-ignore
 export const olixoraPaletteRefs = {
   accent: {
-    light: {20: '#163e2b', 85: '#b3e1c7'},
-    dark: {30: '#0d5437', 70: '#7ebb9a', 80: '#a5d3b9'},
+    light: {20: '#1d3b2c', 85: '#b3e1c8'},
+    dark: {30: '#105438', 70: '#80bb9b', 80: '#a6d3ba'},
   },
   white: '#ffffff',
   black: '#000000',

@@ -33,26 +33,28 @@ export default function OlixoraSelect({
   );
 
   return (
-    <Selector
-      label={label}
-      isLabelHidden={isLabelHidden}
-      value={value === undefined || value === null ? '' : String(value)}
-      onChange={(nextVal) => {
-        if (typeof onChange === 'function') {
-          onChange(nextVal ?? '');
-        }
-      }}
-      options={normalizedOptions}
-      placeholder={placeholder}
-      size={size}
-      variant={variant}
-      hasSearch={hasSearch}
-      searchPlaceholder={searchPlaceholder}
-      presentation={presentation}
-      width={width}
-      isDisabled={isDisabled}
-      containerClassName={containerClassName}
-      controlClassName={`!rounded-xl !border-[#E2D9C8] !text-xs !font-medium !text-[#163E2B] ${controlClassName}`}
-    />
+    <div data-lenis-prevent className={width === '100%' ? 'w-full' : undefined}>
+      <Selector
+        label={label}
+        isLabelHidden={isLabelHidden}
+        value={value === undefined || value === null ? '' : String(value)}
+        onChange={(nextVal) => {
+          if (typeof onChange === 'function') {
+            onChange(nextVal ?? '');
+          }
+        }}
+        options={normalizedOptions}
+        placeholder={placeholder}
+        size={size}
+        variant={variant}
+        hasSearch={hasSearch}
+        searchPlaceholder={searchPlaceholder}
+        presentation={presentation}
+        width={width}
+        isDisabled={isDisabled}
+        containerClassName={containerClassName}
+        controlClassName={`!rounded-xl !border-[#D4CEC2] !text-xs !font-medium !text-[#1D3B2C] ${controlClassName}`}
+      />
+    </div>
   );
 }

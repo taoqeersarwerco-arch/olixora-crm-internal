@@ -134,18 +134,18 @@ export default function RevenueLineChart({ data = [], metric = 'revenue', animat
     <div className="relative w-full select-none">
       {/* Live Summary Strip for Selected / Active Point */}
       {activePoint && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 mb-2 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8] text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 mb-2 rounded-xl bg-[#E9E4DA] border border-[#D4CEC2] text-xs">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#FF6F59]" />
-            <span className="font-semibold text-[#163E2B]">
+            <span className="w-2 h-2 rounded-full bg-[#FF4A1C]" />
+            <span className="font-semibold text-[#1D3B2C]">
               {activePoint.item.fullLabel}
             </span>
-            <span className="text-[#8C857B] hidden sm:inline">·</span>
-            <span className="text-[#5C584F] text-[11px]">
+            <span className="text-[#7A857E] hidden sm:inline">·</span>
+            <span className="text-[#4E5D55] text-[11px]">
               {activePoint.item.bookings} {activePoint.item.bookings === 1 ? 'booking' : 'bookings'} · {activePoint.item.pax} pax
             </span>
           </div>
-          <div className="font-mono font-bold text-[#163E2B] tabular-nums">
+          <div className="font-mono font-bold text-[#1D3B2C] tabular-nums">
             {isCurrency ? formatCurrencyFull(activePoint.item.revenue) : `${activePoint.item.bookings} bookings`}
           </div>
         </div>
@@ -172,9 +172,9 @@ export default function RevenueLineChart({ data = [], metric = 'revenue', animat
         >
           <defs>
             <linearGradient id="coralRocketAreaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#FF6F59" stopOpacity="0.24" />
-              <stop offset="75%" stopColor="#FF6F59" stopOpacity="0.05" />
-              <stop offset="100%" stopColor="#FF6F59" stopOpacity="0" />
+              <stop offset="0%" stopColor="#FF4A1C" stopOpacity="0.24" />
+              <stop offset="75%" stopColor="#FF4A1C" stopOpacity="0.05" />
+              <stop offset="100%" stopColor="#FF4A1C" stopOpacity="0" />
             </linearGradient>
           </defs>
 
@@ -189,7 +189,7 @@ export default function RevenueLineChart({ data = [], metric = 'revenue', animat
                   y1={yPos}
                   x2={width - padRight}
                   y2={yPos}
-                  stroke={tickVal === 0 ? '#CFC4AE' : '#E2D9C8'}
+                  stroke={tickVal === 0 ? '#C4BDB0' : '#D4CEC2'}
                   strokeWidth={tickVal === 0 ? 1.2 : 1}
                   strokeDasharray={tickVal === 0 ? undefined : '4 4'}
                 />
@@ -197,7 +197,7 @@ export default function RevenueLineChart({ data = [], metric = 'revenue', animat
                   x={padLeft - 10}
                   y={yPos + 3.5}
                   textAnchor="end"
-                  className="fill-[#8C857B] text-[10.5px] font-mono"
+                  className="fill-[#7A857E] text-[10.5px] font-mono"
                 >
                   {formatAxisTick(tickVal, isCurrency)}
                 </text>
@@ -219,7 +219,7 @@ export default function RevenueLineChart({ data = [], metric = 'revenue', animat
             <path
               d={linePath}
               fill="none"
-              stroke="#FF6F59"
+              stroke="#FF4A1C"
               strokeWidth="2.75"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -234,7 +234,7 @@ export default function RevenueLineChart({ data = [], metric = 'revenue', animat
               y1={padTop}
               x2={activePoint.x}
               y2={baselineY}
-              stroke="#FF6F59"
+              stroke="#FF4A1C"
               strokeOpacity="0.35"
               strokeWidth="1.25"
               strokeDasharray="3 3"
@@ -253,7 +253,7 @@ export default function RevenueLineChart({ data = [], metric = 'revenue', animat
                     cx={pt.x}
                     cy={pt.y}
                     r={10}
-                    fill="#FF6F59"
+                    fill="#FF4A1C"
                     fillOpacity="0.16"
                     style={{ transition: 'all 200ms cubic-bezier(0.16, 1, 0.3, 1)' }}
                   />
@@ -264,8 +264,8 @@ export default function RevenueLineChart({ data = [], metric = 'revenue', animat
                   cx={pt.x}
                   cy={pt.y}
                   r={isActive ? 5 : 3.25}
-                  fill={isActive ? '#FF6F59' : '#FDFBF7'}
-                  stroke="#FF6F59"
+                  fill={isActive ? '#FF4A1C' : '#E9E4DA'}
+                  stroke="#FF4A1C"
                   strokeWidth={isActive ? 2.5 : 2}
                   style={{ transition: 'all 180ms cubic-bezier(0.16, 1, 0.3, 1)' }}
                 />
@@ -275,7 +275,7 @@ export default function RevenueLineChart({ data = [], metric = 'revenue', animat
                   x={pt.x}
                   y={height - 8}
                   textAnchor="middle"
-                  className={isActive ? 'fill-[#FF6F59] text-[11px] font-semibold' : 'fill-[#8C857B] text-[10.5px] font-medium'}
+                  className={isActive ? 'fill-[#FF4A1C] text-[11px] font-semibold' : 'fill-[#7A857E] text-[10.5px] font-medium'}
                 >
                   {pt.item.label}
                 </text>

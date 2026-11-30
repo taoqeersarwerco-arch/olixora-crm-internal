@@ -1674,21 +1674,21 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-hidden">
       {/* Backdrop with Frosted Glass Fade */}
-      <div className="fixed inset-0 bg-[#163E2B]/60 backdrop-blur-md animate-backdrop-fade" onClick={onClose} />
+      <div className="fixed inset-0 bg-[#1D3B2C]/60 backdrop-blur-md animate-backdrop-fade" onClick={onClose} />
 
       {/* Main Studio Container: Mobile Native Bottom-Sheet Slide Up / Desktop Spring Pop */}
-      <div className="relative w-full max-w-7xl h-[96dvh] sm:h-[95vh] bg-[#FFFDF9] rounded-t-3xl sm:rounded-3xl shadow-2xl border-0 sm:border border-[#E6DFD1] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop sm:my-auto">
+      <div className="relative w-full max-w-7xl h-[96dvh] sm:h-[95vh] bg-[#FFFFFF] rounded-t-3xl sm:rounded-3xl shadow-2xl border-0 sm:border border-[#D4CEC2] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop sm:my-auto">
         
         {/* ─── 1. TOP APP BAR ─── */}
-        <div className="flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-[#E6DFD1] bg-[#F7F3EA] shrink-0">
+        <div className="flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-[#D4CEC2] bg-[#F7F3EA] shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shadow-xs shrink-0">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#1D3B2C] text-[#F7F4EE] flex items-center justify-center shadow-xs shrink-0">
               <FileText size={16} />
             </div>
             <div>
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-[#163E2B]">Invoice Studio</h2>
-                <span className="text-[9px] sm:text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-[#E8F0EC] text-[#163E2B] font-mono">
+                <h2 className="text-sm sm:text-base font-bold text-[#1D3B2C]">Invoice Studio</h2>
+                <span className="text-[9px] sm:text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 rounded-full bg-[#E8F0EC] text-[#1D3B2C] font-mono">
                   Canva Engine
                 </span>
               </div>
@@ -1699,7 +1699,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           </div>
 
           {/* Center Mode Switcher (Test Sandbox vs Live Production) */}
-          <div className="hidden sm:flex items-center bg-[#E6DFD1]/60 p-1 rounded-xl text-xs font-semibold">
+          <div className="hidden sm:flex items-center bg-[#D4CEC2]/60 p-1 rounded-xl text-xs font-semibold">
             <button
               type="button"
               onClick={() => {
@@ -1713,8 +1713,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               }}
               className={`px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeMode === 'test'
-                  ? 'bg-[#FFFDF9] text-[#163E2B] shadow-xs font-bold'
-                  : 'text-[#6B8074] hover:text-[#163E2B]'
+                  ? 'bg-[#FFFFFF] text-[#1D3B2C] shadow-xs font-bold'
+                  : 'text-[#6B8074] hover:text-[#1D3B2C]'
               }`}
             >
               <FlaskConical size={13} />
@@ -1733,8 +1733,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               }}
               className={`px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeMode === 'live'
-                  ? 'bg-[#FFFDF9] text-[#163E2B] shadow-xs font-bold'
-                  : 'text-[#6B8074] hover:text-[#163E2B]'
+                  ? 'bg-[#FFFFFF] text-[#1D3B2C] shadow-xs font-bold'
+                  : 'text-[#6B8074] hover:text-[#1D3B2C]'
               }`}
             >
               <CheckCircle2 size={13} />
@@ -1755,35 +1755,35 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
         {/* ─── 2. SANDBOX / LIVE ALERT BANNER ─── */}
         {activeMode === 'test' ? (
-          <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-[#FFEBE7] border-b border-[#FF6F59]/35 text-[11px] sm:text-[11.5px] text-[#163E2B] flex items-center justify-between shrink-0">
+          <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-[#FFEBE5] border-b border-[#FF4A1C]/35 text-[11px] sm:text-[11.5px] text-[#1D3B2C] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#FF6F59] shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-[#FF4A1C] shrink-0" />
               <span className="font-semibold">Test Sandbox:</span>
               <span className="truncate">
                 Downloads are local. Zero DB records modified.
               </span>
             </div>
-            <div className="text-[10px] sm:text-[11px] font-mono text-[#163E2B] hidden sm:block shrink-0">
+            <div className="text-[10px] sm:text-[11px] font-mono text-[#1D3B2C] hidden sm:block shrink-0">
               ID: {formData.invoiceId}
             </div>
           </div>
         ) : (
-          <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-[#FFEBE7] border-b border-[#FF6F59]/35 text-[11px] sm:text-[11.5px] text-[#163E2B] flex items-center justify-between shrink-0">
+          <div className="px-3 sm:px-6 py-1.5 sm:py-2 bg-[#FFEBE5] border-b border-[#FF4A1C]/35 text-[11px] sm:text-[11.5px] text-[#1D3B2C] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#FF6F59] shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-[#FF4A1C] shrink-0" />
               <span className="font-semibold">Live Mode:</span>
               <span className="truncate">
                 Saves <strong>{formData.invoiceId}</strong> to <strong>{formData.customerName}</strong>.
               </span>
             </div>
-            <div className="text-[10px] sm:text-[11px] font-mono text-[#163E2B] font-semibold hidden sm:block shrink-0">
+            <div className="text-[10px] sm:text-[11px] font-mono text-[#1D3B2C] font-semibold hidden sm:block shrink-0">
               ID: {formData.invoiceId}
             </div>
           </div>
         )}
 
         {/* Mobile Sandbox / Live Mode Switcher + Studio Mode Switcher */}
-        <div className="sm:hidden px-3 pt-2 bg-[#FFFDF9] flex items-center gap-1.5 shrink-0">
+        <div className="sm:hidden px-3 pt-2 bg-[#FFFFFF] flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -1797,8 +1797,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             }}
             className={`flex-1 h-9 px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 leading-none cursor-pointer border ${
               activeMode === 'test'
-                ? 'bg-[#FFEBE7] text-[#163E2B] border-[#FF6F59]/40 font-bold'
-                : 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
+                ? 'bg-[#FFEBE5] text-[#1D3B2C] border-[#FF4A1C]/40 font-bold'
+                : 'bg-[#E9E4DA] text-[#4E5D55] border-[#D4CEC2]'
             }`}
           >
             <FlaskConical size={14} className="shrink-0" />
@@ -1817,8 +1817,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             }}
             className={`flex-1 h-9 px-2.5 rounded-lg text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 leading-none cursor-pointer border ${
               activeMode === 'live'
-                ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] font-bold'
-                : 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
+                ? 'bg-[#1D3B2C] text-[#F7F4EE] border-[#1D3B2C] font-bold'
+                : 'bg-[#E9E4DA] text-[#4E5D55] border-[#D4CEC2]'
             }`}
           >
             <CheckCircle2 size={14} className="shrink-0" />
@@ -1827,14 +1827,14 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         </div>
 
         {/* Mobile Studio Mode Switcher (Major E-commerce & Mobile App Pattern) */}
-        <div className="lg:hidden px-3 py-2 bg-[#FFFDF9] border-b border-[#E6DFD1] flex items-center gap-2 shrink-0">
+        <div className="lg:hidden px-3 py-2 bg-[#FFFFFF] border-b border-[#D4CEC2] flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setMobileStudioTab('edit')}
             className={`tab-pill flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
               mobileStudioTab === 'edit'
-                ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-                : 'bg-[#F7F3EA] text-[#2F4C3D] hover:text-[#163E2B]'
+                ? 'bg-[#1D3B2C] text-[#F7F4EE] shadow-xs'
+                : 'bg-[#F7F3EA] text-[#2F4C3D] hover:text-[#1D3B2C]'
             }`}
           >
             <Sliders size={13} />
@@ -1845,13 +1845,13 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             onClick={() => setMobileStudioTab('preview')}
             className={`tab-pill flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
               mobileStudioTab === 'preview'
-                ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-                : 'bg-[#F7F3EA] text-[#2F4C3D] hover:text-[#163E2B]'
+                ? 'bg-[#1D3B2C] text-[#F7F4EE] shadow-xs'
+                : 'bg-[#F7F3EA] text-[#2F4C3D] hover:text-[#1D3B2C]'
             }`}
           >
             <Eye size={13} />
             <span>A4 Preview</span>
-            <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono transition-colors ${mobileStudioTab === 'preview' ? 'bg-[#FFFDF9]/20 text-[#FDFBF7]' : 'bg-[#FFEBE7] text-[#163E2B]'}`}>
+            <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono transition-colors ${mobileStudioTab === 'preview' ? 'bg-[#FFFFFF]/20 text-[#F7F4EE]' : 'bg-[#FFEBE5] text-[#1D3B2C]'}`}>
               Vector
             </span>
           </button>
@@ -1861,13 +1861,13 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
           
           {/* LEFT: CONFIGURATION SIDEBAR */}
-          <div className={`w-full lg:w-[390px] flex-1 min-h-0 lg:flex-none lg:shrink-0 bg-[#F7F3EA] border-r border-[#E6DFD1] overflow-y-auto overscroll-contain p-4 sm:p-5 pb-10 sm:pb-6 space-y-5 ${mobileStudioTab === 'edit' ? 'block animate-tab-enter' : 'hidden lg:block'}`}>
+          <div className={`w-full lg:w-[390px] flex-1 min-h-0 lg:flex-none lg:shrink-0 bg-[#F7F3EA] border-r border-[#D4CEC2] overflow-y-auto overscroll-contain p-4 sm:p-5 pb-10 sm:pb-6 space-y-5 ${mobileStudioTab === 'edit' ? 'block animate-tab-enter' : 'hidden lg:block'}`}>
             
             {/* Quick Traveler Picker */}
             <div className="space-y-1.5">
               <label className="text-[11px] font-semibold text-[#2F4C3D] flex items-center justify-between">
                 <span>Select test subject</span>
-                <span className="text-[10px] text-[#163E2B] font-semibold cursor-pointer hover:underline" onClick={() => handleSelectCustomer('sample_canva')}>
+                <span className="text-[10px] text-[#1D3B2C] font-semibold cursor-pointer hover:underline" onClick={() => handleSelectCustomer('sample_canva')}>
                   Reset Canva Sample
                 </span>
               </label>
@@ -1889,9 +1889,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             </div>
 
             {/* Section A: Traveler Identity */}
-            <div className="space-y-3 pt-2 border-t border-[#E6DFD1]">
-              <div className="text-xs font-semibold text-[#163E2B] flex items-center gap-1.5">
-                <User size={13} className="text-[#163E2B]" />
+            <div className="space-y-3 pt-2 border-t border-[#D4CEC2]">
+              <div className="text-xs font-semibold text-[#1D3B2C] flex items-center gap-1.5">
+                <User size={13} className="text-[#1D3B2C]" />
                 <span>01. Traveler identity</span>
               </div>
 
@@ -1901,7 +1901,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   type="text"
                   value={formData.customerName}
                   onChange={e => setFormData({ ...formData, customerName: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                 />
               </div>
 
@@ -1912,7 +1912,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     type="email"
                     value={formData.customerEmail}
                     onChange={e => setFormData({ ...formData, customerEmail: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                   />
                 </div>
                 <div>
@@ -1921,7 +1921,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     type="text"
                     value={formData.customerPhone}
                     onChange={e => setFormData({ ...formData, customerPhone: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                   />
                 </div>
               </div>
@@ -1933,15 +1933,15 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   value={formData.partySizeText}
                   onChange={e => setFormData({ ...formData, partySizeText: e.target.value })}
                   placeholder="e.g. 1 PERSON (SOLO)"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                 />
               </div>
             </div>
 
             {/* Section B: Expedition Logistics */}
-            <div className="space-y-3 pt-2 border-t border-[#E6DFD1]">
-              <div className="text-xs font-semibold text-[#163E2B] flex items-center gap-1.5">
-                <Compass size={13} className="text-[#163E2B]" />
+            <div className="space-y-3 pt-2 border-t border-[#D4CEC2]">
+              <div className="text-xs font-semibold text-[#1D3B2C] flex items-center gap-1.5">
+                <Compass size={13} className="text-[#1D3B2C]" />
                 <span>02. Expedition logistics</span>
               </div>
 
@@ -1960,7 +1960,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     }));
                   }}
                   placeholder="e.g. Basic Ski Course – Gulmarg"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs font-bold text-[#163E2B] focus:border-[#163E2B] outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs font-bold text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                 />
               </div>
 
@@ -1970,7 +1970,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   <button
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, packageDesc: prev.expeditionName, autoSyncDesc: true }))}
-                    className="text-[10px] text-[#163E2B] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] text-[#1D3B2C] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                     title="Sync with Banner Title"
                   >
                     <RefreshCw size={10} />
@@ -1982,7 +1982,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   value={formData.packageDesc}
                   onChange={e => setFormData({ ...formData, packageDesc: e.target.value, autoSyncDesc: false })}
                   placeholder="e.g. Basic Ski Course – Gulmarg (9D/8N Training Plan)"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                 />
                 <p className="text-[10px] text-[#6B8074] mt-0.5">
                   Reflected in the financial line items table under Expedition Description.
@@ -1996,7 +1996,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     type="text"
                     value={formData.expeditionBadge}
                     onChange={e => setFormData({ ...formData, expeditionBadge: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                   />
                 </div>
                 <div>
@@ -2005,7 +2005,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     type="text"
                     value={formData.durationBadge}
                     onChange={e => setFormData({ ...formData, durationBadge: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                   />
                 </div>
               </div>
@@ -2048,7 +2048,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
 
               {/* Live Tier Pill Preview */}
               {formData.selectedTier && formData.selectedTier !== 'None' && (
-                <div className="p-2.5 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] flex items-center justify-between shadow-2xs">
+                <div className="p-2.5 rounded-xl bg-[#FFFFFF] border border-[#D4CEC2] flex items-center justify-between shadow-2xs">
                   <span className="text-[10.5px] font-medium text-[#6B8074]">Active Tier Pill:</span>
                   <span 
                     style={{
@@ -2075,7 +2075,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   value={formData.pickupLocation}
                   onChange={e => setFormData({ ...formData, pickupLocation: e.target.value })}
                   placeholder="e.g. DEHRADUN / DEHRADUN"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                 />
                 <datalist id="transit-hubs-options">
                   {(settings?.transit_hubs || [
@@ -2091,7 +2091,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               </div>
 
               {/* Rendezvous Date & Due Date Synchronization */}
-              <div className="p-3 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] space-y-2">
+              <div className="p-3 rounded-xl bg-[#FFFFFF] border border-[#D4CEC2] space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="text-[11px] font-semibold text-[#2F4C3D]">Rendezvous Date</label>
                   <label className="flex items-center gap-1.5 text-[11px] text-[#6B8074] cursor-pointer">
@@ -2099,7 +2099,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                       type="checkbox"
                       checked={formData.rendezvousTbc}
                       onChange={e => setFormData({ ...formData, rendezvousTbc: e.target.checked })}
-                      className="rounded border-[#D4CBB8] text-[#163E2B] focus:ring-[#163E2B]"
+                      className="rounded border-[#D4CBB8] text-[#1D3B2C] focus:ring-[#1D3B2C]"
                     />
                     <span>Unscheduled / TBC</span>
                   </label>
@@ -2110,13 +2110,13 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   disabled={formData.rendezvousTbc}
                   value={formData.rendezvousDate}
                   onChange={e => setFormData({ ...formData, rendezvousDate: e.target.value })}
-                  className={`w-full px-3 py-2 rounded-xl border border-[#E6DFD1] text-xs text-[#163E2B] ${
-                    formData.rendezvousTbc ? 'bg-[#F7F3EA] text-[#6B8074] cursor-not-allowed' : 'bg-[#FFFDF9]'
+                  className={`w-full px-3 py-2 rounded-xl border border-[#D4CEC2] text-xs text-[#1D3B2C] ${
+                    formData.rendezvousTbc ? 'bg-[#F7F3EA] text-[#6B8074] cursor-not-allowed' : 'bg-[#FFFFFF]'
                   }`}
                   placeholder="e.g. 30th Nov, 2026."
                 />
 
-                <div className="text-[10.5px] text-[#163E2B] font-medium pt-1 flex items-center gap-1">
+                <div className="text-[10.5px] text-[#1D3B2C] font-medium pt-1 flex items-center gap-1">
                   <CheckCircle2 size={12} />
                   <span>Due Date strictly matches: <strong>{dueDateDisplay}</strong></span>
                 </div>
@@ -2125,9 +2125,9 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             </div>
 
             {/* Section C: Financials & Settlement */}
-            <div className="space-y-3 pt-2 border-t border-[#E6DFD1]">
-              <div className="text-xs font-semibold text-[#163E2B] flex items-center gap-1.5">
-                <DollarSign size={13} className="text-[#163E2B]" />
+            <div className="space-y-3 pt-2 border-t border-[#D4CEC2]">
+              <div className="text-xs font-semibold text-[#1D3B2C] flex items-center gap-1.5">
+                <DollarSign size={13} className="text-[#1D3B2C]" />
                 <span>03. Pricing &amp; settlement (₹ INR)</span>
               </div>
 
@@ -2139,7 +2139,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     min="1"
                     value={formData.pax}
                     onChange={e => setFormData({ ...formData, pax: parseInt(e.target.value) || 1 })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                   />
                 </div>
                 <div>
@@ -2149,7 +2149,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     min="0"
                     value={formData.pricePerPax}
                     onChange={e => setFormData({ ...formData, pricePerPax: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                   />
                 </div>
               </div>
@@ -2162,7 +2162,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     min="0"
                     value={formData.discount}
                     onChange={e => setFormData({ ...formData, discount: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                   />
                 </div>
                 <div>
@@ -2172,28 +2172,28 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     min="0"
                     value={formData.advancePaid}
                     onChange={e => setFormData({ ...formData, advancePaid: parseFloat(e.target.value) || 0 })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                   />
                 </div>
               </div>
 
               {/* Settlement summary readout */}
-              <div className="p-3 rounded-xl bg-[#FFFDF9] border border-[#E6DFD1] space-y-1.5 text-xs">
+              <div className="p-3 rounded-xl bg-[#FFFFFF] border border-[#D4CEC2] space-y-1.5 text-xs">
                 <div className="flex justify-between text-[#6B8074]">
                   <span>Package Total:</span>
-                  <span className="font-semibold text-[#163E2B]">{formatINR(packageTotal)}</span>
+                  <span className="font-semibold text-[#1D3B2C]">{formatINR(packageTotal)}</span>
                 </div>
-                <div className="flex justify-between text-[#163E2B]">
+                <div className="flex justify-between text-[#1D3B2C]">
                   <span>Discount Applied:</span>
                   <span className="font-semibold">- {formatINR(formData.discount)}</span>
                 </div>
-                <div className="flex justify-between text-[#163E2B]">
+                <div className="flex justify-between text-[#1D3B2C]">
                   <span>Advance Paid:</span>
                   <span className="font-semibold">- {formatINR(formData.advancePaid)}</span>
                 </div>
-                <div className="flex justify-between pt-1 border-t border-[#E6DFD1] font-bold">
-                  <span className="text-[#163E2B]">Balance Payable:</span>
-                  <span className={remainingDue > 0 ? 'text-[#163E2B]' : 'text-[#163E2B]'}>
+                <div className="flex justify-between pt-1 border-t border-[#D4CEC2] font-bold">
+                  <span className="text-[#1D3B2C]">Balance Payable:</span>
+                  <span className={remainingDue > 0 ? 'text-[#1D3B2C]' : 'text-[#1D3B2C]'}>
                     {formatINR(remainingDue)}
                   </span>
                 </div>
@@ -2202,10 +2202,10 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
             </div>
 
             {/* Section D: Operational Schedule & Legal Terms */}
-            <div className="space-y-3 pt-2 border-t border-[#E6DFD1]">
+            <div className="space-y-3 pt-2 border-t border-[#D4CEC2]">
               <div className="flex items-center justify-between">
-                <div className="text-xs font-semibold text-[#163E2B] flex items-center gap-1.5">
-                  <FileText size={13} className="text-[#163E2B]" />
+                <div className="text-xs font-semibold text-[#1D3B2C] flex items-center gap-1.5">
+                  <FileText size={13} className="text-[#1D3B2C]" />
                   <span>04. Operational notes &amp; terms</span>
                 </div>
                 <button
@@ -2218,7 +2218,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     }));
                   }}
                   title="Re-generate smart note based on trip title and booking type"
-                  className="text-[10.5px] font-medium text-[#163E2B] hover:text-[#0F2B1D] flex items-center gap-1 px-2 py-0.5 rounded-md hover:bg-[#FFEBE7] transition-colors cursor-pointer"
+                  className="text-[10.5px] font-medium text-[#1D3B2C] hover:text-[#142B1F] flex items-center gap-1 px-2 py-0.5 rounded-md hover:bg-[#FFEBE5] transition-colors cursor-pointer"
                 >
                   <Sparkles size={11} />
                   <span>Reformulate</span>
@@ -2267,7 +2267,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                           : prev.operationalSchedule
                       }));
                     }}
-                    className="rounded border-[#D4CBB8] text-[#163E2B] focus:ring-[#163E2B]"
+                    className="rounded border-[#D4CBB8] text-[#1D3B2C] focus:ring-[#1D3B2C]"
                   />
                   <span>Auto-reformulate when Trip or Booking Type changes</span>
                 </label>
@@ -2282,7 +2282,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   rows={3}
                   value={formData.operationalSchedule}
                   onChange={e => setFormData({ ...formData, operationalSchedule: e.target.value, autoSyncNote: false })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none leading-relaxed resize-y"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none leading-relaxed resize-y"
                   placeholder="Operational schedule note..."
                 />
               </div>
@@ -2297,7 +2297,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     <button
                       type="button"
                       onClick={() => setFormData({ ...formData, customInclusions: '' })}
-                      className="text-[10px] text-[#6B8074] hover:text-[#FF6F59] transition-colors cursor-pointer"
+                      className="text-[10px] text-[#6B8074] hover:text-[#FF4A1C] transition-colors cursor-pointer"
                     >
                       Clear
                     </button>
@@ -2307,7 +2307,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   type="text"
                   value={formData.customInclusions || ''}
                   onChange={e => setFormData({ ...formData, customInclusions: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                   placeholder="e.g. Complimentary Microspikes, Private Tent Allocation, Luggage Hold in Dehradun"
                 />
                 <p className="text-[10.5px] text-[#6B8074] mt-1 leading-normal">
@@ -2322,7 +2322,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   <button
                     type="button"
                     onClick={() => setFormData({ ...formData, termsConditions: DEFAULT_TERMS_TEXT })}
-                    className="text-[10px] text-[#6B8074] hover:text-[#163E2B] cursor-pointer"
+                    className="text-[10px] text-[#6B8074] hover:text-[#1D3B2C] cursor-pointer"
                   >
                     Reset default
                   </button>
@@ -2331,16 +2331,16 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   rows={2}
                   value={formData.termsConditions}
                   onChange={e => setFormData({ ...formData, termsConditions: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none leading-relaxed resize-y"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none leading-relaxed resize-y"
                   placeholder="Terms and conditions..."
                 />
               </div>
             </div>
 
             {/* Section E: Meta */}
-            <div className="space-y-3 pt-2 border-t border-[#E6DFD1]">
-              <div className="text-xs font-semibold text-[#163E2B] flex items-center gap-1.5">
-                <Calendar size={13} className="text-[#163E2B]" />
+            <div className="space-y-3 pt-2 border-t border-[#D4CEC2]">
+              <div className="text-xs font-semibold text-[#1D3B2C] flex items-center gap-1.5">
+                <Calendar size={13} className="text-[#1D3B2C]" />
                 <span>05. Invoice meta &amp; identifiers</span>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
@@ -2350,7 +2350,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     type="text"
                     value={formData.invoiceId}
                     onChange={e => setFormData({ ...formData, invoiceId: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs font-mono text-[#163E2B] focus:border-[#163E2B] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs font-mono text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                   />
                 </div>
                 <div>
@@ -2359,7 +2359,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                     type="text"
                     value={formData.invoiceDate}
                     onChange={e => setFormData({ ...formData, invoiceDate: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                   />
                 </div>
               </div>
@@ -2368,14 +2368,14 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
           </div>
 
           {/* RIGHT: LIVE IFRAME PREVIEW CANVAS WITH DOCKED SUB-HEADER */}
-          <div className={`flex-1 min-h-0 bg-[#E6DFD1] flex flex-col overflow-hidden border-l border-[#E6DFD1] ${mobileStudioTab === 'preview' ? 'flex animate-tab-enter' : 'hidden lg:flex'}`}>
+          <div className={`flex-1 min-h-0 bg-[#D4CEC2] flex flex-col overflow-hidden border-l border-[#D4CEC2] ${mobileStudioTab === 'preview' ? 'flex animate-tab-enter' : 'hidden lg:flex'}`}>
             
             {/* 1. Dedicated Top Control Bar (Never overlaps the invoice document) */}
-            <div className="px-3 sm:px-5 py-2 sm:py-2.5 bg-[#FFFDF9] border-b border-[#E6DFD1] flex flex-wrap sm:flex-nowrap items-center justify-between shrink-0 shadow-sm z-10 gap-2">
+            <div className="px-3 sm:px-5 py-2 sm:py-2.5 bg-[#FFFFFF] border-b border-[#D4CEC2] flex flex-wrap sm:flex-nowrap items-center justify-between shrink-0 shadow-sm z-10 gap-2">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <Eye size={15} className="text-[#163E2B]" />
-                <span className="text-xs font-bold text-[#163E2B] tracking-tight">Invoice Preview</span>
-                <span className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md bg-[#F7F3EA] text-[#2F4C3D] font-mono border border-[#E6DFD1]">
+                <Eye size={15} className="text-[#1D3B2C]" />
+                <span className="text-xs font-bold text-[#1D3B2C] tracking-tight">Invoice Preview</span>
+                <span className="text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md bg-[#F7F3EA] text-[#2F4C3D] font-mono border border-[#D4CEC2]">
                   A4 Vector
                 </span>
               </div>
@@ -2385,7 +2385,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 <button
                   type="button"
                   onClick={() => setPreviewZoom(prev => Math.max(0.3, Number((prev - 0.06).toFixed(2))))}
-                  className="w-7 h-7 inline-flex items-center justify-center hover:bg-[#F5EFE4] rounded-lg border border-[#E2D9C8] transition-colors cursor-pointer shrink-0"
+                  className="w-7 h-7 inline-flex items-center justify-center hover:bg-[#E9E4DA] rounded-lg border border-[#D4CEC2] transition-colors cursor-pointer shrink-0"
                   title="Zoom Out"
                   aria-label="Zoom out"
                 >
@@ -2396,8 +2396,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   onClick={() => setPreviewZoom(getMobileFitZoom())}
                   className={`h-7 px-2.5 inline-flex items-center justify-center rounded-lg text-[10px] sm:text-[11px] font-semibold border leading-none transition-all cursor-pointer ${
                     previewZoom <= 0.5 
-                      ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-sm' 
-                      : 'bg-[#FFFFFF] hover:bg-[#F5EFE4] text-[#163E2B] border-[#E2D9C8]'
+                      ? 'bg-[#1D3B2C] text-[#F7F4EE] border-[#1D3B2C] shadow-sm' 
+                      : 'bg-[#FFFFFF] hover:bg-[#E9E4DA] text-[#1D3B2C] border-[#D4CEC2]'
                   }`}
                   title="Fit to mobile/tablet screen"
                 >
@@ -2408,8 +2408,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   onClick={() => setPreviewZoom(0.72)}
                   className={`hidden sm:inline-flex h-7 px-2.5 items-center justify-center rounded-lg text-[11px] font-semibold border leading-none transition-all cursor-pointer ${
                     previewZoom === 0.72 
-                      ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-sm' 
-                      : 'bg-[#FFFFFF] hover:bg-[#F5EFE4] text-[#163E2B] border-[#E2D9C8]'
+                      ? 'bg-[#1D3B2C] text-[#F7F4EE] border-[#1D3B2C] shadow-sm' 
+                      : 'bg-[#FFFFFF] hover:bg-[#E9E4DA] text-[#1D3B2C] border-[#D4CEC2]'
                   }`}
                 >
                   Fit Page (72%)
@@ -2419,8 +2419,8 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   onClick={() => setPreviewZoom(1.0)}
                   className={`h-7 px-2.5 inline-flex items-center justify-center rounded-lg text-[10px] sm:text-[11px] font-semibold border leading-none transition-all cursor-pointer ${
                     previewZoom === 1.0 
-                      ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-sm' 
-                      : 'bg-[#FFFFFF] hover:bg-[#F5EFE4] text-[#163E2B] border-[#E2D9C8]'
+                      ? 'bg-[#1D3B2C] text-[#F7F4EE] border-[#1D3B2C] shadow-sm' 
+                      : 'bg-[#FFFFFF] hover:bg-[#E9E4DA] text-[#1D3B2C] border-[#D4CEC2]'
                   }`}
                 >
                   100%
@@ -2428,13 +2428,13 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                 <button
                   type="button"
                   onClick={() => setPreviewZoom(prev => Math.min(1.4, Number((prev + 0.06).toFixed(2))))}
-                  className="w-7 h-7 inline-flex items-center justify-center hover:bg-[#F5EFE4] rounded-lg border border-[#E2D9C8] transition-colors cursor-pointer shrink-0"
+                  className="w-7 h-7 inline-flex items-center justify-center hover:bg-[#E9E4DA] rounded-lg border border-[#D4CEC2] transition-colors cursor-pointer shrink-0"
                   title="Zoom In"
                   aria-label="Zoom in"
                 >
                   <ZoomIn size={14} />
                 </button>
-                <span className="text-[10px] sm:text-[11px] font-mono text-[#5C584F] min-w-[34px] text-right font-semibold tabular-nums">
+                <span className="text-[10px] sm:text-[11px] font-mono text-[#4E5D55] min-w-[34px] text-right font-semibold tabular-nums">
                   {Math.round(previewZoom * 100)}%
                 </span>
               </div>
@@ -2447,7 +2447,7 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   width: `${Math.round(794 * previewZoom)}px`,
                   height: `${Math.round(1123 * previewZoom)}px`
                 }}
-                className="mx-auto shrink-0 overflow-hidden bg-[#FFFDF9] shadow-2xl rounded-sm border border-[#D4CBB8] transition-[width,height] duration-150"
+                className="mx-auto shrink-0 overflow-hidden bg-[#FFFFFF] shadow-2xl rounded-sm border border-[#D4CBB8] transition-[width,height] duration-150"
               >
                 <div
                   style={{
@@ -2472,15 +2472,15 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
         </div>
 
         {/* ─── 4. BOTTOM ACTION TOOLBAR (MOBILE THUMB-OPTIMIZED WITH SAFE AREA) ─── */}
-        <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 border-t border-[#E6DFD1] bg-[#FFFDF9] flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0 safe-bottom">
+        <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 border-t border-[#D4CEC2] bg-[#FFFFFF] flex flex-col sm:flex-row items-center justify-between gap-2.5 shrink-0 safe-bottom">
           <div className="flex items-center justify-between w-full sm:w-auto gap-2 text-xs">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8]">
-              <span className="text-[#5C584F]">Due:</span>
-              <span className="font-bold text-[#163E2B]">{formatINRShort(remainingDue)}</span>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E9E4DA] border border-[#D4CEC2]">
+              <span className="text-[#4E5D55]">Due:</span>
+              <span className="font-bold text-[#1D3B2C]">{formatINRShort(remainingDue)}</span>
             </div>
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8]">
-              <span className="text-[#5C584F]">Status:</span>
-              <span className="font-bold text-[#163E2B] truncate max-w-[140px]">{txStatus}</span>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E9E4DA] border border-[#D4CEC2]">
+              <span className="text-[#4E5D55]">Status:</span>
+              <span className="font-bold text-[#1D3B2C] truncate max-w-[140px]">{txStatus}</span>
             </div>
           </div>
 

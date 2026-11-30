@@ -252,30 +252,30 @@ export default function CampaignComposerModal({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#163E2B]/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#1D3B2C]/60 backdrop-blur-xs animate-in fade-in duration-200">
       
       {/* Modal Container */}
-      <div className="bg-[#FFFFFF] border border-[#E2D9C8] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col w-full max-w-7xl h-[96dvh] sm:h-[92vh] overflow-hidden animate-modal-sheet sm:animate-modal-desktop">
+      <div className="bg-[#FFFFFF] border border-[#D4CEC2] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col w-full max-w-7xl h-[96dvh] sm:h-[92vh] overflow-hidden animate-modal-sheet sm:animate-modal-desktop">
         
         {/* ─── 1. STUDIO HEADER ─── */}
-        <div className="px-3.5 sm:px-6 py-3 border-b border-[#E2D9C8] bg-[#F5EFE4] flex items-start sm:items-center justify-between gap-2.5 shrink-0">
+        <div className="px-3.5 sm:px-6 py-3 border-b border-[#D4CEC2] bg-[#E9E4DA] flex items-start sm:items-center justify-between gap-2.5 shrink-0">
           <div className="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-[#163E2B] flex items-center justify-center shadow-xs shrink-0 mt-0.5 sm:mt-0">
+            <div className="w-8 h-8 rounded-xl bg-[#1D3B2C] flex items-center justify-center shadow-xs shrink-0 mt-0.5 sm:mt-0">
               <Code size={16} />
             </div>
             <div className="min-w-0">
               <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
-                <h2 className="text-sm sm:text-base font-serif font-bold text-[#163E2B] leading-snug">
+                <h2 className="text-sm sm:text-base font-serif font-bold text-[#1D3B2C] leading-snug">
                   Creative Email Studio
                 </h2>
-                <span className="px-2 py-0.5 rounded-full bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30 font-bold text-[10px] tracking-wide">
+                <span className="px-2 py-0.5 rounded-full bg-[#FFEBE5] text-[#FF4A1C] border border-[#FF4A1C]/30 font-bold text-[10px] tracking-wide">
                   {recipients.length} {recipients.length === 1 ? 'Traveler' : 'Travelers'}
                 </span>
-                <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFFFFF] text-[#5C584F] text-[10px] font-medium border border-[#E2D9C8]">
+                <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFFFFF] text-[#4E5D55] text-[10px] font-medium border border-[#D4CEC2]">
                   Hostinger SMTP &bull; smtp.hostinger.com:465
                 </span>
               </div>
-              <p className="hidden sm:block text-[11px] text-[#5C584F] mt-0.5">
+              <p className="hidden sm:block text-[11px] text-[#4E5D55] mt-0.5">
                 Full arbitrary HTML, CSS &amp; layout injection with universal tag interpolation.
               </p>
             </div>
@@ -293,10 +293,10 @@ export default function CampaignComposerModal({
         </div>
 
         {/* ─── 2. RECIPIENTS SCROLLABLE CHIP TRAY ─── */}
-        <div className="px-4 sm:px-6 py-2 bg-[#FFFFFF] border-b border-[#E2D9C8] flex items-center justify-between gap-3 overflow-hidden shrink-0">
+        <div className="px-4 sm:px-6 py-2 bg-[#FFFFFF] border-b border-[#D4CEC2] flex items-center justify-between gap-3 overflow-hidden shrink-0">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-            <span className="text-[11px] font-semibold text-[#5C584F] shrink-0 flex items-center gap-1">
-              <Users size={13} className="text-[#163E2B]" /> Audience:
+            <span className="text-[11px] font-semibold text-[#4E5D55] shrink-0 flex items-center gap-1">
+              <Users size={13} className="text-[#1D3B2C]" /> Audience:
             </span>
             {recipients.map(t => {
               const hasEmail = Boolean(t.email && t.email.includes('@'));
@@ -305,22 +305,22 @@ export default function CampaignComposerModal({
                   key={t.id} 
                   className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium shrink-0 border transition-all ${
                     hasEmail 
-                      ? 'bg-[#F5EFE4] border-[#E2D9C8] text-[#163E2B]' 
-                      : 'bg-[#FFEBE7] border-[#FF6F59]/35 text-[#163E2B]'
+                      ? 'bg-[#E9E4DA] border-[#D4CEC2] text-[#1D3B2C]' 
+                      : 'bg-[#FFEBE5] border-[#FF4A1C]/35 text-[#1D3B2C]'
                   }`}
                 >
                   <span className="font-semibold text-[11px] truncate max-w-[120px]">
                     {t.name || 'Traveler'}
                   </span>
                   {!hasEmail && (
-                    <span className="text-[9px] text-[#FF6F59] bg-[#FFEBE7] px-1 rounded font-bold">
+                    <span className="text-[9px] text-[#FF4A1C] bg-[#FFEBE5] px-1 rounded font-bold">
                       No Email
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={() => handleRemoveRecipient(t.id)}
-                    className="w-4 h-4 rounded-full inline-flex items-center justify-center text-[#5C584F] hover:text-[#FF6F59] hover:bg-[#FF6F59]/15 transition-colors cursor-pointer shrink-0"
+                    className="w-4 h-4 rounded-full inline-flex items-center justify-center text-[#4E5D55] hover:text-[#FF4A1C] hover:bg-[#FF4A1C]/15 transition-colors cursor-pointer shrink-0"
                     title={`Remove ${t.name} from campaign`}
                     aria-label={`Remove ${t.name}`}
                   >
@@ -335,7 +335,7 @@ export default function CampaignComposerModal({
             <button
               type="button"
               onClick={handleFilterValidOnly}
-              className="text-[10.5px] font-semibold text-[#163E2B] bg-[#FFEBE7] hover:bg-[#FFEBE7] border border-[#FF6F59]/35 px-2.5 py-1 rounded-lg shrink-0 transition-colors flex items-center gap-1 cursor-pointer"
+              className="text-[10.5px] font-semibold text-[#1D3B2C] bg-[#FFEBE5] hover:bg-[#FFEBE5] border border-[#FF4A1C]/35 px-2.5 py-1 rounded-lg shrink-0 transition-colors flex items-center gap-1 cursor-pointer"
               title="Remove travelers without email address"
             >
               <AlertCircle size={12} />
@@ -345,14 +345,14 @@ export default function CampaignComposerModal({
         </div>
 
         {/* ─── MOBILE STUDIO WORKSPACE SWITCHER (<1024px) ─── */}
-        <div className="lg:hidden px-3 py-2 bg-[#FDFBF7] border-b border-[#E2D9C8] flex items-center gap-2 shrink-0">
+        <div className="lg:hidden px-3 py-2 bg-[#E9E4DA] border-b border-[#D4CEC2] flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setMobileStudioTab('code')}
             className={`tab-pill flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
               mobileStudioTab === 'code'
-                ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-                : 'bg-[#F5EFE4] text-[#5C584F] hover:text-[#163E2B]'
+                ? 'bg-[#1D3B2C] text-[#F7F4EE] shadow-xs'
+                : 'bg-[#E9E4DA] text-[#4E5D55] hover:text-[#1D3B2C]'
             }`}
           >
             <Code size={14} />
@@ -363,8 +363,8 @@ export default function CampaignComposerModal({
             onClick={() => setMobileStudioTab('preview')}
             className={`tab-pill flex-1 py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer ${
               mobileStudioTab === 'preview'
-                ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-                : 'bg-[#F5EFE4] text-[#5C584F] hover:text-[#163E2B]'
+                ? 'bg-[#1D3B2C] text-[#F7F4EE] shadow-xs'
+                : 'bg-[#E9E4DA] text-[#4E5D55] hover:text-[#1D3B2C]'
             }`}
           >
             <Eye size={14} />
@@ -373,18 +373,18 @@ export default function CampaignComposerModal({
         </div>
 
         {/* ─── 3. SPLIT WORKBENCH: CODE CANVAS (LEFT) VS SANDBOX PREVIEW (RIGHT) ─── */}
-        <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden bg-[#FDFBF7]">
+        <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden bg-[#E9E4DA]">
           
           {/* LEFT COLUMN: CODE INJECTION CANVAS (6 cols) */}
-          <div className={`flex-1 min-h-0 lg:flex-none lg:col-span-6 lg:border-r border-[#E2D9C8] bg-[#F5EFE4] flex-col overflow-y-auto overscroll-contain p-3.5 sm:p-4 pb-8 sm:pb-4 gap-3 ${mobileStudioTab === 'code' ? 'flex' : 'hidden lg:flex'}`}>
+          <div className={`flex-1 min-h-0 lg:flex-none lg:col-span-6 lg:border-r border-[#D4CEC2] bg-[#E9E4DA] flex-col overflow-y-auto overscroll-contain p-3.5 sm:p-4 pb-8 sm:pb-4 gap-3 ${mobileStudioTab === 'code' ? 'flex' : 'hidden lg:flex'}`}>
             
             {/* Quick Starters Selector Bar */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-[10.5px] font-bold text-[#5C584F] uppercase tracking-wider flex items-center gap-1">
-                  <Sparkles size={11} className="text-[#163E2B]" /> High-End Editorial Starters
+                <label className="text-[10.5px] font-bold text-[#4E5D55] uppercase tracking-wider flex items-center gap-1">
+                  <Sparkles size={11} className="text-[#1D3B2C]" /> High-End Editorial Starters
                 </label>
-                <span className="text-[10px] text-[#5C584F]">
+                <span className="text-[10px] text-[#4E5D55]">
                   Direct code templates ready to customize
                 </span>
               </div>
@@ -403,8 +403,8 @@ export default function CampaignComposerModal({
                       onClick={() => handleLoadStarter(s.id)}
                       className={`text-left p-2.5 rounded-xl border text-xs transition-all cursor-pointer flex flex-col justify-between ${
                         selectedStarterKey === s.id 
-                          ? 'bg-[#F5EFE4] border-[#163E2B] text-[#163E2B] font-bold shadow-2xs' 
-                          : 'bg-[#FFFFFF] border-[#E2D9C8] text-[#163E2B] hover:bg-[#FDFBF7]'
+                          ? 'bg-[#E9E4DA] border-[#1D3B2C] text-[#1D3B2C] font-bold shadow-2xs' 
+                          : 'bg-[#FFFFFF] border-[#D4CEC2] text-[#1D3B2C] hover:bg-[#E9E4DA]'
                       }`}
                     >
                       <div className="flex items-center gap-1.5 min-w-0 w-full">
@@ -414,7 +414,7 @@ export default function CampaignComposerModal({
                         <span className="truncate font-semibold leading-tight">{starterTitle}</span>
                       </div>
                       {starterMeta && (
-                        <span className="block text-[9.5px] text-[#5C584F] truncate mt-1 w-full">
+                        <span className="block text-[9.5px] text-[#4E5D55] truncate mt-1 w-full">
                           {starterMeta}
                         </span>
                       )}
@@ -427,10 +427,10 @@ export default function CampaignComposerModal({
             {/* Email Subject Line with tag support */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[10.5px] font-bold text-[#5C584F] uppercase tracking-wider">
+                <label className="text-[10.5px] font-bold text-[#4E5D55] uppercase tracking-wider">
                   Subject Line (Supports dynamic tags)
                 </label>
-                <div className="flex items-center gap-1 text-[10px] text-[#163E2B]">
+                <div className="flex items-center gap-1 text-[10px] text-[#1D3B2C]">
                   <span>Tag active</span>
                 </div>
               </div>
@@ -439,17 +439,17 @@ export default function CampaignComposerModal({
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
                 placeholder="e.g. 🏔️ Expedition Window for {{first_name}} | {{package}}"
-                className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] text-xs text-[#163E2B] focus:outline-none focus:border-[#163E2B] shadow-2xs font-medium"
+                className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs text-[#1D3B2C] focus:outline-none focus:border-[#1D3B2C] shadow-2xs font-medium"
               />
             </div>
 
             {/* Dynamic Tag Injection Bar */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <span className="text-[10px] font-bold text-[#5C584F] uppercase tracking-wider">
+                <span className="text-[10px] font-bold text-[#4E5D55] uppercase tracking-wider">
                   1-Click Insert Variable Tags into Code:
                 </span>
-                <span className="text-[10px] text-[#5C584F]">
+                <span className="text-[10px] text-[#4E5D55]">
                   Inserts at cursor
                 </span>
               </div>
@@ -468,7 +468,7 @@ export default function CampaignComposerModal({
                     key={tag}
                     type="button"
                     onClick={() => insertTagAtCursor(tag)}
-                    className="px-2 py-0.5 rounded-lg bg-[#FFFFFF] border border-[#E2D9C8] text-[#163E2B] font-mono text-[10.5px] font-semibold hover:bg-[#F5EFE4] hover:border-[#163E2B] transition-all cursor-pointer shadow-2xs active:scale-95"
+                    className="px-2 py-0.5 rounded-lg bg-[#FFFFFF] border border-[#D4CEC2] text-[#1D3B2C] font-mono text-[10.5px] font-semibold hover:bg-[#E9E4DA] hover:border-[#1D3B2C] transition-all cursor-pointer shadow-2xs active:scale-95"
                     title={`Insert ${tag} at cursor position`}
                   >
                     + {tag}
@@ -480,10 +480,10 @@ export default function CampaignComposerModal({
             {/* Injected HTML/CSS Code Canvas */}
             <div className="flex-1 flex flex-col min-h-[320px]">
               <div className="flex items-center justify-between px-1 mb-1">
-                <span className="text-[10.5px] font-bold text-[#5C584F] uppercase tracking-wider flex items-center gap-1">
-                  <Code size={12} className="text-[#163E2B]" /> Manual Code Canvas (HTML / Inline CSS)
+                <span className="text-[10.5px] font-bold text-[#4E5D55] uppercase tracking-wider flex items-center gap-1">
+                  <Code size={12} className="text-[#1D3B2C]" /> Manual Code Canvas (HTML / Inline CSS)
                 </span>
-                <span className="text-[10px] font-mono text-[#5C584F]">
+                <span className="text-[10px] font-mono text-[#4E5D55]">
                   {injectedCode.length} chars &bull; {injectedCode.split('\n').length} lines
                 </span>
               </div>
@@ -492,20 +492,20 @@ export default function CampaignComposerModal({
                 value={injectedCode}
                 onChange={e => setInjectedCode(e.target.value)}
                 placeholder="Paste or write your full branded HTML & inline CSS here..."
-                className="w-full flex-1 p-3 rounded-xl bg-[#0F2B1D] text-[#E6DFD1] border border-[#23523B] font-mono text-[11px] leading-relaxed focus:outline-none focus:border-[#FF6F59] shadow-inner resize-none selection:bg-[#FF6F59]/30 selection:text-[#FDFBF7]"
+                className="w-full flex-1 p-3 rounded-xl bg-[#142B1F] text-[#D4CEC2] border border-[#264D3A] font-mono text-[11px] leading-relaxed focus:outline-none focus:border-[#FF4A1C] shadow-inner resize-none selection:bg-[#FF4A1C]/30 selection:text-[#F7F4EE]"
                 spellCheck={false}
               />
-              <div className="mt-1.5 px-1 flex items-start justify-between gap-2 text-[10px] text-[#5C584F]">
+              <div className="mt-1.5 px-1 flex items-start justify-between gap-2 text-[10px] text-[#4E5D55]">
                 <span className="flex items-start gap-1.5 leading-relaxed">
                   <Sparkles size={13} className="shrink-0 mt-0.5" />
                   <span>
-                    <strong className="text-[#163E2B]">Email Best Practice:</strong> Webmail &amp; mobile clients strip <code>&lt;script&gt;</code> for security. High-end interactions (hover, responsive bento) are powered by fluid CSS.
+                    <strong className="text-[#1D3B2C]">Email Best Practice:</strong> Webmail &amp; mobile clients strip <code>&lt;script&gt;</code> for security. High-end interactions (hover, responsive bento) are powered by fluid CSS.
                   </span>
                 </span>
                 <button
                   type="button"
                   onClick={() => setInjectedCode('')}
-                  className="text-[#FF6F59] hover:text-[#E65A45] font-semibold cursor-pointer shrink-0 pt-0.5"
+                  className="text-[#FF4A1C] hover:text-[#E03C12] font-semibold cursor-pointer shrink-0 pt-0.5"
                 >
                   Clear Canvas
                 </button>
@@ -515,14 +515,14 @@ export default function CampaignComposerModal({
           </div>
 
           {/* RIGHT COLUMN: REAL-TIME SANDBOXED PREVIEW (6 cols) */}
-          <div className={`flex-1 min-h-0 lg:flex-none lg:col-span-6 flex-col overflow-hidden bg-[#F5EFE4] ${mobileStudioTab === 'preview' ? 'flex' : 'hidden lg:flex'}`}>
+          <div className={`flex-1 min-h-0 lg:flex-none lg:col-span-6 flex-col overflow-hidden bg-[#E9E4DA] ${mobileStudioTab === 'preview' ? 'flex' : 'hidden lg:flex'}`}>
             
             {/* Preview Toolbar */}
-            <div className="px-3 sm:px-4 py-2.5 border-b border-[#E2D9C8] bg-[#FFFFFF] flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="px-3 sm:px-4 py-2.5 border-b border-[#D4CEC2] bg-[#FFFFFF] flex flex-wrap items-center justify-between gap-2 shrink-0">
               
               {/* Recipient Simulation Selector */}
               <div className="flex items-center gap-2 text-xs min-w-0 flex-1 sm:flex-initial">
-                <span className="text-[11px] text-[#5C584F] font-medium hidden sm:inline shrink-0">
+                <span className="text-[11px] text-[#4E5D55] font-medium hidden sm:inline shrink-0">
                   Simulating for:
                 </span>
                 <div className="w-full sm:w-[240px]">
@@ -537,19 +537,19 @@ export default function CampaignComposerModal({
                       value: String(t.id),
                       label: `${t.name || 'Traveler'} (${t.email || 'No email'})`
                     }))}
-                    controlClassName="!bg-[#FDFBF7] !font-semibold"
+                    controlClassName="!bg-[#E9E4DA] !font-semibold"
                   />
                 </div>
               </div>
 
               {/* Viewport Width Toggles */}
               <div className="flex items-center gap-1.5 shrink-0">
-                <div className="flex items-center bg-[#F5EFE4] p-0.5 rounded-lg border border-[#E2D9C8]">
+                <div className="flex items-center bg-[#E9E4DA] p-0.5 rounded-lg border border-[#D4CEC2]">
                   <button
                     type="button"
                     onClick={() => setPreviewDevice('desktop')}
                     className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10.5px] font-semibold transition-all cursor-pointer ${
-                      previewDevice === 'desktop' ? 'bg-[#FFFFFF] text-[#163E2B] shadow-xs' : 'text-[#5C584F]'
+                      previewDevice === 'desktop' ? 'bg-[#FFFFFF] text-[#1D3B2C] shadow-xs' : 'text-[#4E5D55]'
                     }`}
                     title="Desktop Preview (620px Max)"
                   >
@@ -560,7 +560,7 @@ export default function CampaignComposerModal({
                     type="button"
                     onClick={() => setPreviewDevice('mobile')}
                     className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[10.5px] font-semibold transition-all cursor-pointer ${
-                      previewDevice === 'mobile' ? 'bg-[#FFFFFF] text-[#163E2B] shadow-xs' : 'text-[#5C584F]'
+                      previewDevice === 'mobile' ? 'bg-[#FFFFFF] text-[#1D3B2C] shadow-xs' : 'text-[#4E5D55]'
                     }`}
                     title="Mobile Screen Preview (375px)"
                   >
@@ -573,15 +573,15 @@ export default function CampaignComposerModal({
             </div>
 
             {/* Resolved Subject Header in Preview */}
-            <div className="px-3 sm:px-4 py-1.5 bg-[#F5EFE4] border-b border-[#E2D9C8] text-xs flex items-center gap-2 shrink-0">
-              <span className="text-[10px] font-bold text-[#8C857B] uppercase tracking-wider shrink-0">Subject:</span>
-              <span className="font-semibold text-[#163E2B] truncate">{renderedPreviewSubject}</span>
+            <div className="px-3 sm:px-4 py-1.5 bg-[#E9E4DA] border-b border-[#D4CEC2] text-xs flex items-center gap-2 shrink-0">
+              <span className="text-[10px] font-bold text-[#7A857E] uppercase tracking-wider shrink-0">Subject:</span>
+              <span className="font-semibold text-[#1D3B2C] truncate">{renderedPreviewSubject}</span>
             </div>
 
             {/* Sandboxed Iframe Container */}
             <div className="flex-1 overflow-auto p-2.5 sm:p-4 flex items-start justify-center">
               <div 
-                className={`transition-all duration-300 rounded-2xl shadow-xl border border-[#E2D9C8] bg-[#FFFFFF] my-auto ${
+                className={`transition-all duration-300 rounded-2xl shadow-xl border border-[#D4CEC2] bg-[#FFFFFF] my-auto ${
                   previewDevice === 'mobile' ? 'w-full max-w-[375px] overflow-hidden' : 'w-[640px] max-w-full overflow-x-auto'
                 }`}
               >
@@ -599,7 +599,7 @@ export default function CampaignComposerModal({
         </div>
 
         {/* ─── 4. BOTTOM ACTION & DISPATCH TOOLBAR ─── */}
-        <div className="px-4 sm:px-6 py-3 border-t border-[#E2D9C8] bg-[#FFFFFF] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 safe-bottom">
+        <div className="px-4 sm:px-6 py-3 border-t border-[#D4CEC2] bg-[#FFFFFF] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 safe-bottom">
           
           {/* Left Actions: Copy Rich HTML / Export CSV */}
           <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
@@ -622,8 +622,8 @@ export default function CampaignComposerModal({
               onClick={handleExportAudience}
             />
 
-            <span className="text-[11px] text-[#5C584F] ml-2 hidden md:inline">
-              Ready to broadcast to <strong className="text-[#163E2B]">{validRecipients.length}</strong> validated recipients
+            <span className="text-[11px] text-[#4E5D55] ml-2 hidden md:inline">
+              Ready to broadcast to <strong className="text-[#1D3B2C]">{validRecipients.length}</strong> validated recipients
             </span>
           </div>
 
@@ -659,9 +659,9 @@ export default function CampaignComposerModal({
 
         {/* ─── 5. DISPATCH RESULT NOTIFICATION OVERLAY ─── */}
         {dispatchResult && (
-          <div className="px-6 py-2.5 bg-[#FFEBE7] border-t border-[#FF6F59]/35 flex items-center justify-between text-xs text-[#163E2B] animate-in slide-in-from-bottom-2">
+          <div className="px-6 py-2.5 bg-[#FFEBE5] border-t border-[#FF4A1C]/35 flex items-center justify-between text-xs text-[#1D3B2C] animate-in slide-in-from-bottom-2">
             <div className="flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-[#163E2B] shrink-0" />
+              <CheckCircle2 size={16} className="text-[#1D3B2C] shrink-0" />
               <span>
                 <strong>Campaign Broadcast Complete:</strong> Successfully relayed {dispatchResult.sentCount} of {dispatchResult.total} personalized messages via Hostinger SMTP!
               </span>
@@ -669,7 +669,7 @@ export default function CampaignComposerModal({
             <button
               type="button"
               onClick={() => setDispatchResult(null)}
-              className="text-[#163E2B] hover:text-[#163E2B] font-bold cursor-pointer"
+              className="text-[#1D3B2C] hover:text-[#1D3B2C] font-bold cursor-pointer"
             >
               Dismiss
             </button>

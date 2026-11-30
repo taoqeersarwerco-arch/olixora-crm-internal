@@ -549,39 +549,39 @@ export default function UserManual() {
     <div className="flex flex-col gap-6 sm:gap-8 animate-stagger-enter pb-28 lg:pb-20 max-w-6xl mx-auto">
 
       {/* ─── TOP HEADER & INTERACTIVE PIPELINE COMMAND HERO ─── */}
-      <section className="rounded-3xl bg-[#FFFFFF] border border-[#E2D9C8] p-5 sm:p-8 shadow-[0_4px_20px_rgba(22,62,43,0.04)]">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[#E2D9C8]">
+      <section className="rounded-3xl bg-[#FFFFFF] border border-[#D4CEC2] p-5 sm:p-8 shadow-[0_4px_20px_rgba(29, 59, 44,0.04)]">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-[#D4CEC2]">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#FFEBE7] border border-[#FF6F59]/30">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#FFEBE5] border border-[#FF4A1C]/30">
               <BookOpen size={13} />
-              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#163E2B]">
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#1D3B2C]">
                 Field Manual · Live CRM Workflow
               </span>
             </div>
             <h2 className="page-title">Olixora Operations Pipeline</h2>
-            <p className="text-sm text-[#5C584F] leading-relaxed">
+            <p className="text-sm text-[#4E5D55] leading-relaxed">
               Interactive scroll-through blueprint synced with Olixora CRM v2.4 — follow the six connected stages from Organization setup to traveler dossiers, A4 Invoice Studio, Email Studio, and ⌘K analytics.
             </p>
           </div>
 
           {/* Interactive Onboarding Mastery Counter */}
-          <div className="flex items-center justify-between sm:justify-end gap-4 bg-[#F5EFE4] border border-[#E2D9C8] rounded-2xl px-4 py-3 shrink-0">
+          <div className="flex items-center justify-between sm:justify-end gap-4 bg-[#E9E4DA] border border-[#D4CEC2] rounded-2xl px-4 py-3 shrink-0">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8C857B] block">
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A857E] block">
                 Workflow readiness
               </span>
               <div className="flex items-baseline gap-2 mt-0.5">
-                <span className="text-2xl font-serif font-bold text-[#163E2B] tabular-nums">
+                <span className="text-2xl font-serif font-bold text-[#1D3B2C] tabular-nums">
                   {masteredCount}/{PIPELINE_STAGES.length}
                 </span>
-                <span className="text-xs font-medium text-[#5C584F]">stages mastered</span>
+                <span className="text-xs font-medium text-[#4E5D55]">stages mastered</span>
               </div>
             </div>
-            <div className="w-12 h-12 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] flex flex-col items-center justify-center shrink-0">
-              <span className="text-xs font-bold text-[#163E2B] tabular-nums">{masteryPct}%</span>
-              <div className="w-7 h-1 rounded-full bg-[#F5EFE4] overflow-hidden mt-1">
+            <div className="w-12 h-12 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] flex flex-col items-center justify-center shrink-0">
+              <span className="text-xs font-bold text-[#1D3B2C] tabular-nums">{masteryPct}%</span>
+              <div className="w-7 h-1 rounded-full bg-[#E9E4DA] overflow-hidden mt-1">
                 <div
-                  className="h-full bg-[#FF6F59] rounded-full transition-[width] duration-300"
+                  className="h-full bg-[#FF4A1C] rounded-full transition-[width] duration-300"
                   style={{ width: `${Math.max(8, masteryPct)}%` }}
                 />
               </div>
@@ -601,8 +601,8 @@ export default function UserManual() {
                   onClick={() => setFocusLens(lens.id)}
                   className={`tab-pill h-9 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer border ${
                     isSelected
-                      ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-[0_2px_8px_rgba(22,62,43,0.18)]'
-                      : 'bg-[#FDFBF7] text-[#5C584F] border-[#E2D9C8] hover:text-[#163E2B] hover:bg-[#F5EFE4]'
+                      ? 'bg-[#1D3B2C] text-[#F7F4EE] border-[#1D3B2C] shadow-[0_2px_8px_rgba(29, 59, 44,0.18)]'
+                      : 'bg-[#E9E4DA] text-[#4E5D55] border-[#D4CEC2] hover:text-[#1D3B2C] hover:bg-[#E9E4DA]'
                   }`}
                 >
                   <SlidersHorizontal size={13} className="shrink-0" />
@@ -631,7 +631,7 @@ export default function UserManual() {
 
       {/* ─── STICKY MOBILE HORIZONTAL PIPELINE SCRUBBER (< lg) ─── */}
       {visibleStages.length > 0 && (
-        <div className="lg:hidden sticky top-14 sm:top-16 z-20 -mx-3 px-3 py-2.5 bg-[#FDFBF7]/95 backdrop-blur-md border-y border-[#E2D9C8]">
+        <div className="lg:hidden sticky top-14 sm:top-16 z-20 -mx-3 px-3 py-2.5 bg-[#E9E4DA]/95 backdrop-blur-md border-y border-[#D4CEC2]">
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
             {visibleStages.map((stage) => {
               const isActive = currentStage?.id === stage.id;
@@ -644,11 +644,11 @@ export default function UserManual() {
                   onClick={() => scrollToStage(stage.id)}
                   className={`tab-pill h-8 px-3 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 cursor-pointer border ${
                     isActive
-                      ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B]'
-                      : 'bg-[#FFFFFF] text-[#5C584F] border-[#E2D9C8]'
+                      ? 'bg-[#1D3B2C] text-[#F7F4EE] border-[#1D3B2C]'
+                      : 'bg-[#FFFFFF] text-[#4E5D55] border-[#D4CEC2]'
                   }`}
                 >
-                  <span className={`font-mono text-[10px] font-bold ${isActive ? 'text-[#FF6F59]' : 'text-[#8C857B]'}`}>
+                  <span className={`font-mono text-[10px] font-bold ${isActive ? 'text-[#FF4A1C]' : 'text-[#7A857E]'}`}>
                     {stage.step}
                   </span>
                   <span className="truncate max-w-[120px]">{stage.moduleLabel}</span>
@@ -658,9 +658,9 @@ export default function UserManual() {
             })}
           </div>
           {/* Live Scroll Progress Track */}
-          <div className="h-[2px] w-full bg-[#E2D9C8]/70 rounded-full mt-2 overflow-hidden">
+          <div className="h-[2px] w-full bg-[#D4CEC2]/70 rounded-full mt-2 overflow-hidden">
             <div
-              className="h-full bg-[#FF6F59] origin-left will-change-transform"
+              className="h-full bg-[#FF4A1C] origin-left will-change-transform"
               style={{ transform: `scaleX(${spineProgress})` }}
             />
           </div>
@@ -669,12 +669,12 @@ export default function UserManual() {
 
       {/* ─── MAIN PIPELINE SPLIT: STICKY STEPPER RAIL + CONTINUOUS SCROLL FLOW ─── */}
       {visibleStages.length === 0 ? (
-        <div className="rounded-3xl bg-[#FFFFFF] border border-[#E2D9C8] p-10 text-center space-y-3">
-          <div className="w-11 h-11 rounded-2xl bg-[#FFEBE7] border border-[#FF6F59]/30 mx-auto flex items-center justify-center">
+        <div className="rounded-3xl bg-[#FFFFFF] border border-[#D4CEC2] p-10 text-center space-y-3">
+          <div className="w-11 h-11 rounded-2xl bg-[#FFEBE5] border border-[#FF4A1C]/30 mx-auto flex items-center justify-center">
             <Search size={18} />
           </div>
-          <h3 className="text-lg font-serif font-bold text-[#163E2B]">No matching workflow stages</h3>
-          <p className="text-xs text-[#5C584F]">Try clearing your search or switching back to the Full Pipeline view.</p>
+          <h3 className="text-lg font-serif font-bold text-[#1D3B2C]">No matching workflow stages</h3>
+          <p className="text-xs text-[#4E5D55]">Try clearing your search or switching back to the Full Pipeline view.</p>
           <div className="pt-1">
             <button
               type="button"
@@ -691,14 +691,14 @@ export default function UserManual() {
 
           {/* LEFT VERTICALLY-CENTERED STICKY PIPELINE RAIL (Desktop lg+) */}
           <aside className="hidden lg:flex lg:col-span-4 flex-col manual-navigator-sticky z-10">
-            <div className="rounded-3xl bg-[#FFFFFF] border border-[#E2D9C8] p-4 shadow-[0_8px_28px_rgba(22,62,43,0.06)]">
+            <div className="rounded-3xl bg-[#FFFFFF] border border-[#D4CEC2] p-4 shadow-[0_8px_28px_rgba(29, 59, 44,0.06)]">
               {/* Navigator Header + Live Radial Scroll Telemetry Ring */}
-              <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#E2D9C8]">
+              <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#D4CEC2]">
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#8C857B] block">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7A857E] block">
                     Interactive Navigator
                   </span>
-                  <h3 className="text-base font-serif font-bold text-[#163E2B] mt-0.5 truncate">
+                  <h3 className="text-base font-serif font-bold text-[#1D3B2C] mt-0.5 truncate">
                     6-Stage Dispatch Flow
                   </h3>
                 </div>
@@ -711,7 +711,7 @@ export default function UserManual() {
                         cy="18"
                         r="14"
                         fill="none"
-                        stroke="#E2D9C8"
+                        stroke="#D4CEC2"
                         strokeWidth="3"
                       />
                       <circle
@@ -719,7 +719,7 @@ export default function UserManual() {
                         cy="18"
                         r="14"
                         fill="none"
-                        stroke="#FF6F59"
+                        stroke="#FF4A1C"
                         strokeWidth="3"
                         strokeLinecap="round"
                         strokeDasharray={87.96}
@@ -727,11 +727,11 @@ export default function UserManual() {
                         className="transition-[stroke-dashoffset] duration-150"
                       />
                     </svg>
-                    <span className="absolute text-[9px] font-mono font-bold text-[#163E2B] tabular-nums">
+                    <span className="absolute text-[9px] font-mono font-bold text-[#1D3B2C] tabular-nums">
                       {Math.round(spineProgress * 100)}%
                     </span>
                   </div>
-                  <span className="px-2 py-1 rounded-full bg-[#FFEBE7] border border-[#FF6F59]/30 text-[10.5px] font-mono font-bold text-[#163E2B] tabular-nums">
+                  <span className="px-2 py-1 rounded-full bg-[#FFEBE5] border border-[#FF4A1C]/30 text-[10.5px] font-mono font-bold text-[#1D3B2C] tabular-nums">
                     {currentStage?.step}/0{PIPELINE_STAGES.length}
                   </span>
                 </div>
@@ -740,11 +740,11 @@ export default function UserManual() {
               {/* Scroll-Synchronized Rail Steps + Synchronized Mini-Spine */}
               <nav className="relative flex flex-col gap-1" aria-label="Operations pipeline steps">
                 <div
-                  className="absolute left-[22px] top-5 bottom-5 w-[2px] bg-[#E2D9C8]/80 rounded-full pointer-events-none"
+                  className="absolute left-[22px] top-5 bottom-5 w-[2px] bg-[#D4CEC2]/80 rounded-full pointer-events-none"
                   aria-hidden="true"
                 />
                 <div
-                  className="absolute left-[22px] top-5 bottom-5 w-[2px] bg-[#FF6F59] rounded-full origin-top pointer-events-none will-change-transform"
+                  className="absolute left-[22px] top-5 bottom-5 w-[2px] bg-[#FF4A1C] rounded-full origin-top pointer-events-none will-change-transform"
                   style={{ transform: `scaleY(${spineProgress})` }}
                   aria-hidden="true"
                 />
@@ -760,8 +760,8 @@ export default function UserManual() {
                       key={stage.id}
                       className={`relative rounded-2xl border transition-all duration-200 ${
                         isActive
-                          ? 'bg-[#F5EFE4] border-[#163E2B]/25 shadow-2xs'
-                          : 'bg-transparent border-transparent hover:bg-[#FDFBF7] hover:border-[#E2D9C8]'
+                          ? 'bg-[#E9E4DA] border-[#1D3B2C]/25 shadow-2xs'
+                          : 'bg-transparent border-transparent hover:bg-[#E9E4DA] hover:border-[#D4CEC2]'
                       }`}
                     >
                       <button
@@ -772,17 +772,17 @@ export default function UserManual() {
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className={`relative z-10 w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 transition-all duration-200 ${
                             isActive
-                              ? 'bg-[#163E2B] border-[#163E2B] scale-105'
+                              ? 'bg-[#1D3B2C] border-[#1D3B2C] scale-105'
                               : isDone
-                              ? 'bg-[#FFEBE7] border-[#FF6F59]/40'
-                              : 'bg-[#FFFFFF] border-[#E2D9C8]'
+                              ? 'bg-[#FFEBE5] border-[#FF4A1C]/40'
+                              : 'bg-[#FFFFFF] border-[#D4CEC2]'
                           }`}>
                             <Icon size={14} strokeWidth={isActive ? 2.2 : 1.9} />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <span className="text-[10px] font-mono font-bold text-[#8C857B]">{stage.step}</span>
-                              <span className={`text-xs truncate ${isActive ? 'font-bold text-[#163E2B]' : 'font-semibold text-[#5C584F] group-hover:text-[#163E2B]'}`}>
+                              <span className="text-[10px] font-mono font-bold text-[#7A857E]">{stage.step}</span>
+                              <span className={`text-xs truncate ${isActive ? 'font-bold text-[#1D3B2C]' : 'font-semibold text-[#4E5D55] group-hover:text-[#1D3B2C]'}`}>
                                 {stage.moduleLabel}
                               </span>
                             </div>
@@ -791,7 +791,7 @@ export default function UserManual() {
 
                         <div className="flex items-center gap-1.5 shrink-0">
                           {isDone && (
-                            <span className="w-4 h-4 rounded-full bg-[#FFEBE7] border border-[#FF6F59]/35 inline-flex items-center justify-center" title="Stage mastered">
+                            <span className="w-4 h-4 rounded-full bg-[#FFEBE5] border border-[#FF4A1C]/35 inline-flex items-center justify-center" title="Stage mastered">
                               <Check size={10} />
                             </span>
                           )}
@@ -814,8 +814,8 @@ export default function UserManual() {
                                 onClick={() => scrollToStage(stage.id, sub.id)}
                                 className={`h-6 px-2 rounded-lg text-[10px] font-semibold inline-flex items-center cursor-pointer transition-colors border ${
                                   subActive
-                                    ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B]'
-                                    : 'bg-[#FFFFFF] text-[#5C584F] border-[#E2D9C8] hover:text-[#163E2B] hover:border-[#FF6F59]/40'
+                                    ? 'bg-[#1D3B2C] text-[#F7F4EE] border-[#1D3B2C]'
+                                    : 'bg-[#FFFFFF] text-[#4E5D55] border-[#D4CEC2] hover:text-[#1D3B2C] hover:border-[#FF4A1C]/40'
                                 }`}
                               >
                                 {sub.label}
@@ -830,11 +830,11 @@ export default function UserManual() {
               </nav>
 
               {/* Context-Aware Module Launch + Next / Previous Guided Stepper Controls */}
-              <div className="mt-3 pt-3 border-t border-[#E2D9C8] space-y-2">
+              <div className="mt-3 pt-3 border-t border-[#D4CEC2] space-y-2">
                 <button
                   type="button"
                   onClick={() => navigate(currentStage.route)}
-                  className="w-full h-8 px-3 rounded-xl bg-[#FDFBF7] hover:bg-[#FFEBE7]/60 border border-[#E2D9C8] hover:border-[#FF6F59]/45 text-[11px] font-bold text-[#163E2B] inline-flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                  className="w-full h-8 px-3 rounded-xl bg-[#E9E4DA] hover:bg-[#FFEBE5]/60 border border-[#D4CEC2] hover:border-[#FF4A1C]/45 text-[11px] font-bold text-[#1D3B2C] inline-flex items-center justify-between gap-2 transition-colors cursor-pointer"
                 >
                   <span className="truncate">{currentStage.routeCta}</span>
                   <ArrowUpRight size={13} className="shrink-0" />
@@ -862,8 +862,8 @@ export default function UserManual() {
               </div>
 
               {/* Integrated Compact Shortcut Strip (keeps card compact & unscrollable) */}
-              <div className="mt-3 pt-2.5 border-t border-[#E2D9C8]/70 flex items-center justify-between gap-2 text-[10px] text-[#5C584F]">
-                <span className="inline-flex items-center gap-1 font-semibold text-[#163E2B]">
+              <div className="mt-3 pt-2.5 border-t border-[#D4CEC2]/70 flex items-center justify-between gap-2 text-[10px] text-[#4E5D55]">
+                <span className="inline-flex items-center gap-1 font-semibold text-[#1D3B2C]">
                   <Command size={11} /> ⌘K Search
                 </span>
                 <span className="inline-flex items-center gap-1">
@@ -881,12 +881,12 @@ export default function UserManual() {
 
             {/* Vertical Background Track Line */}
             <div
-              className="absolute left-[11px] sm:left-[15px] top-6 bottom-6 w-[2px] bg-[#E2D9C8] rounded-full pointer-events-none"
+              className="absolute left-[11px] sm:left-[15px] top-6 bottom-6 w-[2px] bg-[#D4CEC2] rounded-full pointer-events-none"
               aria-hidden="true"
             />
             {/* Scroll-Driven Animated Coral Rocket Spine Fill (GPU scaleY) */}
             <div
-              className="absolute left-[11px] sm:left-[15px] top-6 bottom-6 w-[2px] bg-[#FF6F59] rounded-full origin-top pointer-events-none will-change-transform"
+              className="absolute left-[11px] sm:left-[15px] top-6 bottom-6 w-[2px] bg-[#FF4A1C] rounded-full origin-top pointer-events-none will-change-transform"
               style={{ transform: `scaleY(${spineProgress})` }}
               aria-hidden="true"
             />
@@ -914,13 +914,13 @@ export default function UserManual() {
                     aria-label={`Focus stage ${stage.step}: ${stage.moduleLabel}`}
                     className={`absolute -left-6 sm:-left-10 top-6 w-6 h-6 sm:w-8 sm:h-8 rounded-full border-2 flex items-center justify-center font-mono text-[10px] sm:text-xs font-bold transition-all duration-300 cursor-pointer z-10 ${
                       isActive
-                        ? 'bg-[#FF6F59] border-[#FFFFFF] text-[#FDFBF7] pipeline-node-active scale-110'
+                        ? 'bg-[#FF4A1C] border-[#FFFFFF] text-[#F7F4EE] pipeline-node-active scale-110'
                         : isMastered
-                        ? 'bg-[#FFEBE7] border-[#FF6F59] text-[#163E2B]'
-                        : 'bg-[#FFFFFF] border-[#E2D9C8] text-[#163E2B] hover:border-[#FF6F59]'
+                        ? 'bg-[#FFEBE5] border-[#FF4A1C] text-[#1D3B2C]'
+                        : 'bg-[#FFFFFF] border-[#D4CEC2] text-[#1D3B2C] hover:border-[#FF4A1C]'
                     }`}
                   >
-                    {isMastered ? <Check size={13} className={isActive ? '!text-[#FDFBF7]' : ''} /> : stage.step}
+                    {isMastered ? <Check size={13} className={isActive ? '!text-[#F7F4EE]' : ''} /> : stage.step}
                   </button>
 
                   {/* Stage Card Surface (Scroll-Driven Center Proximity Focus) */}
@@ -928,22 +928,22 @@ export default function UserManual() {
                     style={isRevealed ? { opacity: isActive ? 1 : 0.86 + prox * 0.14 } : undefined}
                     className={`rounded-3xl bg-[#FFFFFF] border transition-[border-color,box-shadow,opacity] duration-300 overflow-hidden ${
                       isActive
-                        ? 'border-[#163E2B]/35 ring-1 ring-[#163E2B]/10 shadow-[0_14px_34px_rgba(22,62,43,0.08)]'
-                        : 'border-[#E2D9C8] shadow-[0_4px_16px_rgba(22,62,43,0.03)]'
+                        ? 'border-[#1D3B2C]/35 ring-1 ring-[#1D3B2C]/10 shadow-[0_14px_34px_rgba(29, 59, 44,0.08)]'
+                        : 'border-[#D4CEC2] shadow-[0_4px_16px_rgba(29, 59, 44,0.03)]'
                     }`}
                   >
                     {/* Card Header Band */}
-                    <div className="p-5 sm:p-7 pb-5 border-b border-[#E2D9C8]/80 bg-gradient-to-br from-[#FFFFFF] to-[#FDFBF7]">
+                    <div className="p-5 sm:p-7 pb-5 border-b border-[#D4CEC2]/80 bg-gradient-to-br from-[#FFFFFF] to-[#E9E4DA]">
                       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F5EFE4] border border-[#E2D9C8] text-[10px] font-bold uppercase tracking-[0.1em] text-[#163E2B]">
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E9E4DA] border border-[#D4CEC2] text-[10px] font-bold uppercase tracking-[0.1em] text-[#1D3B2C]">
                             <Icon size={12} />
                             <span>Stage {stage.step} · {stage.sidebarGroup}</span>
                           </span>
                           {stage.quickTags.slice(0, 3).map((tag) => (
                             <span
                               key={tag}
-                              className="px-2 py-0.5 rounded-full bg-[#FFEBE7]/70 border border-[#FF6F59]/25 text-[10px] font-semibold text-[#163E2B]"
+                              className="px-2 py-0.5 rounded-full bg-[#FFEBE5]/70 border border-[#FF4A1C]/25 text-[10px] font-semibold text-[#1D3B2C]"
                             >
                               {tag}
                             </span>
@@ -955,8 +955,8 @@ export default function UserManual() {
                           onClick={() => toggleMastered(stage.id)}
                           className={`tab-pill h-7 px-2.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer border shrink-0 ${
                             isMastered
-                              ? 'bg-[#FFEBE7] border-[#FF6F59]/40 text-[#163E2B]'
-                              : 'bg-[#FDFBF7] border-[#E2D9C8] text-[#5C584F] hover:text-[#163E2B] hover:border-[#163E2B]/30'
+                              ? 'bg-[#FFEBE5] border-[#FF4A1C]/40 text-[#1D3B2C]'
+                              : 'bg-[#E9E4DA] border-[#D4CEC2] text-[#4E5D55] hover:text-[#1D3B2C] hover:border-[#1D3B2C]/30'
                           }`}
                         >
                           <CheckCircle2 size={13} />
@@ -966,10 +966,10 @@ export default function UserManual() {
 
                       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                         <div className="space-y-1.5 min-w-0">
-                          <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#163E2B] leading-snug">
+                          <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#1D3B2C] leading-snug">
                             {stage.title}
                           </h3>
-                          <p className="text-xs sm:text-sm text-[#5C584F] leading-relaxed">
+                          <p className="text-xs sm:text-sm text-[#4E5D55] leading-relaxed">
                             {stage.subtitle}
                           </p>
                         </div>
@@ -997,8 +997,8 @@ export default function UserManual() {
                               }
                               className={`tab-pill h-8 px-3.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 shrink-0 cursor-pointer border ${
                                 isTabActive
-                                  ? 'bg-[#163E2B] text-[#FDFBF7] border-[#163E2B] shadow-[0_2px_6px_rgba(22,62,43,0.16)]'
-                                  : 'bg-[#FFFFFF] text-[#5C584F] border-[#E2D9C8] hover:bg-[#F5EFE4] hover:text-[#163E2B]'
+                                  ? 'bg-[#1D3B2C] text-[#F7F4EE] border-[#1D3B2C] shadow-[0_2px_6px_rgba(29, 59, 44,0.16)]'
+                                  : 'bg-[#FFFFFF] text-[#4E5D55] border-[#D4CEC2] hover:bg-[#E9E4DA] hover:text-[#1D3B2C]'
                               }`}
                             >
                               <span>{tab.label}</span>
@@ -1011,10 +1011,10 @@ export default function UserManual() {
                     {/* Interactive Stage Body */}
                     <div key={`${stage.id}-${activeTab.id}`} className="p-5 sm:p-7 space-y-5 animate-tab-enter">
                       <div className="space-y-1.5">
-                        <h4 className="text-base font-serif font-bold text-[#163E2B]">
+                        <h4 className="text-base font-serif font-bold text-[#1D3B2C]">
                           {activeTab.headline}
                         </h4>
-                        <p className="text-xs sm:text-sm text-[#5C584F] leading-relaxed">
+                        <p className="text-xs sm:text-sm text-[#4E5D55] leading-relaxed">
                           {activeTab.summary}
                         </p>
                       </div>
@@ -1024,18 +1024,18 @@ export default function UserManual() {
                         {activeTab.steps.map((item, sIdx) => (
                           <div
                             key={item.label}
-                            className="rounded-2xl bg-[#FDFBF7] border border-[#E2D9C8] p-3.5 flex flex-col justify-between gap-2 hover:border-[#FF6F59]/45 transition-colors"
+                            className="rounded-2xl bg-[#E9E4DA] border border-[#D4CEC2] p-3.5 flex flex-col justify-between gap-2 hover:border-[#FF4A1C]/45 transition-colors"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[10px] font-mono font-bold text-[#FF6F59] px-2 py-0.5 rounded-full bg-[#FFEBE7] border border-[#FF6F59]/25">
+                              <span className="text-[10px] font-mono font-bold text-[#FF4A1C] px-2 py-0.5 rounded-full bg-[#FFEBE5] border border-[#FF4A1C]/25">
                                 Step {sIdx + 1}
                               </span>
                             </div>
                             <div>
-                              <div className="text-xs font-bold text-[#163E2B] mb-1">
+                              <div className="text-xs font-bold text-[#1D3B2C] mb-1">
                                 {item.label}
                               </div>
-                              <p className="text-[11.5px] text-[#5C584F] leading-relaxed">
+                              <p className="text-[11.5px] text-[#4E5D55] leading-relaxed">
                                 {item.detail}
                               </p>
                             </div>
@@ -1045,24 +1045,24 @@ export default function UserManual() {
 
                       {/* Stage-Specific Live Mini-Diagram / Interactive Highlight */}
                       {stage.id === 'pipeline' && (
-                        <div className="rounded-2xl bg-[#F5EFE4]/80 border border-[#E2D9C8] p-4 flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#8C857B]">
+                        <div className="rounded-2xl bg-[#E9E4DA]/80 border border-[#D4CEC2] p-4 flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A857E]">
                             Live Funnel Flow
                           </span>
-                          <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#163E2B]">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#E2D9C8]">
+                          <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#1D3B2C]">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#D4CEC2]">
                               <Mail size={12} /> Enquiry
                             </span>
                             <ArrowRight size={12} />
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFEBE7] border border-[#FF6F59]/35">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFEBE5] border border-[#FF4A1C]/35">
                               <UserCheck size={12} /> Confirmed
                             </span>
                             <ArrowRight size={12} />
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#E2D9C8]">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#D4CEC2]">
                               <Compass size={12} /> On Expedition
                             </span>
                             <ArrowRight size={12} />
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#E2D9C8]">
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFFFFF] border border-[#D4CEC2]">
                               <RotateCcw size={12} /> Past Archive
                             </span>
                           </div>
@@ -1070,16 +1070,16 @@ export default function UserManual() {
                       )}
 
                       {stage.id === 'invoicing' && (
-                        <div className="rounded-2xl bg-[#F5EFE4]/80 border border-[#E2D9C8] p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                          <div className="flex items-center gap-2 text-[#163E2B] font-semibold">
+                        <div className="rounded-2xl bg-[#E9E4DA]/80 border border-[#D4CEC2] p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                          <div className="flex items-center gap-2 text-[#1D3B2C] font-semibold">
                             <CreditCard size={14} className="shrink-0" />
                             <span>Test Sandbox ↔ Live Save</span>
                           </div>
-                          <div className="flex items-center gap-2 text-[#163E2B] font-semibold">
+                          <div className="flex items-center gap-2 text-[#1D3B2C] font-semibold">
                             <Eye size={14} className="shrink-0" />
                             <span>Scaled A4 &amp; Dark/Light Preview</span>
                           </div>
-                          <div className="flex items-center gap-2 text-[#163E2B] font-semibold">
+                          <div className="flex items-center gap-2 text-[#1D3B2C] font-semibold">
                             <Send size={14} className="shrink-0" />
                             <span>Hostinger SMTP Dispatch</span>
                           </div>
@@ -1087,15 +1087,15 @@ export default function UserManual() {
                       )}
 
                       {stage.id === 'command' && (
-                        <div className="rounded-2xl bg-[#F5EFE4]/80 border border-[#E2D9C8] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-                          <div className="flex items-center gap-2 font-semibold text-[#163E2B]">
+                        <div className="rounded-2xl bg-[#E9E4DA]/80 border border-[#D4CEC2] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+                          <div className="flex items-center gap-2 font-semibold text-[#1D3B2C]">
                             <TrendingUp size={14} className="shrink-0" />
                             <span>Live Coral Rocket Spline + Touch-Scrubbing Enabled on Mobile</span>
                           </div>
                           <button
                             type="button"
                             onClick={() => navigate('/')}
-                            className="text-xs font-bold text-[#163E2B] underline decoration-[#FF6F59] underline-offset-4 hover:text-[#0F2B1D] cursor-pointer"
+                            className="text-xs font-bold text-[#1D3B2C] underline decoration-[#FF4A1C] underline-offset-4 hover:text-[#142B1F] cursor-pointer"
                           >
                             Inspect live dashboard →
                           </button>
@@ -1103,13 +1103,13 @@ export default function UserManual() {
                       )}
 
                       {/* Automation / Operational Tip Footer */}
-                      <div className="rounded-2xl bg-[#F5EFE4] border border-[#E2D9C8] px-4 py-3 flex items-start gap-2.5">
-                        <div className="w-6 h-6 rounded-lg bg-[#FFEBE7] border border-[#FF6F59]/30 flex items-center justify-center shrink-0 mt-0.5">
+                      <div className="rounded-2xl bg-[#E9E4DA] border border-[#D4CEC2] px-4 py-3 flex items-start gap-2.5">
+                        <div className="w-6 h-6 rounded-lg bg-[#FFEBE5] border border-[#FF4A1C]/30 flex items-center justify-center shrink-0 mt-0.5">
                           <Zap size={13} />
                         </div>
-                        <p className="text-xs text-[#163E2B] leading-relaxed">
+                        <p className="text-xs text-[#1D3B2C] leading-relaxed">
                           <strong className="font-bold">Operational Note: </strong>
-                          <span className="text-[#5C584F]">{activeTab.tip}</span>
+                          <span className="text-[#4E5D55]">{activeTab.tip}</span>
                         </p>
                       </div>
                     </div>
@@ -1121,21 +1121,21 @@ export default function UserManual() {
             {/* Pipeline Completion Footer Card */}
             <div className="relative">
               <div
-                className="absolute -left-6 sm:-left-10 top-6 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-[#163E2B] border-2 border-[#FFFFFF] flex items-center justify-center z-10"
+                className="absolute -left-6 sm:-left-10 top-6 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-[#1D3B2C] border-2 border-[#FFFFFF] flex items-center justify-center z-10"
                 aria-hidden="true"
               >
                 <Sparkles size={13} />
               </div>
 
-              <div className="rounded-3xl bg-gradient-to-br from-[#FFFFFF] to-[#F5EFE4] border border-[#E2D9C8] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-[0_8px_28px_rgba(22,62,43,0.06)]">
+              <div className="rounded-3xl bg-gradient-to-br from-[#FFFFFF] to-[#E9E4DA] border border-[#D4CEC2] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-[0_8px_28px_rgba(29, 59, 44,0.06)]">
                 <div className="space-y-1.5 max-w-xl">
-                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF6F59]">
+                  <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#FF4A1C]">
                     End-to-End Dispatch Ready
                   </span>
-                  <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#163E2B]">
+                  <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#1D3B2C]">
                     Ready to run live operations?
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#5C584F] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#4E5D55] leading-relaxed">
                     Jump back to your Overview Command Desk or open any module directly to manage travelers, departures, invoices, and campaigns.
                   </p>
                 </div>

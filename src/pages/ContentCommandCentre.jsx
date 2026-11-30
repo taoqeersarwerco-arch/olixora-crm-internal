@@ -76,12 +76,12 @@ function InstagramIcon({ size = 14, className = "" }) {
 
 // Pillar Theme Colors
 const PILLAR_STYLES = {
-  'Educational': { bg: 'bg-[#FFEBE7]', text: 'text-[#FF6F59]', border: 'border-[#FF6F59]/35', dot: 'bg-[#FF6F59]' },
-  'Branding': { bg: 'bg-[#F5EFE4]', text: 'text-[#163E2B]', border: 'border-[#163E2B]/20', dot: 'bg-[#163E2B]' },
-  'High-Altitude Footage': { bg: 'bg-[#FFEBE7]', text: 'text-[#163E2B]', border: 'border-[#FF6F59]/35', dot: 'bg-[#FF6F59]' },
-  'Social Proof': { bg: 'bg-[#FFEBE7]', text: 'text-[#163E2B]', border: 'border-[#FF6F59]/35', dot: 'bg-[#FF6F59]' },
-  'Urgency': { bg: 'bg-[#FFEBE7]', text: 'text-[#FF6F59]', border: 'border-[#FF6F59]/35', dot: 'bg-[#FF6F59]' },
-  'Default': { bg: 'bg-[#F5EFE4]', text: 'text-[#163E2B]', border: 'border-[#E2D9C8]', dot: 'bg-[#5C584F]' }
+  'Educational': { bg: 'bg-[#FFEBE5]', text: 'text-[#FF4A1C]', border: 'border-[#FF4A1C]/35', dot: 'bg-[#FF4A1C]' },
+  'Branding': { bg: 'bg-[#E9E4DA]', text: 'text-[#1D3B2C]', border: 'border-[#1D3B2C]/20', dot: 'bg-[#1D3B2C]' },
+  'High-Altitude Footage': { bg: 'bg-[#FFEBE5]', text: 'text-[#1D3B2C]', border: 'border-[#FF4A1C]/35', dot: 'bg-[#FF4A1C]' },
+  'Social Proof': { bg: 'bg-[#FFEBE5]', text: 'text-[#1D3B2C]', border: 'border-[#FF4A1C]/35', dot: 'bg-[#FF4A1C]' },
+  'Urgency': { bg: 'bg-[#FFEBE5]', text: 'text-[#FF4A1C]', border: 'border-[#FF4A1C]/35', dot: 'bg-[#FF4A1C]' },
+  'Default': { bg: 'bg-[#E9E4DA]', text: 'text-[#1D3B2C]', border: 'border-[#D4CEC2]', dot: 'bg-[#4E5D55]' }
 };
 
 export default function ContentCommandCentre() {
@@ -670,14 +670,14 @@ export default function ContentCommandCentre() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#163E2B] tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#1D3B2C] tracking-tight">
               Marketing &amp; Email Studio
             </h1>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFEBE7] text-[#FF6F59] border border-[#FF6F59]/30">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFEBE5] text-[#FF4A1C] border border-[#FF4A1C]/30">
               Live pipeline
             </span>
           </div>
-          <p className="text-xs text-[#5C584F] mt-1 font-normal">
+          <p className="text-xs text-[#4E5D55] mt-1 font-normal">
             Editorial calendar, targeted Hostinger SMTP email campaigns, and expedition engagement attribution.
           </p>
         </div>
@@ -774,19 +774,19 @@ export default function ContentCommandCentre() {
 
       {/* ── 2. ACTIVE CAMPAIGNS ALERT ── */}
       {activeCampaigns.length > 0 && (
-        <div className="p-4 bg-[#F5EFE4] border border-[#E2D9C8] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 bg-[#E9E4DA] border border-[#D4CEC2] rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#163E2B] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#1D3B2C] flex items-center justify-center shrink-0">
               <Sparkles size={17} />
             </div>
             <div>
-              <span className="text-xs font-bold text-[#163E2B] block">Active season expedition pushes</span>
-              <p className="text-[11px] text-[#5C584F]">Campaign engagement tracks directly against incoming customer inquiries.</p>
+              <span className="text-xs font-bold text-[#1D3B2C] block">Active season expedition pushes</span>
+              <p className="text-[11px] text-[#4E5D55]">Campaign engagement tracks directly against incoming customer inquiries.</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {activeCampaigns.map(t => (
-              <span key={t.id} className="text-[10px] font-semibold bg-[#FFFFFF] text-[#163E2B] border border-[#E2D9C8] px-2.5 py-0.5 rounded-full">
+              <span key={t.id} className="text-[10px] font-semibold bg-[#FFFFFF] text-[#1D3B2C] border border-[#D4CEC2] px-2.5 py-0.5 rounded-full">
                 {t.name}
               </span>
             ))}
@@ -797,47 +797,47 @@ export default function ContentCommandCentre() {
       {/* ── 3. FOUR KPI CARDS (ANALYTICS & ENGAGEMENT DASHBOARD) ── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Card 1: Total Assets */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
-          <div className="flex items-center justify-between text-[#5C584F] text-[11px] font-medium mb-2">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs">
+          <div className="flex items-center justify-between text-[#4E5D55] text-[11px] font-medium mb-2">
             <span>Editorial pipeline</span>
             <Layers size={16} />
           </div>
-          <div className="text-2xl sm:text-3xl font-serif text-[#163E2B] tracking-tight font-bold tabular-nums">
-            {content.length} <span className="text-xs font-sans text-[#8C857B] font-normal">assets</span>
+          <div className="text-2xl sm:text-3xl font-serif text-[#1D3B2C] tracking-tight font-bold tabular-nums">
+            {content.length} <span className="text-xs font-sans text-[#7A857E] font-normal">assets</span>
           </div>
-          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#5C584F] tabular-nums">
-            <span className="text-[#163E2B] font-semibold">{publishedCount} published</span>
+          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#4E5D55] tabular-nums">
+            <span className="text-[#1D3B2C] font-semibold">{publishedCount} published</span>
             <span>·</span>
             <span>{scheduledCount} scheduled</span>
           </div>
         </div>
 
         {/* Card 2: Tracked Likes */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
-          <div className="flex items-center justify-between text-[#5C584F] text-[11px] font-medium mb-2">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs">
+          <div className="flex items-center justify-between text-[#4E5D55] text-[11px] font-medium mb-2">
             <span>Total likes</span>
-            <div className="w-6 h-6 rounded-lg bg-[#FFEBE7] flex items-center justify-center">
+            <div className="w-6 h-6 rounded-lg bg-[#FFEBE5] flex items-center justify-center">
               <ThumbsUp size={14} />
             </div>
           </div>
-          <div className="text-2xl sm:text-3xl font-serif text-[#163E2B] tracking-tight font-bold tabular-nums">
+          <div className="text-2xl sm:text-3xl font-serif text-[#1D3B2C] tracking-tight font-bold tabular-nums">
             {totalLikes.toLocaleString('en-IN')}
           </div>
-          <p className="text-[11px] text-[#8C857B] mt-2">
+          <p className="text-[11px] text-[#7A857E] mt-2">
             Across active Instagram reels &amp; carousels
           </p>
         </div>
 
         {/* Card 3: Comments & Interactions */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
-          <div className="flex items-center justify-between text-[#5C584F] text-[11px] font-medium mb-2">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs">
+          <div className="flex items-center justify-between text-[#4E5D55] text-[11px] font-medium mb-2">
             <span>Interactions</span>
             <MessageCircle size={16} />
           </div>
-          <div className="text-2xl sm:text-3xl font-serif text-[#163E2B] tracking-tight font-bold tabular-nums">
+          <div className="text-2xl sm:text-3xl font-serif text-[#1D3B2C] tracking-tight font-bold tabular-nums">
             {(totalComments + totalShares).toLocaleString('en-IN')}
           </div>
-          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#5C584F] tabular-nums">
+          <div className="flex items-center gap-1.5 mt-2 text-[11px] text-[#4E5D55] tabular-nums">
             <span>{totalComments} comments</span>
             <span>·</span>
             <span>{totalShares} shares</span>
@@ -845,17 +845,17 @@ export default function ContentCommandCentre() {
         </div>
 
         {/* Card 4: Reachable Email Subscribers / Engagement */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs">
-          <div className="flex items-center justify-between text-[#5C584F] text-[11px] font-medium mb-2">
+        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs">
+          <div className="flex items-center justify-between text-[#4E5D55] text-[11px] font-medium mb-2">
             <span>{activeTab === 'campaigns' ? 'Reachable audience' : 'Engagement rate'}</span>
             {activeTab === 'campaigns' ? <Mail size={16} /> : <BarChart3 size={16} />}
           </div>
-          <div className="text-2xl sm:text-3xl font-serif text-[#163E2B] tracking-tight font-bold tabular-nums">
+          <div className="text-2xl sm:text-3xl font-serif text-[#1D3B2C] tracking-tight font-bold tabular-nums">
             {activeTab === 'campaigns'
               ? customers.filter(c => Boolean(c.email && c.email.trim())).length
               : `${avgEngagementRate}%`}
           </div>
-          <p className="text-[11px] text-[#8C857B] mt-2">
+          <p className="text-[11px] text-[#7A857E] mt-2">
             {activeTab === 'campaigns'
               ? `of ${customers.length} CRM travelers ready for SMTP`
               : 'Weighted interaction ratio'}
@@ -864,7 +864,7 @@ export default function ContentCommandCentre() {
       </div>
 
       {/* ── 4. SUB-TABS & VIEW SWITCHER ROW ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2D9C8] pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#D4CEC2] pb-3">
         
         {/* Left: Tab Switcher (Calendar vs Email Campaigns vs Social Moments) */}
         <div className="flex items-center gap-5 sm:gap-6 text-xs overflow-x-auto no-scrollbar">
@@ -873,14 +873,14 @@ export default function ContentCommandCentre() {
             onClick={() => setActiveTab('calendar')}
             className={`font-bold pb-1.5 transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
               activeTab === 'calendar'
-                ? 'border-b-2 border-[#163E2B] text-[#163E2B]'
-                : 'text-[#5C584F] hover:text-[#163E2B]'
+                ? 'border-b-2 border-[#1D3B2C] text-[#1D3B2C]'
+                : 'text-[#4E5D55] hover:text-[#1D3B2C]'
             }`}
           >
             <Calendar size={15} />
             <span>Content Calendar</span>
             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-              activeTab === 'calendar' ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
+              activeTab === 'calendar' ? 'bg-[#1D3B2C] text-[#F7F4EE]' : 'bg-[#E9E4DA] text-[#4E5D55]'
             }`}>
               {content.length}
             </span>
@@ -891,14 +891,14 @@ export default function ContentCommandCentre() {
             onClick={() => setActiveTab('campaigns')}
             className={`font-bold pb-1.5 transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
               activeTab === 'campaigns'
-                ? 'border-b-2 border-[#163E2B] text-[#163E2B]'
-                : 'text-[#5C584F] hover:text-[#163E2B]'
+                ? 'border-b-2 border-[#1D3B2C] text-[#1D3B2C]'
+                : 'text-[#4E5D55] hover:text-[#1D3B2C]'
             }`}
           >
             <Mail size={15} />
             <span>Email Campaigns</span>
             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-              activeTab === 'campaigns' ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
+              activeTab === 'campaigns' ? 'bg-[#1D3B2C] text-[#F7F4EE]' : 'bg-[#E9E4DA] text-[#4E5D55]'
             }`}>
               {customers.filter(c => Boolean(c.email && c.email.trim())).length}
             </span>
@@ -909,14 +909,14 @@ export default function ContentCommandCentre() {
             onClick={() => setActiveTab('moments')}
             className={`font-bold pb-1.5 transition-all cursor-pointer flex items-center gap-2 shrink-0 ${
               activeTab === 'moments'
-                ? 'border-b-2 border-[#163E2B] text-[#163E2B]'
-                : 'text-[#5C584F] hover:text-[#163E2B]'
+                ? 'border-b-2 border-[#1D3B2C] text-[#1D3B2C]'
+                : 'text-[#4E5D55] hover:text-[#1D3B2C]'
             }`}
           >
             <Sparkles size={15} />
             <span>Cultural &amp; Travel Moments</span>
             <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-              activeTab === 'moments' ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#5C584F]'
+              activeTab === 'moments' ? 'bg-[#1D3B2C] text-[#F7F4EE]' : 'bg-[#E9E4DA] text-[#4E5D55]'
             }`}>
               {moments.length}
             </span>
@@ -942,7 +942,7 @@ export default function ContentCommandCentre() {
         <div className="space-y-4">
           
           {/* Filter & Search Bar */}
-          <div className="p-3.5 bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div className="p-3.5 bg-[#FFFFFF] border border-[#D4CEC2] rounded-2xl shadow-2xs flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
               {/* Search Box */}
               <div className="relative flex-1 min-w-[180px] max-w-sm">
@@ -952,13 +952,13 @@ export default function ContentCommandCentre() {
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
                   placeholder="Search by hook, post ID, or expedition..."
-                  className="w-full h-9 pl-9 pr-8 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] focus:border-[#163E2B] outline-none"
+                  className="w-full h-9 pl-9 pr-8 rounded-xl border border-[#D4CEC2] bg-[#E9E4DA] text-xs text-[#1D3B2C] placeholder:text-[#7A857E] focus:border-[#1D3B2C] outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 inline-flex items-center justify-center rounded-lg hover:bg-[#F5EFE4] cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 inline-flex items-center justify-center rounded-lg hover:bg-[#E9E4DA] cursor-pointer"
                     aria-label="Clear search"
                   >
                     <X size={13} />
@@ -1010,19 +1010,19 @@ export default function ContentCommandCentre() {
                 <button
                   type="button"
                   onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1))}
-                  className="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] transition-colors cursor-pointer"
+                  className="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[#D4CEC2] bg-[#FFFFFF] hover:bg-[#E9E4DA] transition-colors cursor-pointer"
                   title="Previous Month"
                   aria-label="Previous month"
                 >
                   <ChevronLeft size={15} />
                 </button>
-                <span className="text-xs font-bold text-[#163E2B] min-w-[116px] text-center">
+                <span className="text-xs font-bold text-[#1D3B2C] min-w-[116px] text-center">
                   {monthLabel}
                 </span>
                 <button
                   type="button"
                   onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1))}
-                  className="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[#E2D9C8] bg-[#FFFFFF] hover:bg-[#F5EFE4] transition-colors cursor-pointer"
+                  className="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-[#D4CEC2] bg-[#FFFFFF] hover:bg-[#E9E4DA] transition-colors cursor-pointer"
                   title="Next Month"
                   aria-label="Next month"
                 >
@@ -1031,7 +1031,7 @@ export default function ContentCommandCentre() {
                 <button
                   type="button"
                   onClick={() => setCurrentMonth(new Date())}
-                  className="h-8 px-3 inline-flex items-center justify-center text-[11px] font-bold text-[#163E2B] bg-[#F5EFE4] hover:bg-[#E2D9C8]/60 border border-[#E2D9C8] rounded-lg transition-colors cursor-pointer"
+                  className="h-8 px-3 inline-flex items-center justify-center text-[11px] font-bold text-[#1D3B2C] bg-[#E9E4DA] hover:bg-[#D4CEC2]/60 border border-[#D4CEC2] rounded-lg transition-colors cursor-pointer"
                 >
                   Today
                 </button>
@@ -1041,15 +1041,15 @@ export default function ContentCommandCentre() {
 
           {/* ── VIEW MODE 1: INTERACTIVE CALENDAR GRID (DESKTOP GRID + MOBILE AGENDA) ── */}
           {viewMode === 'grid' && (
-            <div className="bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-2xs overflow-hidden">
+            <div className="bg-[#FFFFFF] border border-[#D4CEC2] rounded-2xl shadow-2xs overflow-hidden">
               {/* Mobile Chronological Agenda (<768px) */}
-              <div className="md:hidden divide-y divide-[#E2D9C8]">
+              <div className="md:hidden divide-y divide-[#D4CEC2]">
                 {(() => {
                   const monthCells = calendarGrid.filter(c => c.isCurrentMonth && c.posts && c.posts.length > 0);
                   if (monthCells.length === 0) {
                     return (
                       <div className="p-8 text-center flex flex-col items-center gap-3">
-                        <p className="text-xs text-[#5C584F]">No editorial posts scheduled in {monthLabel}.</p>
+                        <p className="text-xs text-[#4E5D55]">No editorial posts scheduled in {monthLabel}.</p>
                         <button
                           type="button"
                           onClick={() => handleOpenCreateModal()}
@@ -1068,16 +1068,16 @@ export default function ContentCommandCentre() {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <span className={`text-xs font-bold px-2 py-0.5 rounded-lg tabular-nums ${
-                              isToday ? 'bg-[#163E2B] text-[#FDFBF7]' : 'bg-[#F5EFE4] text-[#163E2B]'
+                              isToday ? 'bg-[#1D3B2C] text-[#F7F4EE]' : 'bg-[#E9E4DA] text-[#1D3B2C]'
                             }`}>
                               {cell.dayNumber} {monthLabel.split(' ')[0]}
                             </span>
-                            {isToday && <span className="text-[10px] font-semibold text-[#FF6F59]">Today</span>}
+                            {isToday && <span className="text-[10px] font-semibold text-[#FF4A1C]">Today</span>}
                           </div>
                           <button
                             type="button"
                             onClick={() => handleOpenCreateModal(cell.dateStr)}
-                            className="text-[11px] font-semibold text-[#163E2B] flex items-center gap-1 cursor-pointer"
+                            className="text-[11px] font-semibold text-[#1D3B2C] flex items-center gap-1 cursor-pointer"
                           >
                             <Plus size={13} /> Add
                           </button>
@@ -1096,17 +1096,17 @@ export default function ContentCommandCentre() {
                                 className={`p-3 rounded-xl border cursor-pointer active:scale-[0.985] transition-transform ${pillarStyle.bg} ${pillarStyle.border}`}
                               >
                                 <div className="flex items-center justify-between gap-2 mb-1">
-                                  <span className="text-[10px] font-mono font-bold text-[#163E2B]">{post.post_id}</span>
-                                  <span className="text-[10px] font-medium text-[#5C584F]">{post.post_type} · {post.content_pillar}</span>
+                                  <span className="text-[10px] font-mono font-bold text-[#1D3B2C]">{post.post_id}</span>
+                                  <span className="text-[10px] font-medium text-[#4E5D55]">{post.post_type} · {post.content_pillar}</span>
                                 </div>
-                                <p className="text-xs font-bold text-[#163E2B] leading-snug">{post.content_theme || post.product}</p>
-                                <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-[#E2D9C8]/80 text-[10px]">
-                                  <span className={`inline-flex items-center gap-1.5 font-semibold ${isPublished ? 'text-[#163E2B]' : 'text-[#FF6F59]'}`}>
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59] shrink-0" />
+                                <p className="text-xs font-bold text-[#1D3B2C] leading-snug">{post.content_theme || post.product}</p>
+                                <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-[#D4CEC2]/80 text-[10px]">
+                                  <span className={`inline-flex items-center gap-1.5 font-semibold ${isPublished ? 'text-[#1D3B2C]' : 'text-[#FF4A1C]'}`}>
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF4A1C] shrink-0" />
                                     <span>{post.status}</span>
                                   </span>
                                   {hasIg && (
-                                    <span className="inline-flex items-center gap-1 font-semibold text-[#163E2B] tabular-nums">
+                                    <span className="inline-flex items-center gap-1 font-semibold text-[#1D3B2C] tabular-nums">
                                       <InstagramIcon size={11} />
                                       <span>{post.likes_count || 0} likes</span>
                                     </span>
@@ -1125,7 +1125,7 @@ export default function ContentCommandCentre() {
               {/* Desktop/Tablet 7-Col Month Grid (768px+) */}
               <div className="hidden md:block">
                 {/* Day of Week Headers */}
-                <div className="grid grid-cols-7 border-b border-[#E2D9C8] bg-[#FDFBF7] text-[11px] font-semibold text-[#5C584F] text-center py-2.5">
+                <div className="grid grid-cols-7 border-b border-[#D4CEC2] bg-[#E9E4DA] text-[11px] font-semibold text-[#4E5D55] text-center py-2.5">
                   <div>Mon</div>
                   <div>Tue</div>
                   <div>Wed</div>
@@ -1136,7 +1136,7 @@ export default function ContentCommandCentre() {
                 </div>
 
                 {/* Month Days Grid */}
-                <div className="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-[#E2D9C8]">
+                <div className="grid grid-cols-7 auto-rows-fr divide-x divide-y divide-[#D4CEC2]">
                   {calendarGrid.map((cell, idx) => {
                     const isToday = cell.dateStr === new Date().toISOString().split('T')[0];
                     
@@ -1146,22 +1146,22 @@ export default function ContentCommandCentre() {
                         onClick={() => cell.isCurrentMonth && handleOpenCreateModal(cell.dateStr)}
                         className={`min-h-[125px] p-2 flex flex-col justify-between transition-colors relative group ${
                           cell.isCurrentMonth 
-                             ? 'bg-[#FFFFFF] hover:bg-[#FDFBF7] cursor-pointer' 
-                             : 'bg-[#F5EFE4]/60 text-[#8C857B]'
+                             ? 'bg-[#FFFFFF] hover:bg-[#E9E4DA] cursor-pointer' 
+                             : 'bg-[#E9E4DA]/60 text-[#7A857E]'
                         }`}
                       >
                         {/* Date Header */}
                         <div className="flex items-center justify-between mb-1">
                           <span className={`text-xs font-semibold w-6 h-6 rounded-full flex items-center justify-center tabular-nums ${
                             isToday 
-                              ? 'bg-[#163E2B] text-[#FDFBF7]' 
-                              : cell.isCurrentMonth ? 'text-[#163E2B]' : 'text-[#8C857B]'
+                              ? 'bg-[#1D3B2C] text-[#F7F4EE]' 
+                              : cell.isCurrentMonth ? 'text-[#1D3B2C]' : 'text-[#7A857E]'
                           }`}>
                             {cell.dayNumber}
                           </span>
 
                           {cell.isCurrentMonth && (
-                            <span className="opacity-0 group-hover:opacity-100 text-[10px] text-[#163E2B] font-semibold transition-opacity">
+                            <span className="opacity-0 group-hover:opacity-100 text-[10px] text-[#1D3B2C] font-semibold transition-opacity">
                               + Add
                             </span>
                           )}
@@ -1184,26 +1184,26 @@ export default function ContentCommandCentre() {
                                 className={`p-1.5 rounded-lg border text-left transition-all hover:shadow-xs cursor-pointer ${pillarStyle.bg} ${pillarStyle.border}`}
                               >
                                 <div className="flex items-center justify-between gap-1 mb-0.5">
-                                  <span className="text-[9px] font-mono font-bold text-[#163E2B]">
+                                  <span className="text-[9px] font-mono font-bold text-[#1D3B2C]">
                                     {post.post_id}
                                   </span>
-                                  <span className="text-[9px] font-medium text-[#5C584F]">
+                                  <span className="text-[9px] font-medium text-[#4E5D55]">
                                     {post.post_type}
                                   </span>
                                 </div>
 
-                                <p className="text-[11px] font-semibold text-[#163E2B] line-clamp-1 leading-tight">
+                                <p className="text-[11px] font-semibold text-[#1D3B2C] line-clamp-1 leading-tight">
                                   {post.content_theme || post.product}
                                 </p>
 
                                 {/* Instagram Live Indicator */}
-                                <div className="flex items-center justify-between mt-1 pt-1 border-t border-[#E2D9C8] text-[9px]">
-                                  <span className={`inline-flex items-center gap-1 font-semibold ${isPublished ? 'text-[#163E2B]' : 'text-[#FF6F59]'}`}>
-                                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6F59] shrink-0" />
+                                <div className="flex items-center justify-between mt-1 pt-1 border-t border-[#D4CEC2] text-[9px]">
+                                  <span className={`inline-flex items-center gap-1 font-semibold ${isPublished ? 'text-[#1D3B2C]' : 'text-[#FF4A1C]'}`}>
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF4A1C] shrink-0" />
                                     <span>{post.status}</span>
                                   </span>
                                   {hasIg && (
-                                    <span className="inline-flex items-center gap-0.5 font-semibold text-[#163E2B] tabular-nums">
+                                    <span className="inline-flex items-center gap-0.5 font-semibold text-[#1D3B2C] tabular-nums">
                                       <InstagramIcon size={10} />
                                       <span>{post.likes_count || 0}</span>
                                     </span>
@@ -1224,27 +1224,27 @@ export default function ContentCommandCentre() {
 
           {/* ── VIEW MODE 2: PERFORMANCE TABLE VIEW ── */}
           {viewMode === 'table' && (
-            <div className="bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-2xs overflow-hidden">
+            <div className="bg-[#FFFFFF] border border-[#D4CEC2] rounded-2xl shadow-2xs overflow-hidden">
               {loading ? (
-                <div className="p-16 text-center text-[#5C584F] text-xs font-medium flex flex-col items-center gap-3">
-                  <div className="w-8 h-8 rounded-full border-2 border-[#163E2B]/20 border-t-[#163E2B] animate-spin" />
+                <div className="p-16 text-center text-[#4E5D55] text-xs font-medium flex flex-col items-center gap-3">
+                  <div className="w-8 h-8 rounded-full border-2 border-[#1D3B2C]/20 border-t-[#1D3B2C] animate-spin" />
                   <span>Connecting to content database...</span>
                 </div>
               ) : filteredContent.length === 0 ? (
-                <div className="p-16 text-center text-[#5C584F] text-xs">
+                <div className="p-16 text-center text-[#4E5D55] text-xs">
                   No matching posts found. Click <strong>New Post</strong> or adjust filters.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-[#E2D9C8] text-[11px] font-semibold text-[#5C584F] bg-[#FDFBF7]">
+                      <tr className="border-b border-[#D4CEC2] text-[11px] font-semibold text-[#4E5D55] bg-[#E9E4DA]">
                         <th className="w-10 text-center pl-4 py-3">
                           <input 
                             type="checkbox" 
                             checked={filteredContent.length > 0 && selectedPosts.length === filteredContent.length}
                             onChange={toggleSelectAll}
-                            className="rounded border-[#E2D9C8] text-[#163E2B] focus:ring-[#163E2B] cursor-pointer"
+                            className="rounded border-[#D4CEC2] text-[#1D3B2C] focus:ring-[#1D3B2C] cursor-pointer"
                           />
                         </th>
                         <th className="py-3 px-4">Post / Date</th>
@@ -1255,7 +1255,7 @@ export default function ContentCommandCentre() {
                         <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2D9C8]">
+                    <tbody className="divide-y divide-[#D4CEC2]">
                       {filteredContent.map(item => {
                         const hasIg = !!item.instagram_url;
                         const isSyncing = syncingPostId === (item.id || item.post_id);
@@ -1264,40 +1264,40 @@ export default function ContentCommandCentre() {
                           <tr 
                             key={item.id || item.post_id} 
                             onClick={() => handleOpenEditModal(item)}
-                            className="hover:bg-[#FDFBF7] transition-colors cursor-pointer group"
+                            className="hover:bg-[#E9E4DA] transition-colors cursor-pointer group"
                           >
                             <td className="w-10 text-center pl-4 py-3.5" onClick={e => e.stopPropagation()}>
                               <input 
                                 type="checkbox" 
                                 checked={selectedPosts.includes(item.id)}
                                 onChange={(e) => toggleSelectPost(e, item.id)}
-                                className="rounded border-[#E2D9C8] text-[#163E2B] focus:ring-[#163E2B] cursor-pointer"
+                                className="rounded border-[#D4CEC2] text-[#1D3B2C] focus:ring-[#1D3B2C] cursor-pointer"
                               />
                             </td>
 
                             <td className="py-3.5 px-4">
-                              <span className="font-bold text-[#163E2B] block text-xs group-hover:text-[#163E2B] transition-colors">
+                              <span className="font-bold text-[#1D3B2C] block text-xs group-hover:text-[#1D3B2C] transition-colors">
                                 {item.post_id}
                               </span>
-                              <span className="text-[11px] text-[#5C584F]">
+                              <span className="text-[11px] text-[#4E5D55]">
                                 {item.date ? new Date(item.date).toLocaleDateString('en-IN') : 'Unscheduled'}
                               </span>
                             </td>
 
                             <td className="py-3.5 px-4">
-                              <span className="font-semibold text-[#163E2B] text-xs block mb-0.5">
+                              <span className="font-semibold text-[#1D3B2C] text-xs block mb-0.5">
                                 {item.product || 'General'}
                               </span>
-                              <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F5EFE4] text-[#163E2B]">
+                              <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E9E4DA] text-[#1D3B2C]">
                                 {item.content_pillar}
                               </span>
                             </td>
 
                             <td className="py-3.5 px-4 max-w-xs">
-                              <span className="text-[10px] font-semibold text-[#5C584F] block">
+                              <span className="text-[10px] font-semibold text-[#4E5D55] block">
                                 {item.post_type}
                               </span>
-                              <span className="text-xs text-[#5C584F] line-clamp-1 font-medium">
+                              <span className="text-xs text-[#4E5D55] line-clamp-1 font-medium">
                                 {item.content_theme || 'No theme specified'}
                               </span>
                             </td>
@@ -1310,23 +1310,23 @@ export default function ContentCommandCentre() {
                                     href={item.instagram_url} 
                                     target="_blank" 
                                     rel="noreferrer"
-                                    className="p-1.5 rounded-lg bg-[#FFEBE7] text-[#FF6F59] hover:bg-[#FFEBE7] transition-colors"
+                                    className="p-1.5 rounded-lg bg-[#FFEBE5] text-[#FF4A1C] hover:bg-[#FFEBE5] transition-colors"
                                     title="Open Instagram Post"
                                   >
                                     <InstagramIcon size={13} />
                                   </a>
 
                                   <div className="flex items-center gap-2 text-xs">
-                                    <span className="inline-flex items-center gap-1 font-bold text-[#163E2B]">
-                                      <ThumbsUp size={11} className="text-[#FF6F59]" />
+                                    <span className="inline-flex items-center gap-1 font-bold text-[#1D3B2C]">
+                                      <ThumbsUp size={11} className="text-[#FF4A1C]" />
                                       {item.likes_count || 0}
                                     </span>
-                                    <span className="inline-flex items-center gap-1 text-[#5C584F]">
+                                    <span className="inline-flex items-center gap-1 text-[#4E5D55]">
                                       <MessageCircle size={11} />
                                       {item.comments_count || 0}
                                     </span>
                                     {item.engagement_rate > 0 && (
-                                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FFEBE7] text-[#163E2B]">
+                                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FFEBE5] text-[#1D3B2C]">
                                         {item.engagement_rate}%
                                       </span>
                                     )}
@@ -1336,7 +1336,7 @@ export default function ContentCommandCentre() {
                                     type="button"
                                     onClick={() => handleSyncSinglePost(item)}
                                     disabled={isSyncing}
-                                    className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-[#F5EFE4] transition-colors cursor-pointer"
+                                    className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-[#E9E4DA] transition-colors cursor-pointer"
                                     title="Sync live metrics now"
                                     aria-label="Sync live metrics"
                                   >
@@ -1347,7 +1347,7 @@ export default function ContentCommandCentre() {
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEditModal(item)}
-                                  className="text-[11px] font-bold text-[#163E2B] hover:underline inline-flex items-center gap-1 cursor-pointer"
+                                  className="text-[11px] font-bold text-[#1D3B2C] hover:underline inline-flex items-center gap-1 cursor-pointer"
                                 >
                                   <Plus size={12} className="shrink-0" />
                                   <span>Link Instagram</span>
@@ -1378,10 +1378,10 @@ export default function ContentCommandCentre() {
                                   ]}
                                   controlClassName={`!rounded-full !text-[11px] !font-bold ${
                                     item.status === 'Posted' || item.status === 'Published'
-                                      ? '!bg-[#F5EFE4] !text-[#163E2B] !border-[#163E2B]/20'
+                                      ? '!bg-[#E9E4DA] !text-[#1D3B2C] !border-[#1D3B2C]/20'
                                       : item.status === 'Scheduled'
-                                      ? '!bg-[#FFEBE7] !text-[#FF6F59] !border-[#FF6F59]/35'
-                                      : '!bg-[#F5EFE4] !text-[#5C584F] !border-[#E2D9C8]'
+                                      ? '!bg-[#FFEBE5] !text-[#FF4A1C] !border-[#FF4A1C]/35'
+                                      : '!bg-[#E9E4DA] !text-[#4E5D55] !border-[#D4CEC2]'
                                   }`}
                                 />
                               </div>
@@ -1393,14 +1393,14 @@ export default function ContentCommandCentre() {
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEditModal(item)}
-                                  className="h-7 px-2.5 inline-flex items-center justify-center rounded-lg text-xs font-bold text-[#163E2B] hover:bg-[#F5EFE4] transition-colors cursor-pointer"
+                                  className="h-7 px-2.5 inline-flex items-center justify-center rounded-lg text-xs font-bold text-[#1D3B2C] hover:bg-[#E9E4DA] transition-colors cursor-pointer"
                                 >
                                   Edit
                                 </button>
                                 <button
                                   type="button"
                                   onClick={(e) => handleDeletePost(e, item.id)}
-                                  className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-[#FFEBE7] transition-colors cursor-pointer"
+                                  className="w-7 h-7 inline-flex items-center justify-center rounded-lg hover:bg-[#FFEBE5] transition-colors cursor-pointer"
                                   title="Delete Post"
                                   aria-label="Delete post"
                                 >
@@ -1417,13 +1417,13 @@ export default function ContentCommandCentre() {
               )}
 
               {/* Table Footer */}
-              <div className="p-3.5 border-t border-[#E2D9C8] flex flex-wrap items-center justify-between text-xs text-[#5C584F]">
+              <div className="p-3.5 border-t border-[#D4CEC2] flex flex-wrap items-center justify-between text-xs text-[#4E5D55]">
                 <span>Showing {filteredContent.length} of {content.length} scheduled assets</span>
                 {selectedPosts.length > 0 && (
                   <button
                     type="button"
                     onClick={handleBulkDelete}
-                    className="px-3 py-1 rounded-lg bg-[#FFEBE7] text-[#FF6F59] font-bold text-xs hover:bg-[#FFEBE7] transition-colors"
+                    className="px-3 py-1 rounded-lg bg-[#FFEBE5] text-[#FF4A1C] font-bold text-xs hover:bg-[#FFEBE5] transition-colors"
                   >
                     Delete {selectedPosts.length} selected
                   </button>
@@ -1438,8 +1438,8 @@ export default function ContentCommandCentre() {
         <div className="space-y-8">
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <span className="w-2 h-2 rounded-full bg-[#FF6F59]" />
-              <h3 className="text-base font-serif text-[#163E2B]">National &amp; Cultural Observances</h3>
+              <span className="w-2 h-2 rounded-full bg-[#FF4A1C]" />
+              <h3 className="text-base font-serif text-[#1D3B2C]">National &amp; Cultural Observances</h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {moments.filter(m => ['Republic Day', 'Holi', 'Independence Day', 'Gandhi Jayanti', 'Dussehra', 'Diwali'].includes(m.moment)).map(m => {
@@ -1447,27 +1447,27 @@ export default function ContentCommandCentre() {
                 const isPassed = daysAway < 0;
 
                 return (
-                  <div key={m.moment} className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs flex flex-col justify-between hover:border-[#E2D9C8] transition-all">
+                  <div key={m.moment} className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs flex flex-col justify-between hover:border-[#D4CEC2] transition-all">
                     <div>
                       <div className="flex justify-between items-start mb-3">
                         <div>
-                          <h4 className="font-serif font-bold text-sm text-[#163E2B] mb-0.5">{m.moment}</h4>
-                          <span className="text-xs text-[#5C584F] font-normal">{m.date ? new Date(m.date).toLocaleDateString('en-IN') : ''}</span>
+                          <h4 className="font-serif font-bold text-sm text-[#1D3B2C] mb-0.5">{m.moment}</h4>
+                          <span className="text-xs text-[#4E5D55] font-normal">{m.date ? new Date(m.date).toLocaleDateString('en-IN') : ''}</span>
                         </div>
                         <div className="text-right">
-                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isPassed ? 'bg-[#F5EFE4] text-[#5C584F]' : 'bg-[#F5EFE4] text-[#163E2B]'}`}>
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isPassed ? 'bg-[#E9E4DA] text-[#4E5D55]' : 'bg-[#E9E4DA] text-[#1D3B2C]'}`}>
                             {isPassed ? 'Passed' : `${daysAway}d away`}
                           </span>
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8] text-xs text-[#5C584F] leading-relaxed italic mb-3">
-                        <strong className="text-[#163E2B] font-semibold not-italic">Creative Angle:</strong> {m.creative_angle}
+                      <div className="p-3 rounded-xl bg-[#E9E4DA] border border-[#D4CEC2] text-xs text-[#4E5D55] leading-relaxed italic mb-3">
+                        <strong className="text-[#1D3B2C] font-semibold not-italic">Creative Angle:</strong> {m.creative_angle}
                       </div>
                     </div>
 
                     {m.lead_product && (
-                      <span className="text-[10px] font-medium text-[#163E2B] bg-[#F5EFE4] px-2.5 py-0.5 rounded-full w-fit">
+                      <span className="text-[10px] font-medium text-[#1D3B2C] bg-[#E9E4DA] px-2.5 py-0.5 rounded-full w-fit">
                         {m.lead_product}
                       </span>
                     )}
@@ -1479,8 +1479,8 @@ export default function ContentCommandCentre() {
 
           <div>
             <div className="flex items-center gap-2 mb-4">
-              <span className="w-2 h-2 rounded-full bg-[#FF6F59]" />
-              <h3 className="text-base font-serif text-[#163E2B]">Global Travel &amp; Mountain Observances</h3>
+              <span className="w-2 h-2 rounded-full bg-[#FF4A1C]" />
+              <h3 className="text-base font-serif text-[#1D3B2C]">Global Travel &amp; Mountain Observances</h3>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {moments.filter(m => ['World Heritage Day', 'Earth Day', 'World Environment Day', 'International Yoga Day', 'World Tourism Day', 'International Mountain Day'].includes(m.moment)).map(m => {
@@ -1488,27 +1488,27 @@ export default function ContentCommandCentre() {
                 const isPassed = daysAway < 0;
 
                 return (
-                  <div key={m.moment} className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs flex flex-col justify-between hover:border-[#E2D9C8] transition-all">
+                  <div key={m.moment} className="p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs flex flex-col justify-between hover:border-[#D4CEC2] transition-all">
                     <div>
                       <div className="flex justify-between items-start mb-3">
                         <div>
-                          <h4 className="font-serif font-bold text-sm text-[#163E2B] mb-0.5">{m.moment}</h4>
-                          <span className="text-xs text-[#5C584F] font-normal">{m.date ? new Date(m.date).toLocaleDateString('en-IN') : ''}</span>
+                          <h4 className="font-serif font-bold text-sm text-[#1D3B2C] mb-0.5">{m.moment}</h4>
+                          <span className="text-xs text-[#4E5D55] font-normal">{m.date ? new Date(m.date).toLocaleDateString('en-IN') : ''}</span>
                         </div>
                         <div className="text-right">
-                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isPassed ? 'bg-[#F5EFE4] text-[#5C584F]' : 'bg-[#F5EFE4] text-[#163E2B]'}`}>
+                          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isPassed ? 'bg-[#E9E4DA] text-[#4E5D55]' : 'bg-[#E9E4DA] text-[#1D3B2C]'}`}>
                             {isPassed ? 'Passed' : `${daysAway}d away`}
                           </span>
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8] text-xs text-[#5C584F] leading-relaxed italic mb-3">
-                        <strong className="text-[#163E2B] font-semibold not-italic">Creative Angle:</strong> {m.creative_angle}
+                      <div className="p-3 rounded-xl bg-[#E9E4DA] border border-[#D4CEC2] text-xs text-[#4E5D55] leading-relaxed italic mb-3">
+                        <strong className="text-[#1D3B2C] font-semibold not-italic">Creative Angle:</strong> {m.creative_angle}
                       </div>
                     </div>
 
                     {m.lead_product && (
-                      <span className="text-[10px] font-medium text-[#163E2B] bg-[#F5EFE4] px-2.5 py-0.5 rounded-full w-fit">
+                      <span className="text-[10px] font-medium text-[#1D3B2C] bg-[#E9E4DA] px-2.5 py-0.5 rounded-full w-fit">
                         {m.lead_product}
                       </span>
                     )}
@@ -1522,7 +1522,7 @@ export default function ContentCommandCentre() {
         /* ── VIEW 4: EMAIL CAMPAIGNS & AUDIENCE STUDIO ── */
         <div className="space-y-4">
           {/* Segmentation, Search & Launch Bar */}
-          <div className="p-4 bg-[#FFFFFF] border border-[#E2D9C8] rounded-2xl shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="p-4 bg-[#FFFFFF] border border-[#D4CEC2] rounded-2xl shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               {[
                 { key: 'ALL', label: 'All Travelers', count: customers.length },
@@ -1536,13 +1536,13 @@ export default function ContentCommandCentre() {
                   onClick={() => setCampaignSegment(seg.key)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
                     campaignSegment === seg.key
-                      ? 'bg-[#163E2B] text-[#FDFBF7] shadow-xs'
-                      : 'bg-[#F5EFE4] text-[#5C584F] hover:text-[#163E2B]'
+                      ? 'bg-[#1D3B2C] text-[#F7F4EE] shadow-xs'
+                      : 'bg-[#E9E4DA] text-[#4E5D55] hover:text-[#1D3B2C]'
                   }`}
                 >
                   <span>{seg.label}</span>
                   <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                    campaignSegment === seg.key ? 'bg-[#FFFFFF]/20 text-[#FDFBF7]' : 'bg-[#FFFFFF] text-[#5C584F]'
+                    campaignSegment === seg.key ? 'bg-[#FFFFFF]/20 text-[#F7F4EE]' : 'bg-[#FFFFFF] text-[#4E5D55]'
                   }`}>
                     {seg.count}
                   </span>
@@ -1558,14 +1558,14 @@ export default function ContentCommandCentre() {
                   value={campaignSearch}
                   onChange={e => setCampaignSearch(e.target.value)}
                   placeholder="Search audience, email, route..."
-                  className="pl-9 pr-3 py-2 rounded-xl border border-[#E2D9C8] bg-[#FDFBF7] text-xs text-[#163E2B] placeholder:text-[#8C857B] outline-none focus:border-[#163E2B] w-full sm:w-56"
+                  className="pl-9 pr-3 py-2 rounded-xl border border-[#D4CEC2] bg-[#E9E4DA] text-xs text-[#1D3B2C] placeholder:text-[#7A857E] outline-none focus:border-[#1D3B2C] w-full sm:w-56"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={toggleSelectAllEmailable}
-                className="px-3 py-2 rounded-xl bg-[#F5EFE4] hover:bg-[#E2D9C8]/50 border border-[#E2D9C8] text-xs font-semibold text-[#163E2B] transition-colors cursor-pointer"
+                className="px-3 py-2 rounded-xl bg-[#E9E4DA] hover:bg-[#D4CEC2]/50 border border-[#D4CEC2] text-xs font-semibold text-[#1D3B2C] transition-colors cursor-pointer"
               >
                 {emailableAudience.length > 0 && emailableAudience.every(c => selectedAudienceIds.includes(c.id))
                   ? 'Deselect visible'
@@ -1576,7 +1576,7 @@ export default function ContentCommandCentre() {
                 <button
                   type="button"
                   onClick={() => setSelectedAudienceIds([])}
-                  className="px-3 py-2 rounded-xl text-xs font-semibold text-[#FF6F59] bg-[#FFEBE7] border border-[#FF6F59]/30 cursor-pointer"
+                  className="px-3 py-2 rounded-xl text-xs font-semibold text-[#FF4A1C] bg-[#FFEBE5] border border-[#FF4A1C]/30 cursor-pointer"
                 >
                   Clear ({selectedAudienceIds.length})
                 </button>
@@ -1585,16 +1585,16 @@ export default function ContentCommandCentre() {
           </div>
 
           {/* Hostinger Reply Monitoring & Dispatch Status Banner */}
-          <div className="p-4 rounded-2xl bg-[#F5EFE4] border border-[#E2D9C8] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-[#E9E4DA] border border-[#D4CEC2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#FFFFFF] border border-[#D4CEC2] flex items-center justify-center shrink-0">
                 <Mail size={17} />
               </div>
               <div>
-                <h3 className="text-sm font-serif font-bold text-[#163E2B]">
+                <h3 className="text-sm font-serif font-bold text-[#1D3B2C]">
                   Hostinger SMTP Custom HTML Campaign Engine
                 </h3>
-                <p className="text-xs text-[#5C584F] mt-0.5">
+                <p className="text-xs text-[#4E5D55] mt-0.5">
                   {selectedAudienceIds.length > 0
                     ? `${selectedAudienceIds.length} traveler${selectedAudienceIds.length === 1 ? '' : 's'} manually targeted for this campaign batch.`
                     : `No individual rows checked — launching the studio targets all ${emailableAudience.length} emailable travelers in the active filter.`}
@@ -1613,9 +1613,9 @@ export default function ContentCommandCentre() {
           </div>
 
           {/* Clean Audience Directory (Mobile Cards + Desktop Table) */}
-          <div className="rounded-2xl bg-[#FFFFFF] border border-[#E2D9C8] shadow-2xs overflow-hidden">
+          <div className="rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs overflow-hidden">
             {/* Mobile Selectable Audience Cards (<640px) */}
-            <div className="sm:hidden divide-y divide-[#E2D9C8]/70">
+            <div className="sm:hidden divide-y divide-[#D4CEC2]/70">
               {filteredCampaignAudience.length > 0 ? (
                 filteredCampaignAudience.map((c) => {
                   const hasEmail = Boolean(c.email && c.email.trim());
@@ -1628,7 +1628,7 @@ export default function ContentCommandCentre() {
                     <div
                       key={c.id}
                       onClick={() => hasEmail && toggleAudienceSelect(c.id)}
-                      className={`p-3.5 flex items-start gap-3 transition-colors ${hasEmail ? 'cursor-pointer active:bg-[#F5EFE4]/70' : 'opacity-60'} ${isSelected ? 'bg-[#F5EFE4]/70' : ''}`}
+                      className={`p-3.5 flex items-start gap-3 transition-colors ${hasEmail ? 'cursor-pointer active:bg-[#E9E4DA]/70' : 'opacity-60'} ${isSelected ? 'bg-[#E9E4DA]/70' : ''}`}
                     >
                       <div className="pt-0.5 shrink-0" onClick={e => e.stopPropagation()}>
                         <input
@@ -1637,29 +1637,29 @@ export default function ContentCommandCentre() {
                           checked={isSelected}
                           onChange={() => toggleAudienceSelect(c.id)}
                           aria-label={`Select ${c.name}`}
-                          className="w-5 h-5 accent-[#163E2B] rounded cursor-pointer disabled:cursor-not-allowed"
+                          className="w-5 h-5 accent-[#1D3B2C] rounded cursor-pointer disabled:cursor-not-allowed"
                         />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <span className="font-bold text-xs text-[#163E2B] truncate">{c.name || 'Unnamed Traveler'}</span>
+                          <span className="font-bold text-xs text-[#1D3B2C] truncate">{c.name || 'Unnamed Traveler'}</span>
                           <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${
                             isConfirmed
-                              ? 'bg-[#FFEBE7] text-[#FF6F59] border-[#FF6F59]/30'
-                              : 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
+                              ? 'bg-[#FFEBE5] text-[#FF4A1C] border-[#FF4A1C]/30'
+                              : 'bg-[#E9E4DA] text-[#4E5D55] border-[#D4CEC2]'
                           }`}>
-                            <span className={`w-1.5 h-1.5 rounded-full ${isConfirmed ? 'bg-[#FF6F59]' : 'bg-[#8C857B]'}`} />
+                            <span className={`w-1.5 h-1.5 rounded-full ${isConfirmed ? 'bg-[#FF4A1C]' : 'bg-[#7A857E]'}`} />
                             {c.status || 'Enquiry'}
                           </span>
                         </div>
                         <div className="mt-1 truncate">
                           {hasEmail ? (
-                            <span className="font-mono text-[11px] text-[#5C584F]">{c.email}</span>
+                            <span className="font-mono text-[11px] text-[#4E5D55]">{c.email}</span>
                           ) : (
-                            <span className="text-[11px] italic text-[#8C857B]">No email on file</span>
+                            <span className="text-[11px] italic text-[#7A857E]">No email on file</span>
                           )}
                         </div>
-                        <div className="text-[10px] text-[#8C857B] mt-1 truncate">
+                        <div className="text-[10px] text-[#7A857E] mt-1 truncate">
                           {tripName}{c.travel_date ? ` · ${c.travel_date}` : ''}
                         </div>
                       </div>
@@ -1667,7 +1667,7 @@ export default function ContentCommandCentre() {
                   );
                 })
               ) : (
-                <div className="py-10 px-4 text-center text-xs text-[#8C857B]">
+                <div className="py-10 px-4 text-center text-xs text-[#7A857E]">
                   No travelers match the current campaign segment or search filter.
                 </div>
               )}
@@ -1676,14 +1676,14 @@ export default function ContentCommandCentre() {
             <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#E2D9C8] bg-[#FDFBF7] text-[11px] font-semibold text-[#5C584F]">
+                  <tr className="border-b border-[#D4CEC2] bg-[#E9E4DA] text-[11px] font-semibold text-[#4E5D55]">
                     <th className="py-3 pl-4 pr-2 w-10">
                       <input
                         type="checkbox"
                         checked={emailableAudience.length > 0 && emailableAudience.every(c => selectedAudienceIds.includes(c.id))}
                         onChange={toggleSelectAllEmailable}
                         aria-label="Select all emailable travelers"
-                        className="w-4 h-4 accent-[#163E2B] rounded cursor-pointer"
+                        className="w-4 h-4 accent-[#1D3B2C] rounded cursor-pointer"
                       />
                     </th>
                     <th className="py-3 px-3">Traveler</th>
@@ -1692,7 +1692,7 @@ export default function ContentCommandCentre() {
                     <th className="py-3 px-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2D9C8]/70">
+                <tbody className="divide-y divide-[#D4CEC2]/70">
                   {filteredCampaignAudience.length > 0 ? (
                     filteredCampaignAudience.map((c) => {
                       const hasEmail = Boolean(c.email && c.email.trim());
@@ -1705,7 +1705,7 @@ export default function ContentCommandCentre() {
                         <tr
                           key={c.id}
                           onClick={() => hasEmail && toggleAudienceSelect(c.id)}
-                          className={`transition-colors ${hasEmail ? 'cursor-pointer hover:bg-[#FDFBF7]' : 'opacity-60'} ${isSelected ? 'bg-[#F5EFE4]/70' : ''}`}
+                          className={`transition-colors ${hasEmail ? 'cursor-pointer hover:bg-[#E9E4DA]' : 'opacity-60'} ${isSelected ? 'bg-[#E9E4DA]/70' : ''}`}
                         >
                           <td className="py-3 pl-4 pr-2" onClick={e => e.stopPropagation()}>
                             <input
@@ -1714,33 +1714,33 @@ export default function ContentCommandCentre() {
                               checked={isSelected}
                               onChange={() => toggleAudienceSelect(c.id)}
                               aria-label={`Select ${c.name}`}
-                              className="w-4 h-4 accent-[#163E2B] rounded cursor-pointer disabled:cursor-not-allowed"
+                              className="w-4 h-4 accent-[#1D3B2C] rounded cursor-pointer disabled:cursor-not-allowed"
                             />
                           </td>
                           <td className="py-3 px-3">
-                            <div className="font-semibold text-[#163E2B]">{c.name || 'Unnamed Traveler'}</div>
-                            {c.phone && <div className="text-[11px] text-[#8C857B] font-mono">{c.phone}</div>}
+                            <div className="font-semibold text-[#1D3B2C]">{c.name || 'Unnamed Traveler'}</div>
+                            {c.phone && <div className="text-[11px] text-[#7A857E] font-mono">{c.phone}</div>}
                           </td>
                           <td className="py-3 px-3">
                             {hasEmail ? (
-                              <span className="font-mono text-[11px] text-[#5C584F]">{c.email}</span>
+                              <span className="font-mono text-[11px] text-[#4E5D55]">{c.email}</span>
                             ) : (
-                              <span className="text-[11px] italic text-[#8C857B]">No email on file</span>
+                              <span className="text-[11px] italic text-[#7A857E]">No email on file</span>
                             )}
                           </td>
-                          <td className="py-3 px-3 hidden md:table-cell text-[#5C584F]">
+                          <td className="py-3 px-3 hidden md:table-cell text-[#4E5D55]">
                             <div>{tripName}</div>
                             {c.travel_date && (
-                              <div className="text-[10px] text-[#8C857B] font-mono">{c.travel_date}</div>
+                              <div className="text-[10px] text-[#7A857E] font-mono">{c.travel_date}</div>
                             )}
                           </td>
                           <td className="py-3 px-3">
                             <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
                               isConfirmed
-                                ? 'bg-[#FFEBE7] text-[#FF6F59] border-[#FF6F59]/30'
-                                : 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
+                                ? 'bg-[#FFEBE5] text-[#FF4A1C] border-[#FF4A1C]/30'
+                                : 'bg-[#E9E4DA] text-[#4E5D55] border-[#D4CEC2]'
                             }`}>
-                              <span className={`w-1.5 h-1.5 rounded-full ${isConfirmed ? 'bg-[#FF6F59]' : 'bg-[#8C857B]'}`} />
+                              <span className={`w-1.5 h-1.5 rounded-full ${isConfirmed ? 'bg-[#FF4A1C]' : 'bg-[#7A857E]'}`} />
                               {c.status || 'Enquiry'}
                             </span>
                           </td>
@@ -1749,7 +1749,7 @@ export default function ContentCommandCentre() {
                     })
                   ) : (
                     <tr>
-                      <td colSpan={5} className="py-10 text-center text-xs text-[#8C857B]">
+                      <td colSpan={5} className="py-10 text-center text-xs text-[#7A857E]">
                         No travelers match the current campaign segment or search filter.
                       </td>
                     </tr>
@@ -1763,16 +1763,16 @@ export default function ContentCommandCentre() {
 
       {/* ── 6. INTERACTIVE POST CREATOR / EDITOR MODAL ── */}
       {isPostModalOpen && createPortal(
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#163E2B]/40 backdrop-blur-xs animate-backdrop-fade">
-          <div className="bg-[#FFFFFF] rounded-t-2xl sm:rounded-2xl max-w-xl w-full max-h-[92vh] sm:max-h-[90vh] shadow-2xl flex flex-col overflow-hidden border border-[#E2D9C8] animate-modal-sheet sm:animate-modal-desktop">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#1D3B2C]/40 backdrop-blur-xs animate-backdrop-fade">
+          <div className="bg-[#FFFFFF] rounded-t-2xl sm:rounded-2xl max-w-xl w-full max-h-[92vh] sm:max-h-[90vh] shadow-2xl flex flex-col overflow-hidden border border-[#D4CEC2] animate-modal-sheet sm:animate-modal-desktop">
             
             {/* Modal Header */}
-            <div className="px-6 py-4 border-b border-[#E2D9C8] flex items-center justify-between bg-[#FDFBF7]">
+            <div className="px-6 py-4 border-b border-[#D4CEC2] flex items-center justify-between bg-[#E9E4DA]">
               <div>
-                <h3 className="text-lg font-serif font-semibold text-[#163E2B]">
+                <h3 className="text-lg font-serif font-semibold text-[#1D3B2C]">
                   {editingPost ? `Edit post · ${postFormData.post_id}` : 'Create editorial post'}
                 </h3>
-                <p className="text-xs text-[#5C584F]">
+                <p className="text-xs text-[#4E5D55]">
                   Configure content strategy, creative brief, and live Instagram engagement tracking.
                 </p>
               </div>
@@ -1792,7 +1792,7 @@ export default function ContentCommandCentre() {
               {/* Row 1: Post ID & Date */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                     Post ID *
                   </label>
                   <input
@@ -1801,18 +1801,18 @@ export default function ContentCommandCentre() {
                     value={postFormData.post_id}
                     onChange={e => setPostFormData({ ...postFormData, post_id: e.target.value })}
                     placeholder="OLX-045"
-                    className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] font-semibold font-mono text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] font-semibold font-mono text-[#1D3B2C] outline-none focus:border-[#1D3B2C]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                     Scheduled date
                   </label>
                   <input
                     type="date"
                     value={postFormData.date}
                     onChange={e => setPostFormData({ ...postFormData, date: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] font-semibold text-[#163E2B] outline-none focus:border-[#163E2B]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] font-semibold text-[#1D3B2C] outline-none focus:border-[#1D3B2C]"
                   />
                 </div>
               </div>
@@ -1820,7 +1820,7 @@ export default function ContentCommandCentre() {
               {/* Row 2: Linked Expedition & Content Pillar */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                     Linked expedition
                   </label>
                   <OlixoraSelect
@@ -1836,7 +1836,7 @@ export default function ContentCommandCentre() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                     Content pillar
                   </label>
                   <OlixoraSelect
@@ -1858,7 +1858,7 @@ export default function ContentCommandCentre() {
               {/* Row 3: Format & Status */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                     Post type / format
                   </label>
                   <OlixoraSelect
@@ -1875,7 +1875,7 @@ export default function ContentCommandCentre() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                  <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                     Editorial status
                   </label>
                   <OlixoraSelect
@@ -1895,7 +1895,7 @@ export default function ContentCommandCentre() {
 
               {/* Theme & Hook */}
               <div>
-                <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                   Creative theme / hook
                 </label>
                 <input
@@ -1903,13 +1903,13 @@ export default function ContentCommandCentre() {
                   value={postFormData.content_theme}
                   onChange={e => setPostFormData({ ...postFormData, content_theme: e.target.value })}
                   placeholder="e.g. Kedarkantha Summit Ridge: What the first sunrise actually feels like"
-                  className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] text-xs text-[#1D3B2C] outline-none focus:border-[#1D3B2C]"
                 />
               </div>
 
               {/* Visual Ideation Brief */}
               <div>
-                <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                   Visual brief &amp; execution notes
                 </label>
                 <textarea
@@ -1917,19 +1917,19 @@ export default function ContentCommandCentre() {
                   value={postFormData.visual_brief}
                   onChange={e => setPostFormData({ ...postFormData, visual_brief: e.target.value })}
                   placeholder="Cinematic drone push-in from base camp towards summit ridge. Natural audio cut with snow crunch..."
-                  className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] text-xs text-[#163E2B] outline-none focus:border-[#163E2B]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] text-xs text-[#1D3B2C] outline-none focus:border-[#1D3B2C]"
                 />
               </div>
 
               {/* ── INSTAGRAM SOCIAL TRACKER SECTION ── */}
-              <div className="p-4 rounded-xl bg-[#F5EFE4] border border-[#163E2B]/20 space-y-3">
+              <div className="p-4 rounded-xl bg-[#E9E4DA] border border-[#1D3B2C]/20 space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#163E2B]">
-                    <InstagramIcon size={14} className="text-[#FF6F59]" />
+                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#1D3B2C]">
+                    <InstagramIcon size={14} className="text-[#FF4A1C]" />
                     <span>Instagram Live Tracker</span>
                   </div>
                   {postFormData.last_synced_at && (
-                    <span className="text-[10px] text-[#5C584F]">
+                    <span className="text-[10px] text-[#4E5D55]">
                       Synced: {new Date(postFormData.last_synced_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   )}
@@ -1942,13 +1942,13 @@ export default function ContentCommandCentre() {
                     value={postFormData.instagram_url}
                     onChange={e => setPostFormData({ ...postFormData, instagram_url: e.target.value })}
                     placeholder="https://www.instagram.com/reel/C8xyz123..."
-                    className="flex-1 px-3 py-1.5 rounded-lg border border-[#E2D9C8] text-xs bg-[#FFFFFF] outline-none focus:border-[#163E2B]"
+                    className="flex-1 px-3 py-1.5 rounded-lg border border-[#D4CEC2] text-xs bg-[#FFFFFF] outline-none focus:border-[#1D3B2C]"
                   />
                   <button
                     type="button"
                     onClick={handleModalSyncIg}
                     disabled={isSyncingModalIg || !postFormData.instagram_url}
-                    className="px-3 py-1.5 rounded-lg bg-[#FFFFFF] border border-[#163E2B]/30 hover:bg-[#F5EFE4] text-[#163E2B] font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-40"
+                    className="px-3 py-1.5 rounded-lg bg-[#FFFFFF] border border-[#1D3B2C]/30 hover:bg-[#E9E4DA] text-[#1D3B2C] font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-40"
                   >
                     <RefreshCw size={12} className={isSyncingModalIg ? "animate-spin" : ""} />
                     <span>{isSyncingModalIg ? "Polling..." : "Sync Live"}</span>
@@ -1958,62 +1958,62 @@ export default function ContentCommandCentre() {
                 {/* Metrics Breakdown Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#5C584F] mb-0.5">Likes</label>
+                    <label className="block text-[10px] font-semibold text-[#4E5D55] mb-0.5">Likes</label>
                     <input
                       type="number"
                       min="0"
                       value={postFormData.likes_count}
                       onChange={e => setPostFormData({ ...postFormData, likes_count: Number(e.target.value) || 0 })}
-                      className="w-full px-2 py-1 rounded-lg border border-[#E2D9C8] bg-[#FFFFFF] text-xs font-semibold tabular-nums text-[#163E2B]"
+                      className="w-full px-2 py-1 rounded-lg border border-[#D4CEC2] bg-[#FFFFFF] text-xs font-semibold tabular-nums text-[#1D3B2C]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#5C584F] mb-0.5">Comments</label>
+                    <label className="block text-[10px] font-semibold text-[#4E5D55] mb-0.5">Comments</label>
                     <input
                       type="number"
                       min="0"
                       value={postFormData.comments_count}
                       onChange={e => setPostFormData({ ...postFormData, comments_count: Number(e.target.value) || 0 })}
-                      className="w-full px-2 py-1 rounded-lg border border-[#E2D9C8] bg-[#FFFFFF] text-xs font-semibold tabular-nums text-[#163E2B]"
+                      className="w-full px-2 py-1 rounded-lg border border-[#D4CEC2] bg-[#FFFFFF] text-xs font-semibold tabular-nums text-[#1D3B2C]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#5C584F] mb-0.5">Shares</label>
+                    <label className="block text-[10px] font-semibold text-[#4E5D55] mb-0.5">Shares</label>
                     <input
                       type="number"
                       min="0"
                       value={postFormData.shares_count}
                       onChange={e => setPostFormData({ ...postFormData, shares_count: Number(e.target.value) || 0 })}
-                      className="w-full px-2 py-1 rounded-lg border border-[#E2D9C8] bg-[#FFFFFF] text-xs font-semibold tabular-nums text-[#163E2B]"
+                      className="w-full px-2 py-1 rounded-lg border border-[#D4CEC2] bg-[#FFFFFF] text-xs font-semibold tabular-nums text-[#1D3B2C]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-semibold text-[#5C584F] mb-0.5">Views</label>
+                    <label className="block text-[10px] font-semibold text-[#4E5D55] mb-0.5">Views</label>
                     <input
                       type="number"
                       min="0"
                       value={postFormData.views_count}
                       onChange={e => setPostFormData({ ...postFormData, views_count: Number(e.target.value) || 0 })}
-                      className="w-full px-2 py-1 rounded-lg border border-[#E2D9C8] bg-[#FFFFFF] text-xs font-semibold tabular-nums text-[#163E2B]"
+                      className="w-full px-2 py-1 rounded-lg border border-[#D4CEC2] bg-[#FFFFFF] text-xs font-semibold tabular-nums text-[#1D3B2C]"
                     />
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-1 text-[11px] text-[#5C584F]">
+                <div className="flex items-center justify-between pt-1 text-[11px] text-[#4E5D55]">
                   <span>Calculated Engagement:</span>
-                  <span className="font-extrabold text-[#163E2B]">
+                  <span className="font-extrabold text-[#1D3B2C]">
                     {calculateEngagementRate(postFormData.likes_count, postFormData.comments_count, postFormData.shares_count, postFormData.views_count)}%
                   </span>
                 </div>
               </div>
 
               {/* Modal Footer Actions */}
-              <div className="flex items-center justify-between pt-4 border-t border-[#E2D9C8]">
+              <div className="flex items-center justify-between pt-4 border-t border-[#D4CEC2]">
                 {editingPost ? (
                   <button
                     type="button"
                     onClick={(e) => handleDeletePost(e, editingPost.id)}
-                    className="text-xs text-[#FF6F59] hover:text-[#FF6F59] font-bold"
+                    className="text-xs text-[#FF4A1C] hover:text-[#FF4A1C] font-bold"
                   >
                     Delete Post
                   </button>
@@ -2023,14 +2023,14 @@ export default function ContentCommandCentre() {
                   <button
                     type="button"
                     onClick={() => setIsPostModalOpen(false)}
-                    className="px-4 py-2 rounded-xl border border-[#E2D9C8] text-xs font-semibold text-[#5C584F] hover:bg-[#FDFBF7] transition-colors cursor-pointer"
+                    className="px-4 py-2 rounded-xl border border-[#D4CEC2] text-xs font-semibold text-[#4E5D55] hover:bg-[#E9E4DA] transition-colors cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSavingPost}
-                    className="px-5 py-2 rounded-xl bg-[#163E2B] hover:bg-[#163E2B] text-[#FDFBF7] text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-50"
+                    className="px-5 py-2 rounded-xl bg-[#1D3B2C] hover:bg-[#1D3B2C] text-[#F7F4EE] text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-50"
                   >
                     <Check size={14} />
                     <span>{isSavingPost ? "Saving..." : (editingPost ? "Update Post" : "Create Post")}</span>

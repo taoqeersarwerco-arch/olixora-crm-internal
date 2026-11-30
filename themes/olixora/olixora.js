@@ -92,8 +92,8 @@ export const olixoraTheme = {
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
-    "--font-family-heading": "Figtree, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+    "--font-family-body": "-apple-system, BlinkMacSystemFont, Inter, sans-serif",
+    "--font-family-heading": "-apple-system, BlinkMacSystemFont, Inter, sans-serif",
     "--font-family-code": "ui-monospace, \"SF Mono\", Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
@@ -119,8 +119,8 @@ export const olixoraTheme = {
     "--color-background-card": "light-dark(#ffffff, #1b1b1b)",
     "--color-background-popover": "light-dark(#ffffff, #1b1b1b)",
     "--color-background-muted": "light-dark(#f1f1f1, #1b1b1b)",
-    "--color-accent": "light-dark(#163e2b, #7ebb9a)",
-    "--color-accent-muted": "light-dark(#b3e1c7, #0d5437)",
+    "--color-accent": "light-dark(#1d3b2c, #80bb9b)",
+    "--color-accent-muted": "light-dark(#b3e1c8, #105438)",
     "--color-neutral": "light-dark(#0000000F, #ffffff1A)",
     "--color-overlay": "light-dark(#00000080, #000000CC)",
     "--color-overlay-hover": "light-dark(#0000000D, #ffffff0D)",
@@ -128,7 +128,7 @@ export const olixoraTheme = {
     "--color-text-primary": "light-dark(#000000, #ffffff)",
     "--color-text-secondary": "light-dark(#474747, #9e9e9e)",
     "--color-text-disabled": "light-dark(#919191, #525252)",
-    "--color-text-accent": "light-dark(#163e2b, #a5d3b9)",
+    "--color-text-accent": "light-dark(#1d3b2c, #a6d3ba)",
     "--color-on-dark": "#ffffff",
     "--color-on-light": "#111111",
     "--color-on-accent": "light-dark(#ffffff, #000000)",
@@ -146,7 +146,7 @@ export const olixoraTheme = {
     "--color-on-success-muted": "light-dark(#00490b, #90ca90)",
     "--color-on-warning-muted": "light-dark(#4b3900, #eec448)",
     "--color-on-error-muted": "light-dark(#76000c, #ffaea7)",
-    "--color-icon-accent": "light-dark(#163e2b, #a5d3b9)",
+    "--color-icon-accent": "light-dark(#1d3b2c, #a6d3ba)",
     "--color-icon-primary": "light-dark(#000000, #ffffff)",
     "--color-icon-secondary": "light-dark(#6a6a6a, #9e9e9e)",
     "--color-icon-disabled": "light-dark(#919191, #525252)",
@@ -156,8 +156,8 @@ export const olixoraTheme = {
     "--color-success-muted": "light-dark(#bce0bb, #90ca903D)",
     "--color-error-muted": "light-dark(#ffc4be, #ff98903D)",
     "--color-warning-muted": "light-dark(#fae19e, #e2b6233D)",
-    "--color-border": "light-dark(#e2d9c8, #ffffff1A)",
-    "--color-border-emphasized": "light-dark(#d4d4d4, #525252)",
+    "--color-border": "light-dark(#D4CEC2, #ffffff1A)",
+    "--color-border-emphasized": "light-dark(#d4cec2, #525252)",
     "--color-skeleton": "light-dark(#d4d4d4, #525252)",
     "--color-shadow": "light-dark(#0000001A, #0000004D)",
     "--color-tint-hover": "light-dark(#000000, #ffffff)",
@@ -216,7 +216,7 @@ export const olixoraTheme = {
     "--shadow-inset-success": "inset 0px 0px 0px 2px #2f7d334D",
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
-    "--focus-outline-color": "light-dark(#163e2b, #7ebb9a)"
+    "--focus-outline-color": "light-dark(#1d3b2c, #80bb9b)"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"
@@ -349,7 +349,7 @@ export const olixoraTheme = {
       "variant:secondary": {
         "@light": {
           "backgroundColor": "#ffffff",
-          "borderColor": "#e2d9c8"
+          "borderColor": "#D4CEC2"
         }
       },
       "variant:primary": {
@@ -483,7 +483,7 @@ export const olixoraTheme = {
       },
       "variant:muted": {
         "@light": {
-          "backgroundColor": "#f5efe4"
+          "backgroundColor": "#E9E4DA"
         }
       }
     },
@@ -492,62 +492,59 @@ export const olixoraTheme = {
         "padding": "var(--spacing-3)"
       }
     },
+    "side-nav-item": {
+      "selected": {
+        "@light": {
+          "backgroundColor": "#ffffff",
+          "color": "#1D3B2C"
+        }
+      }
+    },
+    "side-nav": {
+      "base": {
+        "@light": {
+          "backgroundColor": "#E9E4DA"
+        }
+      }
+    },
     "selector-popup": {
       "base": {
-        "backgroundColor": "#163e2b",
-        "--color-text-primary": "#fdfbf7",
-        "--color-text-secondary": "#b8cbbd",
-        "@dark": {
-          "--color-text-secondary": "#d5e3d8"
-        },
+        "backgroundColor": "#1D3B2C",
+        "--color-text-primary": "#F7F4EE",
+        "--color-text-secondary": "#C2D1C8",
         "@light": {
-          "--color-text-primary": "#fdfbf7"
+          "--color-text-primary": "#F7F4EE"
         }
       }
     },
     "selector-option-row": {
       "base": {
         "@light": {
-          "--color-text-primary": "#fdfbf7",
+          "--color-text-primary": "#F7F4EE",
           ":hover": {
-            "--color-text-primary": "#fdfbf7"
+            "--color-text-primary": "#F7F4EE"
           }
         },
         ":hover": {
-          "backgroundColor": "#1f5139"
+          "backgroundColor": "#264D3A"
         }
       },
       "selected": {
-        "backgroundColor": "#23523b",
+        "backgroundColor": "#2D5943",
         "@light": {
-          "--color-text-primary": "#fdfbf7"
+          "--color-text-primary": "#F7F4EE"
         }
       },
       "selected:selected": {
         ":hover": {
-          "backgroundColor": "#1f5139"
+          "backgroundColor": "#264D3A"
         }
       }
     },
     "selector-search": {
       "base": {
-        "--color-text-primary": "#fdfbf7",
-        "--color-text-secondary": "#d5e3d8"
-      }
-    },
-    "side-nav": {
-      "base": {
-        "@light": {
-          "backgroundColor": "#f5efe4"
-        }
-      }
-    },
-    "side-nav-item": {
-      "selected": {
-        "@light": {
-          "backgroundColor": "#ffffff",
-          "color": "#163e2b"
-        }
+        "--color-text-primary": "#F7F4EE",
+        "--color-text-secondary": "#D5E3D8"
       }
     }
   },
@@ -589,6 +586,20 @@ export const olixoraTheme = {
               "base": 16,
               "ratio": 1.1736
             }
+          }
+        }
+      },
+      {
+        "when": {
+          "pointer": "coarse",
+          "width": {
+            "below": "lg"
+          }
+        },
+        "value": {
+          "tokens": {
+            "--font-family-body": "-apple-system, BlinkMacSystemFont, Inter, sans-serif",
+            "--font-family-heading": "-apple-system, BlinkMacSystemFont, Inter, sans-serif"
           }
         }
       }

@@ -36,8 +36,8 @@ export default function AlpineThreeCanvas() {
       const count = 90;
       const positions = new Float32Array(count * 3);
       const colors = new Float32Array(count * 3);
-      const ivory = new THREE.Color('#FDFBF7');
-      const coral = new THREE.Color('#FF6F59');
+      const ivory = new THREE.Color('#E9E4DA');
+      const coral = new THREE.Color('#FF4A1C');
 
       for (let i = 0; i < count; i += 1) {
         positions[i * 3] = (Math.random() - 0.5) * 10;

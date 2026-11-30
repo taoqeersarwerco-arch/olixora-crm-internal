@@ -4,17 +4,6 @@
   "mode": "both",
   "settings": [
     {
-      "thing": "accent",
-      "value": "#163e2b",
-      "source": "dial"
-    },
-    {
-      "thing": "--color-border",
-      "value": "#e2d9c8",
-      "source": "token",
-      "mode": "light"
-    },
-    {
       "thing": "background-color",
       "value": "#ffffff",
       "source": "property",
@@ -24,104 +13,7 @@
     },
     {
       "thing": "background-color",
-      "value": "#f5efe4",
-      "source": "property",
-      "on": "card",
-      "when": "variant:muted",
-      "mode": "light"
-    },
-    {
-      "thing": "background-color",
-      "value": "#163e2b",
-      "source": "property",
-      "on": "selector-popup"
-    },
-    {
-      "thing": "--color-text-primary",
-      "value": "#fdfbf7",
-      "source": "token",
-      "on": "selector-popup"
-    },
-    {
-      "thing": "--color-text-secondary",
-      "value": "#b8cbbd",
-      "source": "token",
-      "on": "selector-popup"
-    },
-    {
-      "thing": "background-color",
-      "value": "#1f5139",
-      "source": "property",
-      "on": "selector-option-row",
-      "state": "hover"
-    },
-    {
-      "thing": "background-color",
-      "value": "#23523b",
-      "source": "property",
-      "on": "selector-option-row",
-      "state": "selected"
-    },
-    {
-      "thing": "--color-text-primary",
-      "value": "#fdfbf7",
-      "source": "token",
-      "on": "selector-option-row",
-      "mode": "light"
-    },
-    {
-      "thing": "--color-text-primary",
-      "value": "#fdfbf7",
-      "source": "token",
-      "on": "selector-option-row",
-      "state": "hover",
-      "mode": "light"
-    },
-    {
-      "thing": "--color-text-primary",
-      "value": "#fdfbf7",
-      "source": "token",
-      "on": "selector-option-row",
-      "state": "selected",
-      "mode": "light"
-    },
-    {
-      "thing": "--color-text-primary",
-      "value": "#fdfbf7",
-      "source": "token",
-      "on": "selector-search"
-    },
-    {
-      "thing": "--color-text-secondary",
-      "value": "#d5e3d8",
-      "source": "token",
-      "on": "selector-search"
-    },
-    {
-      "thing": "--color-text-secondary",
-      "value": "#d5e3d8",
-      "source": "token",
-      "on": "selector-popup",
-      "mode": "dark"
-    },
-    {
-      "thing": "--color-text-primary",
-      "value": "#fdfbf7",
-      "source": "token",
-      "on": "selector-popup",
-      "mode": "light"
-    },
-    {
-      "thing": "background-color",
       "value": "#ffffff",
-      "source": "property",
-      "on": "button",
-      "when": "variant:secondary",
-      "mode": "light"
-    },
-    {
-      "thing": "border-color",
-      "value": "#e2d9c8",
       "source": "property",
       "on": "button",
       "when": "variant:secondary",
@@ -145,13 +37,6 @@
     },
     {
       "thing": "background-color",
-      "value": "#f5efe4",
-      "source": "property",
-      "on": "side-nav",
-      "mode": "light"
-    },
-    {
-      "thing": "background-color",
       "value": "#ffffff",
       "source": "property",
       "on": "side-nav-item",
@@ -159,16 +44,134 @@
       "mode": "light"
     },
     {
+      "thing": "accent",
+      "value": "#1D3B2C",
+      "source": "dial"
+    },
+    {
+      "thing": "--color-border",
+      "value": "#D4CEC2",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#E9E4DA",
+      "source": "property",
+      "on": "card",
+      "when": "variant:muted",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#E9E4DA",
+      "source": "property",
+      "on": "side-nav",
+      "mode": "light"
+    },
+    {
       "thing": "color",
-      "value": "#163e2b",
+      "value": "#1D3B2C",
       "source": "property",
       "on": "side-nav-item",
       "state": "selected",
       "mode": "light"
+    },
+    {
+      "thing": "border-color",
+      "value": "#D4CEC2",
+      "source": "property",
+      "on": "button",
+      "when": "variant:secondary",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#1D3B2C",
+      "source": "property",
+      "on": "selector-popup"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#F7F4EE",
+      "source": "token",
+      "on": "selector-popup"
+    },
+    {
+      "thing": "--color-text-secondary",
+      "value": "#C2D1C8",
+      "source": "token",
+      "on": "selector-popup"
+    },
+    {
+      "thing": "background-color",
+      "value": "#264D3A",
+      "source": "property",
+      "on": "selector-option-row",
+      "state": "hover"
+    },
+    {
+      "thing": "background-color",
+      "value": "#2D5943",
+      "source": "property",
+      "on": "selector-option-row",
+      "state": "selected"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#F7F4EE",
+      "source": "token",
+      "on": "selector-option-row",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#F7F4EE",
+      "source": "token",
+      "on": "selector-option-row",
+      "state": "hover",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#F7F4EE",
+      "source": "token",
+      "on": "selector-option-row",
+      "state": "selected",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#F7F4EE",
+      "source": "token",
+      "on": "selector-search"
+    },
+    {
+      "thing": "--color-text-secondary",
+      "value": "#D5E3D8",
+      "source": "token",
+      "on": "selector-search"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#F7F4EE",
+      "source": "token",
+      "on": "selector-popup",
+      "mode": "light"
+    },
+    {
+      "thing": "--font-family-body",
+      "value": "-apple-system, BlinkMacSystemFont, Inter, sans-serif",
+      "source": "token"
+    },
+    {
+      "thing": "--font-family-heading",
+      "value": "-apple-system, BlinkMacSystemFont, Inter, sans-serif",
+      "source": "token"
     }
   ],
   "lifted": [
     "selector-option-row selected:selected:hover background-color"
   ],
-  "palette": "309e3b71f2f9dc7beef5d21160c8198d59332b046c85d139c6bcbecdc726069a"
+  "palette": "c10a60b749562141391e704bbd7a5d83d509710bbb2a6d3dd9511690fe7238ea"
 }

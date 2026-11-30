@@ -330,28 +330,28 @@ export default function ShareInvoiceModal({
     <div className="fixed inset-0 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-hidden">
       {/* Backdrop with Frosted Glass Fade */}
       <div 
-        className="fixed inset-0 bg-[#163E2B]/70 backdrop-blur-md animate-backdrop-fade" 
+        className="fixed inset-0 bg-[#1D3B2C]/70 backdrop-blur-md animate-backdrop-fade" 
         onClick={onClose} 
       />
 
       {/* Modal Dialog: Mobile Native Bottom-Sheet Slide Up / Desktop Spring Pop */}
-      <div className="relative w-full max-w-5xl h-[96dvh] sm:h-auto sm:max-h-[94vh] bg-[#FFFFFF] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#E2D9C8] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop sm:my-auto">
+      <div className="relative w-full max-w-5xl h-[96dvh] sm:h-auto sm:max-h-[94vh] bg-[#FFFFFF] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-[#D4CEC2] overflow-hidden flex flex-col z-10 animate-modal-sheet sm:animate-modal-desktop sm:my-auto">
         
         {/* Header */}
-        <div className="px-3.5 sm:px-6 py-3 sm:py-4 border-b border-[#E2D9C8] bg-[#F5EFE4] shrink-0">
+        <div className="px-3.5 sm:px-6 py-3 sm:py-4 border-b border-[#D4CEC2] bg-[#E9E4DA] shrink-0">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center shadow-xs shrink-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#1D3B2C] text-[#F7F4EE] flex items-center justify-center shadow-xs shrink-0">
                 <Mail size={16} />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-[#163E2B] truncate">Share confirmation &amp; invoice</h3>
-                  <span className="hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F5EFE4] text-[#163E2B] shrink-0 font-mono">
+                  <h3 className="text-sm sm:text-base font-bold text-[#1D3B2C] truncate">Share confirmation &amp; invoice</h3>
+                  <span className="hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E9E4DA] text-[#1D3B2C] shrink-0 font-mono">
                     Voucher dispatch
                   </span>
                 </div>
-                <p className="text-[11px] sm:text-xs text-[#5C584F] truncate">
+                <p className="text-[11px] sm:text-xs text-[#4E5D55] truncate">
                   Official branded voucher with &quot;Plan Less, Explore More&quot; via Hostinger SMTP.
                 </p>
               </div>
@@ -367,14 +367,14 @@ export default function ShareInvoiceModal({
           </div>
 
           {/* Mobile Segmented Mode Switcher */}
-          <div className="flex lg:hidden items-center p-1 bg-[#F5EFE4] border border-[#E2D9C8] rounded-xl mt-2.5">
+          <div className="flex lg:hidden items-center p-1 bg-[#E9E4DA] border border-[#D4CEC2] rounded-xl mt-2.5">
             <button
               type="button"
               onClick={() => setMobileShareTab('config')}
               className={`tab-pill flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 ${
                 mobileShareTab === 'config'
-                  ? 'bg-[#FFFFFF] text-[#163E2B] shadow-xs'
-                  : 'text-[#5C584F] hover:text-[#163E2B]'
+                  ? 'bg-[#FFFFFF] text-[#1D3B2C] shadow-xs'
+                  : 'text-[#4E5D55] hover:text-[#1D3B2C]'
               }`}
             >
               <Settings2 size={13} />
@@ -385,8 +385,8 @@ export default function ShareInvoiceModal({
               onClick={() => setMobileShareTab('preview')}
               className={`tab-pill flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 ${
                 mobileShareTab === 'preview'
-                  ? 'bg-[#FFFFFF] text-[#163E2B] shadow-xs'
-                  : 'text-[#5C584F] hover:text-[#163E2B]'
+                  ? 'bg-[#FFFFFF] text-[#1D3B2C] shadow-xs'
+                  : 'text-[#4E5D55] hover:text-[#1D3B2C]'
               }`}
             >
               <Eye size={13} />
@@ -396,26 +396,26 @@ export default function ShareInvoiceModal({
         </div>
 
         {/* Content Body (2 Columns on large screens: Form Controls on Left, Live Preview on Right) */}
-        <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-[#E2D9C8]">
+        <div className="flex-1 min-h-0 flex flex-col lg:grid lg:grid-cols-12 overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-[#D4CEC2]">
           
           {/* Left Column: Email Configuration & Live Overrides */}
           <div className={`flex-1 min-h-0 lg:flex-none lg:col-span-5 p-4 sm:p-6 pb-8 sm:pb-6 space-y-4 bg-[#FFFFFF] overflow-y-auto overscroll-contain ${mobileShareTab === 'preview' ? 'hidden lg:block' : 'block animate-tab-enter'}`}>
             
             {/* Pre-Flight PDF Attachment Health & Inspection Capsule */}
-            <div className="p-3.5 rounded-xl bg-[#F5EFE4]/60 border border-[#163E2B]/15 text-xs">
+            <div className="p-3.5 rounded-xl bg-[#E9E4DA]/60 border border-[#1D3B2C]/15 text-xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-[#163E2B] text-[#FDFBF7] flex items-center justify-center text-[10.5px] font-extrabold shadow-2xs">
+                  <div className="w-7 h-7 rounded-lg bg-[#1D3B2C] text-[#F7F4EE] flex items-center justify-center text-[10.5px] font-extrabold shadow-2xs">
                     PDF
                   </div>
                   <div>
-                    <div className="text-[11.5px] font-bold text-[#163E2B] flex items-center gap-1.5">
+                    <div className="text-[11.5px] font-bold text-[#1D3B2C] flex items-center gap-1.5">
                       <span>{invoiceData.invoiceId || 'INV-250417'}.pdf</span>
-                      <span className="text-[9.5px] px-1.5 py-0.5 bg-[#FFEBE7] text-[#163E2B] rounded-md font-semibold">
+                      <span className="text-[9.5px] px-1.5 py-0.5 bg-[#FFEBE5] text-[#1D3B2C] rounded-md font-semibold">
                         A4 Single Page
                       </span>
                     </div>
-                    <div className="text-[10px] text-[#163E2B] mt-0.5">
+                    <div className="text-[10px] text-[#1D3B2C] mt-0.5">
                       Zero top gap · Zero bottom cutoff · Verified
                     </div>
                   </div>
@@ -426,10 +426,10 @@ export default function ShareInvoiceModal({
                     type="button"
                     disabled={isInspectingPdf}
                     onClick={handleInspectPdf}
-                    className="px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] border border-[#FF6F59]/35 text-[#163E2B] text-[10.5px] font-bold hover:bg-[#FFEBE7] transition-colors cursor-pointer shadow-2xs flex items-center gap-1 shrink-0"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#FFFFFF] border border-[#FF4A1C]/35 text-[#1D3B2C] text-[10.5px] font-bold hover:bg-[#FFEBE5] transition-colors cursor-pointer shadow-2xs flex items-center gap-1 shrink-0"
                     title="Inspect the exact PDF attachment before dispatching email"
                   >
-                    {isInspectingPdf ? <RefreshCw size={11} className="animate-spin text-[#163E2B]" /> : <FileText size={11} className="text-[#163E2B]" />}
+                    {isInspectingPdf ? <RefreshCw size={11} className="animate-spin text-[#1D3B2C]" /> : <FileText size={11} className="text-[#1D3B2C]" />}
                     <span>{isInspectingPdf ? 'Rendering...' : 'Inspect PDF'}</span>
                   </button>
                 )}
@@ -439,7 +439,7 @@ export default function ShareInvoiceModal({
             {/* Recipient Details */}
             <div className="space-y-3">
               <div>
-                <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                   Traveler confirmed email (to)
                 </label>
                 <input
@@ -447,20 +447,20 @@ export default function ShareInvoiceModal({
                   value={recipientEmail}
                   onChange={e => setRecipientEmail(e.target.value)}
                   placeholder="traveler@example.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] text-xs font-semibold text-[#163E2B] focus:border-[#163E2B] focus:ring-1 focus:ring-[#163E2B] outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4CEC2] text-xs font-semibold text-[#1D3B2C] focus:border-[#1D3B2C] focus:ring-1 focus:ring-[#1D3B2C] outline-none"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-semibold text-[#5C584F]">
+                  <label className="block text-[11px] font-semibold text-[#4E5D55]">
                     Operations copy (cc)
                   </label>
                   {ccEmail !== defaultCcValue && (
                     <button
                       type="button"
                       onClick={() => setCcEmail(defaultCcValue)}
-                      className="text-[10.5px] font-semibold text-[#163E2B] hover:text-[#FF6F59] transition-colors cursor-pointer"
+                      className="text-[10.5px] font-semibold text-[#1D3B2C] hover:text-[#FF4A1C] transition-colors cursor-pointer"
                     >
                       Reset defaults
                     </button>
@@ -472,9 +472,9 @@ export default function ShareInvoiceModal({
                   value={ccEmail}
                   onChange={e => setCcEmail(e.target.value)}
                   placeholder="olixoratravels@gmail.com, customercare@olixoratravels.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] bg-[#FFFFFF] text-xs font-medium text-[#163E2B] focus:border-[#163E2B] focus:ring-1 focus:ring-[#163E2B] outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] text-xs font-medium text-[#1D3B2C] focus:border-[#1D3B2C] focus:ring-1 focus:ring-[#1D3B2C] outline-none"
                 />
-                <p className="text-[10px] text-[#8C857B] mt-1">
+                <p className="text-[10px] text-[#7A857E] mt-1">
                   Comma-separated recipients included automatically. Edit anytime.
                 </p>
               </div>
@@ -482,7 +482,7 @@ export default function ShareInvoiceModal({
 
             {/* Expedition / Trip Title (Accurately Bound!) */}
             <div>
-              <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+              <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                 Expedition / package name
               </label>
               <div className="relative">
@@ -495,16 +495,16 @@ export default function ShareInvoiceModal({
                     setSubject(getPresetEmailSubject(val, invoiceData.invoiceId));
                     setSelectedPreset(detectExperiencePreset(val));
                   }}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] text-xs font-bold text-[#163E2B] focus:border-[#163E2B] outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4CEC2] text-xs font-bold text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
                 />
-                <Compass size={14} className="absolute right-3.5 top-3 text-[#5C584F]" />
+                <Compass size={14} className="absolute right-3.5 top-3 text-[#4E5D55]" />
               </div>
             </div>
 
             {/* Booking Type & Course Tier Row */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                   Package type
                 </label>
                 <OlixoraSelect
@@ -521,7 +521,7 @@ export default function ShareInvoiceModal({
               </div>
 
               <div>
-                <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+                <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                   Course tier
                 </label>
                 <OlixoraSelect
@@ -543,20 +543,20 @@ export default function ShareInvoiceModal({
 
             {/* Subject Line */}
             <div>
-              <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+              <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                 Email subject
               </label>
               <input
                 type="text"
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#E2D9C8] text-xs text-[#163E2B] font-medium focus:border-[#163E2B] outline-none"
+                className="w-full px-3.5 py-2 rounded-xl border border-[#D4CEC2] text-xs text-[#1D3B2C] font-medium focus:border-[#1D3B2C] outline-none"
               />
             </div>
 
             {/* Preset Template Selector */}
             <div>
-              <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
+              <label className="block text-[11px] font-semibold text-[#4E5D55] mb-1">
                 Experience theme preset
               </label>
               <OlixoraSelect
@@ -571,14 +571,14 @@ export default function ShareInvoiceModal({
             {/* Bespoke Inclusions & Add-On Notes (Editable for this email) */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-semibold text-[#5C584F]">
+                <label className="text-[11px] font-semibold text-[#4E5D55]">
                   Bespoke inclusions &amp; add-ons
                 </label>
                 {customInclusions && (
                   <button
                     type="button"
                     onClick={() => setCustomInclusions('')}
-                    className="text-[10px] text-[#5C584F] hover:text-[#FF6F59] transition-colors cursor-pointer"
+                    className="text-[10px] text-[#4E5D55] hover:text-[#FF4A1C] transition-colors cursor-pointer"
                   >
                     Clear
                   </button>
@@ -589,9 +589,9 @@ export default function ShareInvoiceModal({
                 value={customInclusions}
                 onChange={e => setCustomInclusions(e.target.value)}
                 placeholder="e.g. Complimentary Microspikes, Private Tent Allocation, Luggage Hold"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2D9C8] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4CEC2] text-xs text-[#1D3B2C] focus:border-[#1D3B2C] outline-none"
               />
-              <p className="text-[10px] text-[#5C584F] mt-1">
+              <p className="text-[10px] text-[#4E5D55] mt-1">
                 Highlighted as a dedicated Bento card in the confirmation email. Renders 0px if empty.
               </p>
             </div>
@@ -599,13 +599,13 @@ export default function ShareInvoiceModal({
             {/* Itinerary & Operational Note (Editable) */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label className="text-[11px] font-semibold text-[#5C584F]">
+                <label className="text-[11px] font-semibold text-[#4E5D55]">
                   Itinerary &amp; operational note
                 </label>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                   bookingType === 'CUSTOMIZED' || bookingType === 'PRIVATE BATCH'
-                    ? 'bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/35'
-                    : 'bg-[#F5EFE4] text-[#163E2B]'
+                    ? 'bg-[#FFEBE5] text-[#1D3B2C] border border-[#FF4A1C]/35'
+                    : 'bg-[#E9E4DA] text-[#1D3B2C]'
                 }`}>
                   {bookingType}
                 </span>
@@ -614,24 +614,24 @@ export default function ShareInvoiceModal({
                 rows={3}
                 value={operationalNote}
                 onChange={e => setOperationalNote(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] text-xs leading-relaxed text-[#5C584F] focus:border-[#163E2B] outline-none resize-none font-normal"
+                className="w-full px-3 py-2 rounded-xl border border-[#D4CEC2] text-xs leading-relaxed text-[#4E5D55] focus:border-[#1D3B2C] outline-none resize-none font-normal"
                 placeholder="Operational notes, custom route clauses, or national park regulations..."
               />
             </div>
 
             {/* Financial Quick Card */}
-            <div className="p-3.5 rounded-xl bg-[#FDFBF7] border border-[#E2D9C8] text-xs space-y-1.5">
-              <div className="flex justify-between text-[#5C584F]">
+            <div className="p-3.5 rounded-xl bg-[#E9E4DA] border border-[#D4CEC2] text-xs space-y-1.5">
+              <div className="flex justify-between text-[#4E5D55]">
                 <span>Total Fee:</span>
-                <span className="font-semibold text-[#163E2B]">₹{(invoiceData.totalAmount || 0).toLocaleString('en-IN')}</span>
+                <span className="font-semibold text-[#1D3B2C]">₹{(invoiceData.totalAmount || 0).toLocaleString('en-IN')}</span>
               </div>
-              <div className="flex justify-between text-[#5C584F]">
+              <div className="flex justify-between text-[#4E5D55]">
                 <span>Advance Paid:</span>
-                <span className="font-semibold text-[#FF6F59]">-₹{(invoiceData.advancePaid || 0).toLocaleString('en-IN')}</span>
+                <span className="font-semibold text-[#FF4A1C]">-₹{(invoiceData.advancePaid || 0).toLocaleString('en-IN')}</span>
               </div>
-              <div className="flex justify-between pt-1 border-t border-[#E2D9C8] font-bold">
-                <span className="text-[#163E2B]">Due on Day 1:</span>
-                <span className="text-[#163E2B]">₹{(invoiceData.remainingDue || 0).toLocaleString('en-IN')}</span>
+              <div className="flex justify-between pt-1 border-t border-[#D4CEC2] font-bold">
+                <span className="text-[#1D3B2C]">Due on Day 1:</span>
+                <span className="text-[#1D3B2C]">₹{(invoiceData.remainingDue || 0).toLocaleString('en-IN')}</span>
               </div>
             </div>
 
@@ -639,13 +639,13 @@ export default function ShareInvoiceModal({
             {sendResult && (
               <div className={`p-3.5 rounded-xl text-xs flex items-start gap-2.5 ${
                 sendResult.success 
-                  ? 'bg-[#FFEBE7] border border-[#FF6F59]/35 text-[#163E2B]' 
-                  : 'bg-[#FFEBE7] border border-[#FF6F59]/35 text-[#163E2B]'
+                  ? 'bg-[#FFEBE5] border border-[#FF4A1C]/35 text-[#1D3B2C]' 
+                  : 'bg-[#FFEBE5] border border-[#FF4A1C]/35 text-[#1D3B2C]'
               }`}>
                 {sendResult.success ? (
-                  <CheckCircle2 size={16} className="text-[#163E2B] shrink-0 mt-0.5" />
+                  <CheckCircle2 size={16} className="text-[#1D3B2C] shrink-0 mt-0.5" />
                 ) : (
-                  <AlertCircle size={16} className="text-[#FF6F59] shrink-0 mt-0.5" />
+                  <AlertCircle size={16} className="text-[#FF4A1C] shrink-0 mt-0.5" />
                 )}
                 <div>
                   <div className="font-bold">
@@ -669,10 +669,10 @@ export default function ShareInvoiceModal({
           </div>
 
           {/* Right Column: Live Email Preview with Device & Theme Switcher */}
-          <div className={`flex-1 min-h-0 lg:flex-none lg:col-span-7 flex flex-col bg-[#163E2B] overflow-hidden ${mobileShareTab === 'config' ? 'hidden lg:flex' : 'flex animate-tab-enter'}`}>
+          <div className={`flex-1 min-h-0 lg:flex-none lg:col-span-7 flex flex-col bg-[#1D3B2C] overflow-hidden ${mobileShareTab === 'config' ? 'hidden lg:flex' : 'flex animate-tab-enter'}`}>
             
             {/* Preview Toolbar */}
-            <div className="px-3 sm:px-5 py-2.5 border-b border-[#1B4A34] bg-[#0F2B1D] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
+            <div className="px-3 sm:px-5 py-2.5 border-b border-[#1B4A34] bg-[#142B1F] flex flex-wrap items-center justify-between gap-2 text-xs shrink-0">
               
               {/* HTML vs Text Tabs */}
               <div className="flex items-center gap-1.5">
@@ -681,8 +681,8 @@ export default function ShareInvoiceModal({
                   onClick={() => setActiveTab('preview')}
                   className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === 'preview' 
-                      ? 'bg-[#163E2B] text-[#FF6F59] border border-[#FF6F59]/35' 
-                      : 'text-[#9BB0A3] hover:text-[#F5EFE4]'
+                      ? 'bg-[#1D3B2C] text-[#FF4A1C] border border-[#FF4A1C]/35' 
+                      : 'text-[#9BB0A3] hover:text-[#E9E4DA]'
                   }`}
                 >
                   <span className="sm:hidden">Bento</span>
@@ -693,8 +693,8 @@ export default function ShareInvoiceModal({
                   onClick={() => setActiveTab('text')}
                   className={`px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === 'text' 
-                      ? 'bg-[#163E2B] text-[#FF6F59] border border-[#FF6F59]/35' 
-                      : 'text-[#9BB0A3] hover:text-[#F5EFE4]'
+                      ? 'bg-[#1D3B2C] text-[#FF4A1C] border border-[#FF4A1C]/35' 
+                      : 'text-[#9BB0A3] hover:text-[#E9E4DA]'
                   }`}
                 >
                   <span className="sm:hidden">Text</span>
@@ -713,8 +713,8 @@ export default function ShareInvoiceModal({
                       onClick={() => setEmailTheme('dark')}
                       className={`h-7 px-2.5 rounded-md text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 leading-none transition-all cursor-pointer ${
                         emailTheme === 'dark'
-                          ? 'bg-[#0F2B1D] text-[#FF6F59] shadow-2xs border border-[#FF6F59]/35'
-                          : 'text-[#9BB0A3] hover:text-[#FDFBF7]'
+                          ? 'bg-[#142B1F] text-[#FF4A1C] shadow-2xs border border-[#FF4A1C]/35'
+                          : 'text-[#9BB0A3] hover:text-[#F7F4EE]'
                       }`}
                       title="Obsidian Summit - Dark Luxe Bento"
                     >
@@ -726,8 +726,8 @@ export default function ShareInvoiceModal({
                       onClick={() => setEmailTheme('light')}
                       className={`h-7 px-2.5 rounded-md text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 leading-none transition-all cursor-pointer ${
                         emailTheme === 'light'
-                          ? 'bg-[#FFFFFF] text-[#163E2B] shadow-2xs'
-                          : 'text-[#9BB0A3] hover:text-[#FDFBF7]'
+                          ? 'bg-[#FFFFFF] text-[#1D3B2C] shadow-2xs'
+                          : 'text-[#9BB0A3] hover:text-[#F7F4EE]'
                       }`}
                       title="Alabaster Atelier - Light Luxe"
                     >
@@ -743,8 +743,8 @@ export default function ShareInvoiceModal({
                       onClick={() => setPreviewDevice('desktop')}
                       className={`h-7 px-2.5 rounded-md inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold leading-none transition-all cursor-pointer ${
                         previewDevice === 'desktop'
-                          ? 'bg-[#FFFFFF] text-[#163E2B] shadow-2xs font-bold'
-                          : 'text-[#9BB0A3] hover:text-[#FDFBF7]'
+                          ? 'bg-[#FFFFFF] text-[#1D3B2C] shadow-2xs font-bold'
+                          : 'text-[#9BB0A3] hover:text-[#F7F4EE]'
                       }`}
                       title="Desktop Layout (600px)"
                     >
@@ -756,8 +756,8 @@ export default function ShareInvoiceModal({
                       onClick={() => setPreviewDevice('mobile')}
                       className={`h-7 px-2.5 rounded-md inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold leading-none transition-all cursor-pointer ${
                         previewDevice === 'mobile'
-                          ? 'bg-[#FFFFFF] text-[#163E2B] shadow-2xs font-bold'
-                          : 'text-[#9BB0A3] hover:text-[#FDFBF7]'
+                          ? 'bg-[#FFFFFF] text-[#1D3B2C] shadow-2xs font-bold'
+                          : 'text-[#9BB0A3] hover:text-[#F7F4EE]'
                       }`}
                       title="Mobile Phone Simulation (390px)"
                     >
@@ -772,18 +772,18 @@ export default function ShareInvoiceModal({
             </div>
 
             {/* Preview Viewport */}
-            <div className="flex-1 p-2 sm:p-4 overflow-y-auto flex items-start sm:items-center justify-center bg-[#0B2217]">
+            <div className="flex-1 p-2 sm:p-4 overflow-y-auto flex items-start sm:items-center justify-center bg-[#0E2017]">
               {activeTab === 'preview' ? (
                 <div 
                   className={`transition-all duration-200 w-full ${
                     previewDevice === 'mobile' 
-                      ? 'max-w-[400px] bg-[#163E2B] p-1.5 sm:p-2 rounded-2xl sm:rounded-[38px] shadow-2xl border border-[#1B4A34] sm:border-2 overflow-hidden' 
+                      ? 'max-w-[400px] bg-[#1D3B2C] p-1.5 sm:p-2 rounded-2xl sm:rounded-[38px] shadow-2xl border border-[#1B4A34] sm:border-2 overflow-hidden' 
                       : 'max-w-2xl bg-transparent rounded-xl overflow-x-auto'
                   }`}
                 >
                   {/* Smartphone Dynamic Island / Notch */}
                   {previewDevice === 'mobile' && (
-                    <div className="hidden sm:flex w-24 h-4 bg-[#163E2B] rounded-full mx-auto my-1.5 shrink-0 items-center justify-center">
+                    <div className="hidden sm:flex w-24 h-4 bg-[#1D3B2C] rounded-full mx-auto my-1.5 shrink-0 items-center justify-center">
                       <div className="w-2.5 h-2.5 rounded-full bg-[#1B4A34] mr-1.5"></div>
                       <div className="w-1.5 h-1.5 rounded-full bg-[#2E664B]"></div>
                     </div>
@@ -800,7 +800,7 @@ export default function ShareInvoiceModal({
                   />
                 </div>
               ) : (
-                <pre className="w-full max-w-2xl bg-[#0F2B1D] p-4 sm:p-5 rounded-xl shadow-lg border border-[#23523B] text-xs font-mono text-[#E2D9C8] whitespace-pre-wrap leading-relaxed min-h-[260px] max-h-[54dvh] overflow-y-auto">
+                <pre className="w-full max-w-2xl bg-[#142B1F] p-4 sm:p-5 rounded-xl shadow-lg border border-[#264D3A] text-xs font-mono text-[#D4CEC2] whitespace-pre-wrap leading-relaxed min-h-[260px] max-h-[54dvh] overflow-y-auto">
                   {plainText}
                 </pre>
               )}
@@ -811,7 +811,7 @@ export default function ShareInvoiceModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-4 sm:px-6 py-3 sm:py-3.5 border-t border-[#E2D9C8] bg-[#FFFFFF] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 safe-bottom">
+        <div className="px-4 sm:px-6 py-3 sm:py-3.5 border-t border-[#D4CEC2] bg-[#FFFFFF] flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0 safe-bottom">
           
           {/* Left Actions: Copy Branded Design vs Plain Text vs WhatsApp */}
           <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
@@ -844,7 +844,7 @@ export default function ShareInvoiceModal({
                 variant="secondary"
                 size="md"
                 isIconOnly
-                icon={<MessageSquare size={17} className="text-[#FF6F59]" />}
+                icon={<MessageSquare size={17} className="text-[#FF4A1C]" />}
                 tooltip="Send confirmation via WhatsApp Web"
                 href={whatsAppUrl}
                 target="_blank"
