@@ -37,6 +37,7 @@ import {
 import { useBodyScrollLock } from '../hooks/useMobileViewport';
 import { useCompanySettings } from '../CompanyContext';
 import EmailDispatchModal from './EmailDispatchModal';
+import OlixoraSelect from './OlixoraSelect';
 
 const DEFAULT_OPERATIONS_CC = [
   'olixoratravels@gmail.com',
@@ -505,33 +506,37 @@ export default function ShareInvoiceModal({
                 <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
                   Package type
                 </label>
-                <select
+                <OlixoraSelect
+                  label="Package type"
                   value={bookingType}
-                  onChange={e => handleBookingTypeChange(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] text-xs font-semibold text-[#163E2B] bg-[#FFFFFF] focus:border-[#163E2B] outline-none cursor-pointer"
-                >
-                  <option value="GENERAL">General (Fixed Batch)</option>
-                  <option value="CUSTOMIZED">Customized (Bespoke)</option>
-                  <option value="PRIVATE BATCH">Private Batch</option>
-                </select>
+                  onChange={handleBookingTypeChange}
+                  options={[
+                    { value: 'GENERAL', label: 'General (Fixed Batch)' },
+                    { value: 'CUSTOMIZED', label: 'Customized (Bespoke)' },
+                    { value: 'PRIVATE BATCH', label: 'Private Batch' },
+                  ]}
+                  controlClassName="!bg-[#FFFFFF] !font-semibold"
+                />
               </div>
 
               <div>
                 <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
                   Course tier
                 </label>
-                <select
+                <OlixoraSelect
+                  label="Course tier"
                   value={courseTier}
-                  onChange={e => setCourseTier(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] text-xs font-semibold text-[#163E2B] bg-[#FFFFFF] focus:border-[#163E2B] outline-none cursor-pointer"
-                >
-                  <option value="None">None (Standard)</option>
-                  <option value="Bronze">Bronze Tier</option>
-                  <option value="Silver">Silver Tier</option>
-                  <option value="Gold">Gold Tier</option>
-                  <option value="Diamond">Diamond Tier</option>
-                  <option value="Platinum">Platinum Tier</option>
-                </select>
+                  onChange={setCourseTier}
+                  options={[
+                    { value: 'None', label: 'None (Standard)' },
+                    { value: 'Bronze', label: 'Bronze Tier' },
+                    { value: 'Silver', label: 'Silver Tier' },
+                    { value: 'Gold', label: 'Gold Tier' },
+                    { value: 'Diamond', label: 'Diamond Tier' },
+                    { value: 'Platinum', label: 'Platinum Tier' },
+                  ]}
+                  controlClassName="!bg-[#FFFFFF] !font-semibold"
+                />
               </div>
             </div>
 
@@ -553,15 +558,13 @@ export default function ShareInvoiceModal({
               <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
                 Experience theme preset
               </label>
-              <select
+              <OlixoraSelect
+                label="Experience theme preset"
                 value={selectedPreset}
-                onChange={e => setSelectedPreset(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-[#E2D9C8] text-xs font-semibold text-[#163E2B] bg-[#FFFFFF] focus:border-[#163E2B] outline-none cursor-pointer"
-              >
-                {Object.values(EXPERIENCE_PRESETS).map(p => (
-                  <option key={p.id} value={p.id}>{p.label}</option>
-                ))}
-              </select>
+                onChange={setSelectedPreset}
+                options={Object.values(EXPERIENCE_PRESETS).map(p => ({ value: p.id, label: p.label }))}
+                controlClassName="!bg-[#FFFFFF] !font-semibold"
+              />
             </div>
 
             {/* Bespoke Inclusions & Add-On Notes (Editable for this email) */}

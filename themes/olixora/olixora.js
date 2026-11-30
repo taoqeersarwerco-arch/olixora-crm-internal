@@ -479,6 +479,55 @@ export const olixoraTheme = {
       "base": {
         "padding": "var(--spacing-3)"
       }
+    },
+    "selector-popup": {
+      "base": {
+        "@light": {
+          "backgroundColor": "#ffffff"
+        }
+      }
+    },
+    "selector-option": {
+      "base": {
+        "@light": {
+          ":hover": {
+            "backgroundColor": "#f5efe4"
+          }
+        },
+        "@dark": {
+          ":hover": {
+            "--color-text-primary": "#163e2b"
+          }
+        },
+        ":hover": {
+          "backgroundColor": "#f5efe4"
+        }
+      }
+    },
+    "selector": {
+      "base": {},
+      "variant:input": {
+        "@light": {
+          "color": "#163e2b"
+        }
+      },
+      "variant:secondary": {
+        "@light": {
+          "color": "#163e2b"
+        }
+      },
+      "variant:ghost": {
+        "@light": {
+          "color": "#163e2b"
+        }
+      }
+    },
+    "selector-option-row": {
+      "selected": {
+        "@light": {
+          "backgroundColor": "#ffebe7"
+        }
+      }
     }
   },
   __onDark: {

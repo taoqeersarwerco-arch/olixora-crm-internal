@@ -29,6 +29,52 @@
       "on": "card",
       "when": "variant:muted",
       "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#ffffff",
+      "source": "property",
+      "on": "selector-popup",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#f5efe4",
+      "source": "property",
+      "on": "selector-option",
+      "state": "hover"
+    },
+    {
+      "thing": "color",
+      "value": "#163e2b",
+      "source": "property",
+      "on": "selector",
+      "only": true,
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#f5efe4",
+      "source": "property",
+      "on": "selector-option",
+      "state": "hover",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#ffebe7",
+      "source": "property",
+      "on": "selector-option-row",
+      "state": "selected",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#163e2b",
+      "source": "token",
+      "on": "selector-option",
+      "state": "hover",
+      "mode": "dark"
     }
   ],
   "lifted": [],

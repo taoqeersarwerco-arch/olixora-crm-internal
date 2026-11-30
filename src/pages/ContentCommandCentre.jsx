@@ -50,6 +50,7 @@ import {
 import { createPortal } from 'react-dom';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { useDialog } from '../Store';
+import OlixoraSelect from '../components/OlixoraSelect';
 
 // Standalone Vector Instagram Icon (feathers/lucide-compatible)
 function InstagramIcon({ size = 14, className = "" }) {
@@ -976,31 +977,41 @@ export default function ContentCommandCentre() {
               </div>
 
               {/* Pillar Filter */}
-              <select
-                value={pillarFilter}
-                onChange={e => setPillarFilter(e.target.value)}
-                className="h-9 px-3 rounded-xl border border-[#E2D9C8] text-xs font-semibold text-[#163E2B] bg-[#FFFFFF] outline-none cursor-pointer focus:border-[#163E2B]"
-              >
-                <option value="ALL">All Pillars</option>
-                <option value="Educational">Educational</option>
-                <option value="Branding">Branding</option>
-                <option value="High-Altitude Footage">High-Altitude</option>
-                <option value="Social Proof">Social Proof</option>
-                <option value="Urgency">Urgency</option>
-              </select>
+              <div className="w-[155px]">
+                <OlixoraSelect
+                  label="Filter by content pillar"
+                  value={pillarFilter}
+                  onChange={setPillarFilter}
+                  size="sm"
+                  options={[
+                    { value: 'ALL', label: 'All Pillars' },
+                    { value: 'Educational', label: 'Educational' },
+                    { value: 'Branding', label: 'Branding' },
+                    { value: 'High-Altitude Footage', label: 'High-Altitude' },
+                    { value: 'Social Proof', label: 'Social Proof' },
+                    { value: 'Urgency', label: 'Urgency' },
+                  ]}
+                  controlClassName="!bg-[#FFFFFF] !h-9 !font-semibold"
+                />
+              </div>
 
               {/* Status Filter */}
-              <select
-                value={statusFilter}
-                onChange={e => setStatusFilter(e.target.value)}
-                className="h-9 px-3 rounded-xl border border-[#E2D9C8] text-xs font-semibold text-[#163E2B] bg-[#FFFFFF] outline-none cursor-pointer focus:border-[#163E2B]"
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="Published">Published / Posted</option>
-                <option value="Scheduled">Scheduled</option>
-                <option value="Drafted">Drafted</option>
-                <option value="Idea">Idea</option>
-              </select>
+              <div className="w-[165px]">
+                <OlixoraSelect
+                  label="Filter by status"
+                  value={statusFilter}
+                  onChange={setStatusFilter}
+                  size="sm"
+                  options={[
+                    { value: 'ALL', label: 'All Statuses' },
+                    { value: 'Published', label: 'Published / Posted' },
+                    { value: 'Scheduled', label: 'Scheduled' },
+                    { value: 'Drafted', label: 'Drafted' },
+                    { value: 'Idea', label: 'Idea' },
+                  ]}
+                  controlClassName="!bg-[#FFFFFF] !h-9 !font-semibold"
+                />
+              </div>
             </div>
 
             {/* View-Specific Navigation / Controls */}
@@ -1356,30 +1367,34 @@ export default function ContentCommandCentre() {
 
                             {/* Status Selector */}
                             <td className="py-3.5 px-4" onClick={e => e.stopPropagation()}>
-                              <select
-                                className={`text-[11px] font-bold rounded-full px-3 py-1 border transition-all cursor-pointer outline-none ${
-                                  item.status === 'Posted' || item.status === 'Published'
-                                    ? 'bg-[#F5EFE4] text-[#163E2B] border-[#163E2B]/20'
-                                    : item.status === 'Scheduled'
-                                    ? 'bg-[#FFEBE7] text-[#FF6F59] border-[#FF6F59]/35'
-                                    : 'bg-[#F5EFE4] text-[#5C584F] border-[#E2D9C8]'
-                                }`}
-                                value={item.status}
-                                onChange={async (e) => {
-                                  const newStatus = e.target.value;
-                                  try {
-                                    await updateContentStatus(item.id, newStatus);
-                                    setContent(content.map(c => c.id === item.id ? { ...c, status: newStatus } : c));
-                                  } catch (err) {
-                                    showAlert('Update Failed', 'Failed to update status', 'error');
-                                  }
-                                }}
-                              >
-                                <option value="Idea">Idea</option>
-                                <option value="Drafted">Drafted</option>
-                                <option value="Scheduled">Scheduled</option>
-                                <option value="Published">Published</option>
-                              </select>
+                              <div className="w-[138px]">
+                                <OlixoraSelect
+                                  label={`Status for ${item.post_id}`}
+                                  size="sm"
+                                  value={item.status}
+                                  onChange={async (newStatus) => {
+                                    try {
+                                      await updateContentStatus(item.id, newStatus);
+                                      setContent(content.map(c => c.id === item.id ? { ...c, status: newStatus } : c));
+                                    } catch {
+                                      showAlert('Update Failed', 'Failed to update status', 'error');
+                                    }
+                                  }}
+                                  options={[
+                                    { value: 'Idea', label: 'Idea' },
+                                    { value: 'Drafted', label: 'Drafted' },
+                                    { value: 'Scheduled', label: 'Scheduled' },
+                                    { value: 'Published', label: 'Published' },
+                                  ]}
+                                  controlClassName={`!rounded-full !text-[11px] !font-bold ${
+                                    item.status === 'Posted' || item.status === 'Published'
+                                      ? '!bg-[#F5EFE4] !text-[#163E2B] !border-[#163E2B]/20'
+                                      : item.status === 'Scheduled'
+                                      ? '!bg-[#FFEBE7] !text-[#FF6F59] !border-[#FF6F59]/35'
+                                      : '!bg-[#F5EFE4] !text-[#5C584F] !border-[#E2D9C8]'
+                                  }`}
+                                />
+                              </div>
                             </td>
 
                             {/* Actions */}
@@ -1818,32 +1833,35 @@ export default function ContentCommandCentre() {
                   <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
                     Linked expedition
                   </label>
-                  <select
+                  <OlixoraSelect
+                    label="Linked expedition"
                     value={postFormData.product}
-                    onChange={e => setPostFormData({ ...postFormData, product: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] font-semibold text-[#163E2B] bg-[#FFFFFF] outline-none focus:border-[#163E2B] cursor-pointer"
-                  >
-                    <option value="All Products">All Products (General)</option>
-                    {tripsList.map(t => (
-                      <option key={t.id} value={t.name}>{t.name}</option>
-                    ))}
-                  </select>
+                    hasSearch={tripsList.length > 6}
+                    onChange={val => setPostFormData({ ...postFormData, product: val })}
+                    options={[
+                      { value: 'All Products', label: 'All Products (General)' },
+                      ...tripsList.map(t => ({ value: t.name, label: t.name }))
+                    ]}
+                    controlClassName="!bg-[#FFFFFF] !font-semibold"
+                  />
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
                     Content pillar
                   </label>
-                  <select
+                  <OlixoraSelect
+                    label="Content pillar"
                     value={postFormData.content_pillar}
-                    onChange={e => setPostFormData({ ...postFormData, content_pillar: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] font-semibold text-[#163E2B] bg-[#FFFFFF] outline-none focus:border-[#163E2B] cursor-pointer"
-                  >
-                    <option value="Educational">Educational / Prep</option>
-                    <option value="Branding">Branding / Identity</option>
-                    <option value="High-Altitude Footage">High-Altitude Footage</option>
-                    <option value="Social Proof">Social Proof / Reviews</option>
-                    <option value="Urgency">Departure Urgency</option>
-                  </select>
+                    onChange={val => setPostFormData({ ...postFormData, content_pillar: val })}
+                    options={[
+                      { value: 'Educational', label: 'Educational / Prep' },
+                      { value: 'Branding', label: 'Branding / Identity' },
+                      { value: 'High-Altitude Footage', label: 'High-Altitude Footage' },
+                      { value: 'Social Proof', label: 'Social Proof / Reviews' },
+                      { value: 'Urgency', label: 'Departure Urgency' },
+                    ]}
+                    controlClassName="!bg-[#FFFFFF] !font-semibold"
+                  />
                 </div>
               </div>
 
@@ -1853,31 +1871,35 @@ export default function ContentCommandCentre() {
                   <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
                     Post type / format
                   </label>
-                  <select
+                  <OlixoraSelect
+                    label="Post type / format"
                     value={postFormData.post_type}
-                    onChange={e => setPostFormData({ ...postFormData, post_type: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] font-semibold text-[#163E2B] bg-[#FFFFFF] outline-none focus:border-[#163E2B] cursor-pointer"
-                  >
-                    <option value="Reel">Reel (9:16 Vertical)</option>
-                    <option value="Carousel">Carousel (4:5 Gallery)</option>
-                    <option value="Still">Still Photo (Single)</option>
-                    <option value="Story">Instagram Story</option>
-                  </select>
+                    onChange={val => setPostFormData({ ...postFormData, post_type: val })}
+                    options={[
+                      { value: 'Reel', label: 'Reel (9:16 Vertical)' },
+                      { value: 'Carousel', label: 'Carousel (4:5 Gallery)' },
+                      { value: 'Still', label: 'Still Photo (Single)' },
+                      { value: 'Story', label: 'Instagram Story' },
+                    ]}
+                    controlClassName="!bg-[#FFFFFF] !font-semibold"
+                  />
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">
                     Editorial status
                   </label>
-                  <select
+                  <OlixoraSelect
+                    label="Editorial status"
                     value={postFormData.status}
-                    onChange={e => setPostFormData({ ...postFormData, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E2D9C8] font-semibold text-[#163E2B] bg-[#FFFFFF] outline-none focus:border-[#163E2B] cursor-pointer"
-                  >
-                    <option value="Idea">Idea</option>
-                    <option value="Drafted">Drafted</option>
-                    <option value="Scheduled">Scheduled</option>
-                    <option value="Published">Published / Posted</option>
-                  </select>
+                    onChange={val => setPostFormData({ ...postFormData, status: val })}
+                    options={[
+                      { value: 'Idea', label: 'Idea' },
+                      { value: 'Drafted', label: 'Drafted' },
+                      { value: 'Scheduled', label: 'Scheduled' },
+                      { value: 'Published', label: 'Published / Posted' },
+                    ]}
+                    controlClassName="!bg-[#FFFFFF] !font-semibold"
+                  />
                 </div>
               </div>
 

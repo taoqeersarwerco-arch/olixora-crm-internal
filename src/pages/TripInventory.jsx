@@ -30,6 +30,7 @@ import {
 import { getTrips, getBookingsWithDetails, createTrip, updateTrip, getCustomers, deleteTrips, updateCustomer } from '../services/api';
 import { useDialog } from '../Store';
 import InvoiceGenerator from '../components/InvoiceGenerator';
+import OlixoraSelect from '../components/OlixoraSelect';
 import { exportExpeditionRosterCsv, exportInventorySummaryCsv } from '../services/exportService';
 
 export default function TripInventory() {
@@ -1318,16 +1319,13 @@ export default function TripInventory() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-[#5C584F] block mb-1">Category</label>
-                  <select
+                  <OlixoraSelect
+                    label="Category"
                     value={formData.product_category}
-                    onChange={e => setFormData({ ...formData, product_category: e.target.value })}
-                    className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] text-xs text-[#163E2B] outline-none focus:border-[#163E2B] bg-[#FDFBF7] cursor-pointer"
-                  >
-                    <option value="Trek">Trek</option>
-                    <option value="Expedition">Expedition</option>
-                    <option value="Course">Course</option>
-                    <option value="Tour">Tour</option>
-                  </select>
+                    onChange={val => setFormData({ ...formData, product_category: val })}
+                    options={['Trek', 'Expedition', 'Course', 'Tour']}
+                    controlClassName="!bg-[#FDFBF7] !h-11 sm:!h-10"
+                  />
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-[#5C584F] block mb-1">Duration (Days)</label>

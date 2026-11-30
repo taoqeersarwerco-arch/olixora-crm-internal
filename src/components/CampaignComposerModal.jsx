@@ -34,6 +34,7 @@ import {
 import { exportCampaignAudienceCsv } from '../services/exportService.js';
 import { useBodyScrollLock } from '../hooks/useMobileViewport.js';
 import EmailDispatchModal from './EmailDispatchModal.jsx';
+import OlixoraSelect from './OlixoraSelect.jsx';
 
 export default function CampaignComposerModal({
   isOpen,
@@ -523,17 +524,21 @@ export default function CampaignComposerModal({
                 <span className="text-[11px] text-[#5C584F] font-medium hidden sm:inline shrink-0">
                   Simulating for:
                 </span>
-                <select
-                  value={previewTravelerId || ''}
-                  onChange={e => setPreviewTravelerId(e.target.value)}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#E2D9C8] bg-[#FDFBF7] text-xs font-semibold text-[#163E2B] focus:outline-none focus:border-[#163E2B] shadow-2xs w-full sm:w-auto max-w-full sm:max-w-[260px] truncate"
-                >
-                  {recipients.map(t => (
-                    <option key={t.id} value={t.id}>
-                      {t.name || 'Traveler'} ({t.email || 'No email'})
-                    </option>
-                  ))}
-                </select>
+                <div className="w-full sm:w-[240px]">
+                  <OlixoraSelect
+                    label="Simulated recipient"
+                    value={previewTravelerId || ''}
+                    onChange={setPreviewTravelerId}
+                    size="sm"
+                    hasSearch={recipients.length > 6}
+                    searchPlaceholder="Find traveler..."
+                    options={recipients.map(t => ({
+                      value: String(t.id),
+                      label: `${t.name || 'Traveler'} (${t.email || 'No email'})`
+                    }))}
+                    controlClassName="!bg-[#FDFBF7] !font-semibold"
+                  />
+                </div>
               </div>
 
               {/* Viewport Width Toggles */}

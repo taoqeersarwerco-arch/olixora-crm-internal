@@ -56,6 +56,7 @@ import {
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
 import { useBodyScrollLock } from '../hooks/useMobileViewport';
+import OlixoraSelect from '../components/OlixoraSelect';
 
 const CLEARED_SAMPLE_GUIDES_KEY = 'olixora_cleared_sample_guides_v1';
 const LAST_SYNC_MODE_KEY = 'olixora_org_sync_mode_v1';
@@ -1055,16 +1056,13 @@ export default function Settings({ defaultTab = 'team' }) {
 
                 <div>
                   <label className="text-[11px] font-semibold text-[#5C584F] block mb-1">Operational role</label>
-                  <select
+                  <OlixoraSelect
+                    label="Operational role"
                     value={inviteRole}
-                    onChange={(e) => setInviteRole(e.target.value)}
-                    className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] text-xs font-bold bg-[#FDFBF7] text-[#163E2B] outline-none focus:border-[#163E2B] cursor-pointer"
-                  >
-                    <option value="Operations Lead">Operations Lead</option>
-                    <option value="Expedition Dispatcher">Expedition Dispatcher</option>
-                    <option value="Booking Agent">Booking Agent</option>
-                    <option value="Super Admin">Super Admin</option>
-                  </select>
+                    onChange={setInviteRole}
+                    options={['Operations Lead', 'Expedition Dispatcher', 'Booking Agent', 'Super Admin']}
+                    controlClassName="!bg-[#FDFBF7] !h-11 sm:!h-10 !font-bold"
+                  />
                 </div>
 
                 <button
@@ -2139,17 +2137,13 @@ export default function Settings({ defaultTab = 'team' }) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Field operational role</label>
-                    <select
+                    <OlixoraSelect
+                      label="Field operational role"
                       value={guideFormData.role}
-                      onChange={(e) => setGuideFormData({ ...guideFormData, role: e.target.value })}
-                      className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] font-semibold text-[#163E2B] bg-[#FDFBF7] outline-none focus:border-[#163E2B] cursor-pointer"
-                    >
-                      {GUIDE_ROLE_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setGuideFormData({ ...guideFormData, role: val })}
+                      options={GUIDE_ROLE_OPTIONS}
+                      controlClassName="!bg-[#FDFBF7] !h-11 sm:!h-10 !font-semibold"
+                    />
                   </div>
                   <div>
                     <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Base transit hub</label>
@@ -2189,15 +2183,13 @@ export default function Settings({ defaultTab = 'team' }) {
                   </div>
                   <div>
                     <label className="block text-[11px] font-semibold text-[#5C584F] mb-1">Operational status</label>
-                    <select
+                    <OlixoraSelect
+                      label="Operational status"
                       value={guideFormData.status}
-                      onChange={(e) => setGuideFormData({ ...guideFormData, status: e.target.value })}
-                      className="w-full h-11 sm:h-10 px-3 rounded-xl border border-[#E2D9C8] font-semibold text-[#163E2B] bg-[#FDFBF7] outline-none focus:border-[#163E2B] cursor-pointer"
-                    >
-                      <option value="Active">Active</option>
-                      <option value="On-Expedition">On-Expedition</option>
-                      <option value="Off-Duty">Off-Duty</option>
-                    </select>
+                      onChange={(val) => setGuideFormData({ ...guideFormData, status: val })}
+                      options={['Active', 'On-Expedition', 'Off-Duty']}
+                      controlClassName="!bg-[#FDFBF7] !h-11 sm:!h-10 !font-semibold"
+                    />
                   </div>
                 </div>
 

@@ -25,6 +25,7 @@ import {
   FlaskConical
 } from 'lucide-react';
 import ShareInvoiceModal from './ShareInvoiceModal';
+import OlixoraSelect from './OlixoraSelect';
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
 import { CANVA_LOGO_B64, CANVA_SIGNATURE_B64 } from '../assets/embedded_assets.js';
@@ -1868,18 +1869,21 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                   Reset Canva Sample
                 </span>
               </label>
-              <select
+              <OlixoraSelect
+                label="Select test subject"
                 value={selectedCustomerId}
-                onChange={e => handleSelectCustomer(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs font-medium text-[#163E2B] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none cursor-pointer shadow-2xs"
-              >
-                <option value="sample_canva">Canva Sample: Rushi Patel (Kedarkantha Trek)</option>
-                {customers && customers.map(c => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} — {c.trip || 'Tour Package'} ({c.status || 'Active'})
-                  </option>
-                ))}
-              </select>
+                hasSearch={Boolean(customers && customers.length > 6)}
+                searchPlaceholder="Search traveler..."
+                onChange={handleSelectCustomer}
+                options={[
+                  { value: 'sample_canva', label: 'Canva Sample: Rushi Patel (Kedarkantha Trek)' },
+                  ...(customers || []).map(c => ({
+                    value: String(c.id),
+                    label: `${c.name} — ${c.trip || 'Tour Package'} (${c.status || 'Active'})`
+                  }))
+                ]}
+                controlClassName="!bg-[#FFFFFF]"
+              />
             </div>
 
             {/* Section A: Traveler Identity */}
@@ -2008,41 +2012,35 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Booking Type</label>
-                  <select
+                  <OlixoraSelect
+                    label="Booking Type"
                     value={formData.bookingType}
-                    onChange={e => {
-                      const bt = e.target.value;
+                    onChange={bt => {
                       setFormData(prev => ({
                         ...prev,
                         bookingType: bt,
                         operationalSchedule: prev.autoSyncNote ? getSmartOperationalNote(prev.expeditionName, bt, prev.selectedTier) : prev.operationalSchedule
                       }));
                     }}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none cursor-pointer"
-                  >
-                    {BOOKING_TYPES.map(bt => (
-                      <option key={bt.value} value={bt.value}>{bt.label}</option>
-                    ))}
-                  </select>
+                    options={BOOKING_TYPES.map(bt => ({ value: bt.value, label: bt.label }))}
+                    controlClassName="!bg-[#FFFFFF]"
+                  />
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Course Tier</label>
-                  <select
+                  <OlixoraSelect
+                    label="Course Tier"
                     value={formData.selectedTier}
-                    onChange={e => {
-                      const tier = e.target.value;
+                    onChange={tier => {
                       setFormData(prev => ({
                         ...prev,
                         selectedTier: tier,
                         operationalSchedule: prev.autoSyncNote ? getSmartOperationalNote(prev.expeditionName, prev.bookingType, tier) : prev.operationalSchedule
                       }));
                     }}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none cursor-pointer font-medium"
-                  >
-                    {TIER_OPTIONS.map(to => (
-                      <option key={to.value} value={to.value}>{to.label}</option>
-                    ))}
-                  </select>
+                    options={TIER_OPTIONS.map(to => ({ value: to.value, label: to.label }))}
+                    controlClassName="!bg-[#FFFFFF] !font-medium"
+                  />
                 </div>
               </div>
 
@@ -2228,9 +2226,11 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
               {/* Preset Selector */}
               <div>
                 <label className="block text-[11px] font-semibold text-[#2F4C3D] mb-1">Operational Note Preset</label>
-                <select
-                  onChange={e => {
-                    const presetId = e.target.value;
+                <OlixoraSelect
+                  label="Operational Note Preset"
+                  value={formData.autoSyncNote ? 'auto' : ''}
+                  placeholder="Choose a note preset..."
+                  onChange={presetId => {
                     if (presetId === 'auto') {
                       const note = getSmartOperationalNote(formData.expeditionName, formData.bookingType, formData.selectedTier);
                       setFormData(prev => ({ ...prev, autoSyncNote: true, operationalSchedule: note }));
@@ -2241,14 +2241,12 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
                       }
                     }
                   }}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E6DFD1] bg-[#FFFDF9] text-xs text-[#163E2B] focus:border-[#163E2B] outline-none cursor-pointer"
-                >
-                  {OPERATIONAL_PRESETS.map(preset => (
-                    <option key={preset.id} value={preset.id}>
-                      {preset.label}
-                    </option>
-                  ))}
-                </select>
+                  options={OPERATIONAL_PRESETS.map(preset => ({
+                    value: preset.id,
+                    label: preset.label
+                  }))}
+                  controlClassName="!bg-[#FFFFFF]"
+                />
               </div>
 
               {/* Auto Sync Toggle */}

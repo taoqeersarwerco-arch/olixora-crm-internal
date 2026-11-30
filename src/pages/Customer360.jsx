@@ -51,6 +51,7 @@ import {
 import { useDialog } from '../Store';
 import { useViewportTier, useBodyScrollLock } from '../hooks/useMobileViewport';
 import { DateRangeInput } from '@astryxdesign/core/DateRangeInput';
+import OlixoraSelect from '../components/OlixoraSelect';
 import InvoiceGenerator, { BOOKING_TYPES, TIER_OPTIONS } from '../components/InvoiceGenerator';
 import CampaignComposerModal from '../components/CampaignComposerModal';
 import { 
@@ -893,16 +894,21 @@ export default function Customer360({ defaultView = 'all' }) {
             />
           </div>
 
-          <select
-            value={experienceFilter}
-            onChange={e => setExperienceFilter(e.target.value)}
-            className="h-9 px-3 rounded-xl bg-[#FFFFFF] border border-[#E2D9C8] text-xs font-medium text-[#163E2B] shadow-2xs focus:outline-none focus:border-[#163E2B] max-w-[160px] sm:max-w-[220px] truncate shrink-0 cursor-pointer"
-          >
-            <option value="All">All expeditions</option>
-            {trips.map(t => (
-              <option key={t.id} value={t.name}>{t.name}</option>
-            ))}
-          </select>
+          <div className="w-[160px] sm:w-[220px] shrink-0">
+            <OlixoraSelect
+              label="Filter by expedition"
+              value={experienceFilter}
+              onChange={setExperienceFilter}
+              size="sm"
+              hasSearch={trips.length > 6}
+              searchPlaceholder="Find expedition..."
+              options={[
+                { value: 'All', label: 'All expeditions' },
+                ...trips.map(t => ({ value: t.name, label: t.name }))
+              ]}
+              controlClassName="!bg-[#FFFFFF] !h-9"
+            />
+          </div>
         </div>
       </div>
 
@@ -1182,16 +1188,21 @@ export default function Customer360({ defaultView = 'all' }) {
                     <span className="text-[11px] font-mono text-[#8C857B]">
                       ID: {String(selectedEnquiry.id).slice(0, 8)}
                     </span>
-                    <select
-                      value={selectedEnquiry.status || 'Lead'}
-                      onChange={e => handleQuickStatusChange(selectedEnquiry, e.target.value)}
-                      className="text-[11px] font-semibold rounded-full px-3 py-1 bg-[#FFEBE7] text-[#163E2B] border border-[#FF6F59]/40 cursor-pointer outline-none"
-                    >
-                      <option value="Lead">Lead</option>
-                      <option value="In Talks">In Talks</option>
-                      <option value="Confirmed">Confirmed</option>
-                      <option value="Past Traveler">Past Traveler (Settle)</option>
-                    </select>
+                    <div className="w-[156px]">
+                      <OlixoraSelect
+                        label="Quick status"
+                        value={selectedEnquiry.status || 'Lead'}
+                        onChange={val => handleQuickStatusChange(selectedEnquiry, val)}
+                        size="sm"
+                        options={[
+                          { value: 'Lead', label: 'Lead' },
+                          { value: 'In Talks', label: 'In Talks' },
+                          { value: 'Confirmed', label: 'Confirmed' },
+                          { value: 'Past Traveler', label: 'Past Traveler (Settle)' },
+                        ]}
+                        controlClassName="!rounded-full !bg-[#FFEBE7] !border-[#FF6F59]/40 !text-[11px] !font-semibold"
+                      />
+                    </div>
                   </div>
                 </div>
 
@@ -1526,11 +1537,14 @@ export default function Customer360({ defaultView = 'all' }) {
                     <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                       Expedition Route
                     </label>
-                    <select
+                    <OlixoraSelect
+                      label="Expedition Route"
                       value={formData.interested_trip_id || ''}
-                      onChange={e => {
-                        const tripId = e.target.value;
-                        const trip = trips.find(t => t.id === tripId);
+                      hasSearch={trips.length > 6}
+                      searchPlaceholder="Search route..."
+                      placeholder="Select expedition destination..."
+                      onChange={tripId => {
+                        const trip = trips.find(t => String(t.id) === String(tripId));
                         setFormData(prev => ({
                           ...prev,
                           interested_trip_id: tripId,
@@ -1539,13 +1553,12 @@ export default function Customer360({ defaultView = 'all' }) {
                           total_amount: trip?.price ? String(parseFloat(trip.price) * (prev.group_size || 1)) : prev.total_amount
                         }));
                       }}
-                      className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none cursor-pointer"
-                    >
-                      <option value="">Select expedition destination...</option>
-                      {trips.map(t => (
-                        <option key={t.id} value={t.id}>{t.name}</option>
-                      ))}
-                    </select>
+                      options={[
+                        { value: '', label: 'Select expedition destination...' },
+                        ...trips.map(t => ({ value: String(t.id), label: t.name }))
+                      ]}
+                      controlClassName="!bg-[#F5EFE4]/60 !h-11 sm:!h-10"
+                    />
                   </div>
 
                   <div>
@@ -1621,17 +1634,13 @@ export default function Customer360({ defaultView = 'all' }) {
                     <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                       Lead Acquisition Source
                     </label>
-                    <select
+                    <OlixoraSelect
+                      label="Lead Acquisition Source"
                       value={formData.lead_source}
-                      onChange={e => setFormData({ ...formData, lead_source: e.target.value })}
-                      className="w-full h-11 sm:h-10 px-4 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-sm text-[#163E2B] hover:border-[#E2D9C8] focus:border-[#163E2B] focus:ring-4 focus:ring-[#163E2B]/10 transition-all outline-none cursor-pointer"
-                    >
-                      <option value="WhatsApp">WhatsApp</option>
-                      <option value="Website">Website</option>
-                      <option value="Instagram">Instagram</option>
-                      <option value="Referral">Referral</option>
-                      <option value="CSV Import">CSV Import</option>
-                    </select>
+                      onChange={val => setFormData({ ...formData, lead_source: val })}
+                      options={['WhatsApp', 'Website', 'Instagram', 'Referral', 'CSV Import']}
+                      controlClassName="!bg-[#F5EFE4]/60 !h-11 sm:!h-10"
+                    />
                   </div>
 
                   {/* ─── INVOICE & EXPERIENCE VARIATIONS ─── */}
@@ -1645,15 +1654,13 @@ export default function Customer360({ defaultView = 'all' }) {
                         <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                           Booking Type (Invoice Pill)
                         </label>
-                        <select
+                        <OlixoraSelect
+                          label="Booking Type"
                           value={formData.booking_type}
-                          onChange={e => setFormData({ ...formData, booking_type: e.target.value })}
-                          className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-xs font-semibold text-[#163E2B] hover:border-[#E2D9C8] focus:border-[#163E2B] outline-none cursor-pointer"
-                        >
-                          {BOOKING_TYPES.map(bt => (
-                            <option key={bt.value} value={bt.value}>{bt.label}</option>
-                          ))}
-                        </select>
+                          onChange={val => setFormData({ ...formData, booking_type: val })}
+                          options={BOOKING_TYPES.map(bt => ({ value: bt.value, label: bt.label }))}
+                          controlClassName="!bg-[#F5EFE4]/60 !h-11 sm:!h-10 !font-semibold"
+                        />
                       </div>
 
                       {/* Course Tier */}
@@ -1661,15 +1668,13 @@ export default function Customer360({ defaultView = 'all' }) {
                         <label className="block text-xs font-semibold text-[#5C584F] mb-1.5">
                           Course Tier (Color Capsule)
                         </label>
-                        <select
+                        <OlixoraSelect
+                          label="Course Tier"
                           value={formData.course_tier}
-                          onChange={e => setFormData({ ...formData, course_tier: e.target.value })}
-                          className="w-full h-11 sm:h-10 px-3.5 rounded-xl border border-[#E2D9C8] bg-[#F5EFE4]/60 focus:bg-[#FFFFFF] text-xs font-semibold text-[#163E2B] hover:border-[#E2D9C8] focus:border-[#163E2B] outline-none cursor-pointer"
-                        >
-                          {TIER_OPTIONS.map(to => (
-                            <option key={to.value} value={to.value}>{to.label}</option>
-                          ))}
-                        </select>
+                          onChange={val => setFormData({ ...formData, course_tier: val })}
+                          options={TIER_OPTIONS.map(to => ({ value: to.value, label: to.label }))}
+                          controlClassName="!bg-[#F5EFE4]/60 !h-11 sm:!h-10 !font-semibold"
+                        />
                       </div>
 
                       {/* Transit Hub */}
