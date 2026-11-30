@@ -765,7 +765,14 @@ export default function Layout() {
 
       {/* ─── MAIN CONTENT CANVAS (overflow-x-clip preserves viewport position:sticky) ─── */}
       <main className={`${sidebarCollapsed ? 'lg:ml-[76px]' : 'lg:ml-[264px]'} flex-1 p-3.5 sm:p-6 lg:p-8 pb-28 lg:pb-8 bg-[#E9E4DA] max-w-[1600px] w-full mx-auto overflow-x-clip transition-[margin-left] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)]`}>
-        <div key={location.pathname} className="page-route-enter w-full">
+        <div
+          key={
+            /^\/(travelers|all-travelers|enquiries|confirmed|past-travelers|customers)/.test(location.pathname)
+              ? 'traveler-pipeline'
+              : location.pathname
+          }
+          className="page-route-enter w-full"
+        >
           <Outlet />
         </div>
       </main>

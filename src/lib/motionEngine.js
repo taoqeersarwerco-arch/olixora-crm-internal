@@ -101,18 +101,24 @@ export function useTabMotion(panelRef, activeKey) {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         el,
-        { opacity: 0, y: 10 },
+        { opacity: 0, y: 8 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.34,
+          duration: 0.28,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
         }
       );
     }, el);
 
-    return () => ctx.revert();
+    return () => {
+      ctx.revert();
+      if (el) {
+        el.style.opacity = '';
+        el.style.transform = '';
+      }
+    };
   }, [panelRef, activeKey]);
 }
 

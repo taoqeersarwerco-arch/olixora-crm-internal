@@ -121,9 +121,10 @@ export default function Customer360({ defaultView = 'all' }) {
 
   const { isDesktop } = useViewportTier();
   useBodyScrollLock(isModalOpen || (!isDesktop && Boolean(selectedEnquiry)));
+  const pageContainerRef = useRef(null);
   const tabPanelRef = useRef(null);
   useTabMotion(tabPanelRef, activeTab);
-  useScrollRevealGroup(tabPanelRef, activeTab);
+  useScrollRevealGroup(pageContainerRef, activeTab);
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -525,7 +526,7 @@ export default function Customer360({ defaultView = 'all' }) {
   });
 
   return (
-    <div className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-16 font-sans">
+    <div ref={pageContainerRef} className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-16 font-sans">
       
       {/* ─── 1. TOP VIEW SWITCHER TABS ─── */}
       <div className="flex items-center gap-1 p-1 bg-[#FFFFFF] border border-[#D4CEC2] rounded-xl w-full sm:w-fit overflow-x-auto no-scrollbar shadow-2xs">
@@ -920,7 +921,12 @@ export default function Customer360({ defaultView = 'all' }) {
         <div className="flex-1 min-w-0 bg-[#FFFFFF] border border-[#D4CEC2] rounded-2xl shadow-sm overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]">
           {/* Mobile Tactile Card Directory (<640px) */}
           <div className="sm:hidden divide-y divide-[#D4CEC2]/70">
-            {filteredList.length === 0 ? (
+            {loading && customers.length === 0 ? (
+              <div className="py-12 px-4 flex flex-col items-center justify-center gap-2 text-xs text-[#4E5D55]">
+                <Loader2 size={18} className="animate-spin text-[#FF4A1C]" />
+                <span>Loading travelers...</span>
+              </div>
+            ) : filteredList.length === 0 ? (
               <div className="py-8 px-4">
                 <EmptyState
                   isCompact
@@ -1041,7 +1047,16 @@ export default function Customer360({ defaultView = 'all' }) {
               </thead>
 
               <tbody className="divide-y divide-[#D4CEC2]/70">
-                {filteredList.length === 0 ? (
+                {loading && customers.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-12 px-4 text-center text-xs text-[#4E5D55]">
+                      <div className="inline-flex items-center gap-2">
+                        <Loader2 size={16} className="animate-spin text-[#FF4A1C]" />
+                        <span>Loading travelers...</span>
+                      </div>
+                    </td>
+                  </tr>
+                ) : filteredList.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-10 px-4">
                       <EmptyState

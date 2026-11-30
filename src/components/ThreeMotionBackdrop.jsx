@@ -170,6 +170,7 @@ export default function ThreeMotionBackdrop({ className = '', variant = 'ridge' 
         ringMat.dispose();
         pGeo.dispose();
         pMat.dispose();
+        renderer.forceContextLoss?.();
         renderer.dispose();
         if (renderer.domElement && renderer.domElement.parentNode === container) {
           container.removeChild(renderer.domElement);
