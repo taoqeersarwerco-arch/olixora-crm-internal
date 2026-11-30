@@ -434,7 +434,7 @@ export default function Dashboard() {
 
   const openTasksCount = checklist.filter(t => !t.done).length;
   const dashboardRef = useRef(null);
-  useScrollRevealGroup(dashboardRef, `${timeframe}-${settlementView}-${loading}`);
+  useScrollRevealGroup(dashboardRef, `${timeRange}-${settlementView}-${loading}`);
 
   if (loading) {
     return (

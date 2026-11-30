@@ -36,7 +36,8 @@ import {
   ChevronDown,
   Edit3,
   Inbox,
-  ExternalLink
+  ExternalLink,
+  Loader2
 } from 'lucide-react';
 import { 
   getCustomers, 

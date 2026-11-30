@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { Component, useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
@@ -13,6 +13,59 @@ import { supabase } from './services/supabase';
 import { checkTeamMembership, signOutUser } from './services/api';
 import { CompanyProvider } from './CompanyContext';
 import { useLenisMotion } from './lib/motionEngine';
+
+class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error?.message || 'Unexpected render error' };
+  }
+
+  componentDidCatch(error) {
+    console.error('Olixora CRM render error:', error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-[#E9E4DA] p-6 font-sans">
+          <div className="max-w-md w-full rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] p-6 shadow-md text-center space-y-4">
+            <div className="w-10 h-10 rounded-xl bg-[#FFEBE5] text-[#FF4A1C] mx-auto flex items-center justify-center font-bold text-lg">
+              !
+            </div>
+            <h2 className="text-xl font-bold text-[#1D3B2C]">Workspace View Interrupted</h2>
+            <p className="text-xs text-[#4E5D55] leading-relaxed">
+              {this.state.message}
+            </p>
+            <div className="flex items-center justify-center gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  this.setState({ hasError: false, message: '' });
+                  window.location.href = '/';
+                }}
+                className="px-4 py-2 rounded-xl bg-[#1D3B2C] text-[#F7F4EE] text-xs font-semibold cursor-pointer"
+              >
+                Return to Overview
+              </button>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="px-4 py-2 rounded-xl bg-[#FFFFFF] border border-[#D4CEC2] text-[#1D3B2C] text-xs font-semibold cursor-pointer"
+              >
+                Reload
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function App() {
   useLenisMotion();
@@ -65,8 +118,9 @@ function App() {
   }
 
   return (
-    <CompanyProvider>
-      <BrowserRouter>
+    <AppErrorBoundary>
+      <CompanyProvider>
+        <BrowserRouter>
         <Routes>
             {/* Public Auth Route */}
             <Route path="/auth" element={!session ? <Auth /> : <Navigate to="/" />} />
@@ -90,8 +144,9 @@ function App() {
               <Route path="settings" element={<Settings />} />
             </Route>
         </Routes>
-      </BrowserRouter>
-    </CompanyProvider>
+        </BrowserRouter>
+      </CompanyProvider>
+    </AppErrorBoundary>
   );
 }
 
