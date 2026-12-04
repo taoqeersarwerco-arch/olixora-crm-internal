@@ -24,7 +24,8 @@ import {
 import { 
   LUXURY_CODE_STARTERS, 
   interpolateCampaignTags, 
-  generatePlainTextFromHtml 
+  generatePlainTextFromHtml,
+  sanitizeCampaignPreviewHtml
 } from '../services/campaignEmailGenerator.js';
 import { 
   sendBookingConfirmationEmail, 
@@ -138,15 +139,25 @@ export default function CampaignComposerModal({
     ) || null;
   }, [currentPreviewTraveler, trips]);
 
-  // Interpolated Preview HTML for currently selected preview traveler
+  // Interpolated Preview HTML for currently selected preview traveler (escaped + passive)
   const renderedPreviewHtml = useMemo(() => {
-    return interpolateCampaignTags(injectedCode, currentPreviewTraveler, currentPreviewTrip);
+    const interpolated = interpolateCampaignTags(injectedCode, currentPreviewTraveler, currentPreviewTrip, { escapeHtml: true });
+    return sanitizeCampaignPreviewHtml(interpolated);
   }, [injectedCode, currentPreviewTraveler, currentPreviewTrip]);
 
   // Interpolated Subject for Preview Traveler
   const renderedPreviewSubject = useMemo(() => {
-    return interpolateCampaignTags(subject, currentPreviewTraveler, currentPreviewTrip);
+    return interpolateCampaignTags(subject, currentPreviewTraveler, currentPreviewTrip, { escapeHtml: false });
   }, [subject, currentPreviewTraveler, currentPreviewTrip]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !isSending) onClose?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, isSending, onClose]);
 
   if (!isOpen) return null;
 
@@ -252,7 +263,12 @@ export default function CampaignComposerModal({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#1D3B2C]/60 backdrop-blur-xs animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Campaign Email Studio"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#1D3B2C]/60 backdrop-blur-xs animate-in fade-in duration-200"
+    >
       
       {/* Modal Container */}
       <div className="bg-[#FFFFFF] border border-[#D4CEC2] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col w-full max-w-7xl h-[96dvh] sm:h-[92vh] overflow-hidden animate-modal-sheet sm:animate-modal-desktop">
@@ -588,7 +604,7 @@ export default function CampaignComposerModal({
                 <iframe
                   title="Campaign Email Live Injection Preview"
                   srcDoc={renderedPreviewHtml}
-                  sandbox="allow-same-origin allow-scripts"
+                  sandbox=""
                   className={`${previewDevice === 'desktop' ? 'min-w-[540px] sm:min-w-0 w-full' : 'w-full'} h-[min(540px,54dvh)] border-0 block`}
                 />
               </div>

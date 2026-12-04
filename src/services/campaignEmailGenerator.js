@@ -787,11 +787,38 @@ export const CAMPAIGN_PRESETS = {
 };
 
 /**
- * Universal Personalization Tag Interpolator
- * Replaces tags anywhere in arbitrary HTML, CSS, attributes, or script strings.
+ * Escapes untrusted traveler/trip text before injecting into HTML email templates.
  */
-export function interpolateCampaignTags(code = '', traveler = {}, trip = null) {
+export function escapeHtmlValue(value = '') {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Strips active script tags, inline event handlers, and javascript: URIs
+ * so campaign previews remain strictly passive while preserving ordinary markup.
+ */
+export function sanitizeCampaignPreviewHtml(html = '') {
+  return String(html || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+    .replace(/<script\b[^>]*\/?>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(href|src|action|formaction)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1=$2#$2');
+}
+
+/**
+ * Universal Personalization Tag Interpolator
+ * Escapes interpolated traveler values by default for HTML context.
+ * Pass `{ escapeHtml: false }` when interpolating plain-text or email subjects.
+ */
+export function interpolateCampaignTags(code = '', traveler = {}, trip = null, options = {}) {
   if (!code) return '';
+  const shouldEscape = options?.escapeHtml !== false;
+  const wrap = (val) => (shouldEscape ? escapeHtmlValue(val) : String(val ?? ''));
 
   const fullName = traveler.name ? traveler.name.trim() : 'Valued Traveler';
   const firstName = fullName.split(' ')[0] || 'Traveler';
@@ -816,19 +843,19 @@ export function interpolateCampaignTags(code = '', traveler = {}, trip = null) {
   const tagline = 'Plan Less, Explore More';
   const travelerId = traveler.id || 'CUST';
 
-  return code
-    .replace(/\{\{first_name\}\}/gi, firstName)
-    .replace(/\{\{name\}\}/gi, fullName)
-    .replace(/\{\{full_name\}\}/gi, fullName)
-    .replace(/\{\{email\}\}/gi, email)
-    .replace(/\{\{phone\}\}/gi, phone)
-    .replace(/\{\{package\}\}/gi, pkg)
-    .replace(/\{\{transit_hub\}\}/gi, transitHub)
-    .replace(/\{\{pickup_location\}\}/gi, transitHub)
-    .replace(/\{\{travel_dates\}\}/gi, travelDates)
-    .replace(/\{\{status\}\}/gi, status)
-    .replace(/\{\{id\}\}/gi, travelerId)
-    .replace(/\{\{tagline\}\}/gi, tagline);
+  return String(code)
+    .replace(/\{\{first_name\}\}/gi, () => wrap(firstName))
+    .replace(/\{\{name\}\}/gi, () => wrap(fullName))
+    .replace(/\{\{full_name\}\}/gi, () => wrap(fullName))
+    .replace(/\{\{email\}\}/gi, () => wrap(email))
+    .replace(/\{\{phone\}\}/gi, () => wrap(phone))
+    .replace(/\{\{package\}\}/gi, () => wrap(pkg))
+    .replace(/\{\{transit_hub\}\}/gi, () => wrap(transitHub))
+    .replace(/\{\{pickup_location\}\}/gi, () => wrap(transitHub))
+    .replace(/\{\{travel_dates\}\}/gi, () => wrap(travelDates))
+    .replace(/\{\{status\}\}/gi, () => wrap(status))
+    .replace(/\{\{id\}\}/gi, () => wrap(travelerId))
+    .replace(/\{\{tagline\}\}/gi, () => wrap(tagline));
 }
 
 /**
@@ -863,10 +890,10 @@ export function generateCampaignEmailHtml({
   }
 
   // Structured fallback
-  const pSubject = interpolateCampaignTags(subject, traveler, trip);
-  const pHeadline = interpolateCampaignTags(headline, traveler, trip);
-  const pBody = interpolateCampaignTags(bodyText, traveler, trip);
-  const pButton = interpolateCampaignTags(buttonText, traveler, trip);
+  const pSubject = interpolateCampaignTags(subject, traveler, trip, { escapeHtml: false });
+  const pHeadline = interpolateCampaignTags(headline, traveler, trip, { escapeHtml: false });
+  const pBody = interpolateCampaignTags(bodyText, traveler, trip, { escapeHtml: false });
+  const pButton = interpolateCampaignTags(buttonText, traveler, trip, { escapeHtml: false });
   const resolvedPkg = resolvePackageDescription(traveler, trip);
   const transitHub = resolvePickupLocation(traveler, trip);
 
@@ -945,10 +972,10 @@ export function generateCampaignPlainText({
     return generatePlainTextFromHtml(interpolated);
   }
 
-  const pSubject = interpolateCampaignTags(subject, traveler, trip);
-  const pHeadline = interpolateCampaignTags(headline, traveler, trip);
-  const pBody = interpolateCampaignTags(bodyText, traveler, trip);
-  const pButton = interpolateCampaignTags(buttonText, traveler, trip);
+  const pSubject = interpolateCampaignTags(subject, traveler, trip, { escapeHtml: false });
+  const pHeadline = interpolateCampaignTags(headline, traveler, trip, { escapeHtml: false });
+  const pBody = interpolateCampaignTags(bodyText, traveler, trip, { escapeHtml: false });
+  const pButton = interpolateCampaignTags(buttonText, traveler, trip, { escapeHtml: false });
   const resolvedPkg = resolvePackageDescription(traveler, trip);
 
   return `OLIXORA EXPEDITIONS | Plan Less, Explore More

@@ -1,18 +1,28 @@
-import React, { Component, useState, useEffect } from 'react';
+import React, { Component, Suspense, lazy, useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
-import Dashboard from './pages/Dashboard';
-import Customer360 from './pages/Customer360';
-import TripInventory from './pages/TripInventory';
-import ContentCommandCentre from './pages/ContentCommandCentre';
-import Settings from './pages/Settings';
-import UserManual from './pages/UserManual';
 import Auth from './pages/Auth';
 import { useDialog } from './Store';
 import { supabase } from './services/supabase';
 import { checkTeamMembership, signOutUser } from './services/api';
 import { CompanyProvider } from './CompanyContext';
 import { useLenisMotion } from './lib/motionEngine';
+
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Customer360 = lazy(() => import('./pages/Customer360'));
+const TripInventory = lazy(() => import('./pages/TripInventory'));
+const ContentCommandCentre = lazy(() => import('./pages/ContentCommandCentre'));
+const Settings = lazy(() => import('./pages/Settings'));
+const UserManual = lazy(() => import('./pages/UserManual'));
+
+function RouteLoadingFallback() {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[360px] gap-2.5">
+      <div className="w-7 h-7 rounded-full border-2 border-[#FFEBE5] border-t-[#FF4A1C] animate-spin" />
+      <p className="text-xs font-medium text-[#4E5D55]">Loading workspace view...</p>
+    </div>
+  );
+}
 
 class AppErrorBoundary extends Component {
   constructor(props) {
@@ -121,6 +131,7 @@ function App() {
     <AppErrorBoundary>
       <CompanyProvider>
         <BrowserRouter>
+        <Suspense fallback={<RouteLoadingFallback />}>
         <Routes>
             {/* Public Auth Route */}
             <Route path="/auth" element={!session ? <Auth /> : <Navigate to="/" />} />
@@ -144,6 +155,7 @@ function App() {
               <Route path="settings" element={<Settings />} />
             </Route>
         </Routes>
+        </Suspense>
         </BrowserRouter>
       </CompanyProvider>
     </AppErrorBoundary>

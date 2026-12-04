@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { supabase } from './supabase.js';
 
 // --- AUTHENTICATION ---
 export async function signUpUser(email, password, fullName) {
@@ -137,15 +137,53 @@ export async function deleteInvoiceByUrl(publicUrl) {
   }
 }
 
+// --- PAGINATION HELPER (STABLE RANGE QUERIES) ---
+
+export async function fetchAllPaginated(buildPageQuery, { pageSize = 500, maxPages = 100 } = {}) {
+  const rows = [];
+  let page = 0;
+  let isComplete = true;
+
+  while (page < maxPages) {
+    const from = page * pageSize;
+    const to = from + pageSize - 1;
+    const { data, error } = await buildPageQuery(from, to);
+    if (error) throw error;
+
+    const batch = Array.isArray(data) ? data : [];
+    rows.push(...batch);
+
+    if (batch.length < pageSize) {
+      break;
+    }
+    page += 1;
+  }
+
+  if (page >= maxPages) {
+    isComplete = false;
+  }
+
+  return { rows, isComplete, pagesFetched: page + 1 };
+}
+
 // --- CUSTOMERS ---
 
+export async function getCustomersPaginated(options = {}) {
+  return fetchAllPaginated(
+    (from, to) =>
+      supabase
+        .from('customers')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, to),
+    options
+  );
+}
+
 export async function getCustomers() {
-  const { data, error } = await supabase
-    .from('customers')
-    .select('*')
-    .order('created_at', { ascending: false });
-  if (error) throw error;
-  return data;
+  const { rows } = await getCustomersPaginated();
+  return rows;
 }
 
 export async function createCustomer(customerData) {
@@ -178,13 +216,22 @@ export async function deleteCustomer(id) {
 
 // --- TRIPS ---
 
+export async function getTripsPaginated(options = {}) {
+  return fetchAllPaginated(
+    (from, to) =>
+      supabase
+        .from('trips')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
+        .range(from, to),
+    options
+  );
+}
+
 export async function getTrips() {
-  const { data, error } = await supabase
-    .from('trips')
-    .select('*')
-    .order('created_at', { ascending: false });
-  if (error) throw error;
-  return data;
+  const { rows } = await getTripsPaginated();
+  return rows;
 }
 
 export async function createTrip(tripData) {
@@ -218,15 +265,19 @@ export async function deleteTrips(ids) {
 // --- BOOKINGS (The Integration Engine) ---
 
 export async function getBookingsWithDetails() {
-  const { data, error } = await supabase
-    .from('bookings')
-    .select(`
-      *,
-      customers (name, status),
-      trips (name)
-    `);
-  if (error) throw error;
-  return data;
+  const { rows } = await fetchAllPaginated((from, to) =>
+    supabase
+      .from('bookings')
+      .select(`
+        *,
+        customers (name, status),
+        trips (name)
+      `)
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, to)
+  );
+  return rows;
 }
 
 export async function createBooking(bookingData) {
@@ -241,12 +292,15 @@ export async function createBooking(bookingData) {
 // --- MARKETING (Content Calendar) ---
 
 export async function getContentCalendar() {
-  const { data, error } = await supabase
-    .from('content_calendar')
-    .select('*')
-    .order('date', { ascending: true });
-  if (error) throw error;
-  return data;
+  const { rows } = await fetchAllPaginated((from, to) =>
+    supabase
+      .from('content_calendar')
+      .select('*')
+      .order('date', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to)
+  );
+  return rows;
 }
 
 export async function upsertContentCalendar(rows) {
@@ -258,12 +312,15 @@ export async function upsertContentCalendar(rows) {
 }
 
 export async function getSocialMoments() {
-  const { data, error } = await supabase
-    .from('social_moments')
-    .select('*')
-    .order('date', { ascending: true });
-  if (error) throw error;
-  return data;
+  const { rows } = await fetchAllPaginated((from, to) =>
+    supabase
+      .from('social_moments')
+      .select('*')
+      .order('date', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, to)
+  );
+  return rows;
 }
 
 export async function upsertSocialMoments(rows) {
@@ -386,6 +443,40 @@ export async function getActiveCampaigns() {
 }
 
 // --- EXPORT ---
+
+export async function getWorkspaceExportDataWithMeta() {
+  const results = await Promise.allSettled([
+    getCustomersPaginated(),
+    getTripsPaginated(),
+    getBookingsWithDetails(),
+    getContentCalendar()
+  ]);
+
+  const errors = [];
+  const customersRes = results[0].status === 'fulfilled'
+    ? results[0].value
+    : (errors.push(`customers: ${results[0].reason?.message || 'load failed'}`), { rows: [], isComplete: false });
+  const tripsRes = results[1].status === 'fulfilled'
+    ? results[1].value
+    : (errors.push(`trips: ${results[1].reason?.message || 'load failed'}`), { rows: [], isComplete: false });
+  const bookings = results[2].status === 'fulfilled'
+    ? results[2].value
+    : (errors.push(`bookings: ${results[2].reason?.message || 'load failed'}`), []);
+  const content = results[3].status === 'fulfilled'
+    ? results[3].value
+    : (errors.push(`content: ${results[3].reason?.message || 'load failed'}`), []);
+
+  const isPartial = errors.length > 0 || !customersRes.isComplete || !tripsRes.isComplete;
+
+  return {
+    customers: customersRes.rows,
+    trips: tripsRes.rows,
+    bookings,
+    content,
+    isPartial,
+    errors,
+  };
+}
 
 export async function getWorkspaceExportData() {
   const [customers, trips, bookings, content] = await Promise.all([

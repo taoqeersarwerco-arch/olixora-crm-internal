@@ -20,7 +20,11 @@ import {
   Download,
   RefreshCw
 } from 'lucide-react';
-import { getCustomers, getTrips, getWorkspaceExportData, updateCustomer } from '../services/api';
+import { getCustomersPaginated, getTripsPaginated, getWorkspaceExportDataWithMeta, updateCustomer } from '../services/api';
+import {
+  computeCollectedRevenue,
+  computeMonthlySeries,
+} from '../services/dashboardMetrics';
 import { useDialog } from '../Store';
 import { exportCustomersToCsv, exportInventorySummaryCsv } from '../services/exportService';
 import RevenueLineChart from '../components/RevenueLineChart';
@@ -75,6 +79,8 @@ export default function Dashboard() {
   const [customers, setCustomers] = useState([]);
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
+  const [isPartialLoad, setIsPartialLoad] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [timeRange, setTimeRange] = useState('This month');
   const [isTimeDropdownOpen, setIsTimeDropdownOpen] = useState(false);
@@ -129,14 +135,17 @@ export default function Dashboard() {
   const loadStats = useCallback(async (silent = false) => {
     try {
       if (!silent) setLoading(true);
-      const [customersData, tripsData] = await Promise.all([
-        getCustomers(),
-        getTrips()
+      setLoadError(null);
+      const [customersRes, tripsRes] = await Promise.all([
+        getCustomersPaginated(),
+        getTripsPaginated()
       ]);
-      setCustomers(Array.isArray(customersData) ? customersData : []);
-      setTrips(Array.isArray(tripsData) ? tripsData : []);
+      setCustomers(Array.isArray(customersRes?.rows) ? customersRes.rows : []);
+      setTrips(Array.isArray(tripsRes?.rows) ? tripsRes.rows : []);
+      setIsPartialLoad(!customersRes?.isComplete || !tripsRes?.isComplete);
     } catch (err) {
       console.error("Error loading dashboard data", err);
+      setLoadError(err?.message || 'Unable to load dashboard telemetry from Supabase.');
     } finally {
       if (!silent) setLoading(false);
     }
@@ -309,63 +318,16 @@ export default function Dashboard() {
 
   const totalPax = displayCustomers.reduce((sum, c) => sum + (parseInt(c?.group_size) || 1), 0);
 
-  const totalRevenue = displayCustomers.reduce((sum, c) => {
-    const paid = parseFloat(String(c?.amount_paid || c?.total_amount || '0').replace(/[^0-9.-]+/g, ""));
-    return sum + (isNaN(paid) ? 0 : paid);
-  }, 0);
+  const totalRevenue = computeCollectedRevenue(displayCustomers);
 
   const conversionRate = totalCustomers > 0 
     ? Math.round(((confirmed + pastTravelers) / totalCustomers) * 100) 
     : 100;
 
-  // Live Monthly Revenue & Bookings Breakdown derived 100% from real database transactions (zero fake fallbacks)
+  // Live Monthly Revenue & Bookings Breakdown derived 100% from recorded payments & eligible booking statuses
   const monthlyRevenue = useMemo(() => {
     const monthsCount = chartTimeframe === 'Past 3 months' ? 3 : (chartTimeframe === 'Past 12 months' ? 12 : 6);
-
-    // Anchor timeline to latest transaction month in CRM (or current month if empty)
-    let anchorDate = new Date();
-    const validDates = (customers || [])
-      .map(c => parseDateOnly(c.invoice_date || c.created_at || c.travel_start_date))
-      .filter(Boolean)
-      .sort((a, b) => b - a);
-    if (validDates.length > 0) {
-      anchorDate = validDates[0];
-    }
-
-    const buckets = [];
-    const bucketIndexByKey = {};
-    for (let i = monthsCount - 1; i >= 0; i--) {
-      const d = new Date(anchorDate.getFullYear(), anchorDate.getMonth() - i, 1);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const label = d.toLocaleString('en-US', { month: 'short' });
-      const fullLabel = d.toLocaleString('en-US', { month: 'long', year: 'numeric' });
-      bucketIndexByKey[key] = buckets.length;
-      buckets.push({
-        key,
-        label,
-        fullLabel,
-        revenue: 0,
-        bookings: 0,
-        pax: 0,
-        isCurrent: i === 0,
-      });
-    }
-
-    (customers || []).forEach(c => {
-      const d = parseDateOnly(c.invoice_date || c.created_at || c.travel_start_date);
-      if (!d) return;
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const idx = bucketIndexByKey[key];
-      if (idx === undefined) return;
-
-      const val = parseFloat(String(c?.amount_paid || c?.total_amount || '0').replace(/[^0-9.-]+/g, '')) || 0;
-      const pax = parseInt(c?.group_size, 10) || 1;
-      buckets[idx].revenue += Math.max(0, val);
-      buckets[idx].bookings += 1;
-      buckets[idx].pax += pax;
-    });
-
-    return buckets;
+    return computeMonthlySeries(customers, monthsCount, parseDateOnly);
   }, [customers, chartTimeframe]);
 
   // Real Expeditions with calculated traveler occupancy & dates from the database
@@ -398,7 +360,7 @@ export default function Dashboard() {
   const handleExport = async () => {
     try {
       setExporting(true);
-      const data = await getWorkspaceExportData();
+      const data = await getWorkspaceExportDataWithMeta();
       
       // 1. Export comprehensive Customer Directory Master (.csv)
       if (Array.isArray(data?.customers)) {
@@ -424,7 +386,15 @@ export default function Dashboard() {
       a.click();
       URL.revokeObjectURL(url);
 
-      showAlert('Workspace Exported', 'Master customer directory (.csv), expedition inventory (.csv), and workspace backup (.json) exported successfully.', 'success');
+      if (data.isPartial) {
+        showAlert(
+          'Partial Workspace Exported',
+          `Exported available records, but some reads were incomplete (${data.errors.join('; ') || 'pagination limit reached'}). Do not treat totals as complete.`,
+          'warning'
+        );
+      } else {
+        showAlert('Workspace Exported', 'Master customer directory (.csv), expedition inventory (.csv), and workspace backup (.json) exported successfully.', 'success');
+      }
     } catch (err) {
       showAlert("Export Error", "Failed to export: " + err.message, "error");
     } finally {
@@ -445,8 +415,29 @@ export default function Dashboard() {
     );
   }
 
+  if (loadError && customers.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[420px] gap-3 max-w-md mx-auto text-center p-6 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2]">
+        <AlertCircle size={28} className="text-[#FF4A1C]" />
+        <h2 className="text-lg font-bold text-[#1D3B2C]">Could not load dashboard telemetry</h2>
+        <p className="text-xs text-[#4E5D55]">{loadError}</p>
+        <Button label="Retry" variant="primary" size="sm" onClick={() => loadStats(false)} />
+      </div>
+    );
+  }
+
   return (
     <div ref={dashboardRef} className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-24 lg:pb-12 font-sans">
+      {(loadError || isPartialLoad) && (
+        <div className="px-4 py-2.5 rounded-xl bg-[#FFEBE5] border border-[#FF4A1C]/40 text-xs text-[#1D3B2C] flex items-center justify-between gap-3">
+          <span>
+            {loadError
+              ? `Live refresh failed (${loadError}). Showing previously loaded data.`
+              : 'Partial dataset loaded — pagination limit reached; totals may be incomplete.'}
+          </span>
+          <Button label="Retry" variant="secondary" size="sm" onClick={() => loadStats(false)} />
+        </div>
+      )}
       
       {/* ─── 1. HERO HEADER ROW (OPERATIONAL CONTEXT + 3D TOPOGRAPHIC BACKDROP) ─── */}
       <div className="relative rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] px-5 py-5 sm:px-6 sm:py-6 overflow-hidden shadow-2xs" data-motion-card>

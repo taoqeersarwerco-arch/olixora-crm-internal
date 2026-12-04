@@ -124,61 +124,112 @@ export async function getOrganizationConfig() {
   };
 }
 
+const BASE_COMPANY_COLUMNS = [
+  'company_name',
+  'company_website',
+  'company_address',
+  'logo_url',
+  'signature_url',
+  'terms_text',
+];
+
+const ALL_COMPANY_COLUMNS = [
+  ...BASE_COMPANY_COLUMNS,
+  'company_tagline',
+  'support_email',
+  'booking_email',
+  'transit_hubs',
+  'bank_details',
+  'advance_amount_default',
+  'settlement_timing',
+  'meta_config',
+];
+
+function pickDefinedKeys(source, allowedKeys) {
+  const out = {};
+  for (const key of allowedKeys) {
+    if (source && Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined) {
+      out[key] = source[key];
+    }
+  }
+  return out;
+}
+
 /**
- * Saves organization configuration to both Supabase and localStorage.
- * Handles database schema migration gracefully with zero runtime crashes.
+ * Saves organization configuration (full or partial tab patch) to localStorage and Supabase.
+ * Only sends fields present in `config` so saving Brand never overwrites Finance (and vice versa).
+ * Returns explicit sync mode: 'cloud' | 'hybrid' | 'local' (with `cloudError` when local-only).
  */
-export async function saveOrganizationConfig(config) {
-  // 1. Persist to localStorage immediately
+export async function saveOrganizationConfig(config, options = {}) {
+  const persistRemote = options.updateRemote || updateCompanySettings;
+
+  // 1. Merge with existing localStorage config so partial tab saves preserve other sections
+  let mergedLocal = { ...(config || {}) };
   try {
     if (typeof window !== 'undefined') {
-      localStorage.setItem(ORG_STORAGE_KEY, JSON.stringify(config));
+      const existingRaw = localStorage.getItem(ORG_STORAGE_KEY);
+      const existing = existingRaw ? JSON.parse(existingRaw) : {};
+      mergedLocal = { ...existing, ...(config || {}) };
+      localStorage.setItem(ORG_STORAGE_KEY, JSON.stringify(mergedLocal));
     }
   } catch (e) {}
 
-  // 2. Attempt saving to Supabase company_settings
-  try {
-    // Try full extended update first (if columns exist in Supabase)
-    const fullPayload = {
-      company_name: config.company_name,
-      company_tagline: config.company_tagline,
-      company_website: config.company_website,
-      company_address: config.company_address,
-      support_email: config.support_email,
-      booking_email: config.booking_email,
-      logo_url: config.logo_url,
-      signature_url: config.signature_url,
-      terms_text: config.terms_text,
-      transit_hubs: config.transit_hubs,
-      bank_details: config.bank_details,
-      advance_amount_default: config.advance_amount_default,
-      settlement_timing: config.settlement_timing,
-      meta_config: config.meta_config
-    };
+  // 2. Attempt saving only the provided fields to Supabase company_settings
+  const fullPayload = pickDefinedKeys(config, ALL_COMPANY_COLUMNS);
+  if (Object.keys(fullPayload).length === 0) {
+    return { success: true, mode: 'local', cloudError: 'No remote fields provided.' };
+  }
 
+  try {
     try {
-      await updateCompanySettings(fullPayload);
+      await persistRemote(fullPayload);
       return { success: true, mode: 'cloud' };
     } catch (schemaErr) {
-      // If extended columns are not yet created in Supabase SQL editor, fall back to base columns
+      const basePayload = pickDefinedKeys(config, BASE_COMPANY_COLUMNS);
+      if (Object.keys(basePayload).length === 0) {
+        throw schemaErr;
+      }
       console.warn('Extended columns not yet in Supabase schema. Falling back to base columns update:', schemaErr.message);
-      
-      const basePayload = {
-        company_name: config.company_name,
-        company_website: config.company_website,
-        company_address: config.company_address,
-        logo_url: config.logo_url,
-        signature_url: config.signature_url,
-        terms_text: config.terms_text
-      };
-      
-      await updateCompanySettings(basePayload);
-      return { success: true, mode: 'hybrid' };
+      await persistRemote(basePayload);
+      return { success: true, mode: 'hybrid', cloudError: schemaErr.message };
     }
   } catch (err) {
     console.warn('Supabase company_settings sync failed; retained in local storage:', err.message);
-    return { success: true, mode: 'local' };
+    return { success: true, mode: 'local', cloudError: err.message };
   }
+}
+
+export async function saveBrandSettings(brandForm, options = {}) {
+  const payload = pickDefinedKeys(brandForm, [
+    'company_name',
+    'company_tagline',
+    'company_website',
+    'company_address',
+    'support_email',
+    'booking_email',
+    'logo_url',
+    'signature_url',
+    'transit_hubs',
+  ]);
+  return saveOrganizationConfig(payload, options);
+}
+
+export async function saveFinanceSettings(financeForm, options = {}) {
+  const payload = {
+    bank_details: {
+      bank_name: financeForm?.bank_name || '',
+      account_name: financeForm?.account_name || '',
+      account_number: financeForm?.account_number || '',
+      ifsc_code: financeForm?.ifsc_code || '',
+      branch: financeForm?.branch || '',
+      upi_id: financeForm?.upi_id || '',
+      gstin: financeForm?.gstin || '',
+    },
+    advance_amount_default: financeForm?.advance_amount_default ?? 500,
+    settlement_timing: financeForm?.settlement_timing || '',
+    terms_text: financeForm?.terms_text || '',
+  };
+  return saveOrganizationConfig(payload, options);
 }
 
 /**
@@ -281,17 +332,17 @@ export async function saveMountainGuide(guideData) {
   }
 }
 
-export async function deleteMountainGuide(guideId) {
-  // 1. Try Supabase
-  try {
-    if (!String(guideId).startsWith('guide-') && !String(guideId).startsWith('g-')) {
-      await supabase.from('mountain_guides').delete().eq('id', guideId);
+export async function deleteMountainGuide(guideId, client = supabase) {
+  // 1. Delete from Supabase for persisted cloud records and surface any error
+  const isLocalOnlyId = String(guideId).startsWith('guide-') || String(guideId).startsWith('g-');
+  if (!isLocalOnlyId) {
+    const { error } = await client.from('mountain_guides').delete().eq('id', guideId);
+    if (error) {
+      throw new Error(error.message || 'Failed to delete mountain guide from cloud database.');
     }
-  } catch (e) {
-    console.warn('Supabase mountain_guides delete skipped:', e.message);
   }
 
-  // 2. Remove from localStorage
+  // 2. Remove from localStorage cache only after cloud delete succeeds (or for local-only items)
   try {
     if (typeof window !== 'undefined') {
       const raw = localStorage.getItem(GUIDES_STORAGE_KEY);
@@ -303,7 +354,7 @@ export async function deleteMountainGuide(guideId) {
     }
   } catch (e) {}
 
-  return true;
+  return { success: true, mode: isLocalOnlyId ? 'local' : 'cloud' };
 }
 
 /**

@@ -96,6 +96,7 @@ export default function Customer360({ defaultView = 'all' }) {
   const [customers, setCustomers] = useState([]);
   const [trips, setTrips] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
   
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -183,11 +184,13 @@ export default function Customer360({ defaultView = 'all' }) {
   const loadData = async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       const [cData, tData] = await Promise.all([getCustomers(), getTrips()]);
       setCustomers(Array.isArray(cData) ? cData : []);
       setTrips(Array.isArray(tData) ? tData : []);
     } catch (err) {
       console.error("Failed to load customer records", err);
+      setLoadError(err?.message || 'Unable to load traveler records from Supabase.');
     } finally {
       setLoading(false);
     }
@@ -528,6 +531,12 @@ export default function Customer360({ defaultView = 'all' }) {
 
   return (
     <div ref={pageContainerRef} className="flex flex-col gap-6 max-w-[1400px] mx-auto pb-16 font-sans">
+      {loadError && (
+        <div className="px-4 py-2.5 rounded-xl bg-[#FFEBE5] border border-[#FF4A1C]/40 text-xs text-[#1D3B2C] flex items-center justify-between gap-3">
+          <span>Failed to load traveler directory: {loadError}</span>
+          <Button label="Retry" variant="secondary" size="sm" onClick={loadData} />
+        </div>
+      )}
       
       {/* ─── 1. TOP VIEW SWITCHER TABS ─── */}
       <div className="flex items-center gap-1 p-1 bg-[#FFFFFF] border border-[#D4CEC2] rounded-xl w-full sm:w-fit overflow-x-auto no-scrollbar shadow-2xs">

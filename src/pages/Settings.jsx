@@ -42,6 +42,8 @@ import {
 import {
   getOrganizationConfig,
   saveOrganizationConfig,
+  saveBrandSettings,
+  saveFinanceSettings,
   getMountainGuides,
   saveMountainGuide,
   deleteMountainGuide,
@@ -515,10 +517,14 @@ export default function Settings({ defaultTab = 'team' }) {
       'Remove',
       true
     );
-    if (confirmed) {
+    if (!confirmed) return;
+    try {
       await deleteMountainGuide(id);
-      setMountainGuides((prev) => prev.filter((g) => g.id !== id));
+      const refreshed = await getMountainGuides();
+      setMountainGuides(Array.isArray(refreshed) ? refreshed : []);
       showAlert('Removed', `${name} has been removed from active rosters.`, 'success');
+    } catch (err) {
+      showAlert('Delete Failed', err?.message || `Could not remove ${name} from cloud roster.`, 'error');
     }
   };
 
@@ -600,8 +606,18 @@ export default function Settings({ defaultTab = 'team' }) {
     e.preventDefault();
     try {
       setIsSavingBrand(true);
-      const res = await persistOrgPayload(brandForm, financeForm);
-      showAlert('Brand Saved', `Brand identity and transit hubs updated (${res.mode} sync).`, 'success');
+      const res = await saveBrandSettings(brandForm);
+      updateSyncBadge(res?.mode);
+      refreshSettings();
+      if (res.mode === 'local') {
+        showAlert(
+          'Saved Locally Only',
+          `Brand settings were saved in this browser only (cloud sync failed: ${res.cloudError || 'unavailable'}). Other operators will not see this change.`,
+          'warning'
+        );
+      } else {
+        showAlert('Brand Saved', `Brand identity and transit hubs updated (${res.mode} sync).`, 'success');
+      }
     } catch (err) {
       showAlert('Error', err.message, 'error');
     } finally {
@@ -613,8 +629,18 @@ export default function Settings({ defaultTab = 'team' }) {
     e.preventDefault();
     try {
       setIsSavingFinance(true);
-      const res = await persistOrgPayload(brandForm, financeForm);
-      showAlert('Remittance Standards Saved', `Bank details, UPI ID, and legal terms saved (${res.mode} sync).`, 'success');
+      const res = await saveFinanceSettings(financeForm);
+      updateSyncBadge(res?.mode);
+      refreshSettings();
+      if (res.mode === 'local') {
+        showAlert(
+          'Saved Locally Only',
+          `Remittance standards were saved in this browser only (cloud sync failed: ${res.cloudError || 'unavailable'}). Other operators will not see this change.`,
+          'warning'
+        );
+      } else {
+        showAlert('Remittance Standards Saved', `Bank details, UPI ID, and legal terms saved (${res.mode} sync).`, 'success');
+      }
     } catch (err) {
       showAlert('Error', err.message, 'error');
     } finally {
