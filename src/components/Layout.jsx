@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { 
@@ -31,9 +31,19 @@ import { signOutUser, getCustomers, getTrips, getCurrentUser } from '../services
 import { useDialog } from '../Store';
 import { useViewportTier, useBodyScrollLock } from '../hooks/useMobileViewport';
 import { useRouteMotionSync } from '../lib/motionEngine';
+import { prefetchRoute } from '../lib/routePrefetch';
 import { SideNav, SideNavHeading, SideNavSection, SideNavItem } from '@astryxdesign/core/SideNav';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
+
+function RouteLoadingFallback() {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[360px] gap-2.5 animate-tab-enter">
+      <div className="w-7 h-7 rounded-full border-2 border-[#FFEBE5] border-t-[#FF4A1C] animate-spin" />
+      <p className="text-xs font-medium text-[#4E5D55]">Loading workspace view...</p>
+    </div>
+  );
+}
 
 export default function Layout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -227,6 +237,34 @@ export default function Layout() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Reset scroll cleanly when switching top-level workspace sections
+  const prevRouteGroupRef = useRef(
+    /^\/(travelers|all-travelers|enquiries|confirmed|past-travelers|customers)/.test(location.pathname)
+      ? 'traveler-pipeline'
+      : location.pathname
+  );
+  useEffect(() => {
+    const currentGroup = /^\/(travelers|all-travelers|enquiries|confirmed|past-travelers|customers)/.test(location.pathname)
+      ? 'traveler-pipeline'
+      : location.pathname;
+    if (prevRouteGroupRef.current !== currentGroup) {
+      prevRouteGroupRef.current = currentGroup;
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [location.pathname]);
+
+  // Pre-warm lazy route chunks during browser idle time for instant tab switches
+  useEffect(() => {
+    const routesToWarm = ['/travelers', '/experiences', '/content', '/logbook', '/organization', '/manual'];
+    const warmAll = () => routesToWarm.forEach((route) => prefetchRoute(route));
+    if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(warmAll, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = window.setTimeout(warmAll, 1200);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Preload search data on command palette open
@@ -426,6 +464,8 @@ export default function Layout() {
                         <Badge variant="orange" label={String(item.badge)} />
                       ) : undefined
                     }
+                    onMouseEnter={() => prefetchRoute(item.to)}
+                    onFocus={() => prefetchRoute(item.to)}
                     onClick={() => navigate(item.to)}
                   />
                 );
@@ -704,6 +744,8 @@ export default function Layout() {
                           key={item.to}
                           to={item.to}
                           end={item.end}
+                          onMouseEnter={() => prefetchRoute(item.to)}
+                          onTouchStart={() => prefetchRoute(item.to)}
                           onClick={closeMenu}
                           className={`group relative flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition-colors active:scale-[0.985] ${
                             isItemActive 
@@ -776,7 +818,9 @@ export default function Layout() {
           }
           className="page-route-enter w-full"
         >
-          <Outlet />
+          <Suspense fallback={<RouteLoadingFallback />}>
+            <Outlet />
+          </Suspense>
         </div>
       </main>
 

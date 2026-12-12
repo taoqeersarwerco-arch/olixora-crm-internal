@@ -704,7 +704,7 @@
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 
@@ -855,16 +855,16 @@ select:not([multiple]) {
 @keyframes tabEnter {
   0% {
     opacity: 0;
-    transform: translateY(8px) scale(0.995);
+    transform: translateY(5px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 
 .animate-tab-enter {
-  animation: tabEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: tabEnter 200ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
   will-change: opacity, transform;
 }
 
@@ -962,11 +962,16 @@ select:not([multiple]) {
 
 /* Smooth Segmented Pill Transition */
 .tab-pill {
-  transition: all 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  touch-action: manipulation;
+  transition: background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+              color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+              border-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+              box-shadow 180ms cubic-bezier(0.23, 1, 0.32, 1),
+              transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
   will-change: background-color, color, transform, box-shadow;
 }
 .tab-pill:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 /* Input Smooth Focus Physics */

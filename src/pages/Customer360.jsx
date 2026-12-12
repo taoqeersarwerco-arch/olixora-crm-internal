@@ -985,7 +985,10 @@ export default function Customer360({ defaultView = 'all' }) {
       {/* ─── 5. AUTO-RESIZING SPLIT DIRECTORY & SLIDE-IN DOSSIER ─── */}
       <div className="flex items-start gap-5 relative">
         
-        <div className="flex-1 min-w-0 bg-[#FFFFFF] border border-[#D4CEC2] rounded-2xl shadow-sm overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]">
+        <div
+          key={activeTab}
+          className="flex-1 min-w-0 bg-[#FFFFFF] border border-[#D4CEC2] rounded-2xl shadow-sm overflow-hidden animate-tab-enter"
+        >
           {/* Mobile Tactile Card Directory (<640px) */}
           <div className="sm:hidden divide-y divide-[#D4CEC2]/70">
             {loading && customers.length === 0 ? (

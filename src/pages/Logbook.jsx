@@ -220,7 +220,7 @@ export default function Logbook() {
       </div>
 
       {/* Read-only Ledger */}
-      <div className="bg-[#FFFFFF] border border-[#D4CEC2] rounded-2xl shadow-2xs overflow-hidden">
+      <div key={category} className="bg-[#FFFFFF] border border-[#D4CEC2] rounded-2xl shadow-2xs overflow-hidden animate-tab-enter">
         {loading && logs.length === 0 ? (
           <div className="py-12 px-4 text-center text-xs text-[#4E5D55]">
             Loading immutable audit logbook...
