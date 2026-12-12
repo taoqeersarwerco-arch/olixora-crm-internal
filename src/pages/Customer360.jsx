@@ -846,86 +846,86 @@ export default function Customer360({ defaultView = 'all' }) {
         
         {activeTab === 'all' && (
           <>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Total registered travelers</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">{customers.length}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{customers.length}</h3>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Campaign reach (Verified email)</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">
                 {customers.filter(c => c.email && c.email.includes('@')).length}
               </h3>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Confirmed &amp; past travelers</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">{confirmedCount + pastCount}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{confirmedCount + pastCount}</h3>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Cumulative booking value</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">₹{lifetimeValue.toLocaleString('en-IN')}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">₹{lifetimeValue.toLocaleString('en-IN')}</h3>
             </div>
           </>
         )}
         
         {activeTab === 'enquiries' && (
           <>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Active enquiries</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">{activeEnquiriesCount}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{activeEnquiriesCount}</h3>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Estimated lead value</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">₹{pipelineValue.toLocaleString('en-IN')}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">₹{pipelineValue.toLocaleString('en-IN')}</h3>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Expeditions</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">{trips.length}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{trips.length}</h3>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Conversion rate</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">{conversionRate}%</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{conversionRate}%</h3>
             </div>
           </>
         )}
 
         {activeTab === 'confirmed' && (
           <>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Confirmed travelers</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">{confirmedCount}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{confirmedCount}</h3>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Expedition routes</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">{trips.length}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{trips.length}</h3>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Outstanding due</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">₹{outstandingBalance.toLocaleString('en-IN')}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">₹{outstandingBalance.toLocaleString('en-IN')}</h3>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Missing documents</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">{missingDocsCount}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{missingDocsCount}</h3>
             </div>
           </>
         )}
 
         {activeTab === 'past' && (
           <>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Past completed</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">{pastCount}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{pastCount}</h3>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Lifetime travelers</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">{customers.length}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{customers.length}</h3>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Total Pax moved</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">{pastPaxMoved}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{pastPaxMoved}</h3>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-h-[100px] sm:min-h-[114px]">
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px] sm:min-h-[114px]">
               <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Total revenue</span>
-              <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none mt-2">₹{lifetimeValue.toLocaleString('en-IN')}</h3>
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">₹{lifetimeValue.toLocaleString('en-IN')}</h3>
             </div>
           </>
         )}

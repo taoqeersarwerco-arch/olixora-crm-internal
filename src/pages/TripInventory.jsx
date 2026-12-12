@@ -1145,20 +1145,20 @@ export default function TripInventory() {
 
           {/* 2. TOP 4 METRICS CARDS (COMPACT 2x2 ON MOBILE, 4-COL ON DESKTOP) */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs flex flex-col justify-between min-h-[96px] sm:min-h-[112px]">
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D3B2C]">{trips.length}</h3>
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs flex flex-col justify-between min-w-0 min-h-[92px] sm:min-h-[112px]">
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C]">{trips.length}</h3>
               <span className="text-[11px] sm:text-xs text-[#4E5D55]">Total routes</span>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs flex flex-col justify-between min-h-[96px] sm:min-h-[112px]">
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D3B2C]">{totalBookedPax}</h3>
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs flex flex-col justify-between min-w-0 min-h-[92px] sm:min-h-[112px]">
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C]">{totalBookedPax}</h3>
               <span className="text-[11px] sm:text-xs text-[#4E5D55]">Booked pax</span>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs flex flex-col justify-between min-h-[96px] sm:min-h-[112px]">
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D3B2C]">₹{totalCatalogCollected.toLocaleString('en-IN')}</h3>
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs flex flex-col justify-between min-w-0 min-h-[92px] sm:min-h-[112px]">
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C]">₹{totalCatalogCollected.toLocaleString('en-IN')}</h3>
               <span className="text-[11px] sm:text-xs text-[#4E5D55]">Revenue collected</span>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs flex flex-col justify-between min-h-[96px] sm:min-h-[112px]">
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1D3B2C]">₹{totalCatalogBalanceDue.toLocaleString('en-IN')}</h3>
+            <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs flex flex-col justify-between min-w-0 min-h-[92px] sm:min-h-[112px]">
+              <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C]">₹{totalCatalogBalanceDue.toLocaleString('en-IN')}</h3>
               <span className="text-[11px] sm:text-xs text-[#4E5D55] flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#FF4A1C]" />
                 Balance due

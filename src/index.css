@@ -497,6 +497,14 @@
   .kpi-meta {
     @apply text-xs text-[#6B8074] mt-2 flex items-center gap-1.5;
   }
+  .kpi-stat-number {
+    font-size: clamp(1.1875rem, 4.9vw, 2.125rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
 }
 
 @layer utilities {

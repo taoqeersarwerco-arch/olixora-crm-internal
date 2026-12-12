@@ -525,11 +525,11 @@ export default function Dashboard() {
         {/* Card 1: Active Leads */}
         <div 
           onClick={() => navigate('/enquiries')}
-          className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] hover:border-[#C4BDB0] shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+          className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] hover:border-[#C4BDB0] shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between min-w-0"
         >
           <span className="text-xs font-medium text-[#4E5D55]">Active leads</span>
           <div className="mt-2.5">
-            <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none">
+            <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C]">
               <AnimatedNumber value={leads} />
             </h3>
             <div className="text-[11px] text-[#7A857E] mt-2 font-medium truncate flex items-center gap-1.5">
@@ -542,11 +542,11 @@ export default function Dashboard() {
         {/* Card 2: Confirmed Travelers */}
         <div 
           onClick={() => navigate('/confirmed')}
-          className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] hover:border-[#C4BDB0] shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+          className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] hover:border-[#C4BDB0] shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between min-w-0"
         >
           <span className="text-xs font-medium text-[#4E5D55]">Confirmed bookings</span>
           <div className="mt-2.5">
-            <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none">
+            <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C]">
               <AnimatedNumber value={confirmed} />
             </h3>
             <div className="text-[11px] text-[#7A857E] mt-2 font-medium truncate flex items-center gap-1.5">
@@ -557,10 +557,10 @@ export default function Dashboard() {
         </div>
 
         {/* Card 3: Total Booking Revenue (INR ₹) */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between">
+        <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0">
           <span className="text-xs font-medium text-[#4E5D55]">Pipeline revenue</span>
           <div className="mt-2.5">
-            <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none">
+            <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C]">
               ₹{totalRevenue.toLocaleString('en-IN')}
             </h3>
             <div className="text-[11px] text-[#7A857E] mt-2 font-medium truncate">
@@ -572,11 +572,11 @@ export default function Dashboard() {
         {/* Card 4: Pipeline Pax / Expeditions */}
         <div 
           onClick={() => navigate('/experiences')}
-          className="p-4 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] hover:border-[#C4BDB0] shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between"
+          className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] hover:border-[#C4BDB0] shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between min-w-0"
         >
           <span className="text-xs font-medium text-[#4E5D55]">Travelers &amp; capacity</span>
           <div className="mt-2.5">
-            <h3 className="text-3xl sm:text-[34px] font-serif font-bold text-[#1D3B2C] tracking-tight tabular-nums leading-none">
+            <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C]">
               <AnimatedNumber value={totalPax} />
             </h3>
             <div className="text-[11px] text-[#7A857E] mt-2 font-medium truncate">
