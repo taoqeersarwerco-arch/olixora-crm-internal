@@ -58,6 +58,7 @@ import {
 import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
 import { useBodyScrollLock } from '../hooks/useMobileViewport';
+import ResponsiveActionButton, { MobileActionBar } from '../components/ResponsiveActionButton';
 import OlixoraSelect from '../components/OlixoraSelect';
 import { Button } from '@astryxdesign/core/Button';
 
@@ -814,10 +815,11 @@ export default function Settings({ defaultTab = 'team' }) {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <MobileActionBar>
             {sampleAudit.missingVisualAssets && (
-              <Button
+              <ResponsiveActionButton
                 label="Upload Logo"
+                mobileIconOnly
                 variant="secondary"
                 size="sm"
                 icon={<Upload size={14} />}
@@ -825,15 +827,16 @@ export default function Settings({ defaultTab = 'team' }) {
               />
             )}
             {(sampleAudit.hasSampleFinance || sampleAudit.sampleGuidesCount > 0) && (
-              <Button
+              <ResponsiveActionButton
                 label="Clear Sample Presets"
+                mobileLabel="Clear Presets"
                 variant="primary"
                 size="sm"
                 icon={<Sparkles size={14} />}
                 onClick={handleClearSamplePresets}
               />
             )}
-          </div>
+          </MobileActionBar>
         </div>
       )}
 

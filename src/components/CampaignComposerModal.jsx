@@ -37,6 +37,7 @@ import { useBodyScrollLock } from '../hooks/useMobileViewport.js';
 import EmailDispatchModal from './EmailDispatchModal.jsx';
 import OlixoraSelect from './OlixoraSelect.jsx';
 import { Button } from '@astryxdesign/core/Button';
+import ResponsiveActionButton from './ResponsiveActionButton.jsx';
 
 export default function CampaignComposerModal({
   isOpen,
@@ -619,21 +620,25 @@ export default function CampaignComposerModal({
           
           {/* Left Actions: Copy Rich HTML / Export CSV */}
           <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
-            <Button
+            <ResponsiveActionButton
               label={copiedHtml ? 'Copied' : 'Copy HTML'}
+              mobileIconOnly
               variant="secondary"
               size="md"
-              icon={copiedHtml ? <Check size={16} /> : <Copy size={16} />}
+              icon={<Copy size={16} />}
+              activeIcon={<Check size={16} />}
+              isActive={copiedHtml}
               tooltip={copiedHtml ? 'HTML copied to clipboard' : 'Copy compiled HTML for active recipient'}
               onClick={handleCopyCurrentHtml}
             />
 
-            <Button
+            <ResponsiveActionButton
               label="Export campaign CSV"
               variant="secondary"
               size="md"
               isIconOnly
               icon={<Download size={17} />}
+              activeIcon={<Check size={17} />}
               tooltip="Export campaign audience segment to CSV"
               onClick={handleExportAudience}
             />

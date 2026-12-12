@@ -29,6 +29,7 @@ import { useDialog } from '../Store';
 import { exportCustomersToCsv, exportInventorySummaryCsv } from '../services/exportService';
 import RevenueLineChart from '../components/RevenueLineChart';
 import ThreeMotionBackdrop from '../components/ThreeMotionBackdrop';
+import ResponsiveActionButton, { MobileActionBar } from '../components/ResponsiveActionButton';
 import { useScrollRevealGroup } from '../lib/motionEngine';
 import { Button } from '@astryxdesign/core/Button';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -452,25 +453,28 @@ export default function Dashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <Button
+        <MobileActionBar>
+          <ResponsiveActionButton
             label="Export"
+            mobileIconOnly
             variant="secondary"
             size="md"
             isLoading={exporting}
             icon={<Download size={17} />}
+            activeIcon={<Check size={17} />}
             tooltip="Export master workspace report (.csv & .json)"
             onClick={handleExport}
           />
-          <Button
+          <ResponsiveActionButton
             label="New enquiry"
+            mobileLabel="Enquiry"
             variant="primary"
             size="md"
             icon={<Plus size={18} />}
             tooltip="Add new expedition enquiry"
             onClick={() => navigate('/enquiries?new=true')}
           />
-        </div>
+        </MobileActionBar>
         </div>
       </div>
 

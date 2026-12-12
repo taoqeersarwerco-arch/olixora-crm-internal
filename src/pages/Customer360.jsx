@@ -55,6 +55,7 @@ import { useTabMotion, useScrollRevealGroup } from '../lib/motionEngine';
 import { DateRangeInput } from '@astryxdesign/core/DateRangeInput';
 import OlixoraSelect from '../components/OlixoraSelect';
 import { Button } from '@astryxdesign/core/Button';
+import ResponsiveActionButton, { MobileActionBar } from '../components/ResponsiveActionButton';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import InvoiceGenerator, { BOOKING_TYPES, TIER_OPTIONS } from '../components/InvoiceGenerator';
@@ -638,13 +639,15 @@ export default function Customer360({ defaultView = 'all' }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          {/* Tier 2 Secondary Utility: Invoice Studio */}
-          <Button
+        <MobileActionBar>
+          {/* Tier 2 Secondary Utility: Invoice Studio (icon-only on mobile, full on desktop) */}
+          <ResponsiveActionButton
             label="Invoice Studio"
+            mobileIconOnly
             variant="secondary"
             size="md"
             icon={<FileText size={17} />}
+            activeIcon={<Check size={17} />}
             tooltip="Open Invoice Studio (Test Sandbox & Live PDF)"
             onClick={() => {
               setInvoiceStudioCustomer(null);
@@ -652,20 +655,23 @@ export default function Customer360({ defaultView = 'all' }) {
             }}
           />
 
-          {/* Tier 2 Secondary Utility: Robust Export Dropdown */}
+          {/* Tier 2 Secondary Utility: Robust Export Dropdown (morphs icon when open) */}
           <div className="relative" ref={exportMenuRef}>
-            <Button
+            <ResponsiveActionButton
               label="Export"
+              mobileIconOnly
               variant="secondary"
               size="md"
               icon={<Download size={17} />}
-              endContent={<ChevronDown size={14} className={`transition-transform duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`} />}
+              activeIcon={<X size={17} />}
+              isActive={isExportMenuOpen}
+              endContent={<ChevronDown size={14} className={`hidden sm:inline transition-transform duration-200 ${isExportMenuOpen ? 'rotate-180' : ''}`} />}
               tooltip="Export customer directory to CSV or JSON"
               onClick={() => setIsExportMenuOpen(!isExportMenuOpen)}
             />
 
             {isExportMenuOpen && (
-              <div className="absolute right-0 mt-1.5 w-64 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-xl p-1.5 z-40 text-xs animate-dropdown">
+              <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-64 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-xl p-1.5 z-40 text-xs animate-dropdown">
                 <div className="px-2.5 py-1.5 border-b border-[#D4CEC2] mb-1">
                   <span className="text-[10px] font-semibold text-[#7A857E] block">
                     Export directory
@@ -772,16 +778,17 @@ export default function Customer360({ defaultView = 'all' }) {
             )}
           </div>
 
-          {/* Tier 1 Primary Action: Clear Labeled CTA */}
-          <Button
+          {/* Tier 1 Primary Action: Clear Labeled CTA (concise on mobile) */}
+          <ResponsiveActionButton
             label={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
+            mobileLabel="Add"
             variant="primary"
             size="md"
             icon={<Plus size={18} />}
             tooltip={activeTab === 'enquiries' ? 'New enquiry' : (activeTab === 'confirmed' ? 'Add booking' : 'Add traveler')}
             onClick={() => handleOpenCreateModal()}
           />
-        </div>
+        </MobileActionBar>
       </div>
 
       {/* ─── 3. TOP 4 METRICS CARDS (PINE VELVET KPI NUMBERS ON CREMA IVORY) ─── */}
@@ -891,8 +898,8 @@ export default function Customer360({ defaultView = 'all' }) {
           )}
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <div className="flex-1 sm:flex-none sm:w-64">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto min-w-0">
+          <div className="flex-1 min-w-[160px] sm:flex-none sm:w-64">
             <TextInput
               type="search"
               label="Search travelers"

@@ -31,6 +31,7 @@ import { getTrips, getBookingsWithDetails, createTrip, updateTrip, getCustomers,
 import { useDialog } from '../Store';
 import InvoiceGenerator from '../components/InvoiceGenerator';
 import OlixoraSelect from '../components/OlixoraSelect';
+import ResponsiveActionButton, { MobileActionBar } from '../components/ResponsiveActionButton';
 import { Button } from '@astryxdesign/core/Button';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { TextArea } from '@astryxdesign/core/TextArea';
@@ -1099,12 +1100,14 @@ export default function TripInventory() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5 shrink-0">
-                <Button
+              <MobileActionBar>
+                <ResponsiveActionButton
                   label="Export Catalog"
+                  mobileIconOnly
                   variant="secondary"
                   size="md"
                   icon={<Download size={17} />}
+                  activeIcon={<Check size={17} />}
                   tooltip="Export catalog inventory & capacity metrics to CSV"
                   onClick={() => {
                     exportInventorySummaryCsv(trips, customers);
@@ -1112,15 +1115,16 @@ export default function TripInventory() {
                   }}
                 />
 
-                <Button
+                <ResponsiveActionButton
                   label="Add Experience"
+                  mobileLabel="Add"
                   variant="primary"
                   size="md"
                   icon={<Plus size={18} />}
                   tooltip="Publish new expedition experience"
                   onClick={handleOpenAddModal}
                 />
-              </div>
+              </MobileActionBar>
             </div>
           </div>
 

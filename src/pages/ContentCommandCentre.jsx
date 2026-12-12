@@ -39,6 +39,7 @@ import {
   getCustomers
 } from '../services/api';
 import CampaignComposerModal from '../components/CampaignComposerModal';
+import ResponsiveActionButton, { MobileActionBar } from '../components/ResponsiveActionButton';
 import { 
   enrichContentWithMetrics, 
   fetchLiveInstagramMetrics, 
@@ -682,8 +683,8 @@ export default function ContentCommandCentre() {
           </p>
         </div>
 
-        {/* Top Actions (Clear Tier-1 Primary + Max 2 Tier-2 Secondary CTAs) */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        {/* Top Actions (Mobile icon-only utilities + wrapping bar) */}
+        <MobileActionBar>
           <input 
             type="file" 
             accept=".xlsx" 
@@ -694,18 +695,21 @@ export default function ContentCommandCentre() {
 
           {activeTab === 'campaigns' ? (
             <>
-              <Button
+              <ResponsiveActionButton
                 label="Refresh"
+                mobileIconOnly
                 variant="secondary"
                 size="md"
                 isLoading={loading}
                 icon={<RefreshCw size={17} />}
+                activeIcon={<Check size={17} />}
                 tooltip="Refresh traveler audience list"
                 onClick={fetchMarketingData}
               />
 
-              <Button
+              <ResponsiveActionButton
                 label="Hostinger Inbox"
+                mobileIconOnly
                 variant="secondary"
                 size="md"
                 icon={<ExternalLink size={17} />}
@@ -715,52 +719,61 @@ export default function ContentCommandCentre() {
                 rel="noopener noreferrer"
               />
 
-              <Button
+              <ResponsiveActionButton
                 label={`Compose Campaign (${selectedAudienceTravelers.length})`}
+                mobileLabel={`Compose (${selectedAudienceTravelers.length})`}
                 variant="primary"
                 size="md"
                 icon={<Send size={17} />}
+                activeIcon={<Check size={17} />}
                 tooltip="Open Branded HTML/CSS Campaign Composer"
                 onClick={() => setIsCampaignModalOpen(true)}
               />
             </>
           ) : (
             <>
-              <Button
+              <ResponsiveActionButton
                 label="Import XLSX"
+                mobileIconOnly
                 variant="secondary"
                 size="md"
                 isDisabled={loading}
                 icon={<UploadCloud size={17} />}
+                activeIcon={<Check size={17} />}
                 tooltip="Upload master XLSX content calendar"
                 onClick={() => fileInputRef.current?.click()}
               />
 
               {activeTab === 'moments' ? (
-                <Button
+                <ResponsiveActionButton
                   label="Sync Moments"
+                  mobileIconOnly
                   variant="secondary"
                   size="md"
                   isLoading={isSyncingMoments}
                   icon={<Calendar size={17} />}
+                  activeIcon={<Check size={17} />}
                   tooltip="Sync yearly cultural moments"
                   onClick={handleSyncMoments}
                 />
               ) : (
-                <Button
+                <ResponsiveActionButton
                   label="Sync Meta"
+                  mobileIconOnly
                   variant="secondary"
                   size="md"
                   isLoading={isSyncingAllIg}
                   isDisabled={loading}
                   icon={<InstagramIcon size={17} />}
+                  activeIcon={<Check size={17} />}
                   tooltip="Batch sync real metrics for all Instagram posts via Meta Graph API"
                   onClick={handleSyncAllInstagramPosts}
                 />
               )}
 
-              <Button
+              <ResponsiveActionButton
                 label="New post"
+                mobileLabel="New"
                 variant="primary"
                 size="md"
                 icon={<Plus size={18} />}
@@ -769,7 +782,7 @@ export default function ContentCommandCentre() {
               />
             </>
           )}
-        </div>
+        </MobileActionBar>
       </div>
 
       {/* ── 2. ACTIVE CAMPAIGNS ALERT ── */}
