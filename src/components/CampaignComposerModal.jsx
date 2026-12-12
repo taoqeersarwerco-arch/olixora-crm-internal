@@ -38,6 +38,7 @@ import EmailDispatchModal from './EmailDispatchModal.jsx';
 import OlixoraSelect from './OlixoraSelect.jsx';
 import { Button } from '@astryxdesign/core/Button';
 import ResponsiveActionButton from './ResponsiveActionButton.jsx';
+import { logActivity } from '../services/activityLogService.js';
 
 export default function CampaignComposerModal({
   isOpen,
@@ -255,6 +256,15 @@ export default function CampaignComposerModal({
     }
 
     setIsSending(false);
+    if (sentCount > 0) {
+      logActivity({
+        action: 'CAMPAIGN_SENT',
+        entityType: 'campaign',
+        entityName: subject || 'Campaign Broadcast',
+        summary: `Dispatched campaign "${subject || 'Broadcast'}" to ${sentCount}/${validRecipients.length} travelers`,
+        metadata: { sentCount, total: validRecipients.length, errorCount: errors.length },
+      });
+    }
     setDispatchResult({
       success: sentCount > 0,
       sentCount,

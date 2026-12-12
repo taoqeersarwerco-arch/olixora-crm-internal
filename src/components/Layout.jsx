@@ -23,7 +23,8 @@ import {
   Clock,
   Layers,
   PanelLeftClose,
-  PanelLeftOpen
+  PanelLeftOpen,
+  ScrollText
 } from 'lucide-react';
 import { useCompanySettings } from '../CompanyContext';
 import { signOutUser, getCustomers, getTrips, getCurrentUser } from '../services/api';
@@ -188,6 +189,7 @@ export default function Layout() {
       items: [
         { to: '/experiences', label: 'Experiences', hint: 'Packages & capacities', icon: Compass },
         { to: '/content', label: 'Marketing & Email', hint: 'Social & SMTP studio', icon: Calendar },
+        { to: '/logbook', label: 'Logbook', hint: 'Immutable CRM audit trail', icon: ScrollText },
         { to: '/organization', label: 'Organization', hint: 'Team, UPI & Hostinger', icon: ShieldCheck },
       ]
     }
@@ -207,6 +209,7 @@ export default function Layout() {
     if (path.startsWith('/experiences') || path.startsWith('/inventory')) return 'Experiences';
     if (path.startsWith('/organization') || path.startsWith('/settings')) return 'Organization';
     if (path.startsWith('/content')) return 'Marketing & Content';
+    if (path.startsWith('/logbook')) return 'Activity Logbook';
     if (path.startsWith('/manual')) return 'Help Center';
     return 'Workspace';
   };

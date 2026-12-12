@@ -16,7 +16,7 @@ export default function OlixoraSelect({
   variant = 'input',
   hasSearch = false,
   searchPlaceholder = 'Search...',
-  presentation = 'adaptive',
+  presentation = 'popover',
   width = '100%',
   isDisabled = false,
   containerClassName = '',

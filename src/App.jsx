@@ -14,6 +14,7 @@ const TripInventory = lazy(() => import('./pages/TripInventory'));
 const ContentCommandCentre = lazy(() => import('./pages/ContentCommandCentre'));
 const Settings = lazy(() => import('./pages/Settings'));
 const UserManual = lazy(() => import('./pages/UserManual'));
+const Logbook = lazy(() => import('./pages/Logbook'));
 
 function RouteLoadingFallback() {
   return (
@@ -151,6 +152,7 @@ function App() {
               <Route path="customers" element={<Customer360 defaultView="all" />} />
               <Route path="inventory" element={<TripInventory />} />
               <Route path="content" element={<ContentCommandCentre />} />
+              <Route path="logbook" element={<Logbook />} />
               <Route path="manual" element={<UserManual />} />
               <Route path="settings" element={<Settings />} />
             </Route>

@@ -39,6 +39,7 @@ import { useCompanySettings } from '../CompanyContext';
 import EmailDispatchModal from './EmailDispatchModal';
 import OlixoraSelect from './OlixoraSelect';
 import { Button } from '@astryxdesign/core/Button';
+import { logActivity } from '../services/activityLogService';
 
 const DEFAULT_OPERATIONS_CC = [
   'olixoratravels@gmail.com',
@@ -228,6 +229,16 @@ export default function ShareInvoiceModal({
 
       setSendResult(result);
       if (result.success) {
+        logActivity({
+          action: 'VOUCHER_EMAILED',
+          entityType: 'email',
+          entityId: invoiceData.customerId || cleanId,
+          entityName: invoiceData.customerName || recipientEmail,
+          invoiceNumber: cleanId,
+          recipientEmail,
+          summary: `Emailed booking voucher & PDF (${cleanId}.pdf) to ${invoiceData.customerName || recipientEmail} (${recipientEmail})`,
+          metadata: { tripName: compiledData.tripName, hasPdf: Boolean(pdfBase64) },
+        });
         setDispatchModal(prev => ({
           ...prev,
           progress: 100,

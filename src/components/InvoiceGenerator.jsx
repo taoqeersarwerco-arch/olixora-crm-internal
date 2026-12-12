@@ -31,6 +31,7 @@ import { useDialog } from '../Store';
 import { useCompanySettings } from '../CompanyContext';
 import { CANVA_LOGO_B64, CANVA_SIGNATURE_B64 } from '../assets/embedded_assets.js';
 import { updateCustomer } from '../services/api';
+import { logActivity } from '../services/activityLogService';
 import { 
   getNextInvoiceId, 
   recordGeneratedInvoiceId, 
@@ -1637,6 +1638,15 @@ function InvoiceGeneratorInner({ onClose, customer = null, customers = [], trips
       }
 
       if (isLive) {
+        logActivity({
+          action: 'INVOICE_GENERATED',
+          entityType: 'invoice',
+          entityId: selectedCustomerId || cleanInvoiceId,
+          entityName: formData.customerName || '',
+          invoiceNumber: cleanInvoiceId,
+          recipientEmail: formData.customerEmail || '',
+          summary: `Generated & saved A4 invoice ${cleanInvoiceId}.pdf for ${formData.customerName || 'Traveler'}`,
+        });
         showAlert(
           'Invoice Generated & Associated',
           `Invoice ${cleanInvoiceId} successfully associated with ${formData.customerName} in the database and downloaded.`,

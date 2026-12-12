@@ -32,6 +32,7 @@ import { useDialog } from '../Store';
 import InvoiceGenerator from '../components/InvoiceGenerator';
 import OlixoraSelect from '../components/OlixoraSelect';
 import ResponsiveActionButton, { MobileActionBar } from '../components/ResponsiveActionButton';
+import { logActivity } from '../services/activityLogService';
 import { Button } from '@astryxdesign/core/Button';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { TextArea } from '@astryxdesign/core/TextArea';
@@ -258,9 +259,23 @@ export default function TripInventory() {
     try {
       if (editingTrip) {
         await updateTrip(editingTrip.id, payload);
+        logActivity({
+          action: 'EXPERIENCE_UPDATED',
+          entityType: 'trip',
+          entityId: editingTrip.id,
+          entityName: payload.name,
+          summary: `Updated expedition route: ${payload.name}`,
+        });
         showAlert('Updated', `${payload.name} was updated successfully.`, 'success');
       } else {
         const created = await createTrip(payload);
+        logActivity({
+          action: 'EXPERIENCE_CREATED',
+          entityType: 'trip',
+          entityId: created?.id,
+          entityName: payload.name,
+          summary: `Published new expedition route: ${payload.name}`,
+        });
         showAlert('Created', `${payload.name} was published to catalog.`, 'success');
         if (created?.id) setSelectedExperienceId(created.id);
       }

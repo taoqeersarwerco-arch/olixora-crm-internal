@@ -56,6 +56,7 @@ import { DateRangeInput } from '@astryxdesign/core/DateRangeInput';
 import OlixoraSelect from '../components/OlixoraSelect';
 import { Button } from '@astryxdesign/core/Button';
 import ResponsiveActionButton, { MobileActionBar } from '../components/ResponsiveActionButton';
+import { logActivity } from '../services/activityLogService';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import InvoiceGenerator, { BOOKING_TYPES, TIER_OPTIONS } from '../components/InvoiceGenerator';
@@ -381,9 +382,27 @@ export default function Customer360({ defaultView = 'all' }) {
       let savedCustomer = null;
       if (editingCustomer) {
         savedCustomer = await updateCustomer(editingCustomer.id, payload);
+        logActivity({
+          action: 'TRAVELER_UPDATED',
+          entityType: 'customer',
+          entityId: editingCustomer.id,
+          entityName: payload.name,
+          invoiceNumber: cleanInvoiceId,
+          recipientEmail: payload.email || '',
+          summary: `Updated traveler dossier for ${payload.name} (${payload.status})`,
+        });
         showAlert('Updated', `${payload.name}'s dossier was updated successfully.`, 'success');
       } else {
         savedCustomer = await createCustomer(payload);
+        logActivity({
+          action: 'TRAVELER_CREATED',
+          entityType: 'customer',
+          entityId: savedCustomer?.id,
+          entityName: payload.name,
+          invoiceNumber: cleanInvoiceId,
+          recipientEmail: payload.email || '',
+          summary: `Added new traveler ${payload.name} (${payload.status})`,
+        });
         if (payload.interested_trip_id && (payload.status === 'Confirmed' || payload.status === 'Past Traveler')) {
           await createBooking({
             customer_id: savedCustomer.id,
@@ -430,6 +449,13 @@ export default function Customer360({ defaultView = 'all' }) {
 
     try {
       await deleteCustomer(id);
+      logActivity({
+        action: 'TRAVELER_DELETED',
+        entityType: 'customer',
+        entityId: id,
+        entityName: name,
+        summary: `Permanently deleted traveler record: ${name}`,
+      });
       showAlert('Record Removed', 'The traveler has been removed.', 'success');
       if (selectedEnquiry?.id === id) setSelectedEnquiry(null);
       loadData();
@@ -441,6 +467,14 @@ export default function Customer360({ defaultView = 'all' }) {
   const handleConvertToConfirmed = async (enquiry) => {
     try {
       await updateCustomer(enquiry.id, { status: 'Confirmed' });
+      logActivity({
+        action: 'STATUS_CHANGED',
+        entityType: 'customer',
+        entityId: enquiry.id,
+        entityName: enquiry.name,
+        invoiceNumber: enquiry.invoice_number || '',
+        summary: `Converted ${enquiry.name} from Enquiry to Confirmed`,
+      });
       if (enquiry.interested_trip_id) {
         await createBooking({
           customer_id: enquiry.id,
@@ -476,6 +510,14 @@ export default function Customer360({ defaultView = 'all' }) {
         status: 'Past Traveler',
         amount_paid: netRevenue
       });
+      logActivity({
+        action: 'STATUS_CHANGED',
+        entityType: 'customer',
+        entityId: customer.id,
+        entityName: customer.name,
+        invoiceNumber: customer.invoice_number || '',
+        summary: `Settled ${customer.name} as Past Traveler (₹${netRevenue.toLocaleString('en-IN')})`,
+      });
       showAlert('Settlement Complete', `${customer.name} marked as Past Traveler with settled revenue ₹${netRevenue.toLocaleString('en-IN')}.`, 'success');
       loadData();
       if (selectedEnquiry?.id === customer.id) {
@@ -493,6 +535,14 @@ export default function Customer360({ defaultView = 'all' }) {
     }
     try {
       await updateCustomer(customer.id, { status: newStatus });
+      logActivity({
+        action: 'STATUS_CHANGED',
+        entityType: 'customer',
+        entityId: customer.id,
+        entityName: customer.name,
+        invoiceNumber: customer.invoice_number || '',
+        summary: `Moved ${customer.name} to ${newStatus}`,
+      });
       showAlert('Status Updated', `${customer.name} moved to ${newStatus}.`, 'success');
       loadData();
       if (selectedEnquiry?.id === customer.id) {
