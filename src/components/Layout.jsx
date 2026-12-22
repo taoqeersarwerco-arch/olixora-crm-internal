@@ -27,6 +27,7 @@ import {
   ScrollText
 } from 'lucide-react';
 import { useCompanySettings } from '../CompanyContext';
+import { useAuth } from '../AuthContext';
 import { signOutUser, getCustomers, getTrips, getCurrentUser } from '../services/api';
 import { useDialog } from '../Store';
 import { useViewportTier, useBodyScrollLock } from '../hooks/useMobileViewport';
@@ -46,6 +47,7 @@ function RouteLoadingFallback() {
 }
 
 export default function Layout() {
+  const { isSalesperson } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState('');
@@ -175,42 +177,68 @@ export default function Layout() {
 
   const confirmedCount = allData.customers?.filter(c => (c.status || '').toLowerCase().includes('confirm')).length || 0;
 
-  const navGroups = [
-    {
-      id: 'command',
-      label: 'Command',
-      items: [
-        { to: '/', label: 'Overview', hint: 'KPIs & settlements', icon: LayoutGrid, end: true },
+  const navGroups = isSalesperson
+    ? [
+        {
+          id: 'sales-focus',
+          label: 'Sales Workspace',
+          items: [
+            { to: '/', label: 'My Dashboard', hint: '5-KPI focus funnel', icon: LayoutGrid, end: true },
+            { to: '/my-leads', label: 'My Leads', hint: 'Assigned WhatsApp leads', icon: Mail },
+            { to: '/logbook', label: 'My Call Log', hint: 'Your call & action log', icon: ScrollText },
+            { to: '/follow-ups', label: 'Follow-ups', hint: 'Due callbacks & tasks', icon: Clock },
+          ],
+        },
       ]
-    },
-    {
-      id: 'pipeline',
-      label: 'Traveler pipeline',
-      items: [
-        { to: '/travelers', label: 'All travelers', hint: 'Master customer list', icon: Users, badge: allData.customers?.length > 0 ? allData.customers.length : undefined },
-        { to: '/enquiries', label: 'Enquiries', hint: 'Open sales leads', icon: Mail, badge: enquiryCount > 0 ? enquiryCount : undefined },
-        { to: '/confirmed', label: 'Confirmed', hint: 'Upcoming departures', icon: UserCheck, badge: confirmedCount > 0 ? confirmedCount : undefined },
-        { to: '/past-travelers', label: 'Past travelers', hint: 'Completed trips archive', icon: RotateCcw },
-      ]
-    },
-    {
-      id: 'operations',
-      label: 'Trips & growth',
-      items: [
-        { to: '/experiences', label: 'Experiences', hint: 'Packages & capacities', icon: Compass },
-        { to: '/content', label: 'Marketing & Email', hint: 'Social & SMTP studio', icon: Calendar },
-        { to: '/logbook', label: 'Logbook', hint: 'Immutable CRM audit trail', icon: ScrollText },
-        { to: '/organization', label: 'Organization', hint: 'Team, UPI & Hostinger', icon: ShieldCheck },
-      ]
-    }
-  ];
+    : [
+        {
+          id: 'command',
+          label: 'Command',
+          items: [
+            { to: '/', label: 'Overview', hint: 'KPIs & settlements', icon: LayoutGrid, end: true },
+          ],
+        },
+        {
+          id: 'sales-desk',
+          label: 'Sales Desk',
+          items: [
+            { to: '/sales-dashboard', label: 'Sales Dashboard', hint: 'Lead funnel & advisers', icon: UserCheck },
+            { to: '/leads', label: 'Lead Inventory', hint: 'All WA enquiries', icon: Mail },
+            { to: '/follow-ups', label: 'Follow-ups', hint: 'Due & overdue tasks', icon: Clock },
+          ],
+        },
+        {
+          id: 'pipeline',
+          label: 'Traveler pipeline',
+          items: [
+            { to: '/travelers', label: 'All travelers', hint: 'Master customer list', icon: Users, badge: allData.customers?.length > 0 ? allData.customers.length : undefined },
+            { to: '/enquiries', label: 'Enquiries', hint: 'Legacy status view', icon: Mail, badge: enquiryCount > 0 ? enquiryCount : undefined },
+            { to: '/confirmed', label: 'Confirmed', hint: 'Upcoming departures', icon: UserCheck, badge: confirmedCount > 0 ? confirmedCount : undefined },
+            { to: '/past-travelers', label: 'Past travelers', hint: 'Completed trips archive', icon: RotateCcw },
+          ],
+        },
+        {
+          id: 'operations',
+          label: 'Trips & growth',
+          items: [
+            { to: '/experiences', label: 'Experiences', hint: 'Packages & capacities', icon: Compass },
+            { to: '/content', label: 'Marketing & Email', hint: 'Social & SMTP studio', icon: Calendar },
+            { to: '/logbook', label: 'Logbook', hint: 'Immutable CRM audit trail', icon: ScrollText },
+            { to: '/organization', label: 'Organization', hint: 'Team, UPI & Hostinger', icon: ShieldCheck },
+          ],
+        },
+      ];
 
   const navItems = navGroups.flatMap(group => group.items);
 
   // Dynamic breadcrumb label detection
   const getBreadcrumbLabel = () => {
     const path = location.pathname;
-    if (path === '/' || path === '') return 'Overview';
+    if (path === '/' || path === '') return isSalesperson ? 'My Dashboard' : 'Overview';
+    if (path.startsWith('/sales-dashboard')) return 'Sales Dashboard';
+    if (path.startsWith('/leads')) return 'Lead Inventory';
+    if (path.startsWith('/my-leads')) return 'My Leads';
+    if (path.startsWith('/follow-ups')) return 'Follow-ups';
     if (path.startsWith('/travelers') || path.startsWith('/all-travelers')) return 'All travelers';
     if (path.startsWith('/enquiries') || (path.startsWith('/customers') && location.search.includes('view=enquiries'))) return 'Enquiries';
     if (path.startsWith('/confirmed') || (path.startsWith('/customers') && location.search.includes('view=confirmed'))) return 'Confirmed travelers';
@@ -257,7 +285,9 @@ export default function Layout() {
 
   // Pre-warm lazy route chunks during browser idle time for instant tab switches
   useEffect(() => {
-    const routesToWarm = ['/travelers', '/experiences', '/content', '/logbook', '/organization', '/manual'];
+    const routesToWarm = isSalesperson
+      ? ['/my-leads', '/follow-ups', '/logbook']
+      : ['/sales-dashboard', '/leads', '/follow-ups', '/travelers', '/experiences', '/content', '/logbook', '/organization', '/manual'];
     const warmAll = () => routesToWarm.forEach((route) => prefetchRoute(route));
     if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
       const id = window.requestIdleCallback(warmAll, { timeout: 2000 });
@@ -831,7 +861,72 @@ export default function Layout() {
           aria-label="Mobile Navigation Bar"
         >
           <div className="flex items-center justify-around h-16 px-1">
-            
+            {isSalesperson ? (
+              <>
+                <NavLink
+                  to="/"
+                  end
+                  className={({ isActive }) => `
+                    flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
+                    ${isActive ? 'text-[#1D3B2C] font-bold' : 'text-[#4E5D55] font-medium hover:text-[#1D3B2C]'}
+                  `}
+                >
+                  {({ isActive }) => (
+                    <>
+                      {isActive && <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF4A1C]" />}
+                      <LayoutGrid size={18} strokeWidth={isActive ? 2.2 : 1.8} />
+                      <span className="text-[10px] mt-1 tracking-tight">Home</span>
+                    </>
+                  )}
+                </NavLink>
+                <NavLink
+                  to="/my-leads"
+                  className={({ isActive }) => `
+                    flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
+                    ${isActive ? 'text-[#1D3B2C] font-bold' : 'text-[#4E5D55] font-medium hover:text-[#1D3B2C]'}
+                  `}
+                >
+                  {({ isActive }) => (
+                    <>
+                      {isActive && <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF4A1C]" />}
+                      <Mail size={18} strokeWidth={isActive ? 2.2 : 1.8} />
+                      <span className="text-[10px] mt-1 tracking-tight">My Leads</span>
+                    </>
+                  )}
+                </NavLink>
+                <NavLink
+                  to="/logbook"
+                  className={({ isActive }) => `
+                    flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
+                    ${isActive ? 'text-[#1D3B2C] font-bold' : 'text-[#4E5D55] font-medium hover:text-[#1D3B2C]'}
+                  `}
+                >
+                  {({ isActive }) => (
+                    <>
+                      {isActive && <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF4A1C]" />}
+                      <ScrollText size={18} strokeWidth={isActive ? 2.2 : 1.8} />
+                      <span className="text-[10px] mt-1 tracking-tight">Calls</span>
+                    </>
+                  )}
+                </NavLink>
+                <NavLink
+                  to="/follow-ups"
+                  className={({ isActive }) => `
+                    flex flex-col items-center justify-center flex-1 py-1.5 min-h-[48px] rounded-lg transition-colors active:scale-95 relative
+                    ${isActive ? 'text-[#1D3B2C] font-bold' : 'text-[#4E5D55] font-medium hover:text-[#1D3B2C]'}
+                  `}
+                >
+                  {({ isActive }) => (
+                    <>
+                      {isActive && <span className="absolute top-0 w-6 h-0.5 rounded-full bg-[#FF4A1C]" />}
+                      <Clock size={18} strokeWidth={isActive ? 2.2 : 1.8} />
+                      <span className="text-[10px] mt-1 tracking-tight">Tasks</span>
+                    </>
+                  )}
+                </NavLink>
+              </>
+            ) : (
+            <>
             {/* 1. Overview */}
             <NavLink
               to="/"
@@ -952,6 +1047,8 @@ export default function Layout() {
               <Layers size={18} strokeWidth={mobileMenuOpen ? 2.2 : 1.8} className="shrink-0" />
               <span className="text-[10px] mt-1 leading-none tracking-tight">More</span>
             </button>
+            </>
+            )}
 
           </div>
         </nav>

@@ -328,129 +328,156 @@ DROP POLICY IF EXISTS "Allow authenticated users to read team members" ON public
 -- ------------------------------------------------------------------------------
 
 -- `team_members`: active staff can view roster; only `super_admin` manages roles/members
+DROP POLICY IF EXISTS "team_members_select_active_staff" ON public.team_members;
 CREATE POLICY "team_members_select_active_staff"
   ON public.team_members FOR SELECT TO authenticated
   USING (public.is_active_staff());
 
+DROP POLICY IF EXISTS "team_members_insert_super_admin" ON public.team_members;
 CREATE POLICY "team_members_insert_super_admin"
   ON public.team_members FOR INSERT TO authenticated
   WITH CHECK (public.is_super_admin());
 
+DROP POLICY IF EXISTS "team_members_update_super_admin" ON public.team_members;
 CREATE POLICY "team_members_update_super_admin"
   ON public.team_members FOR UPDATE TO authenticated
   USING (public.is_super_admin())
   WITH CHECK (public.is_super_admin());
 
+DROP POLICY IF EXISTS "team_members_delete_super_admin" ON public.team_members;
 CREATE POLICY "team_members_delete_super_admin"
   ON public.team_members FOR DELETE TO authenticated
   USING (public.is_super_admin());
 
 -- `system_flags`: active staff read; super_admin full update; sales_manager emergency STOP only
+DROP POLICY IF EXISTS "system_flags_select_active_staff" ON public.system_flags;
 CREATE POLICY "system_flags_select_active_staff"
   ON public.system_flags FOR SELECT TO authenticated
   USING (public.is_active_staff());
 
+DROP POLICY IF EXISTS "system_flags_update_super_admin" ON public.system_flags;
 CREATE POLICY "system_flags_update_super_admin"
   ON public.system_flags FOR UPDATE TO authenticated
   USING (public.is_super_admin())
   WITH CHECK (public.is_super_admin());
 
+DROP POLICY IF EXISTS "system_flags_emergency_stop_manager" ON public.system_flags;
 CREATE POLICY "system_flags_emergency_stop_manager"
   ON public.system_flags FOR UPDATE TO authenticated
   USING (public.current_app_role() = 'sales_manager')
   WITH CHECK (public.current_app_role() = 'sales_manager' AND dialing_enabled = false);
 
 -- `company_settings`: active staff read; only `super_admin` writes
+DROP POLICY IF EXISTS "company_settings_select_active_staff" ON public.company_settings;
 CREATE POLICY "company_settings_select_active_staff"
   ON public.company_settings FOR SELECT TO authenticated
   USING (public.is_active_staff());
 
+DROP POLICY IF EXISTS "company_settings_write_super_admin" ON public.company_settings;
 CREATE POLICY "company_settings_write_super_admin"
   ON public.company_settings FOR ALL TO authenticated
   USING (public.is_super_admin())
   WITH CHECK (public.is_super_admin());
 
 -- `trips`: active staff read; managers/admins write
+DROP POLICY IF EXISTS "trips_select_active_staff" ON public.trips;
 CREATE POLICY "trips_select_active_staff"
   ON public.trips FOR SELECT TO authenticated
   USING (public.is_active_staff());
 
+DROP POLICY IF EXISTS "trips_write_managers" ON public.trips;
 CREATE POLICY "trips_write_managers"
   ON public.trips FOR INSERT TO authenticated
   WITH CHECK (public.is_manager_or_admin());
 
+DROP POLICY IF EXISTS "trips_update_managers" ON public.trips;
 CREATE POLICY "trips_update_managers"
   ON public.trips FOR UPDATE TO authenticated
   USING (public.is_manager_or_admin())
   WITH CHECK (public.is_manager_or_admin());
 
+DROP POLICY IF EXISTS "trips_delete_super_admin" ON public.trips;
 CREATE POLICY "trips_delete_super_admin"
   ON public.trips FOR DELETE TO authenticated
   USING (public.is_super_admin());
 
 -- `customers`: managers/admins full access; salesperson access moves to `enquiries` in Phase 1
 -- (No DELETE for salesperson or anon)
+DROP POLICY IF EXISTS "customers_select_managers" ON public.customers;
 CREATE POLICY "customers_select_managers"
   ON public.customers FOR SELECT TO authenticated
   USING (public.is_manager_or_admin());
 
+DROP POLICY IF EXISTS "customers_insert_managers" ON public.customers;
 CREATE POLICY "customers_insert_managers"
   ON public.customers FOR INSERT TO authenticated
   WITH CHECK (public.is_manager_or_admin());
 
+DROP POLICY IF EXISTS "customers_update_managers" ON public.customers;
 CREATE POLICY "customers_update_managers"
   ON public.customers FOR UPDATE TO authenticated
   USING (public.is_manager_or_admin())
   WITH CHECK (public.is_manager_or_admin());
 
+DROP POLICY IF EXISTS "customers_delete_super_admin" ON public.customers;
 CREATE POLICY "customers_delete_super_admin"
   ON public.customers FOR DELETE TO authenticated
   USING (public.is_super_admin());
 
 -- `bookings`: managers/admins read/write; only `super_admin` deletes
+DROP POLICY IF EXISTS "bookings_select_managers" ON public.bookings;
 CREATE POLICY "bookings_select_managers"
   ON public.bookings FOR SELECT TO authenticated
   USING (public.is_manager_or_admin());
 
+DROP POLICY IF EXISTS "bookings_insert_managers" ON public.bookings;
 CREATE POLICY "bookings_insert_managers"
   ON public.bookings FOR INSERT TO authenticated
   WITH CHECK (public.is_manager_or_admin());
 
+DROP POLICY IF EXISTS "bookings_update_managers" ON public.bookings;
 CREATE POLICY "bookings_update_managers"
   ON public.bookings FOR UPDATE TO authenticated
   USING (public.is_manager_or_admin())
   WITH CHECK (public.is_manager_or_admin());
 
+DROP POLICY IF EXISTS "bookings_delete_super_admin" ON public.bookings;
 CREATE POLICY "bookings_delete_super_admin"
   ON public.bookings FOR DELETE TO authenticated
   USING (public.is_super_admin());
 
 -- `invoices`: managers/admins read/insert/update; NO client delete (preserve financial history)
+DROP POLICY IF EXISTS "invoices_select_managers" ON public.invoices;
 CREATE POLICY "invoices_select_managers"
   ON public.invoices FOR SELECT TO authenticated
   USING (public.is_manager_or_admin());
 
+DROP POLICY IF EXISTS "invoices_insert_managers" ON public.invoices;
 CREATE POLICY "invoices_insert_managers"
   ON public.invoices FOR INSERT TO authenticated
   WITH CHECK (public.is_manager_or_admin());
 
+DROP POLICY IF EXISTS "invoices_update_managers" ON public.invoices;
 CREATE POLICY "invoices_update_managers"
   ON public.invoices FOR UPDATE TO authenticated
   USING (public.is_manager_or_admin())
   WITH CHECK (public.is_manager_or_admin());
 
 -- `content_calendar` & `social_moments`: managers/admins manage
+DROP POLICY IF EXISTS "content_calendar_managers_all" ON public.content_calendar;
 CREATE POLICY "content_calendar_managers_all"
   ON public.content_calendar FOR ALL TO authenticated
   USING (public.is_manager_or_admin())
   WITH CHECK (public.is_manager_or_admin());
 
+DROP POLICY IF EXISTS "social_moments_managers_all" ON public.social_moments;
 CREATE POLICY "social_moments_managers_all"
   ON public.social_moments FOR ALL TO authenticated
   USING (public.is_manager_or_admin())
   WITH CHECK (public.is_manager_or_admin());
 
 -- `crm_activity_logs`: immutable append-only; managers read all, reps read own
+DROP POLICY IF EXISTS "activity_logs_select_role_scoped" ON public.crm_activity_logs;
 CREATE POLICY "activity_logs_select_role_scoped"
   ON public.crm_activity_logs FOR SELECT TO authenticated
   USING (
@@ -458,6 +485,7 @@ CREATE POLICY "activity_logs_select_role_scoped"
     OR (public.is_active_staff() AND actor_user_id = auth.uid())
   );
 
+DROP POLICY IF EXISTS "activity_logs_insert_client_ui_only" ON public.crm_activity_logs;
 CREATE POLICY "activity_logs_insert_client_ui_only"
   ON public.crm_activity_logs FOR INSERT TO authenticated
   WITH CHECK (
@@ -466,10 +494,12 @@ CREATE POLICY "activity_logs_insert_client_ui_only"
   );
 
 -- `security_audit_logs`: super_admin reads all; no client UPDATE or DELETE ever
+DROP POLICY IF EXISTS "security_audit_logs_select_super_admin" ON public.security_audit_logs;
 CREATE POLICY "security_audit_logs_select_super_admin"
   ON public.security_audit_logs FOR SELECT TO authenticated
   USING (public.is_super_admin());
 
+DROP POLICY IF EXISTS "security_audit_logs_insert_active_staff" ON public.security_audit_logs;
 CREATE POLICY "security_audit_logs_insert_active_staff"
   ON public.security_audit_logs FOR INSERT TO authenticated
   WITH CHECK (public.is_active_staff() AND actor_user_id = auth.uid());

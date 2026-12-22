@@ -6,7 +6,7 @@ import { useDialog } from './Store';
 import { supabase } from './services/supabase';
 import { checkTeamMembership, signOutUser } from './services/api';
 import { CompanyProvider } from './CompanyContext';
-import { AuthProvider } from './AuthContext';
+import { AuthProvider, normalizeAppRole } from './AuthContext';
 import { useLenisMotion } from './lib/motionEngine';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -16,6 +16,8 @@ const ContentCommandCentre = lazy(() => import('./pages/ContentCommandCentre'));
 const Settings = lazy(() => import('./pages/Settings'));
 const UserManual = lazy(() => import('./pages/UserManual'));
 const Logbook = lazy(() => import('./pages/Logbook'));
+const SalespersonDashboard = lazy(() => import('./pages/SalespersonDashboard'));
+const EnquiriesHub = lazy(() => import('./pages/EnquiriesHub'));
 
 class AppErrorBoundary extends Component {
   constructor(props) {
@@ -124,6 +126,8 @@ function App() {
     );
   }
 
+  const isSalespersonOnly = normalizeAppRole(member) === 'salesperson';
+
   return (
     <AppErrorBoundary>
       <AuthProvider session={session} member={member} loading={loading}>
@@ -135,22 +139,28 @@ function App() {
             
             {/* Protected Routes */}
             <Route path="/" element={session ? <Layout /> : <Navigate to="/auth" />}>
-              <Route index element={<Dashboard />} />
-              <Route path="travelers" element={<Customer360 defaultView="all" />} />
-              <Route path="all-travelers" element={<Customer360 defaultView="all" />} />
-              <Route path="enquiries" element={<Customer360 defaultView="enquiries" />} />
-              <Route path="confirmed" element={<Customer360 defaultView="confirmed" />} />
-              <Route path="past-travelers" element={<Customer360 defaultView="past" />} />
-              <Route path="experiences" element={<TripInventory />} />
-              <Route path="organization" element={<Settings defaultTab="members" />} />
-              
-              {/* Backward-compatible routes */}
-              <Route path="customers" element={<Customer360 defaultView="all" />} />
-              <Route path="inventory" element={<TripInventory />} />
-              <Route path="content" element={<ContentCommandCentre />} />
+              <Route index element={isSalespersonOnly ? <SalespersonDashboard /> : <Dashboard />} />
+              <Route path="sales-dashboard" element={<SalespersonDashboard />} />
+              <Route path="my-leads" element={<EnquiriesHub mode="leads" />} />
+              <Route path="follow-ups" element={<EnquiriesHub mode="follow-ups" />} />
               <Route path="logbook" element={<Logbook />} />
               <Route path="manual" element={<UserManual />} />
-              <Route path="settings" element={<Settings />} />
+
+              {/* Manager & Super Admin Routes */}
+              <Route path="leads" element={isSalespersonOnly ? <Navigate to="/my-leads" replace /> : <EnquiriesHub mode="leads" />} />
+              <Route path="travelers" element={isSalespersonOnly ? <Navigate to="/" replace /> : <Customer360 defaultView="all" />} />
+              <Route path="all-travelers" element={isSalespersonOnly ? <Navigate to="/" replace /> : <Customer360 defaultView="all" />} />
+              <Route path="enquiries" element={isSalespersonOnly ? <Navigate to="/my-leads" replace /> : <Customer360 defaultView="enquiries" />} />
+              <Route path="confirmed" element={isSalespersonOnly ? <Navigate to="/" replace /> : <Customer360 defaultView="confirmed" />} />
+              <Route path="past-travelers" element={isSalespersonOnly ? <Navigate to="/" replace /> : <Customer360 defaultView="past" />} />
+              <Route path="experiences" element={isSalespersonOnly ? <Navigate to="/" replace /> : <TripInventory />} />
+              <Route path="organization" element={isSalespersonOnly ? <Navigate to="/" replace /> : <Settings defaultTab="members" />} />
+
+              {/* Backward-compatible routes */}
+              <Route path="customers" element={isSalespersonOnly ? <Navigate to="/" replace /> : <Customer360 defaultView="all" />} />
+              <Route path="inventory" element={isSalespersonOnly ? <Navigate to="/" replace /> : <TripInventory />} />
+              <Route path="content" element={isSalespersonOnly ? <Navigate to="/" replace /> : <ContentCommandCentre />} />
+              <Route path="settings" element={isSalespersonOnly ? <Navigate to="/" replace /> : <Settings />} />
             </Route>
         </Routes>
         </BrowserRouter>

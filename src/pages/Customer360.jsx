@@ -182,17 +182,25 @@ export default function Customer360({ defaultView = 'all' }) {
     }
   }, [location.search]);
 
-  // Load Customers & Trips strictly from Supabase
+  // Load Customers & Trips independently so a trip query error never blanks travelers
   const loadData = async () => {
     try {
       setLoading(true);
       setLoadError(null);
-      const [cData, tData] = await Promise.all([getCustomers(), getTrips()]);
-      setCustomers(Array.isArray(cData) ? cData : []);
-      setTrips(Array.isArray(tData) ? tData : []);
-    } catch (err) {
-      console.error("Failed to load customer records", err);
-      setLoadError(err?.message || 'Unable to load traveler records from Supabase.');
+      const [cRes, tRes] = await Promise.allSettled([getCustomers(), getTrips()]);
+
+      if (cRes.status === 'fulfilled') {
+        setCustomers(Array.isArray(cRes.value) ? cRes.value : []);
+      } else {
+        console.error('Failed to load customer records', cRes.reason);
+        setLoadError(cRes.reason?.message || 'Unable to load traveler records from Supabase.');
+      }
+
+      if (tRes.status === 'fulfilled') {
+        setTrips(Array.isArray(tRes.value) ? tRes.value : []);
+      } else {
+        console.warn('Trips lookup failed; showing travelers without trip metadata:', tRes.reason);
+      }
     } finally {
       setLoading(false);
     }
