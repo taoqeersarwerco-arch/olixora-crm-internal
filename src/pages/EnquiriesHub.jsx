@@ -3,13 +3,14 @@ import {
   Search,
   RefreshCw,
   Eye,
-  PhoneCall,
   AlertCircle,
   Clock,
   CheckCircle2,
   MessageSquare,
   UserCheck,
   Smartphone,
+  Send,
+  ShieldAlert,
 } from 'lucide-react';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
@@ -17,6 +18,8 @@ import { useAuth } from '../AuthContext';
 import { useDialog } from '../Store';
 import OlixoraSelect from '../components/OlixoraSelect';
 import CallPermissionBadge from '../components/CallPermissionBadge';
+import DialerButton from '../components/DialerButton';
+import PostCallNotesModal from '../components/PostCallNotesModal';
 import {
   ENQUIRY_STATUS_OPTIONS,
   getEnquiriesDirectory,
@@ -28,6 +31,11 @@ import {
   revealEnquiryPhone,
   completeFollowUpTask,
 } from '../services/enquiriesService';
+import {
+  getSystemFlags,
+  setDialingEnabled,
+  requestCallPermissionPrompt,
+} from '../services/dialerService';
 
 function formatTime(iso) {
   if (!iso) return '—';
@@ -49,7 +57,7 @@ function getStatusPillClass(status) {
 }
 
 export default function EnquiriesHub({ mode = 'leads' }) {
-  const { member, isManagerOrAdmin } = useAuth();
+  const { member, isManagerOrAdmin, isSuperAdmin } = useAuth();
   const { showAlert } = useDialog();
 
   const [activeTab, setActiveTab] = useState(mode === 'follow-ups' ? 'follow-ups' : 'leads');
@@ -57,7 +65,10 @@ export default function EnquiriesHub({ mode = 'leads' }) {
   const [tasks, setTasks] = useState([]);
   const [roster, setRoster] = useState([]);
   const [waNumbers, setWaNumbers] = useState([]);
+  const [systemFlags, setSystemFlags] = useState({ dialing_enabled: false });
   const [revealedPhones, setRevealedPhones] = useState({});
+  const [promptingId, setPromptingId] = useState(null);
+  const [activeCallNote, setActiveCallNote] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
 
@@ -75,11 +86,12 @@ export default function EnquiriesHub({ mode = 'leads' }) {
       setLoadError(null);
       const assignedOnly = !isManagerOrAdmin;
 
-      const [enqRes, taskRes, rosterRes, waRes] = await Promise.allSettled([
+      const [enqRes, taskRes, rosterRes, waRes, flagsRes] = await Promise.allSettled([
         getEnquiriesDirectory({ assignedOnly, memberId: member?.id }),
         getFollowUpTasks({ assignedOnly, memberId: member?.id }),
         isManagerOrAdmin ? getSalesTeamRoster() : Promise.resolve([]),
         isManagerOrAdmin ? getWhatsAppNumberOwners() : Promise.resolve([]),
+        getSystemFlags(),
       ]);
 
       if (enqRes.status === 'fulfilled') setEnquiries(enqRes.value);
@@ -88,6 +100,7 @@ export default function EnquiriesHub({ mode = 'leads' }) {
       if (taskRes.status === 'fulfilled') setTasks(taskRes.value);
       if (rosterRes.status === 'fulfilled') setRoster(rosterRes.value);
       if (waRes.status === 'fulfilled') setWaNumbers(waRes.value);
+      if (flagsRes.status === 'fulfilled') setSystemFlags(flagsRes.value);
     } finally {
       setLoading(false);
     }
@@ -158,6 +171,44 @@ export default function EnquiriesHub({ mode = 'leads' }) {
     }
   };
 
+  const handleAskConsent = async (enquiry) => {
+    setPromptingId(enquiry.id);
+    try {
+      const res = await requestCallPermissionPrompt(enquiry.id);
+      showAlert('Opt-In Prompt Recorded', res?.message || 'Callback permission prompt dispatched.', 'success');
+    } catch (err) {
+      showAlert('Consent Prompt Blocked', err?.message || 'Could not send consent prompt.', 'error');
+    } finally {
+      setPromptingId(null);
+    }
+  };
+
+  const handleToggleKillSwitch = async () => {
+    const next = !systemFlags.dialing_enabled;
+    try {
+      const updated = await setDialingEnabled(next);
+      setSystemFlags(updated);
+      showAlert(
+        next ? 'Dialler Enabled' : 'Emergency Stop Active',
+        next ? 'Authorized calls may now be placed.' : 'All outbound calls are immediately blocked.',
+        next ? 'info' : 'success'
+      );
+    } catch (err) {
+      showAlert('Permission Denied', err?.message || 'Only Super Admin can enable calling.', 'error');
+    }
+  };
+
+  const handleCallStarted = (res, enquiry) => {
+    setActiveCallNote({
+      id: res.callId,
+      callCode: res.callCode,
+      customer_name: enquiry.customer_name,
+      attempt_status: res.dryRun ? 'completed (dry run)' : 'ringing_agent',
+      connected_duration_sec: 0,
+    });
+    loadAll();
+  };
+
   const handleCompleteTask = async (taskId) => {
     try {
       await completeFollowUpTask(taskId);
@@ -189,18 +240,36 @@ export default function EnquiriesHub({ mode = 'leads' }) {
           <p className="text-xs sm:text-sm text-[#4E5D55] mt-1">
             {isManagerOrAdmin
               ? 'Multi-enquiry tracking across every WhatsApp Business number — repeat travelers stay visible.'
-              : 'Every WhatsApp enquiry assigned to you, with permission-guarded contact controls.'}
+              : 'Every WhatsApp enquiry assigned to you, with permission-guarded calling and notes.'}
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={loadAll}
-          className="btn-secondary px-3 py-2 text-xs font-semibold inline-flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
-        >
-          <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-          <span>Refresh</span>
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          {isManagerOrAdmin && (
+            <button
+              type="button"
+              onClick={handleToggleKillSwitch}
+              disabled={!isSuperAdmin && !systemFlags.dialing_enabled}
+              className={`px-3 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+                systemFlags.dialing_enabled
+                  ? 'bg-[#FFEBE5] text-[#C9340E] border-[#FF4A1C]/40'
+                  : 'bg-[#FFFFFF] text-[#1D3B2C] border-[#D4CEC2]'
+              }`}
+              title={systemFlags.dialing_enabled ? 'Click to STOP all outbound calling immediately' : 'Global dialler kill-switch is OFF'}
+            >
+              <ShieldAlert size={14} />
+              <span>{systemFlags.dialing_enabled ? 'Dialler: ON (Stop)' : 'Dialler: OFF'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={loadAll}
+            className="btn-secondary px-3 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
 
       {/* Mode Tabs */}
@@ -232,7 +301,7 @@ export default function EnquiriesHub({ mode = 'leads' }) {
           <AlertCircle size={16} className="shrink-0 mt-0.5" />
           <div>
             <p className="font-bold">Database migration needed</p>
-            <p className="mt-0.5">{loadError} — Run <code>002_enquiries_wa_routing.sql</code> (and optionally <code>002_staging_seed_sales_desk.sql</code>) in staging SQL Editor.</p>
+            <p className="mt-0.5">{loadError} — Run <code>002_enquiries_wa_routing.sql</code> &amp; <code>003_consent_dialer_calls.sql</code> in staging SQL Editor.</p>
           </div>
         </div>
       )}
@@ -339,7 +408,7 @@ export default function EnquiriesHub({ mode = 'leads' }) {
                           {row.notes_summary}
                         </p>
                       )}
-                      <div className="flex items-center justify-between gap-2 pt-1">
+                      <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
                         <button
                           type="button"
                           onClick={() => handleRevealPhone(row.id)}
@@ -348,15 +417,26 @@ export default function EnquiriesHub({ mode = 'leads' }) {
                           <Eye size={12} />
                           <span>{revealedPhones[row.id] || row.phone_masked}</span>
                         </button>
-                        <button
-                          type="button"
-                          disabled
-                          title="Exotel dialler connects in Phase 4"
-                          className="px-2.5 py-1.5 rounded-xl border border-[#D4CEC2] bg-[#E9E4DA]/70 text-[#7A857E] text-[11px] font-semibold inline-flex items-center gap-1 cursor-not-allowed"
-                        >
-                          <PhoneCall size={12} />
-                          <span>Call (Phase 4)</span>
-                        </button>
+                        <div className="flex items-center gap-1.5">
+                          {!['denied', 'revoked', 'dnc', 'granted', 'scheduled'].includes(row.current_call_permission) && (
+                            <button
+                              type="button"
+                              disabled={promptingId === row.id}
+                              onClick={() => handleAskConsent(row)}
+                              className="btn-secondary px-2.5 py-1.5 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                            >
+                              <Send size={11} />
+                              <span>Ask Opt-In</span>
+                            </button>
+                          )}
+                          <DialerButton
+                            enquiry={row}
+                            dialingEnabled={systemFlags.dialing_enabled}
+                            onCallStarted={handleCallStarted}
+                            onBlocked={(msg) => showAlert('Call Blocked', msg, 'info')}
+                            compact
+                          />
+                        </div>
                       </div>
                     </div>
                   ))}
@@ -372,7 +452,7 @@ export default function EnquiriesHub({ mode = 'leads' }) {
                         <th className="px-4 py-3 font-semibold">Owner / WA Line</th>
                         <th className="px-4 py-3 font-semibold">Status</th>
                         <th className="px-4 py-3 font-semibold">Call Permission</th>
-                        <th className="px-4 py-3 font-semibold text-right">Contact</th>
+                        <th className="px-4 py-3 font-semibold text-right">Contact &amp; Call</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#D4CEC2]/70">
@@ -437,7 +517,20 @@ export default function EnquiriesHub({ mode = 'leads' }) {
                             </div>
                           </td>
                           <td className="px-4 py-3.5">
-                            <CallPermissionBadge status={row.current_call_permission} showHint />
+                            <div className="flex flex-col items-start gap-1.5">
+                              <CallPermissionBadge status={row.current_call_permission} showHint />
+                              {!['denied', 'revoked', 'dnc', 'granted', 'scheduled'].includes(row.current_call_permission) && (
+                                <button
+                                  type="button"
+                                  disabled={promptingId === row.id}
+                                  onClick={() => handleAskConsent(row)}
+                                  className="text-[10.5px] font-semibold text-[#1D3B2C] hover:text-[#FF4A1C] inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <Send size={10} />
+                                  <span>{promptingId === row.id ? 'Sending...' : 'Ask Call Permission'}</span>
+                                </button>
+                              )}
+                            </div>
                           </td>
                           <td className="px-4 py-3.5 text-right">
                             <div className="inline-flex items-center gap-1.5">
@@ -450,14 +543,12 @@ export default function EnquiriesHub({ mode = 'leads' }) {
                                 <Eye size={12} />
                                 <span>{revealedPhones[row.id] || row.phone_masked}</span>
                               </button>
-                              <button
-                                type="button"
-                                disabled
-                                title="Click-to-call Exotel dialler connects in Phase 4"
-                                className="px-2.5 py-1.5 rounded-xl border border-[#D4CEC2] bg-[#E9E4DA]/70 text-[#7A857E] text-[11px] font-semibold inline-flex items-center gap-1 cursor-not-allowed"
-                              >
-                                <PhoneCall size={12} />
-                              </button>
+                              <DialerButton
+                                enquiry={row}
+                                dialingEnabled={systemFlags.dialing_enabled}
+                                onCallStarted={handleCallStarted}
+                                onBlocked={(msg) => showAlert('Call Blocked', msg, 'info')}
+                              />
                             </div>
                           </td>
                         </tr>
@@ -525,6 +616,16 @@ export default function EnquiriesHub({ mode = 'leads' }) {
           )}
         </div>
       )}
+
+      <PostCallNotesModal
+        callRecord={activeCallNote}
+        isOpen={Boolean(activeCallNote)}
+        onClose={() => setActiveCallNote(null)}
+        onSaved={() => {
+          showAlert('Call Note Saved', 'Mandatory post-call report logged permanently.', 'success');
+          loadAll();
+        }}
+      />
     </div>
   );
 }

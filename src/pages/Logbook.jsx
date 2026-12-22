@@ -12,12 +12,18 @@ import {
   Compass,
   Send,
   ShieldCheck,
+  PhoneCall,
+  AlertTriangle,
+  History,
+  PenLine,
 } from 'lucide-react';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import ResponsiveActionButton, { MobileActionBar } from '../components/ResponsiveActionButton';
 import OlixoraSelect from '../components/OlixoraSelect';
+import PostCallNotesModal from '../components/PostCallNotesModal';
 import { getActivityLogs, LOG_CATEGORIES, ACTION_META } from '../services/activityLogService';
+import { getCallLogbook, getCallNoteRevisions, formatDuration } from '../services/dialerService';
 
 function getCategoryIcon(category) {
   switch (category) {
@@ -64,7 +70,13 @@ function formatTimestamp(iso) {
 }
 
 export default function Logbook() {
+  const [activeTab, setActiveTab] = useState('calls');
   const [logs, setLogs] = useState([]);
+  const [calls, setCalls] = useState([]);
+  const [callsError, setCallsError] = useState(null);
+  const [noteModalCall, setNoteModalCall] = useState(null);
+  const [revisionsByCall, setRevisionsByCall] = useState({});
+  const [expandedRevisions, setExpandedRevisions] = useState(null);
   const [loading, setLoading] = useState(true);
   const [cloudSynced, setCloudSynced] = useState(false);
   const [cloudError, setCloudError] = useState(null);
@@ -73,12 +85,63 @@ export default function Logbook() {
 
   const loadLogs = async () => {
     setLoading(true);
-    const res = await getActivityLogs({ limit: 500 });
-    setLogs(res.logs || []);
-    setCloudSynced(Boolean(res.cloudSynced));
-    setCloudError(res.cloudError || null);
+    const [actRes, callRes] = await Promise.allSettled([
+      getActivityLogs({ limit: 500 }),
+      getCallLogbook({ limit: 250 }),
+    ]);
+
+    if (actRes.status === 'fulfilled') {
+      setLogs(actRes.value.logs || []);
+      setCloudSynced(Boolean(actRes.value.cloudSynced));
+      setCloudError(actRes.value.cloudError || null);
+    }
+
+    if (callRes.status === 'fulfilled') {
+      setCalls(callRes.value || []);
+      setCallsError(null);
+    } else {
+      setCalls([]);
+      setCallsError(callRes.reason?.message || 'Call Logbook table not deployed yet.');
+    }
     setLoading(false);
   };
+
+  const toggleRevisions = async (callId) => {
+    if (expandedRevisions === callId) {
+      setExpandedRevisions(null);
+      return;
+    }
+    setExpandedRevisions(callId);
+    if (!revisionsByCall[callId]) {
+      try {
+        const list = await getCallNoteRevisions(callId);
+        setRevisionsByCall((prev) => ({ ...prev, [callId]: list }));
+      } catch {
+        setRevisionsByCall((prev) => ({ ...prev, [callId]: [] }));
+      }
+    }
+  };
+
+  const filteredCalls = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return calls.filter((c) => {
+      if (activeTab === 'pending' && c.notes_status !== 'pending') return false;
+      if (activeTab === 'blocked' && c.attempt_status !== 'blocked_denied') return false;
+      if (activeTab === 'calls' && c.attempt_status === 'blocked_denied') return false;
+      if (!q) return true;
+      return (
+        String(c.customer_name || '').toLowerCase().includes(q) ||
+        String(c.call_code || '').toLowerCase().includes(q) ||
+        String(c.lead_code || '').toLowerCase().includes(q) ||
+        String(c.caller_name || '').toLowerCase().includes(q) ||
+        String(c.trip_name || '').toLowerCase().includes(q) ||
+        String(c.note_summary || '').toLowerCase().includes(q)
+      );
+    });
+  }, [calls, activeTab, searchQuery]);
+
+  const pendingCallsCount = useMemo(() => calls.filter((c) => c.notes_status === 'pending').length, [calls]);
+  const blockedCallsCount = useMemo(() => calls.filter((c) => c.attempt_status === 'blocked_denied').length, [calls]);
 
   useEffect(() => {
     loadLogs();
@@ -168,6 +231,50 @@ export default function Logbook() {
         </MobileActionBar>
       </div>
 
+      {/* Segmented Audit Tabs */}
+      <div className="flex flex-wrap p-1 rounded-xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-2xs gap-1 self-start">
+        <button
+          type="button"
+          onClick={() => setActiveTab('calls')}
+          className={`tab-pill px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+            activeTab === 'calls' ? 'bg-[#1D3B2C] text-[#F7F4EE]' : 'text-[#4E5D55] hover:text-[#1D3B2C]'
+          }`}
+        >
+          <PhoneCall size={13} />
+          <span>Calls &amp; Notes ({calls.filter((c) => c.attempt_status !== 'blocked_denied').length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('pending')}
+          className={`tab-pill px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+            activeTab === 'pending' ? 'bg-[#FF4A1C] text-[#F7F4EE]' : 'text-[#9A3412] hover:bg-[#FFEBE5]'
+          }`}
+        >
+          <AlertTriangle size={13} />
+          <span>Notes Pending ({pendingCallsCount})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('blocked')}
+          className={`tab-pill px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+            activeTab === 'blocked' ? 'bg-[#1D3B2C] text-[#F7F4EE]' : 'text-[#4E5D55] hover:text-[#1D3B2C]'
+          }`}
+        >
+          <Lock size={13} />
+          <span>Blocked ({blockedCallsCount})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('activity')}
+          className={`tab-pill px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+            activeTab === 'activity' ? 'bg-[#1D3B2C] text-[#F7F4EE]' : 'text-[#4E5D55] hover:text-[#1D3B2C]'
+          }`}
+        >
+          <ScrollText size={13} />
+          <span>CRM Activity ({logs.length})</span>
+        </button>
+      </div>
+
       {/* Sync status banner */}
       <div className="px-4 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#D4CEC2] text-xs flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-[#4E5D55]">
@@ -219,7 +326,142 @@ export default function Logbook() {
         </div>
       </div>
 
-      {/* Read-only Ledger */}
+      {/* Calls & Notes Ledger OR Legacy Activity Ledger */}
+      {activeTab !== 'activity' ? (
+        <div key={activeTab} className="bg-[#FFFFFF] border border-[#D4CEC2] rounded-2xl shadow-2xs overflow-hidden animate-tab-enter">
+          {callsError ? (
+            <div className="p-6 text-xs text-[#9A3412] bg-[#FFEBE5]/60">
+              {callsError} — Run <code>003_consent_dialer_calls.sql</code> (and optionally <code>003_staging_seed_calls_demo.sql</code>) in staging SQL Editor.
+            </div>
+          ) : loading && calls.length === 0 ? (
+            <div className="py-12 px-4 text-center text-xs text-[#4E5D55]">Loading verified call history...</div>
+          ) : filteredCalls.length === 0 ? (
+            <div className="py-10 px-4">
+              <EmptyState
+                isCompact
+                title={activeTab === 'pending' ? 'Zero missing call notes' : 'No call records yet'}
+                description="Server-verified Exotel calls, immutable durations, and mandatory salesperson notes appear here."
+              />
+            </div>
+          ) : (
+            <div className="divide-y divide-[#D4CEC2]/70">
+              {filteredCalls.map((call) => {
+                const isPending = call.notes_status === 'pending';
+                const isBlocked = call.attempt_status === 'blocked_denied';
+                const revs = revisionsByCall[call.id] || [];
+                return (
+                  <div key={call.id} className="p-4 sm:p-5 space-y-2.5">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-[#1D3B2C]">{call.customer_name}</span>
+                        <span className="text-[11px] font-mono text-[#7A857E]">{call.call_code} · {call.lead_code}</span>
+                        <span className="text-[11px] font-mono text-[#4E5D55]">{call.phone_masked}</span>
+                        {isBlocked ? (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFEBE5] text-[#C9340E] border border-[#FF4A1C]/35">
+                            Blocked · Denied
+                          </span>
+                        ) : isPending ? (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFEBE5] text-[#C9340E] border border-[#FF4A1C]/40">
+                            Notes Pending
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#E6EFEA] text-[#1D3B2C] border border-[#1D3B2C]/25">
+                            {call.disposition?.replace('_', ' ') || 'Submitted'}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[11px] text-[#7A857E] font-mono">
+                        {formatTimestamp(call.started_at || call.created_at)}
+                      </span>
+                    </div>
+
+                    <div className="text-xs text-[#4E5D55] flex flex-wrap gap-x-4 gap-y-1">
+                      <span>Caller: <strong className="text-[#1D3B2C]">{call.caller_name || '—'}</strong></span>
+                      {call.owner_at_call_name && call.owner_at_call_name !== call.current_owner_name && (
+                        <span>Owner then: <strong>{call.owner_at_call_name}</strong> → Now: <strong>{call.current_owner_name || 'Unassigned'}</strong></span>
+                      )}
+                      <span>Trip: <strong>{call.trip_name || 'TBD'}</strong></span>
+                      {!isBlocked && (
+                        <span>
+                          Connected: <strong className="font-mono text-[#1D3B2C]">{formatDuration(call.connected_duration_sec || 0)}</strong>{' '}
+                          <span className="text-[#7A857E]">(Total {formatDuration(call.total_duration_sec || 0)})</span>
+                        </span>
+                      )}
+                      <span>Status: <strong className="font-mono">{call.attempt_status}</strong></span>
+                    </div>
+
+                    {isBlocked && call.block_reason && (
+                      <p className="text-xs text-[#9A3412] bg-[#FFEBE5]/60 rounded-xl px-3 py-2">
+                        {call.block_reason}
+                      </p>
+                    )}
+
+                    {!isBlocked && call.note_summary && (
+                      <div className="rounded-xl bg-[#F7F4EE] border border-[#D4CEC2]/80 px-3.5 py-2.5 text-xs text-[#1D3B2C] space-y-1">
+                        <p>{call.note_summary}</p>
+                        <p className="text-[11px] text-[#4E5D55]">
+                          <strong>Next action:</strong> {call.next_action}
+                        </p>
+                      </div>
+                    )}
+
+                    {!isBlocked && (
+                      <div className="flex items-center gap-2 pt-0.5 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => setNoteModalCall(call)}
+                          className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
+                            isPending ? 'btn-primary' : 'btn-secondary'
+                          }`}
+                        >
+                          <PenLine size={12} />
+                          <span>{isPending ? 'Write Mandatory Note' : 'Edit Note (Adds Revision)'}</span>
+                        </button>
+                        {call.note_id && (
+                          <button
+                            type="button"
+                            onClick={() => toggleRevisions(call.id)}
+                            className="btn-secondary px-3 py-1.5 text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <History size={12} />
+                            <span>{expandedRevisions === call.id ? 'Hide Revisions' : 'View Revisions'}</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {expandedRevisions === call.id && (
+                      <div className="rounded-xl border border-[#D4CEC2] bg-[#FFFFFF] p-3 text-[11px] space-y-1.5">
+                        {revs.length === 0 ? (
+                          <p className="text-[#7A857E]">No revision records loaded.</p>
+                        ) : (
+                          revs.map((rev) => (
+                            <div key={rev.id} className="border-b border-[#D4CEC2]/50 last:border-b-0 pb-1.5 last:pb-0">
+                              <span className="font-mono text-[#7A857E]">{formatTimestamp(rev.edited_at)}</span> ·{' '}
+                              <strong className="text-[#1D3B2C]">{rev.editor?.first_name || rev.editor?.email || 'Staff'}</strong> —{' '}
+                              <span>{rev.reason}</span>
+                              {rev.new_payload?.summary && (
+                                <p className="text-[#4E5D55] mt-0.5">“{rev.new_payload.summary}”</p>
+                              )}
+                            </div>
+                          ))
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <PostCallNotesModal
+            callRecord={noteModalCall}
+            isOpen={Boolean(noteModalCall)}
+            onClose={() => setNoteModalCall(null)}
+            onSaved={loadLogs}
+          />
+        </div>
+      ) : (
       <div key={category} className="bg-[#FFFFFF] border border-[#D4CEC2] rounded-2xl shadow-2xs overflow-hidden animate-tab-enter">
         {loading && logs.length === 0 ? (
           <div className="py-12 px-4 text-center text-xs text-[#4E5D55]">
@@ -319,6 +561,7 @@ export default function Logbook() {
           </>
         )}
       </div>
+      )}
     </div>
   );
 }

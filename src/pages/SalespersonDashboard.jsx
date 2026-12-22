@@ -8,16 +8,23 @@ import {
   CheckCircle2,
   AlertCircle,
   MessageSquare,
+  FileWarning,
 } from 'lucide-react';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { useAuth } from '../AuthContext';
 import CallPermissionBadge from '../components/CallPermissionBadge';
+import PostCallNotesModal from '../components/PostCallNotesModal';
 import {
   getEnquiriesDirectory,
   getFollowUpTasks,
   completeFollowUpTask,
   computeSalesKpis,
 } from '../services/enquiriesService';
+import {
+  getCallLogbook,
+  summarizeCallMetrics,
+  formatDuration,
+} from '../services/dialerService';
 
 function formatRelative(iso) {
   if (!iso) return '—';
@@ -34,6 +41,8 @@ export default function SalespersonDashboard() {
   const { member, isManagerOrAdmin } = useAuth();
   const [enquiries, setEnquiries] = useState([]);
   const [tasks, setTasks] = useState([]);
+  const [calls, setCalls] = useState([]);
+  const [noteModalCall, setNoteModalCall] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
 
@@ -41,15 +50,17 @@ export default function SalespersonDashboard() {
     try {
       setLoading(true);
       setLoadError(null);
-      const [enqRes, taskRes] = await Promise.allSettled([
+      const [enqRes, taskRes, callRes] = await Promise.allSettled([
         getEnquiriesDirectory({ assignedOnly: !isManagerOrAdmin, memberId: member?.id }),
         getFollowUpTasks({ assignedOnly: !isManagerOrAdmin, memberId: member?.id }),
+        getCallLogbook({ limit: 200 }),
       ]);
 
       if (enqRes.status === 'fulfilled') setEnquiries(enqRes.value);
       else setLoadError(enqRes.reason?.message || 'Unable to load assigned leads.');
 
       if (taskRes.status === 'fulfilled') setTasks(taskRes.value);
+      if (callRes.status === 'fulfilled') setCalls(callRes.value);
     } finally {
       setLoading(false);
     }
@@ -60,6 +71,8 @@ export default function SalespersonDashboard() {
   }, [member?.id, isManagerOrAdmin]);
 
   const kpis = useMemo(() => computeSalesKpis(enquiries, tasks), [enquiries, tasks]);
+  const callStats = useMemo(() => summarizeCallMetrics(calls), [calls]);
+  const pendingNoteCalls = useMemo(() => calls.filter((c) => c.notes_status === 'pending'), [calls]);
   const untouchedLeads = useMemo(() => enquiries.filter((e) => e.status === 'new').slice(0, 5), [enquiries]);
   const openTasks = useMemo(() => tasks.filter((t) => t.status === 'open').slice(0, 5), [tasks]);
 
@@ -76,6 +89,27 @@ export default function SalespersonDashboard() {
 
   return (
     <div className="space-y-5 sm:space-y-6 animate-tab-enter">
+      {/* Sticky Red Notes Pending Alert Banner */}
+      {pendingNoteCalls.length > 0 && (
+        <div className="rounded-2xl border border-[#FF4A1C]/50 bg-[#FFEBE5] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-start sm:items-center gap-2.5 text-xs text-[#9A3412]">
+            <FileWarning size={17} className="text-[#FF4A1C] shrink-0 mt-0.5 sm:mt-0" />
+            <span>
+              <strong>{pendingNoteCalls.length} Call {pendingNoteCalls.length === 1 ? 'Note' : 'Notes'} Pending:</strong>{' '}
+              Complete your mandatory call report for{' '}
+              <strong>{pendingNoteCalls[0].customer_name}</strong> ({pendingNoteCalls[0].call_code}).
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setNoteModalCall(pendingNoteCalls[0])}
+            className="btn-primary px-3 py-1.5 text-xs font-semibold shrink-0 cursor-pointer"
+          >
+            Write Note Now
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
@@ -87,7 +121,7 @@ export default function SalespersonDashboard() {
           </h1>
           <p className="text-xs sm:text-sm text-[#4E5D55] mt-1">
             {isManagerOrAdmin
-              ? 'Live funnel across assigned WhatsApp enquiries, call permissions, and follow-ups.'
+              ? 'Live funnel across assigned WhatsApp enquiries, verified calls, notes compliance, and follow-ups.'
               : 'Your assigned WhatsApp leads, call queue, conversions, and daily follow-ups.'}
           </p>
         </div>
@@ -119,7 +153,7 @@ export default function SalespersonDashboard() {
           <div>
             <p className="font-bold">Could not load Sales Desk data</p>
             <p className="mt-0.5 opacity-90">
-              {loadError} — If testing on staging, make sure <code>002_enquiries_wa_routing.sql</code> has been executed in Supabase SQL Editor.
+              {loadError} — If testing on staging, make sure <code>002_enquiries_wa_routing.sql</code> &amp; <code>003_consent_dialer_calls.sql</code> have been executed.
             </p>
           </div>
         </div>
@@ -145,9 +179,9 @@ export default function SalespersonDashboard() {
 
         <div className="p-3.5 sm:p-5 rounded-2xl bg-[#FFFFFF] border border-[#D4CEC2] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px]">
           <span className="text-[11px] sm:text-xs font-medium text-[#4E5D55]">Calls Made</span>
-          <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{kpis.callsMade}</h3>
+          <h3 className="kpi-stat-number font-serif font-bold text-[#1D3B2C] mt-2">{callStats.callsMade}</h3>
           <span className="text-[10.5px] text-[#7A857E] mt-1.5">
-            {kpis.callPermitted} approved · dialler Phase 4
+            {callStats.connectedCount} connected · {formatDuration(callStats.totalConnectedSec)}
           </span>
         </div>
 
@@ -266,18 +300,29 @@ export default function SalespersonDashboard() {
         </div>
       </div>
 
-      {/* Phase 3/4 Dialler Readiness Strip */}
+      {/* Footer Status Strip */}
       <div className="rounded-2xl border border-[#D4CEC2] bg-[#F7F4EE] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#4E5D55]">
         <div className="flex items-center gap-2">
           <PhoneCall size={14} className="text-[#FF4A1C] shrink-0" />
           <span>
-            <strong className="text-[#1D3B2C]">Calling Guard Active:</strong> Outbound calls remain disabled globally until Exotel &amp; WhatsApp opt-in consent are connected in Phases 3–4.
+            <strong className="text-[#1D3B2C]">Verified Call Monitoring:</strong> Blocked attempts ({callStats.blockedCount}) stay separate from placed calls ({callStats.callsMade}).
           </span>
         </div>
-        <span className="text-[11px] font-mono text-[#7A857E] shrink-0">
-          {kpis.blockedDnc} DNC / WhatsApp-only
-        </span>
+        <button
+          type="button"
+          onClick={() => navigate('/logbook')}
+          className="text-[11px] font-bold text-[#1D3B2C] hover:text-[#FF4A1C] cursor-pointer shrink-0"
+        >
+          Open Call Logbook →
+        </button>
       </div>
+
+      <PostCallNotesModal
+        callRecord={noteModalCall}
+        isOpen={Boolean(noteModalCall)}
+        onClose={() => setNoteModalCall(null)}
+        onSaved={loadWorkspace}
+      />
     </div>
   );
 }
