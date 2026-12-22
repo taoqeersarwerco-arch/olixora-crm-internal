@@ -391,13 +391,11 @@ export async function testMetaConnection(token, businessId) {
     return { success: false, error: 'Please enter a Meta Graph API Access Token.' };
   }
 
-  // 1. Serverless Edge Function Relay (CORS-free)
+  // 1. Serverless Edge Function Relay (reads META_GRAPH_ACCESS_TOKEN strictly from Supabase Secrets)
   try {
     const { data, error } = await supabase.functions.invoke('sync-instagram-metrics', {
       body: {
-        action: 'test_connection',
-        customToken: token.trim(),
-        igAccountId: businessId ? businessId.trim() : ''
+        action: 'test_connection'
       }
     });
 

@@ -1,122 +1,129 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import nodemailer from "npm:nodemailer@6.9.13";
+import { buildCorsHeaders, jsonResponse, requireStaffAuth } from "../_shared/auth.ts";
 
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS'
-};
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_PDF_BASE64_BYTES = 8 * 1024 * 1024; // ~6 MB binary PDF
 
 serve(async (req: Request) => {
-  // Handle CORS preflight
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+  const corsHeaders = buildCorsHeaders(req, "POST, OPTIONS");
+
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+  if (req.method !== "POST") {
+    return jsonResponse({ success: false, error: "Method not allowed." }, 405, corsHeaders);
+  }
+
+  // Enforce authenticated active staff membership before sending any email
+  const auth = await requireStaffAuth(req, ["super_admin", "sales_manager", "salesperson"], corsHeaders);
+  if (!auth.ok) {
+    return auth.response;
   }
 
   try {
-    const { 
-      to, 
+    const {
+      to,
       cc = "info@olixoratravels.com",
       bcc,
-      subject, 
-      htmlBody, 
-      plainText = "", 
-      invoicePdfBase64, 
-      invoicePdfName 
+      subject,
+      htmlBody,
+      plainText = "",
+      invoicePdfBase64,
+      invoicePdfName,
     } = await req.json();
 
     if (!to || !subject || !htmlBody) {
-      return new Response(JSON.stringify({ 
-        success: false, 
-        error: "Missing required fields: to, subject, or htmlBody." 
-      }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
-      });
+      return jsonResponse(
+        { success: false, error: "Missing required fields: to, subject, or htmlBody." },
+        400,
+        corsHeaders
+      );
     }
 
-    // Hostinger SMTP Configuration from Supabase Vault / Environment Variables
+    if (typeof to !== "string" || !EMAIL_RE.test(to.trim())) {
+      return jsonResponse({ success: false, error: "Invalid recipient email address." }, 400, corsHeaders);
+    }
+
+    if (invoicePdfBase64 && typeof invoicePdfBase64 === "string" && invoicePdfBase64.length > MAX_PDF_BASE64_BYTES) {
+      return jsonResponse(
+        { success: false, error: "Invoice attachment exceeds maximum allowed size (6 MB)." },
+        413,
+        corsHeaders
+      );
+    }
+
     const smtpHost = Deno.env.get("HOSTINGER_SMTP_HOST") || "smtp.hostinger.com";
     const smtpPort = Number(Deno.env.get("HOSTINGER_SMTP_PORT") || 465);
     const smtpUser = Deno.env.get("HOSTINGER_SMTP_USER") || "bookings@olixoratravels.com";
     const smtpPass = Deno.env.get("HOSTINGER_SMTP_PASSWORD") || "";
 
     if (!smtpPass) {
-      console.warn("HOSTINGER_SMTP_PASSWORD secret is not set in Supabase.");
-      return new Response(JSON.stringify({ 
-        success: false, 
-        error: "HOSTINGER_SMTP_PASSWORD is not configured in Supabase Secrets." 
-      }), {
-        status: 500,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
-      });
+      return jsonResponse(
+        { success: false, error: "HOSTINGER_SMTP_PASSWORD is not configured in Supabase Secrets." },
+        500,
+        corsHeaders
+      );
     }
 
-    // Create secure transporter connecting to Hostinger SMTP
     const transporter = nodemailer.createTransport({
       host: smtpHost,
       port: smtpPort,
-      secure: smtpPort === 465, // SSL for port 465
+      secure: smtpPort === 465,
       auth: {
         user: smtpUser,
-        pass: smtpPass
+        pass: smtpPass,
       },
       tls: {
-        rejectUnauthorized: true
-      }
+        rejectUnauthorized: true,
+      },
     });
 
-    // Prepare BCC list: Always include smtpUser so Hostinger mailbox archives a copy of every dispatched invoice
     const bccList: string[] = [];
     if (smtpUser) bccList.push(smtpUser);
-    if (bcc && !bccList.includes(bcc)) bccList.push(bcc);
+    if (bcc && typeof bcc === "string" && EMAIL_RE.test(bcc.trim()) && !bccList.includes(bcc.trim())) {
+      bccList.push(bcc.trim());
+    }
 
-    // Prepare message options
-    const mailOptions: any = {
+    const safeCc = cc && typeof cc === "string" && EMAIL_RE.test(cc.trim()) ? cc.trim() : undefined;
+
+    const mailOptions: Record<string, unknown> = {
       from: `"Team Olixora" <${smtpUser}>`,
-      to: to,
-      cc: cc || undefined,
-      bcc: bccList.length > 0 ? bccList.join(', ') : undefined,
-      subject: subject,
-      text: plainText,
-      html: htmlBody,
-      replyTo: smtpUser
+      to: to.trim(),
+      cc: safeCc,
+      bcc: bccList.length > 0 ? bccList.join(", ") : undefined,
+      subject: String(subject).slice(0, 240),
+      text: String(plainText || ""),
+      html: String(htmlBody),
+      replyTo: smtpUser,
     };
 
-    // Attach PDF if base64 data was supplied
-    if (invoicePdfBase64) {
+    if (invoicePdfBase64 && typeof invoicePdfBase64 === "string") {
+      const safeName = String(invoicePdfName || "INV.pdf").replace(/[^a-zA-Z0-9._-]/g, "_");
       mailOptions.attachments = [
         {
-          filename: invoicePdfName || "INV.pdf",
+          filename: safeName.endsWith(".pdf") ? safeName : `${safeName}.pdf`,
           content: invoicePdfBase64,
           encoding: "base64",
-          contentType: "application/pdf"
-        }
+          contentType: "application/pdf",
+        },
       ];
     }
 
-    // Send email via Hostinger
     const info = await transporter.sendMail(mailOptions);
-    console.log("Email successfully sent via Hostinger SMTP:", info.messageId);
 
-    return new Response(JSON.stringify({ 
-      success: true, 
-      messageId: info.messageId,
-      accepted: info.accepted 
-    }), {
-      status: 200,
-      headers: { ...corsHeaders, "Content-Type": "application/json" }
-    });
-
-  } catch (error: any) {
-    console.error("Error in send-booking-invoice function:", error);
-    return new Response(JSON.stringify({ 
-      success: false, 
-      error: error.message || "Failed to dispatch email via Hostinger SMTP." 
-    }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" }
-    });
+    return jsonResponse(
+      {
+        success: true,
+        messageId: info.messageId,
+        accepted: info.accepted,
+      },
+      200,
+      corsHeaders
+    );
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to dispatch email via Hostinger SMTP.";
+    console.error("Error in send-booking-invoice function:", message);
+    return jsonResponse({ success: false, error: message }, 500, corsHeaders);
   }
 });
-

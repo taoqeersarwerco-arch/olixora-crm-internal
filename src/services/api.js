@@ -519,19 +519,37 @@ export async function removeTeamMember(id) {
 }
 
 export async function checkTeamMembership(email) {
-  // Founder bypass
-  if (email === 'taoqeersarwer.co@gmail.com') {
-    return { id: 'founder', name: 'Founder', email: email, role: 'Super Admin' };
+  // Primary path: Phase 0 server-verified RPC keyed on auth.uid()
+  try {
+    const { data: rpcData, error: rpcError } = await supabase.rpc('get_my_membership');
+    if (!rpcError) {
+      return rpcData || null;
+    }
+    // Fall back only when the RPC has not yet been deployed on this DB
+    if (rpcError.code !== 'PGRST202' && rpcError.code !== '42883') {
+      console.error('Error checking membership via RPC:', rpcError);
+      return null;
+    }
+  } catch (err) {
+    console.warn('get_my_membership RPC unavailable; falling back to team_members table lookup:', err);
   }
+
+  // Compatibility fallback strictly from DB `team_members` row (NO hardcoded founder bypass)
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (!normalizedEmail) return null;
 
   const { data, error } = await supabase
     .from('team_members')
     .select('*')
-    .eq('email', email)
-    .single();
-  
-  if (error && error.code !== 'PGRST116') { // PGRST116 is "no rows returned"
-    console.error("Error checking team membership:", error);
+    .ilike('email', normalizedEmail)
+    .maybeSingle();
+
+  if (error) {
+    console.error('Error checking team membership:', error);
+    return null;
+  }
+  if (!data || data.is_active === false) {
+    return null;
   }
   return data;
 }

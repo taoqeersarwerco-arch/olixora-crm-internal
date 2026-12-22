@@ -196,9 +196,7 @@ export async function fetchLiveInstagramMetrics(url, existingMetrics = {}) {
       const { data, error } = await supabase.functions.invoke('sync-instagram-metrics', {
         body: { 
           url: url.trim(), 
-          shortcode,
-          customToken: tokenToUse,
-          igAccountId: igAccountId
+          shortcode
         }
       });
       if (!error && data && data.success && data.metrics) {

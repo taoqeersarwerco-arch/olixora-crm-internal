@@ -6,6 +6,7 @@ import { useDialog } from './Store';
 import { supabase } from './services/supabase';
 import { checkTeamMembership, signOutUser } from './services/api';
 import { CompanyProvider } from './CompanyContext';
+import { AuthProvider } from './AuthContext';
 import { useLenisMotion } from './lib/motionEngine';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
@@ -73,12 +74,14 @@ function App() {
   useLenisMotion();
   const { showAlert } = useDialog();
   const [session, setSession] = useState(null);
+  const [member, setMember] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const verifyAccess = async (sessionData) => {
       if (!sessionData) {
         setSession(null);
+        setMember(null);
         setLoading(false);
         return;
       }
@@ -91,9 +94,11 @@ function App() {
         await signOutUser();
         showAlert('Access Denied', "Unauthorized: This email is not permitted to access this workspace.", 'error');
         setSession(null);
+        setMember(null);
       } else {
-        // Let them in
+        // Let them in with verified database membership
         setSession(sessionData);
+        setMember(membership);
       }
       setLoading(false);
     };
@@ -121,6 +126,7 @@ function App() {
 
   return (
     <AppErrorBoundary>
+      <AuthProvider session={session} member={member} loading={loading}>
       <CompanyProvider>
         <BrowserRouter>
         <Routes>
@@ -149,6 +155,7 @@ function App() {
         </Routes>
         </BrowserRouter>
       </CompanyProvider>
+      </AuthProvider>
     </AppErrorBoundary>
   );
 }
