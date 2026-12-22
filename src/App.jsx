@@ -18,6 +18,7 @@ const UserManual = lazy(() => import('./pages/UserManual'));
 const Logbook = lazy(() => import('./pages/Logbook'));
 const SalespersonDashboard = lazy(() => import('./pages/SalespersonDashboard'));
 const EnquiriesHub = lazy(() => import('./pages/EnquiriesHub'));
+const SalesIntelligence = lazy(() => import('./pages/SalesIntelligence'));
 
 class AppErrorBoundary extends Component {
   constructor(props) {
@@ -140,7 +141,7 @@ function App() {
             {/* Protected Routes */}
             <Route path="/" element={session ? <Layout /> : <Navigate to="/auth" />}>
               <Route index element={isSalespersonOnly ? <SalespersonDashboard /> : <Dashboard />} />
-              <Route path="sales-dashboard" element={<SalespersonDashboard />} />
+              <Route path="sales-dashboard" element={isSalespersonOnly ? <SalespersonDashboard /> : <SalesIntelligence />} />
               <Route path="my-leads" element={<EnquiriesHub mode="leads" />} />
               <Route path="follow-ups" element={<EnquiriesHub mode="follow-ups" />} />
               <Route path="logbook" element={<Logbook />} />
