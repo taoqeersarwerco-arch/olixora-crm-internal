@@ -187,14 +187,14 @@ SELECT
   COALESCE(sum(COALESCE(c.amount_paid, 0)) FILTER (WHERE e.status IN ('converted', 'paid')), 0)::numeric AS attributed_revenue,
   CASE
     WHEN count(e.id) > 0 AND COALESCE(acm.ad_spend_total, 0) > 0
-      THEN round(acm.ad_spend_total / count(e.id)::numeric, 0)
+      THEN round(COALESCE(acm.ad_spend_total, 0) / count(e.id)::numeric, 0)
     ELSE 0
   END AS cost_per_lead,
   CASE
     WHEN count(e.id) FILTER (WHERE e.status = 'paid' OR (e.status = 'converted' AND COALESCE(c.amount_paid, 0) > 0)) > 0
       AND COALESCE(acm.ad_spend_total, 0) > 0
       THEN round(
-        acm.ad_spend_total / count(e.id) FILTER (
+        COALESCE(acm.ad_spend_total, 0) / count(e.id) FILTER (
           WHERE e.status = 'paid' OR (e.status = 'converted' AND COALESCE(c.amount_paid, 0) > 0)
         )::numeric,
         0
@@ -227,3 +227,5 @@ GRANT SELECT ON TABLE
 TO authenticated;
 
 COMMIT;
+
+NOTIFY pgrst, 'reload schema';
