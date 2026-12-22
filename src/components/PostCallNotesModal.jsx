@@ -66,9 +66,9 @@ export default function PostCallNotesModal({ callRecord, isOpen, onClose, onSave
             <p className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#FF4A1C] font-bold">
               {isEditing ? 'Edit Call Note (Revision Logged)' : 'Mandatory Post-Call Report'}
             </p>
-            <h2 className="text-lg font-serif font-bold mt-0.5">
+            <p className="text-lg font-serif font-bold text-[#F7F4EE] mt-0.5">
               {callRecord.customer_name || 'Traveler'} · {callRecord.call_code || callRecord.callCode}
-            </h2>
+            </p>
             <p className="text-[11px] text-[#E9E4DA]/80 mt-0.5 inline-flex items-center gap-1.5">
               <PhoneCall size={11} />
               <span>

@@ -193,7 +193,7 @@ export default function SalespersonDashboard() {
 
         <div className="col-span-2 lg:col-span-1 p-3.5 sm:p-5 rounded-2xl bg-[#1D3B2C] border border-[#1D3B2C] shadow-sm flex flex-col justify-between min-w-0 min-h-[96px]">
           <span className="text-[11px] sm:text-xs font-medium text-[#E9E4DA]/80">Paid</span>
-          <h3 className="kpi-stat-number font-serif font-bold text-[#F7F4EE] mt-2">{kpis.paid}</h3>
+          <p className="kpi-stat-number font-serif font-bold text-[#F7F4EE] mt-2">{kpis.paid}</p>
           <span className="text-[10.5px] text-[#FF4A1C] font-semibold mt-1.5">
             {kpis.totalLeads > 0 ? Math.round((kpis.paid / kpis.totalLeads) * 100) : 0}% conversion
           </span>
